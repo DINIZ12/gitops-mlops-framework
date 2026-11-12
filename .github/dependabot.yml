@@ -1,0 +1,33 @@
+# Dependabot: weekly update pull requests for the pinned actions (SHA pins keep a version
+# comment that Dependabot updates), the uv lock file and the Dockerfile base images. A 7-day
+# cool-down skips releases younger than a week (supply-chain hygiene). Not yet exercised: the
+# repository has no GitHub remote (docs/ci.md).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: docker
+    directories:
+      - /docker/training
+      - /docker/mlflow
+      - /services/model-api
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

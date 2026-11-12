@@ -1,0 +1,5 @@
+# Trivy ignore list (CI stage "scan"). Policy: an entry is allowed only with
+#   - the vulnerability id on its own line,
+#   - a comment above it that names the image and package, says why it does not apply or
+#     cannot be fixed yet, who reviewed it, and a review date (at most 3 months ahead).
+# Expired entries are removed, not renewed silently. Empty on 2026-11-12: no accepted risks.

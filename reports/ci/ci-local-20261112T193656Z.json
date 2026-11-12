@@ -1,0 +1,551 @@
+{
+  "kind": "ci-local",
+  "started_utc": "2026-11-12T19:36:56+00:00",
+  "duration_s": 162.3,
+  "status": "fail",
+  "repo": "mlops-framework",
+  "git": {
+    "commit": "210c5dfc888136479b14398159fe1e346a8b279d",
+    "dirty": true
+  },
+  "host": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "cpus": 16,
+    "python": "3.13.15",
+    "note": "shared machine: other jobs may have been running during this run"
+  },
+  "tools": {
+    "trivy": "aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb",
+    "actionlint": "rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667",
+    "gitleaks": "ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f",
+    "hadolint": "hadolint/hadolint:v2.15.1@sha256:32dac94127fd60b7b7e3fbfc65e1383b9b5e25c9bfd7b8536de7a539fe68a12d",
+    "airflow": "apache/airflow:3.3.2-python3.13@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371",
+    "helm": "C:\\Users\\MSI\\.local\\bin\\helm.EXE"
+  },
+  "stages": [
+    {
+      "name": "lint",
+      "status": "pass",
+      "duration_s": 0.3,
+      "summary": "ruff check: 0 findings, format: 0 files to reformat",
+      "details": {
+        "ruff_check_findings": 0,
+        "ruff_format_files": 0,
+        "output": "All checks passed!\n171 files already formatted"
+      },
+      "commands": [
+        "uv run --no-sync ruff check . --output-format concise",
+        "uv run --no-sync ruff format --check ."
+      ],
+      "required": true
+    },
+    {
+      "name": "secrets",
+      "status": "pass",
+      "duration_s": 2.7,
+      "summary": "gitleaks (git mode): 0 findings",
+      "details": {
+        "mode": "git",
+        "findings": 0,
+        "list": [],
+        "output": ""
+      },
+      "commands": [
+        "docker run --rm --mount \"type=bind,source=C:\\Users\\MSI\\Desktop\\Special Topics 1\\mlops-framework,target=/repo,readonly\" --mount type=bind,source=C:\\Users\\MSI\\AppData\\Local\\Temp\\ci-local-klzmm3tb,target=/out ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f git /repo --config /repo/.gitleaks.toml --no-banner --redact --log-level error --report-format json --report-path /out/gitleaks.json"
+      ],
+      "required": true
+    },
+    {
+      "name": "unit:data-contract",
+      "status": "pass",
+      "duration_s": 10.2,
+      "summary": "62 passed, 0 failed, 0 errors, 1 deselected, coverage 37.16%",
+      "details": {
+        "passed": 62,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "deselected": 1,
+        "xfailed": 0,
+        "paths": [
+          "tests/validation"
+        ],
+        "ignored": [],
+        "coverage_percent_of_package": 37.16,
+        "exit_code": 0,
+        "failed_tests": [],
+        "output": "62 passed, 1 deselected in 6.52s\nC:\\Users\\MSI\\Desktop\\Special Topics 1\\mlops-framework\\.venv\\Lib\\site-packages\\coverage\\inorout.py:560: CoverageWarning: Module model_api was never imported. (module-not-imported); see https://coverage.readthedocs.io/en/7.17.3/messages.html#warning-module-not-imported\n  self.warn(f\"Module {pkg} was never imported.\", slug=\"module-not-imported\")"
+      },
+      "commands": [
+        "uv run --no-sync pytest -q -p no:cacheprovider --cov --cov-report= tests/validation"
+      ],
+      "required": true
+    },
+    {
+      "name": "unit:features-common",
+      "status": "pass",
+      "duration_s": 10.4,
+      "summary": "212 passed, 0 failed, 0 errors, 8 deselected, coverage 42.36%",
+      "details": {
+        "passed": 212,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "deselected": 8,
+        "xfailed": 0,
+        "paths": [
+          "tests/features",
+          "tests/common"
+        ],
+        "ignored": [],
+        "coverage_percent_of_package": 42.36,
+        "exit_code": 0,
+        "failed_tests": [],
+        "output": "212 passed, 8 deselected in 6.96s\nC:\\Users\\MSI\\Desktop\\Special Topics 1\\mlops-framework\\.venv\\Lib\\site-packages\\coverage\\inorout.py:560: CoverageWarning: Module model_api was never imported. (module-not-imported); see https://coverage.readthedocs.io/en/7.17.3/messages.html#warning-module-not-imported\n  self.warn(f\"Module {pkg} was never imported.\", slug=\"module-not-imported\")"
+      },
+      "commands": [
+        "uv run --no-sync pytest -q -p no:cacheprovider --cov --cov-report= tests/features tests/common"
+      ],
+      "required": true
+    },
+    {
+      "name": "unit:model-behaviour",
+      "status": "pass",
+      "duration_s": 62.0,
+      "summary": "89 passed, 0 failed, 0 errors, 0 deselected, coverage 68.69%",
+      "details": {
+        "passed": 89,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "deselected": 0,
+        "xfailed": 0,
+        "paths": [
+          "tests/training",
+          "tests/model",
+          "tests/registry"
+        ],
+        "ignored": [],
+        "coverage_percent_of_package": 68.69,
+        "exit_code": 0,
+        "failed_tests": [],
+        "output": "89 passed, 57 warnings in 53.73s\nC:\\Users\\MSI\\Desktop\\Special Topics 1\\mlops-framework\\.venv\\Lib\\site-packages\\coverage\\inorout.py:560: CoverageWarning: Module model_api was never imported. (module-not-imported); see https://coverage.readthedocs.io/en/7.17.3/messages.html#warning-module-not-imported\n  self.warn(f\"Module {pkg} was never imported.\", slug=\"module-not-imported\")"
+      },
+      "commands": [
+        "uv run --no-sync pytest -q -p no:cacheprovider --cov --cov-report= tests/training tests/model tests/registry"
+      ],
+      "required": true
+    },
+    {
+      "name": "unit:api",
+      "status": "pass",
+      "duration_s": 23.6,
+      "summary": "64 passed, 0 failed, 0 errors, 0 deselected, coverage 24.38%",
+      "details": {
+        "passed": 64,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "deselected": 0,
+        "xfailed": 0,
+        "paths": [
+          "services/model-api/tests"
+        ],
+        "ignored": [],
+        "coverage_percent_of_package": 24.38,
+        "exit_code": 0,
+        "failed_tests": [],
+        "output": "\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n64 passed, 16 warnings in 18.98s"
+      },
+      "commands": [
+        "uv run --no-sync pytest -q -p no:cacheprovider --cov --cov-report= services/model-api/tests"
+      ],
+      "required": true
+    },
+    {
+      "name": "unit:other",
+      "status": "pass",
+      "duration_s": 22.5,
+      "summary": "244 passed, 0 failed, 0 errors, 2 deselected, coverage 72.06%",
+      "details": {
+        "passed": 244,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "deselected": 2,
+        "xfailed": 0,
+        "paths": [
+          "tests"
+        ],
+        "ignored": [
+          "services/model-api/tests",
+          "tests/common",
+          "tests/features",
+          "tests/model",
+          "tests/registry",
+          "tests/training",
+          "tests/validation"
+        ],
+        "coverage_percent_of_package": 72.06,
+        "exit_code": 0,
+        "failed_tests": [],
+        "output": "244 passed, 2 deselected in 18.94s\nC:\\Users\\MSI\\Desktop\\Special Topics 1\\mlops-framework\\.venv\\Lib\\site-packages\\coverage\\inorout.py:560: CoverageWarning: Module model_api was never imported. (module-not-imported); see https://coverage.readthedocs.io/en/7.17.3/messages.html#warning-module-not-imported\n  self.warn(f\"Module {pkg} was never imported.\", slug=\"module-not-imported\")"
+      },
+      "commands": [
+        "uv run --no-sync pytest -q -p no:cacheprovider --cov --cov-report= tests --ignore=services/model-api/tests --ignore=tests/common --ignore=tests/features --ignore=tests/model --ignore=tests/registry --ignore=tests/training --ignore=tests/validation"
+      ],
+      "required": true
+    },
+    {
+      "name": "coverage",
+      "status": "pass",
+      "duration_s": 1.1,
+      "summary": "combined coverage 95.44% over 5 groups (minimum 85.0%)",
+      "details": {
+        "coverage_percent": 95.44,
+        "minimum": 85.0,
+        "groups_combined": 5,
+        "threshold_applied": true,
+        "output": "Combined 5 files\n95.44"
+      },
+      "commands": [
+        "uv run --no-sync coverage combine --keep C:\\Users\\MSI\\AppData\\Local\\Temp\\ci-local-klzmm3tb\\.coverage.data-contract C:\\Users\\MSI\\AppData\\Local\\Temp\\ci-local-klzmm3tb\\.coverage.features-common C:\\Users\\MSI\\AppData\\Local\\Temp\\ci-local-klzmm3tb\\.coverage.model-behaviour C:\\Users\\MSI\\AppData\\Local\\Temp\\ci-local-klzmm3tb\\.coverage.api C:\\Users\\MSI\\AppData\\Local\\Temp\\ci-local-klzmm3tb\\.coverage.other",
+        "uv run --no-sync coverage report --format=total --precision=2"
+      ],
+      "required": true
+    },
+    {
+      "name": "dag-integrity",
+      "status": "pass",
+      "duration_s": 6.6,
+      "summary": "1 files, 1 DAGs, 3 tasks, 0 problems",
+      "details": {
+        "dag_ids": [
+          "platform_smoke"
+        ],
+        "dags": 1,
+        "files": 1,
+        "parse_seconds": {
+          "platform_smoke.py": 0.077
+        },
+        "problems": [],
+        "status": "pass",
+        "tasks": 3,
+        "output": ""
+      },
+      "commands": [
+        "docker run --rm --mount \"type=bind,source=C:\\Users\\MSI\\Desktop\\Special Topics 1\\mlops-framework\\dags,target=/opt/airflow/dags,readonly\" --mount \"type=bind,source=C:\\Users\\MSI\\Desktop\\Special Topics 1\\mlops-framework\\tests\\dags,target=/opt/ci,readonly\" -e AIRFLOW__CORE__LOAD_EXAMPLES=False --entrypoint python apache/airflow:3.3.2-python3.13@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371 /opt/ci/check_dags.py /opt/airflow/dags"
+      ],
+      "required": true
+    },
+    {
+      "name": "workflow-lint",
+      "status": "pass",
+      "duration_s": 0.7,
+      "summary": "actionlint: 0 findings in 2 workflows",
+      "details": {
+        "findings": 0,
+        "list": [],
+        "workflows": [
+          "ci.yml",
+          "release.yml"
+        ]
+      },
+      "commands": [
+        "docker run --rm --mount \"type=bind,source=C:\\Users\\MSI\\Desktop\\Special Topics 1\\mlops-framework,target=/repo,readonly\" --workdir /repo rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -format \"{{json .}}\""
+      ],
+      "required": true
+    },
+    {
+      "name": "dockerfile-lint",
+      "status": "pass",
+      "duration_s": 13.5,
+      "summary": "hadolint {'training': {'info': 1}, 'model-api': {}}; trivy config HIGH/CRITICAL failures {'training': {}, 'model-api': {}}",
+      "details": {
+        "training": {
+          "dockerfile": "docker/training/Dockerfile",
+          "hadolint": {
+            "by_level": {
+              "info": 1
+            },
+            "findings": [
+              "DL3066 line 50: Non-numeric user-id may not be resolvable by host system"
+            ]
+          },
+          "hadolint_exit": 0,
+          "trivy_config": {
+            "failures_by_severity": {},
+            "failures": []
+          },
+          "status": "pass"
+        },
+        "model-api": {
+          "dockerfile": "services/model-api/Dockerfile",
+          "hadolint": {
+            "by_level": {},
+            "findings": []
+          },
+          "hadolint_exit": 0,
+          "trivy_config": {
+            "failures_by_severity": {},
+            "failures": []
+          },
+          "status": "pass"
+        }
+      },
+      "commands": [
+        "docker run --rm -i --mount \"type=bind,source=C:\\Users\\MSI\\Desktop\\Special Topics 1\\mlops-framework\\.hadolint.yaml,target=/cfg/hadolint.yaml,readonly\" hadolint/hadolint:v2.15.1@sha256:32dac94127fd60b7b7e3fbfc65e1383b9b5e25c9bfd7b8536de7a539fe68a12d hadolint --config /cfg/hadolint.yaml --format json -",
+        "docker run --rm --mount \"type=bind,source=C:\\Users\\MSI\\Desktop\\Special Topics 1\\mlops-framework,target=/repo,readonly\" --mount type=bind,source=C:\\Users\\MSI\\AppData\\Local\\mlops-ci\\trivy-cache,target=/root/.cache/trivy aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb config --quiet --format json --severity CRITICAL,HIGH /repo/docker/training/Dockerfile",
+        "docker run --rm -i --mount \"type=bind,source=C:\\Users\\MSI\\Desktop\\Special Topics 1\\mlops-framework\\.hadolint.yaml,target=/cfg/hadolint.yaml,readonly\" hadolint/hadolint:v2.15.1@sha256:32dac94127fd60b7b7e3fbfc65e1383b9b5e25c9bfd7b8536de7a539fe68a12d hadolint --config /cfg/hadolint.yaml --format json -",
+        "docker run --rm --mount \"type=bind,source=C:\\Users\\MSI\\Desktop\\Special Topics 1\\mlops-framework,target=/repo,readonly\" --mount type=bind,source=C:\\Users\\MSI\\AppData\\Local\\mlops-ci\\trivy-cache,target=/root/.cache/trivy aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb config --quiet --format json --severity CRITICAL,HIGH /repo/services/model-api/Dockerfile"
+      ],
+      "required": true
+    },
+    {
+      "name": "helm-lint",
+      "status": "pass",
+      "duration_s": 0.3,
+      "summary": "1 charts (model-api) linted; 0 ci values files templated",
+      "details": {
+        "model-api": {
+          "lint_exit": 0,
+          "output": "level=WARN msg=\"missing required value\" message=\"model.version is required: the registered version number to serve\"\nlevel=INFO msg=\"funcMap fail\" message=\"model.version must be a version number, got \"\nlevel=WARN msg=\"missing required value\" message=\"model.version is required: the registered version number to serve\"\nlevel=INFO msg=\"funcMap fail\" message=\"model.version must be a version number, got \"\nlevel=WARN msg=\"missing required value\" message=\"model.version is required: the registered version number to serve\"\nlevel=INFO msg=\"funcMap fail\" message=\"model.version must be a version number, got \"\nlevel=WARN msg=\"missing required value\" message=\"model.version is required: the registered version number to serve\"\nlevel=INFO msg=\"funcMap fail\" message=\"model.version must be a version number, got \"",
+          "ci_values_files": [],
+          "status": "pass"
+        }
+      },
+      "commands": [
+        "C:\\Users\\MSI\\.local\\bin\\helm.EXE lint \"C:\\Users\\MSI\\Desktop\\Special Topics 1\\mlops-framework\\deploy\\charts\\model-api\""
+      ],
+      "required": true
+    },
+    {
+      "name": "build:training",
+      "status": "pass",
+      "duration_s": 2.3,
+      "summary": "mlops-training:ci content 377.7 MB, on disk 1.64GB",
+      "details": {
+        "image": "mlops-training:ci",
+        "dockerfile": "docker/training/Dockerfile",
+        "exit_code": 0,
+        "image_id": "sha256:9ea7ebc4a1c0736961243bb83a39b62e3f4ba941582c7b658c913f178854f32f",
+        "content_size_bytes": 377713649,
+        "content_size_mb": 377.7,
+        "disk_size": "1.64GB"
+      },
+      "commands": [
+        "docker build --file docker/training/Dockerfile --tag mlops-training:ci --build-arg GIT_COMMIT=210c5dfc888136479b14398159fe1e346a8b279d ."
+      ],
+      "required": true
+    },
+    {
+      "name": "build:model-api",
+      "status": "pass",
+      "duration_s": 3.5,
+      "summary": "mlops-model-api:ci content 244.5 MB, on disk 1.05GB",
+      "details": {
+        "image": "mlops-model-api:ci",
+        "dockerfile": "services/model-api/Dockerfile",
+        "exit_code": 0,
+        "image_id": "sha256:b0432a061afff0b4c99741d4da8e8ef33d7d4e1e51f9ea71aa8e40a416c628eb",
+        "content_size_bytes": 244471197,
+        "content_size_mb": 244.5,
+        "disk_size": "1.05GB"
+      },
+      "commands": [
+        "docker build --file services/model-api/Dockerfile --tag mlops-model-api:ci --build-arg GIT_COMMIT=210c5dfc888136479b14398159fe1e346a8b279d ."
+      ],
+      "required": true
+    },
+    {
+      "name": "scan:training",
+      "status": "fail",
+      "duration_s": 1.5,
+      "summary": "mlops-training:ci: fixable CRITICAL/HIGH 7; with fix {'CRITICAL': 0, 'HIGH': 7, 'MEDIUM': 7, 'LOW': 5, 'UNKNOWN': 0}; without fix {'CRITICAL': 0, 'HIGH': 47, 'MEDIUM': 80, 'LOW': 66, 'UNKNOWN': 19}",
+      "details": {
+        "image": "mlops-training:ci",
+        "os": "debian 13.7",
+        "total": 231,
+        "with_fix": {
+          "CRITICAL": 0,
+          "HIGH": 7,
+          "MEDIUM": 7,
+          "LOW": 5,
+          "UNKNOWN": 0
+        },
+        "without_fix": {
+          "CRITICAL": 0,
+          "HIGH": 47,
+          "MEDIUM": 80,
+          "LOW": 66,
+          "UNKNOWN": 19
+        },
+        "blocking": [
+          {
+            "id": "CVE-2026-114613",
+            "severity": "HIGH",
+            "package": "msgpack",
+            "installed": "1.1.2",
+            "fixed": "1.2.3",
+            "origin": "python-pkg",
+            "layer": "RUN /bin/sh -c set -eux; savedAptMark=\"$(apt-mark showmanual)\"; apt-get update; apt-get install -y -"
+          },
+          {
+            "id": "GHSA-6v7p-g79w-8964",
+            "severity": "HIGH",
+            "package": "msgpack",
+            "installed": "1.1.2",
+            "fixed": "1.2.1",
+            "origin": "python-pkg",
+            "layer": "RUN /bin/sh -c set -eux; savedAptMark=\"$(apt-mark showmanual)\"; apt-get update; apt-get install -y -"
+          },
+          {
+            "id": "CVE-2025-47273",
+            "severity": "HIGH",
+            "package": "setuptools",
+            "installed": "70.3.0",
+            "fixed": "78.1.1",
+            "origin": "python-pkg",
+            "layer": "RUN /bin/sh -c set -eux; savedAptMark=\"$(apt-mark showmanual)\"; apt-get update; apt-get install -y -"
+          },
+          {
+            "id": "CVE-2026-97687",
+            "severity": "HIGH",
+            "package": "urllib3",
+            "installed": "2.7.0",
+            "fixed": "2.8.0",
+            "origin": "python-pkg",
+            "layer": "RUN /bin/sh -c set -eux; savedAptMark=\"$(apt-mark showmanual)\"; apt-get update; apt-get install -y -"
+          },
+          {
+            "id": "CVE-2026-97689",
+            "severity": "HIGH",
+            "package": "urllib3",
+            "installed": "2.7.0",
+            "fixed": "2.8.0",
+            "origin": "python-pkg",
+            "layer": "RUN /bin/sh -c set -eux; savedAptMark=\"$(apt-mark showmanual)\"; apt-get update; apt-get install -y -"
+          },
+          {
+            "id": "CVE-2026-76844",
+            "severity": "HIGH",
+            "package": "zlib1g",
+            "installed": "1:1.3.dfsg+really1.3.1-1+b1",
+            "fixed": "1:1.3.dfsg+really1.3.1-1+deb13u1",
+            "origin": "base image (Debian package)",
+            "layer": "# debian.sh --arch 'amd64' out/ 'trixie' '@1793827419'"
+          },
+          {
+            "id": "CVE-2026-85091",
+            "severity": "HIGH",
+            "package": "zlib1g",
+            "installed": "1:1.3.dfsg+really1.3.1-1+b1",
+            "fixed": "1:1.3.dfsg+really1.3.1-1+deb13u1",
+            "origin": "base image (Debian package)",
+            "layer": "# debian.sh --arch 'amd64' out/ 'trixie' '@1793827419'"
+          }
+        ],
+        "trivy_db_updated": null
+      },
+      "commands": [
+        "docker run --rm -v /var/run/docker.sock:/var/run/docker.sock --mount \"type=bind,source=C:\\Users\\MSI\\Desktop\\Special Topics 1\\mlops-framework,target=/repo,readonly\" --mount type=bind,source=C:\\Users\\MSI\\AppData\\Local\\mlops-ci\\trivy-cache,target=/root/.cache/trivy aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb image --scanners vuln --format json --quiet --ignorefile /repo/.trivyignore mlops-training:ci"
+      ],
+      "required": true
+    },
+    {
+      "name": "scan:model-api",
+      "status": "fail",
+      "duration_s": 1.4,
+      "summary": "mlops-model-api:ci: fixable CRITICAL/HIGH 7; with fix {'CRITICAL': 0, 'HIGH': 7, 'MEDIUM': 3, 'LOW': 1, 'UNKNOWN': 0}; without fix {'CRITICAL': 0, 'HIGH': 47, 'MEDIUM': 79, 'LOW': 66, 'UNKNOWN': 19}",
+      "details": {
+        "image": "mlops-model-api:ci",
+        "os": "debian 13.7",
+        "total": 222,
+        "with_fix": {
+          "CRITICAL": 0,
+          "HIGH": 7,
+          "MEDIUM": 3,
+          "LOW": 1,
+          "UNKNOWN": 0
+        },
+        "without_fix": {
+          "CRITICAL": 0,
+          "HIGH": 47,
+          "MEDIUM": 79,
+          "LOW": 66,
+          "UNKNOWN": 19
+        },
+        "blocking": [
+          {
+            "id": "CVE-2026-114613",
+            "severity": "HIGH",
+            "package": "msgpack",
+            "installed": "1.1.2",
+            "fixed": "1.2.3",
+            "origin": "python-pkg",
+            "layer": "RUN /bin/sh -c set -eux; savedAptMark=\"$(apt-mark showmanual)\"; apt-get update; apt-get install -y -"
+          },
+          {
+            "id": "GHSA-6v7p-g79w-8964",
+            "severity": "HIGH",
+            "package": "msgpack",
+            "installed": "1.1.2",
+            "fixed": "1.2.1",
+            "origin": "python-pkg",
+            "layer": "RUN /bin/sh -c set -eux; savedAptMark=\"$(apt-mark showmanual)\"; apt-get update; apt-get install -y -"
+          },
+          {
+            "id": "CVE-2025-47273",
+            "severity": "HIGH",
+            "package": "setuptools",
+            "installed": "70.3.0",
+            "fixed": "78.1.1",
+            "origin": "python-pkg",
+            "layer": "RUN /bin/sh -c set -eux; savedAptMark=\"$(apt-mark showmanual)\"; apt-get update; apt-get install -y -"
+          },
+          {
+            "id": "CVE-2026-97687",
+            "severity": "HIGH",
+            "package": "urllib3",
+            "installed": "2.7.0",
+            "fixed": "2.8.0",
+            "origin": "python-pkg",
+            "layer": "RUN /bin/sh -c set -eux; savedAptMark=\"$(apt-mark showmanual)\"; apt-get update; apt-get install -y -"
+          },
+          {
+            "id": "CVE-2026-97689",
+            "severity": "HIGH",
+            "package": "urllib3",
+            "installed": "2.7.0",
+            "fixed": "2.8.0",
+            "origin": "python-pkg",
+            "layer": "RUN /bin/sh -c set -eux; savedAptMark=\"$(apt-mark showmanual)\"; apt-get update; apt-get install -y -"
+          },
+          {
+            "id": "CVE-2026-76844",
+            "severity": "HIGH",
+            "package": "zlib1g",
+            "installed": "1:1.3.dfsg+really1.3.1-1+b1",
+            "fixed": "1:1.3.dfsg+really1.3.1-1+deb13u1",
+            "origin": "base image (Debian package)",
+            "layer": "# debian.sh --arch 'amd64' out/ 'trixie' '@1793827419'"
+          },
+          {
+            "id": "CVE-2026-85091",
+            "severity": "HIGH",
+            "package": "zlib1g",
+            "installed": "1:1.3.dfsg+really1.3.1-1+b1",
+            "fixed": "1:1.3.dfsg+really1.3.1-1+deb13u1",
+            "origin": "base image (Debian package)",
+            "layer": "# debian.sh --arch 'amd64' out/ 'trixie' '@1793827419'"
+          }
+        ],
+        "trivy_db_updated": null
+      },
+      "commands": [
+        "docker run --rm -v /var/run/docker.sock:/var/run/docker.sock --mount \"type=bind,source=C:\\Users\\MSI\\Desktop\\Special Topics 1\\mlops-framework,target=/repo,readonly\" --mount type=bind,source=C:\\Users\\MSI\\AppData\\Local\\mlops-ci\\trivy-cache,target=/root/.cache/trivy aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb image --scanners vuln --format json --quiet --ignorefile /repo/.trivyignore mlops-model-api:ci"
+      ],
+      "required": true
+    }
+  ]
+}

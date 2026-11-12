@@ -22,7 +22,22 @@ repos:
         args: [--fix]
       - id: ruff-format
 
+  # Uses .gitleaks.toml at the repository root (same rules as the CI stage "secrets").
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.30.1
     hooks:
       - id: gitleaks
+
+  # Same pinned containers (tag + digest) as .github/workflows/ci.yml and scripts/ci_local.py.
+  - repo: local
+    hooks:
+      - id: actionlint
+        name: actionlint (workflow lint)
+        language: docker_image
+        entry: rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+        files: ^\.github/workflows/.*\.ya?ml$
+      - id: hadolint
+        name: hadolint (Dockerfile lint, reads .hadolint.yaml)
+        language: docker_image
+        entry: hadolint/hadolint:v2.15.1@sha256:32dac94127fd60b7b7e3fbfc65e1383b9b5e25c9bfd7b8536de7a539fe68a12d hadolint
+        types: [dockerfile]

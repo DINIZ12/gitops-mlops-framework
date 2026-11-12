@@ -1,0 +1,162 @@
+{
+  "source": "inner ci-local reports of self-test run 2026-11-12T18:58:10+00:00 (scratch copy, not kept in the repo): control run first, then one per fault in order",
+  "control_report": "ci-local-20261112T185841Z.json",
+  "faults": {
+    "1-lint": {
+      "inner_report": "ci-local-20261112T190247Z.json",
+      "failing_checks": {
+        "lint": [
+          "src\\mlops_framework\\common\\months.py:5:8: F401 [*] `os` imported but unused"
+        ]
+      }
+    },
+    "2a-record-rule-config": {
+      "inner_report": "ci-local-20261112T190457Z.json",
+      "failing_checks": {
+        "unit:data-contract": [
+          "tests/validation/test_evaluate.py::test_boundary_exactly_at_limit_and_one_row_above[duration_over_60min-warn-0.03]",
+          "tests/validation/test_evaluate.py::test_boundary_exactly_at_limit_and_one_row_above[duration_over_60min-fail-0.1]"
+        ],
+        "unit:features-common": [
+          "tests/features/test_pipeline.py::test_features_month_from_raw_logs_a_warning",
+          "tests/features/test_training_table.py::test_contract_from_yaml_matches_defaults",
+          "tests/common/test_config.py::test_contract_matches_schema_and_rules",
+          "tests/common/test_stats.py::test_exact_counts[2023]",
+          "tests/common/test_stats.py::test_retained_shares[2023]",
+          "tests/common/test_stats.py::test_exact_counts[2025]",
+          "tests/common/test_stats.py::test_retained_shares[2025]",
+          "tests/common/test_stats.py::test_exact_counts[2026]",
+          "tests/common/test_stats.py::test_retained_shares[2026]"
+        ]
+      }
+    },
+    "2b-record-rule-default": {
+      "inner_report": "ci-local-20261112T190723Z.json",
+      "failing_checks": {
+        "unit:features-common": [
+          "tests/features/test_pipeline.py::test_features_month_from_raw_logs_a_warning",
+          "tests/features/test_training_table.py::test_record_rules_at_their_boundaries",
+          "tests/features/test_training_table.py::test_drops_match_injected_anomalies",
+          "tests/features/test_training_table.py::test_derived_columns",
+          "tests/features/test_training_table.py::test_contract_from_yaml_matches_defaults",
+          "tests/common/test_config.py::test_contract_matches_schema_and_rules",
+          "tests/common/test_rules.py::test_duration_boundaries_are_inclusive",
+          "tests/common/test_rules.py::test_valid_trip_mask_combines_all_rules",
+          "tests/common/test_rules.py::test_apply_record_rules_on_synthetic_batch"
+        ]
+      }
+    },
+    "3a-tolerance-fail": {
+      "inner_report": "ci-local-20261112T191321Z.json",
+      "failing_checks": {
+        "unit:data-contract": [
+          "tests/validation/test_evaluate.py::test_five_percent_non_positive_durations_are_rejected",
+          "tests/validation/test_evaluate.py::test_boundary_exactly_at_limit_and_one_row_above[non_positive_duration-fail-0.01]"
+        ],
+        "unit:features-common": [
+          "tests/common/test_config.py::test_contract_limits_match_brief[non_positive_duration-None-0.01]"
+        ]
+      }
+    },
+    "3b-tolerance-warn": {
+      "inner_report": "ci-local-20261112T191537Z.json",
+      "failing_checks": {
+        "unit:data-contract": [
+          "tests/validation/test_evaluate.py::test_boundary_exactly_at_limit_and_one_row_above[duration_over_60min-warn-0.03]"
+        ],
+        "unit:features-common": [
+          "tests/common/test_config.py::test_contract_limits_match_brief[duration_over_60min-0.03-0.1]"
+        ]
+      }
+    },
+    "4a-api-distance": {
+      "inner_report": "ci-local-20261112T191747Z.json",
+      "failing_checks": {
+        "unit:api": [
+          "services/model-api/tests/test_operations.py::test_openapi_document",
+          "services/model-api/tests/test_predict.py::test_validation_rules[trip_distance-0-greater_than]",
+          "services/model-api/tests/test_predict.py::test_validation_rules[trip_distance--1.2-greater_than]"
+        ]
+      }
+    },
+    "4b-api-batch-size": {
+      "inner_report": "ci-local-20261112T191959Z.json",
+      "failing_checks": {
+        "unit:api": [
+          "services/model-api/tests/test_operations.py::test_openapi_document",
+          "services/model-api/tests/test_predict.py::test_batch_size_limits[101]"
+        ]
+      }
+    },
+    "5-dag-import-error": {
+      "inner_report": "ci-local-20261112T192228Z.json",
+      "failing_checks": {
+        "lint": [
+          "dags\\selftest_broken.py:3:1: I001 [*] Import block is un-sorted or un-formatted"
+        ],
+        "dag-integrity": [
+          "import error in selftest_broken.py: ModuleNotFoundError: No module named 'mlops_framework_does_not_exist'"
+        ]
+      }
+    },
+    "6-gate-operator": {
+      "inner_report": "ci-local-20261112T192439Z.json",
+      "failing_checks": {
+        "unit:model-behaviour": [
+          "tests/training/test_gate.py::test_forced_better_challenger_is_promoted",
+          "tests/training/test_gate.py::test_forced_worse_challenger_is_rejected",
+          "tests/training/test_gate.py::test_condition_i_margin_boundary",
+          "tests/training/test_gate.py::test_slice_tolerance_and_ineligible_slices",
+          "tests/training/test_gate.py::test_gate_truth_table[True-True-True-True]",
+          "tests/training/test_gate.py::test_gate_truth_table[True-True-True-False]",
+          "tests/training/test_gate.py::test_gate_truth_table[True-True-False-True]",
+          "tests/training/test_gate.py::test_gate_truth_table[True-True-False-False]",
+          "tests/training/test_gate.py::test_gate_truth_table[True-False-True-True]",
+          "tests/training/test_gate.py::test_gate_truth_table[True-False-True-False]",
+          "tests/training/test_gate.py::test_gate_truth_table[True-False-False-True]",
+          "tests/training/test_gate.py::test_gate_truth_table[True-False-False-False]",
+          "tests/training/test_gate.py::test_gate_truth_table[False-True-True-True]",
+          "tests/training/test_gate.py::test_gate_truth_table[False-True-True-False]",
+          "tests/training/test_gate.py::test_gate_truth_table[False-True-False-True]",
+          "tests/training/test_gate.py::test_gate_truth_table[False-True-False-False]",
+          "tests/training/test_gate.py::test_gate_truth_table[False-False-True-True]",
+          "tests/training/test_gate.py::test_gate_truth_table[False-False-True-False]",
+          "tests/training/test_gate.py::test_gate_truth_table[False-False-False-True]",
+          "tests/training/test_gate.py::test_gate_truth_table[False-False-False-False]",
+          "tests/training/test_pipeline.py::test_forced_worse_challenger_is_rejected",
+          "tests/training/test_pipeline.py::test_forced_better_challenger_is_promoted"
+        ]
+      }
+    },
+    "7a-dockerfile-root": {
+      "inner_report": "ci-local-20261112T192646Z.json",
+      "failing_checks": {
+        "dockerfile-lint": [
+          "DS-0002 HIGH: Image user should not be 'root'"
+        ]
+      }
+    },
+    "7b-vulnerable-package": {
+      "inner_report": "ci-local-20261112T192659Z.json",
+      "failing_checks": {
+        "scan:model-api": [
+          "CVE-2026-114613 msgpack 1.1.2",
+          "GHSA-6v7p-g79w-8964 msgpack 1.1.2",
+          "CVE-2025-47273 setuptools 70.3.0",
+          "CVE-2021-33503 urllib3 1.26.4",
+          "CVE-2023-43804 urllib3 1.26.4",
+          "CVE-2025-66418 urllib3 1.26.4",
+          "CVE-2025-66471 urllib3 1.26.4",
+          "CVE-2026-21441 urllib3 1.26.4",
+          "CVE-2026-44431 urllib3 1.26.4",
+          "CVE-2026-97687 urllib3 1.26.4",
+          "CVE-2026-97687 urllib3 2.7.0",
+          "CVE-2026-97689 urllib3 1.26.4",
+          "CVE-2026-97689 urllib3 2.7.0",
+          "CVE-2026-76844 zlib1g 1:1.3.dfsg+really1.3.1-1+b1",
+          "CVE-2026-85091 zlib1g 1:1.3.dfsg+really1.3.1-1+b1"
+        ]
+      }
+    }
+  }
+}

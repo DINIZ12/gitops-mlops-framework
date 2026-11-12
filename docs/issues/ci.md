@@ -1,0 +1,57 @@
+# Issue log — CI (workflows, local CI runner, faulty-change self-test)
+
+### Airflow 3.3 `DagBag` no longer accepts `include_examples`
+- Stage: implementation / DAG-integrity check (`tests/dags/check_dags.py`)
+- Detected: first run of the checker in `apache/airflow:3.3.2-python3.13` stopped with `TypeError: DagBag.__init__() got an unexpected keyword argument 'include_examples'`.
+- Cause: in Airflow 3.3 `DagBag` lives in `airflow.dag_processing.dagbag` and its signature is `(dag_folder, safe_mode, load_op_links, collect_dags, known_pools, bundle_path, bundle_name)`; example DAGs are controlled only by `AIRFLOW__CORE__LOAD_EXAMPLES`. The old import path `airflow.models.dagbag` still works but logs a deprecation warning.
+- Resolution: import from `airflow.dag_processing.dagbag`, call `DagBag(dag_folder=<file>, safe_mode=False)` once per file, and set `AIRFLOW__CORE__LOAD_EXAMPLES=False` in the container.
+- Verification: `uv run python scripts/ci_local.py --stages dag-integrity` → `PASS dag-integrity ... 1 files, 1 DAGs, 3 tasks, 0 problems`; a scratch folder with a broken file and a duplicated DAG gave exit 1 with `import error in broken.py: ModuleNotFoundError ...`, `duplicate dag_id 'platform_smoke'` and `heavy top-level import 'pandas'`.
+
+### gitleaks reports the fake Airflow Fernet key of `compose/.env.example`
+- Stage: implementation / secret scan (gitleaks 8.30.1)
+- Detected: `gitleaks git /repo` over the 8 commits found 1 leak: rule `generic-api-key`, `compose/.env.example` line 37, commit 246b66f, match `AIRFLOW_FERNET_KEY=REDACTED`.
+- Cause: the template carries a valid-format Fernet key on purpose (urlsafe base64 of the documented dev string `dev-only-fernet-key-not-secret!!`); the generic rule cannot tell a documented fake value from a real key. Not a real secret.
+- Resolution: `.gitleaks.toml` extends the default rules with one allowlist entry that needs both the path `^compose/\.env\.example$` and the exact value (condition AND), with the reason and a review date (2027-02-12). Any other value in that file, or this value in any other file, is still reported.
+- Verification: `gitleaks git /repo --config /repo/.gitleaks.toml` → `no leaks found`, exit 0; stage `secrets` of `reports/ci/ci-local-20261112T175527Z.json` → 0 findings.
+
+### Both images fail the vulnerability gate: 7 fixable HIGH each
+- Stage: implementation / image scan (Trivy 0.76.2, both `mlops-training:ci` and `mlops-model-api:ci`)
+- Detected: `uv run python scripts/ci_local.py` → `FAIL scan:training ... fixable CRITICAL/HIGH 7` and `FAIL scan:model-api ... fixable CRITICAL/HIGH 7` (`reports/ci/ci-local-20261112T175527Z.json`). The same 7 in both: zlib1g `1:1.3.dfsg+really1.3.1-1+b1` (CVE-2026-76844, CVE-2026-85091, fixed in `...-1+deb13u1`), msgpack 1.1.2 (CVE-2026-114613 → 1.2.3, GHSA-6v7p-g79w-8964 → 1.2.1), setuptools 70.3.0 (CVE-2025-47273 → 78.1.1), urllib3 2.7.0 (CVE-2026-97687, CVE-2026-97689 → 2.8.0).
+- Cause: all 7 come from the base image `python:3.13.18-slim` (digest `sha256:e48f59cd...`, which is also the current `python:3.13-slim`): zlib1g is a Debian package already fixed in the trixie archive (`apt-cache policy zlib1g` in the image: candidate `1:1.3.dfsg+really1.3.1-1+deb13u1`); msgpack, setuptools and urllib3 are copies vendored inside pip 26.2.2 (`/usr/local/lib/python3.13/site-packages/pip/_vendor/vendor.txt`), found in the base-image layer `sha256:963bbe74...`. Our own locked environment already has urllib3 2.8.0. Neither image needs pip at run time (uv installs everything).
+- Resolution: none in the Dockerfiles (owned by the training and model-api engineers). Proposal, see docs/ci.md "Vulnerability findings": in the final stage of both Dockerfiles, upgrade the Debian packages in the existing `apt-get` layer and remove pip from the runtime image.
+- Verification: see the next block for the measured effect of the proposal on a copy of the tree.
+
+### `docker image inspect` reports about a quarter of the size `docker images` shows
+- Stage: implementation / image build metrics
+- Detected: `mlops-training:ci` had `.Size` = 376,555,868 bytes in `docker image inspect`, while `docker images` showed 1.63GB for the same image id.
+- Cause: Docker Desktop 29 uses the containerd image store (`docker info` → driver `io.containerd.snapshotter.v1`); there `.Size` is the compressed content size, while `docker images` shows the unpacked size on disk.
+- Resolution: the build stage records both, `content_size_mb` (inspect) and `disk_size` (`docker image ls`), and says which is which.
+- Verification: `reports/ci/ci-local-20261112T175527Z.json`: `build:training` content 376.6 MB / on disk 1.63GB; `build:model-api` content 244.5 MB / on disk 1.05GB.
+
+### `helm template` of the model-api chart fails without `model.version`
+- Stage: implementation / Helm chart lint
+- Detected: `helm template ci deploy/charts/model-api` → `Error: execution error at (model-api/templates/deployment.yaml:7:38): model.version is required: the registered version number to serve` (exit 1); `helm lint` of the same chart passes (`1 chart(s) linted, 0 chart(s) failed`, with warnings about the missing value).
+- Cause: the chart deliberately has no default model version (a deployment must name one registered version). This is correct chart behaviour, not a defect.
+- Resolution: the CI stage runs `helm lint` on every chart and `helm template` only with the chart-testing convention `<chart>/ci/*values.yaml`. Requested from the chart owner: `deploy/charts/model-api/ci/ci-values.yaml` with `model.version: 1` so the full render is checked too.
+- Verification: `helm template ci deploy/charts/model-api --set model.version=1` renders a Service and a Deployment (exit 0); stage `helm-lint` → `PASS ... 1 charts (model-api) linted; 0 ci values files templated`.
+
+### Lint stage red on another engineer's work in progress
+- Stage: implementation / lint (shared working tree)
+- Detected: the first `uv run python scripts/ci_local.py --stages lint,...` gave `FAIL lint ... ruff check: 10 findings`: ten `E501 Line too long` in `scripts/cluster_bootstrap.py` (an untracked file of the platform engineer, being written at the time).
+- Cause: the working tree is shared by four engineers; the local runner lints the whole tree, including uncommitted files of others.
+- Resolution: none by me (not my file). The local runner reports it as it is; on GitHub the check would run on the committed PR content only.
+- Verification: the full run 20 minutes later (`reports/ci/ci-local-20261112T175527Z.json`) → `PASS lint ... ruff check: 0 findings`.
+
+### Self-test: every planted fault also turned `unit:other` red (false positive)
+- Stage: experiment / faulty-change self-test
+- Detected: first self-test run (stopped after 6 faults): `unit:other` failed with `137 passed, 1 failed` for every fault, including the API fault `4a-api-distance` that has nothing to do with the other test folders.
+- Cause: my own guard test `tests/ci/test_ci_local.py::test_planted_faults_still_apply_to_the_tree` checks that each fault's anchor text is still in the tree; with a fault planted, that text is gone on purpose, so the guard failed and was counted as "the CI caught the fault".
+- Resolution: the self-test sets an environment variable for its inner runs and the guard test skips under it; the unit stages now also record the failing test ids (`failed_tests`) so the report shows which test caught a fault. The first run was discarded and the whole self-test re-run.
+- Verification: `CI_FAULT_SELFTEST=1 uv run pytest -q -p no:cacheprovider tests/ci -k planted` → `11 skipped`; without the variable → 11 passed. Re-run results in `reports/ci/faulty-change-selftest-*.json`.
+
+### The self-test variable was first named `MLOPS_CI_SELFTEST` and had no effect
+- Stage: implementation / faulty-change self-test
+- Detected: `MLOPS_CI_SELFTEST=1 uv run pytest -q -p no:cacheprovider tests/ci -k planted` → `11 passed` instead of 11 skipped.
+- Cause: the autouse fixture in `tests/conftest.py` removes every `MLOPS_*` variable so that tests never see a developer's overrides.
+- Resolution: renamed the variable to `CI_FAULT_SELFTEST` (comment next to the constant in `scripts/ci_local.py`).
+- Verification: `CI_FAULT_SELFTEST=1 uv run pytest -q -p no:cacheprovider tests/ci -k planted` → `11 skipped, 31 deselected`.

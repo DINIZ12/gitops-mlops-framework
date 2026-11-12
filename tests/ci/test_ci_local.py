@@ -1,0 +1,341 @@
+"""Unit tests of scripts/ci_local.py (pure functions only: no Docker, no network)."""
+
+from __future__ import annotations
+
+import importlib.util
+import os
+import sys
+from pathlib import Path
+from types import ModuleType
+
+import pytest
+import yaml
+
+REPO = Path(__file__).resolve().parents[2]
+WORKFLOWS = REPO / ".github" / "workflows"
+
+
+def _load() -> ModuleType:
+    path = REPO / "scripts" / "ci_local.py"
+    spec = importlib.util.spec_from_file_location("_ci_local", path)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+ci = _load()
+
+
+# --------------------------------------------------------------------------- stage selection
+def test_all_stages_in_order_by_default() -> None:
+    assert ci.expand_stages(None) == list(ci.STAGES)
+    assert ci.STAGES[0] == "lint"
+    assert ci.STAGES[-1] == "scan:model-api"
+
+
+def test_aliases_and_skip() -> None:
+    assert ci.expand_stages("scan,lint") == ["lint", "scan:training", "scan:model-api"]
+    unit = ci.expand_stages("unit")
+    assert unit[-1] == "coverage"
+    assert "unit:data-contract" in unit
+    assert "build:training" not in ci.expand_stages(None, "build,scan")
+
+
+def test_unknown_stage_is_rejected() -> None:
+    with pytest.raises(ValueError, match="unknown stage"):
+        ci.expand_stages("lint,nope")
+
+
+def test_every_stage_has_a_function() -> None:
+    assert set(ci.STAGE_FUNCS) == set(ci.STAGES)
+
+
+# --------------------------------------------------------------------------- parsing
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("....\n525 passed, 11 deselected, 72 warnings in 89.81s", (525, 0, 0, 11)),
+        ("FAILED x\n3 failed, 40 passed, 1 error in 2.0s", (40, 3, 1, 0)),
+        ("2 errors in 0.5s", (0, 0, 2, 0)),
+        ("no tests ran in 0.01s", (0, 0, 0, 0)),
+    ],
+)
+def test_parse_pytest_summary(text: str, expected: tuple[int, int, int, int]) -> None:
+    c = ci.parse_pytest_summary(text)
+    assert (c["passed"], c["failed"], c["errors"], c["deselected"]) == expected
+
+
+def test_unit_paths_other_group_ignores_named_groups(tmp_path: Path) -> None:
+    for folder in ("tests/validation", "tests/ingestion", "services/model-api/tests"):
+        (tmp_path / folder).mkdir(parents=True)
+    assert ci.unit_paths(tmp_path, "data-contract") == (["tests/validation"], [])
+    assert ci.unit_paths(tmp_path, "model-behaviour") == ([], [])
+    roots, ignores = ci.unit_paths(tmp_path, "other")
+    assert roots == ["tests"]
+    assert ignores == ["services/model-api/tests", "tests/validation"]
+
+
+def test_summarise_trivy_counts_and_blocking() -> None:
+    report = {
+        "Results": [
+            {
+                "Class": "os-pkgs",
+                "Type": "debian",
+                "Vulnerabilities": [
+                    {"VulnerabilityID": "CVE-1", "PkgName": "libx", "InstalledVersion": "1",
+                     "FixedVersion": "2", "Severity": "HIGH"},
+                    {"VulnerabilityID": "CVE-2", "PkgName": "liby", "InstalledVersion": "1",
+                     "Severity": "CRITICAL"},
+                ],
+            },
+            {
+                "Class": "lang-pkgs",
+                "Type": "python-pkg",
+                "Vulnerabilities": [
+                    {"VulnerabilityID": "CVE-3", "PkgName": "urllib3", "InstalledVersion": "1.0",
+                     "FixedVersion": "1.1", "Severity": "MEDIUM",
+                     "PkgPath": "app/.venv/lib/python3.13/site-packages/urllib3/METADATA"},
+                ],
+            },
+            {"Class": "lang-pkgs", "Type": "python-pkg"},
+        ]
+    }  # fmt: skip
+    s = ci.summarise_trivy(report)
+    assert s["with_fix"]["HIGH"] == 1
+    assert s["with_fix"]["MEDIUM"] == 1
+    assert s["without_fix"]["CRITICAL"] == 1
+    assert s["total"] == 3
+    assert [b["id"] for b in s["blocking"]] == ["CVE-1"]
+    assert s["blocking"][0]["origin"] == "base image (Debian package)"
+    assert s["rows"][2]["origin"] == "Python dependency (uv.lock)"
+    assert s["rows"][0]["layer"] == ""
+
+
+def test_layer_commands_skip_empty_history_entries() -> None:
+    report = {
+        "Metadata": {
+            "DiffIDs": ["sha256:a", "sha256:b"],
+            "ImageConfig": {
+                "history": [
+                    {"created_by": "# debian.sh trixie"},
+                    {"created_by": "ENV LANG=C.UTF-8", "empty_layer": True},
+                    {"created_by": "RUN  apt-get   install pip"},
+                ]
+            },
+        }
+    }
+    assert ci.layer_commands(report) == {
+        "sha256:a": "# debian.sh trixie",
+        "sha256:b": "RUN apt-get install pip",
+    }
+
+
+@pytest.mark.parametrize(
+    ("cls", "typ", "path", "needle"),
+    [
+        ("os-pkgs", "debian", "", "base image"),
+        ("lang-pkgs", "python-pkg", "opt/venv/lib/x/METADATA", "uv.lock"),
+        ("lang-pkgs", "python-pkg", "usr/local/lib/python3.13/site-packages/pip", "python:"),
+        ("lang-pkgs", "gobinary", "usr/local/bin/uv", "Go binary"),
+    ],
+)
+def test_vuln_origin(cls: str, typ: str, path: str, needle: str) -> None:
+    assert needle in ci.vuln_origin(cls, typ, path)
+
+
+def test_summarise_hadolint_and_misconfig() -> None:
+    h = ci.summarise_hadolint(
+        [
+            {"code": "DL3008", "level": "warning", "line": 3, "message": "pin"},
+            {"code": "DL3066", "level": "info", "line": 9, "message": "uid"},
+        ]
+    )
+    assert h["by_level"] == {"info": 1, "warning": 1}
+    m = ci.summarise_misconfig(
+        {"Results": [{"Misconfigurations": [
+            {"ID": "DS002", "Severity": "HIGH", "Title": "root", "Status": "FAIL"},
+            {"ID": "DS026", "Severity": "LOW", "Title": "hc", "Status": "PASS"},
+        ]}]}
+    )  # fmt: skip
+    assert m["failures_by_severity"] == {"HIGH": 1}
+
+
+def test_failed_test_ids() -> None:
+    text = "x\nFAILED tests/a.py::t1 - boom\nERROR tests/b.py::t2\nFAILED tests/a.py::t1 - again\n"
+    assert ci.failed_test_ids(text) == ["tests/a.py::t1", "tests/b.py::t2"]
+
+
+def test_last_json_line_and_overall() -> None:
+    assert ci.last_json_line('log\n{"a": 1}\n') == {"a": 1}
+    assert ci.last_json_line("no json") is None
+    fail = ci.StageResult("x", "fail")
+    optional_fail = ci.StageResult("y", "fail", required=False)
+    assert ci.overall([ci.StageResult("a", "pass"), fail]) == "fail"
+    assert ci.overall([ci.StageResult("a", "skip", required=False), optional_fail]) == "pass"
+
+
+def test_utc_stamp_format() -> None:
+    from datetime import UTC, datetime
+
+    assert ci.utc_stamp(datetime(2026, 11, 12, 17, 3, 4, tzinfo=UTC)) == "20261112T170304Z"
+
+
+# --------------------------------------------------------------------------- self-test faults
+def test_fault_apply_and_revert(tmp_path: Path) -> None:
+    target = tmp_path / "a.txt"
+    target.write_text("x = 1\ny = 2\n", encoding="utf-8")
+    fault = ci.Fault("t", "t", "a.txt", "y = 2\n", "y = 3\n", "lint", ("lint",))
+    original = ci.apply_fault(tmp_path, fault)
+    assert target.read_text(encoding="utf-8") == "x = 1\ny = 3\n"
+    ci.revert_fault(tmp_path, fault, original)
+    assert target.read_text(encoding="utf-8") == "x = 1\ny = 2\n"
+    created = ci.Fault("c", "c", "new.py", None, "z\n", "lint", ("lint",))
+    assert ci.apply_fault(tmp_path, created) is None
+    ci.revert_fault(tmp_path, created, None)
+    assert not (tmp_path / "new.py").exists()
+
+
+def test_fault_must_match_exactly_once(tmp_path: Path) -> None:
+    (tmp_path / "a.txt").write_text("k\nk\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="expected 1 occurrence"):
+        ci.apply_fault(tmp_path, ci.Fault("t", "t", "a.txt", "k\n", "j\n", "lint", ("lint",)))
+
+
+@pytest.mark.parametrize("fault", ci.FAULTS, ids=lambda f: f.id)
+def test_planted_faults_still_apply_to_the_tree(fault) -> None:
+    """A fault whose anchor text has disappeared would silently test nothing."""
+    if os.environ.get(ci.SELFTEST_ENV):
+        pytest.skip("inside the faulty-change self-test the fault is planted on purpose")
+    if fault.old is None:
+        assert not (REPO / fault.path).exists()
+        return
+    assert (REPO / fault.path).read_text(encoding="utf-8").count(fault.old) == 1
+    assert fault.expected in ci.STAGES
+    assert set(fault.stages) <= set(ci.STAGES)
+
+
+def test_judge() -> None:
+    fault = ci.FAULTS[0]
+    stages = [{"name": "lint", "status": "fail"}, {"name": "unit:api", "status": "pass"}]
+    row = ci.judge(fault, stages)
+    assert row["caught"]
+    assert row["caught_by_expected_stage"]
+    assert row["failed_stages"] == ["lint"]
+
+
+def _scan(status: str, *ids: str) -> dict:
+    blocking = [{"id": i, "package": "p"} for i in ids]
+    return {"name": "scan:model-api", "status": status, "details": {"blocking": blocking}}
+
+
+def test_judge_compares_with_the_control_run() -> None:
+    fault = next(f for f in ci.FAULTS if f.expected == "scan:model-api")
+    control = [_scan("fail", "CVE-A"), {"name": "lint", "status": "fail"}]
+    same = ci.judge(fault, [_scan("fail", "CVE-A"), {"name": "lint", "status": "fail"}], control)
+    assert not same["caught"]
+    assert same["failed_stages"] == ["scan:model-api", "lint"]
+    more = ci.judge(fault, [_scan("fail", "CVE-A", "CVE-B")], control)
+    assert more["caught_by_expected_stage"]
+    assert more["new_blocking_vulnerabilities"] == {"scan:model-api": ["CVE-B p"]}
+
+
+# --------------------------------------------------------------------------- workflow files
+def _workflow(name: str) -> dict:
+    return yaml.safe_load((WORKFLOWS / name).read_text(encoding="utf-8"))
+
+
+def _uses(doc: dict) -> list[str]:
+    return [
+        step["uses"]
+        for job in doc["jobs"].values()
+        for step in job.get("steps", [])
+        if "uses" in step
+    ]
+
+
+@pytest.mark.parametrize("name", ["ci.yml", "release.yml"])
+def test_actions_are_pinned_to_full_commit_shas(name: str) -> None:
+    uses = _uses(_workflow(name))
+    assert uses
+    for ref in uses:
+        _, _, sha = ref.partition("@")
+        assert len(sha) == 40, ref
+        assert all(c in "0123456789abcdef" for c in sha), ref
+
+
+@pytest.mark.parametrize("name", ["ci.yml", "release.yml"])
+def test_workflows_have_permissions_and_timeouts(name: str) -> None:
+    doc = _workflow(name)
+    assert doc["permissions"] == {"contents": "read"}
+    assert "concurrency" in doc
+    for job_id, job in doc["jobs"].items():
+        assert job.get("timeout-minutes"), job_id
+
+
+def test_ci_workflow_has_one_job_per_fr6_stage() -> None:
+    jobs = set(_workflow("ci.yml")["jobs"])
+    assert jobs >= {
+        "lint",
+        "secrets",
+        "unit",
+        "coverage",
+        "dag-integrity",
+        "workflow-lint",
+        "dockerfile-lint",
+        "helm-lint",
+        "build",
+        "scan",
+    }
+
+
+def test_ci_unit_matrix_matches_the_local_groups() -> None:
+    matrix = _workflow("ci.yml")["jobs"]["unit"]["strategy"]["matrix"]["include"]
+    groups = {m["group"]: m["paths"].split() for m in matrix}
+    assert set(groups) == {*ci.UNIT_GROUPS, "other"}
+    for group, paths in ci.UNIT_GROUPS.items():
+        assert groups[group] == list(paths)
+    ignored = {p.removeprefix("--ignore=") for p in groups["other"] if p.startswith("--")}
+    named = {p for paths in ci.UNIT_GROUPS.values() for p in paths if p.startswith("tests/")}
+    assert ignored == named
+
+
+def test_ci_workflow_uses_the_same_tool_images_as_the_script() -> None:
+    env = _workflow("ci.yml")["env"]
+    assert env["TRIVY_IMAGE"] == ci.TRIVY_IMAGE
+    assert env["ACTIONLINT_IMAGE"] == ci.ACTIONLINT_IMAGE
+    assert env["GITLEAKS_IMAGE"] == ci.GITLEAKS_IMAGE
+    assert env["HADOLINT_IMAGE"] == ci.HADOLINT_IMAGE
+    assert env["AIRFLOW_IMAGE"] == ci.AIRFLOW_IMAGE
+    assert float(env["COVERAGE_MIN"]) == ci.COVERAGE_MIN
+
+
+def test_trivyignore_entries_have_reason_and_review_date() -> None:
+    path = REPO / ".trivyignore"
+    lines = path.read_text(encoding="utf-8").splitlines()
+    for i, line in enumerate(lines):
+        if line.strip() and not line.startswith("#"):
+            comments = " ".join(lines[max(0, i - 4) : i])
+            assert "review" in comments.lower(), f"{line}: no review date above it"
+
+
+def test_remove_tree_deletes_read_only_files(tmp_path: Path) -> None:
+    folder = tmp_path / "copy" / ".git" / "objects"
+    folder.mkdir(parents=True)
+    locked = folder / "pack.idx"
+    locked.write_text("x", encoding="utf-8")
+    locked.chmod(0o444)
+    ci.remove_tree(tmp_path / "copy")
+    assert not (tmp_path / "copy").exists()
+
+
+def test_failing_checks_prefers_the_most_specific_list() -> None:
+    assert ci.failing_checks({"details": {"failed_tests": ["t::a"], "output": "x"}}) == ["t::a"]
+    assert ci.failing_checks({"details": {"problems": ["import error"]}}) == ["import error"]
+    blocking = {"blocking": [{"id": "CVE-1", "package": "p", "installed": "1"}]}
+    assert ci.failing_checks({"details": blocking}) == ["CVE-1 p 1"]
+    misconfig = {"model-api": {"trivy_config": {"failures": ["DS-0002 HIGH: root"]}}}
+    assert ci.failing_checks({"details": misconfig}) == ["DS-0002 HIGH: root"]
+    assert ci.failing_checks({"details": {"output": "F401 unused\nmore"}}) == ["F401 unused"]

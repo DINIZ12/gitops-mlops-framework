@@ -1,0 +1,158 @@
+# Continuous integration (FR6)
+
+Requirement FR6: *run CI on every pull request before merge: linting, unit, data-contract,
+DAG-integrity, API and model-behaviour tests, image build and vulnerability scan.* Its
+verification method is "faulty-change tests": plant a defect and show that CI goes red.
+
+The repository has no GitHub remote yet, so GitHub Actions has never run. Every stage was
+therefore run locally with `scripts/ci_local.py`, which runs the same tools, the same pinned
+versions and the same order as the workflow. What is and is not exercised is listed at the end.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `.github/workflows/ci.yml` | CI on every pull request, every push to `main`, and by hand |
+| `.github/workflows/release.yml` | Skeleton for M3: push images to GHCR, open a digest PR (never run) |
+| `.github/dependabot.yml` | Weekly updates of actions, `uv.lock` and base images (7-day cool-down) |
+| `scripts/ci_local.py` | The same stages on this machine; JSON report; faulty-change self-test |
+| `tests/dags/check_dags.py` | DAG integrity checker, runs inside the pinned Airflow image |
+| `tests/dags/test_check_dags.py` | Unit tests of the checker + static checks of `dags/` (no Airflow needed) |
+| `tests/ci/test_ci_local.py` | Unit tests of the runner, the workflow files and the fault definitions |
+| `.gitleaks.toml`, `.hadolint.yaml`, `.trivyignore` | Scanner configuration (every exception has a reason and a review date) |
+| `.pre-commit-config.yaml` | Local hooks: ruff, hygiene, gitleaks, actionlint, hadolint |
+| `reports/ci/` | Raw outputs of the local runs (JSON, CSV) |
+
+## Stages
+
+One GitHub job per stage, so a red job names its stage. The local runner prints one line per
+stage in the same order.
+
+| # | Stage (local name) | GitHub job | Tool | Fails when |
+|---|---|---|---|---|
+| 1 | `lint` | `lint (ruff)` | ruff 0.17.4 from `uv.lock` | any `ruff check` finding or a file `ruff format` would change |
+| 2 | `secrets` | `secret scan (gitleaks)` | gitleaks 8.30.1 (container), full history | any finding not allowlisted in `.gitleaks.toml` |
+| 3 | `unit:data-contract` | `unit (data-contract)` | pytest | a test in `tests/validation` fails |
+| 4 | `unit:features-common` | `unit (features-common)` | pytest | `tests/features`, `tests/common` |
+| 5 | `unit:model-behaviour` | `unit (model-behaviour)` | pytest | `tests/training`, `tests/model`, `tests/registry` (gate, behaviour tests, registry) |
+| 6 | `unit:api` | `unit (api)` | pytest | `services/model-api/tests` |
+| 7 | `unit:other` | `unit (other)` | pytest | every other test folder (`tests` minus the folders above; new folders land here automatically) |
+| 8 | `coverage` | `coverage (combined)` | coverage.py | combined branch coverage of `mlops_framework` + `model_api` below 85 % |
+| 9 | `dag-integrity` | `DAG integrity (Airflow 3.3.2)` | `tests/dags/check_dags.py` in `apache/airflow:3.3.2-python3.13` | import error, duplicate `dag_id`, task without owner, heavy library imported at module level, a file slower than 5 s to import, or no DAG at all |
+| 10 | `workflow-lint` | `workflow lint (actionlint)` | actionlint 1.7.12 (with shellcheck) | any finding in `.github/workflows/*` |
+| 11 | `dockerfile-lint` | `Dockerfile lint (...)` | hadolint 2.15.1 + `trivy config` | hadolint warning or error; HIGH/CRITICAL Dockerfile misconfiguration (e.g. DS002 "runs as root") |
+| 12 | `helm-lint` | `Helm chart lint` | helm v4.3.1 | `helm lint` fails for a chart under `deploy/charts/`; `helm template` with `<chart>/ci/*values.yaml` fails. Skipped (not failed) when there is no chart |
+| 13 | `build:training`, `build:model-api` | `build (...)` | docker buildx | the image does not build (context = repository root, as in Compose) |
+| 14 | `scan:training`, `scan:model-api` | `vulnerability scan (...)` | Trivy 0.76.2 | any CRITICAL or HIGH vulnerability **that has a fix**; all others are reported (JSON artefact / CSV) |
+
+Data-contract tests (FR6) = stage 3; model-behaviour tests = stage 5 (gate conditions,
+raw-prediction behaviour tests, registry rules); API tests = stage 6.
+
+GitHub details: `uv sync --frozen` with the uv cache of `astral-sh/setup-uv` keyed on
+`uv.lock`; workflow-level `permissions: contents: read`; a concurrency group per PR/ref
+(cancels superseded PR runs, never runs on `main`); `timeout-minutes` on every job; `build`
+waits for `lint` and `dockerfile-lint`; `scan` loads the image from the BuildKit GHA cache
+written by `build` (no image upload between jobs). Unit groups upload `.coverage.<group>` and a
+JUnit file; the `coverage` job combines them.
+
+## Running it locally
+
+From the repository root (Docker Desktop running; Python tools come from the locked `.venv`,
+everything else from pinned containers; `helm` from `PATH` or `~/.local/bin/helm.exe`):
+
+```sh
+uv run python scripts/ci_local.py                       # every stage, writes reports/ci/ci-local-<UTC>.json
+uv run python scripts/ci_local.py --stages lint,unit    # a subset; aliases: unit, build, scan
+uv run python scripts/ci_local.py --skip build,scan     # everything except the images
+uv run python scripts/ci_local.py --stages unit:api     # one test group
+uv run python scripts/ci_local.py --trivy-rows          # also every vulnerability as CSV
+uv run python scripts/ci_local.py --list                # stage names
+```
+
+Exit code 1 when a required stage fails (a skipped stage never fails the run). Images are
+tagged `mlops-training:ci` and `mlops-model-api:ci`. The Trivy database is cached outside the
+repository in `%LOCALAPPDATA%\mlops-ci\trivy-cache` (`--trivy-cache` to change it). The
+runner never pushes, never touches the Compose project and never prunes anything.
+
+Differences from GitHub: locally `uv run --no-sync` uses the existing `.venv` (run
+`uv sync --frozen --all-extras --all-packages` first on a fresh clone); gitleaks scans the
+committed history only (as on GitHub), not uncommitted edits; the local run lints the whole
+working tree, including other people's uncommitted files.
+
+Pre-commit (`uv run pre-commit install`) runs ruff, the hygiene hooks, gitleaks (with
+`.gitleaks.toml`), actionlint and hadolint on each commit, with the same pinned images.
+
+## Faulty-change self-test
+
+```sh
+uv run python scripts/ci_local.py selftest --workdir "<scratch folder outside the repo>"
+```
+
+It unpacks `git archive HEAD` into `<workdir>/tree`, copies the CI files of the working tree on
+top (they are not committed yet), creates the locked environment there (`uv sync --frozen
+--all-extras --all-packages`) and a private git repository inside the copy (the real
+repository is never touched; no `git worktree`). It first runs every relevant stage on the
+unmodified copy (control run), then plants one fault at a time, runs the relevant stages,
+reverts the fault, and records which stages went red **compared with the control run** (for
+a scan stage that is already red: which new fixable CRITICAL/HIGH findings appeared). Report:
+`reports/ci/faulty-change-selftest-<UTC>.json`.
+
+SELFTEST_RESULTS
+
+## Measured results (this machine)
+
+MEASURED_RESULTS
+
+## Vulnerability findings and proposed fix
+
+VULN_RESULTS
+
+## Action pins and how they were verified
+
+Every third-party action is pinned to a full 40-character commit SHA, with the release in a
+comment (`uses: owner/repo@<sha> # vX.Y.Z`). The SHAs were resolved on 2026-11-12 from the
+GitHub REST API, unauthenticated: `GET /repos/{owner}/{repo}/releases/latest` for the newest
+release tag, then `GET /repos/{owner}/{repo}/git/ref/tags/{tag}` (and
+`GET /repos/{owner}/{repo}/git/tags/{sha}` for annotated tags; all nine tags here pointed
+straight at commits). The raw answers are in `reports/ci/action-pins-20261112.json`.
+`tests/ci/test_ci_local.py` checks that every `uses:` has a 40-hex SHA. None are unverified.
+
+| Action | Version | Commit |
+|---|---|---|
+| actions/checkout | v7.0.1 | `3d3c42e5aac5ba805825da76410c181273ba90b1` |
+| astral-sh/setup-uv | v10.3.3 | `68559e99cc807c1eb7e9238fd43a15bba460eec2` |
+| actions/upload-artifact | v7.0.2 | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` |
+| actions/download-artifact | v8.0.2 | `9000827ccba6bdab643e8b6fd33ac0654aef8333` |
+| docker/setup-buildx-action | v4.4.1 | `f87e5991a6d7451dcb8d9637bfbc97413f497069` |
+| docker/build-push-action | v7.4.0 | `c3c9e263c25d99ce0380d002d59b67737d91b0dc` |
+| docker/login-action | v4.8.0 | `8aa5831fb8d48d8f76594c7ddde61ae58019f550` |
+| azure/setup-helm | v5.1.0 | `2f5e7bc67f1f9972ab16657bb795f36d8f04de0e` |
+| peter-evans/create-pull-request | v8.1.3 | `3ffccacd46053766916f087ce41d627c0b8cf2d1` |
+
+Tool containers are pinned by tag **and** digest (the digests are those Docker reported after
+`docker pull` on 2026-11-12): `aquasec/trivy:0.76.2`, `rhysd/actionlint:1.7.12`,
+`ghcr.io/gitleaks/gitleaks:v8.30.1`, `hadolint/hadolint:v2.15.1`,
+`apache/airflow:3.3.2-python3.13` (same digest as `docs/platform.md`). The tool images run as
+plain containers instead of their marketplace actions, so one pin serves GitHub, the local
+runner and pre-commit. Several of these releases are less than two weeks old
+(`azure/setup-helm` v5.1.0, `peter-evans/create-pull-request` v8.1.3, `docker/login-action`
+v4.8.0, Trivy 0.76.2); Dependabot's 7-day cool-down applies to later updates only.
+
+## Not yet exercised on GitHub, and why
+
+- **Nothing has run on GitHub Actions**: there is no remote. `actionlint` (with shellcheck)
+  passes on both workflows, and every stage's commands were run locally with the same tools,
+  but GitHub-only parts are untested: `setup-uv` caching, the BuildKit GHA cache between
+  `build` and `scan`, artefact upload/download and coverage combination across jobs, job
+  summaries, Ubuntu-runner paths, and the time each job takes there.
+- **`release.yml` has never run** (marked in the file). It needs: GHCR write access
+  (`packages: write`), "Allow GitHub Actions to create pull requests" enabled, and — because
+  pull requests opened with `GITHUB_TOKEN` do not trigger other workflows — a GitHub App token
+  if CI must run on the digest PR. It writes `image.repository` and `image.digest` of
+  `deploy/charts/model-api/values.yaml` with `yq` (pre-installed on GitHub's Ubuntu runners).
+- **Dependabot** only runs on GitHub.
+- **Branch protection** (requiring these jobs before merge) is a repository setting, to be
+  switched on once the remote exists; until then "before merge" is enforced by running
+  `scripts/ci_local.py` before each commit to `main`.
+- On GitHub the Trivy database is downloaded on every scan job (no cache step yet); GHCR rate
+  limits on that download are a known source of flaky scans.

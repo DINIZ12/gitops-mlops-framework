@@ -1,0 +1,9 @@
+# hadolint configuration (CI stage "dockerfile-lint"). Warnings and errors fail the stage;
+# info and style findings are reported only.
+failure-threshold: warning
+ignored:
+  # DL3008 "pin versions in apt-get install": Debian removes superseded package versions from
+  # its mirrors, so a pinned `libgomp1=<version>` breaks the build after the next security
+  # update. The base image is pinned instead (tag + digest in docs/platform.md) and Trivy scans
+  # the result. Reviewed 2026-11-12; review again 2027-02-12.
+  - DL3008

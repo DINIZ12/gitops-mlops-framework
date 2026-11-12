@@ -1,0 +1,136 @@
+# Release (skeleton for milestone M3) -- NOT YET EXERCISED: the repository has no GitHub
+# remote, so this workflow has never run. Only actionlint has checked it (docs/ci.md).
+#
+# On every push to main: build both images, push them to GHCR tagged with the commit SHA,
+# export the image digests, and open a pull request that writes the model-api digest into the
+# Helm values (requirement SR2.2: deployments reference images by digest, never by tag).
+#
+# Before the first real run:
+#   * enable "Allow GitHub Actions to create and approve pull requests" in the repository
+#     settings (needed by the digest pull request);
+#   * pull requests opened with GITHUB_TOKEN do not trigger other workflows, so ci.yml will not
+#     run on the digest PR; use a GitHub App token for create-pull-request if CI must run there;
+#   * deploy/charts/model-api/values.yaml must carry `image.repository` and `image.digest`.
+name: release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+  VALUES_FILE: deploy/charts/model-api/values.yaml
+
+jobs:
+  images:
+    name: build and push (${{ matrix.image }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - image: training
+            dockerfile: docker/training/Dockerfile
+          - image: model-api
+            dockerfile: services/model-api/Dockerfile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Image name (GHCR needs a lower-case owner)
+        id: name
+        run: echo "ref=${REGISTRY}/${OWNER,,}/mlops-${{ matrix.image }}" >> "$GITHUB_OUTPUT"
+        env:
+          OWNER: ${{ github.repository_owner }}
+      - name: Build and push
+        id: push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          push: true
+          tags: ${{ steps.name.outputs.ref }}:${{ github.sha }}
+          build-args: GIT_COMMIT=${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.image }}
+          provenance: mode=max
+          sbom: true
+      - name: Export the digest
+        env:
+          REF: ${{ steps.name.outputs.ref }}
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          mkdir -p digests
+          printf '%s@%s\n' "$REF" "$DIGEST" > "digests/${{ matrix.image }}.txt"
+          echo "${{ matrix.image }}: ${REF}@${DIGEST}" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: digest-${{ matrix.image }}
+          path: digests/${{ matrix.image }}.txt
+          if-no-files-found: error
+          retention-days: 90
+
+  helm-digest-pr:
+    name: pull request with the model-api digest
+    needs: images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: digest-*
+          path: digests
+          merge-multiple: true
+      - name: Write the digest into the Helm values
+        id: values
+        run: |
+          test -f "$VALUES_FILE" || { echo "::error::$VALUES_FILE not found"; exit 1; }
+          full=$(cat digests/model-api.txt)
+          repository=${full%@*}
+          digest=${full#*@}
+          case "$digest" in sha256:*) ;; *) echo "::error::bad digest '$digest'"; exit 1 ;; esac
+          REPOSITORY="$repository" DIGEST="$digest" \
+            yq -i '.image.repository = strenv(REPOSITORY) | .image.digest = strenv(DIGEST)' \
+            "$VALUES_FILE"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "repository=$repository" >> "$GITHUB_OUTPUT"
+      - name: Open or update the pull request
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          branch: release/model-api-digest
+          delete-branch: true
+          add-paths: ${{ env.VALUES_FILE }}
+          commit-message: "Deploy model-api ${{ github.sha }} by digest"
+          title: "Deploy model-api ${{ github.sha }} by digest"
+          body: |
+            Automated by the release workflow (run ${{ github.run_id }}).
+
+            - commit: ${{ github.sha }}
+            - image: `${{ steps.values.outputs.repository }}@${{ steps.values.outputs.digest }}`
+
+            Writes `image.repository` and `image.digest` in `${{ env.VALUES_FILE }}`
+            (SR2.2: the deployment references the image by digest). Merge to deploy.
+          labels: release

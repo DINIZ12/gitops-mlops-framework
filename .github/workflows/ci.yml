@@ -1,0 +1,317 @@
+# Continuous integration (requirement FR6): every pull request and every push to main runs
+# linting, secret scan, unit tests by FR6 group (data contract, features/common, model
+# behaviour, API, rest) with coverage, DAG integrity, workflow lint, Dockerfile lint, Helm chart
+# lint, image build and vulnerability scan. One job per stage, so a red job names its stage.
+#
+# The same stages run locally with `uv run python scripts/ci_local.py` (docs/ci.md). Keep the
+# tool images (tag + digest) in step with the constants at the top of that script.
+# Third-party actions are pinned to full commit SHAs (version in the comment, see docs/ci.md).
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  UV_VERSION: "0.12.5"
+  UV_FROZEN: "1"
+  TRIVY_IMAGE: aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
+  ACTIONLINT_IMAGE: rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+  GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+  HADOLINT_IMAGE: hadolint/hadolint:v2.15.1@sha256:32dac94127fd60b7b7e3fbfc65e1383b9b5e25c9bfd7b8536de7a539fe68a12d
+  AIRFLOW_IMAGE: apache/airflow:3.3.2-python3.13@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371
+  HELM_VERSION: v4.3.1
+  COVERAGE_MIN: "85"
+
+jobs:
+  lint:
+    name: lint (ruff)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install the dev tools from uv.lock
+        run: uv sync --frozen --only-group dev
+      - name: ruff check
+        run: uv run --no-sync ruff check . --output-format github
+      - name: ruff format --check
+        run: uv run --no-sync ruff format --check .
+
+  secrets:
+    name: secret scan (gitleaks)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: gitleaks over the full history
+        run: >-
+          docker run --rm --mount "type=bind,source=${GITHUB_WORKSPACE},target=/repo,readonly"
+          "$GITLEAKS_IMAGE" git /repo --config /repo/.gitleaks.toml --redact --no-banner
+          --exit-code 1
+
+  unit:
+    name: unit (${{ matrix.group }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: data-contract
+            paths: tests/validation
+          - group: features-common
+            paths: tests/features tests/common
+          - group: model-behaviour
+            paths: tests/training tests/model tests/registry
+          - group: api
+            paths: services/model-api/tests
+          - group: other
+            paths: >-
+              tests --ignore=tests/validation --ignore=tests/features --ignore=tests/common
+              --ignore=tests/training --ignore=tests/model --ignore=tests/registry
+    env:
+      COVERAGE_FILE: .coverage.${{ matrix.group }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install the locked environment
+        run: uv sync --frozen --all-extras --all-packages
+      - name: pytest ${{ matrix.group }}
+        # matrix.paths is a fixed list of words defined above; it is split on purpose.
+        run: |
+          # shellcheck disable=SC2086
+          uv run --no-sync pytest -q -p no:cacheprovider --cov --cov-report= \
+            --junitxml="junit-${{ matrix.group }}.xml" ${{ matrix.paths }}
+      - name: Upload coverage data and JUnit report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unit-${{ matrix.group }}
+          path: |
+            .coverage.${{ matrix.group }}
+            junit-${{ matrix.group }}.xml
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7
+
+  coverage:
+    name: coverage (combined)
+    needs: unit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --frozen --only-group dev
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: unit-*
+          merge-multiple: true
+      - name: Combine and check the minimum
+        run: |
+          uv run --no-sync coverage combine --keep .coverage.*
+          uv run --no-sync coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+          uv run --no-sync coverage report --fail-under="$COVERAGE_MIN" --format=total
+
+  dag-integrity:
+    name: DAG integrity (Airflow 3.3.2)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Import every DAG file in the pinned Airflow image
+        run: >-
+          docker run --rm -e AIRFLOW__CORE__LOAD_EXAMPLES=False --entrypoint python
+          --mount "type=bind,source=${GITHUB_WORKSPACE}/dags,target=/opt/airflow/dags,readonly"
+          --mount "type=bind,source=${GITHUB_WORKSPACE}/tests/dags,target=/opt/ci,readonly"
+          "$AIRFLOW_IMAGE" /opt/ci/check_dags.py /opt/airflow/dags
+
+  workflow-lint:
+    name: workflow lint (actionlint)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: actionlint
+        run: >-
+          docker run --rm --mount "type=bind,source=${GITHUB_WORKSPACE},target=/repo,readonly"
+          --workdir /repo "$ACTIONLINT_IMAGE" -color
+
+  dockerfile-lint:
+    name: Dockerfile lint (hadolint, trivy config)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        dockerfile: [docker/training/Dockerfile, services/model-api/Dockerfile]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: hadolint
+        run: >-
+          docker run --rm -i
+          --mount "type=bind,source=${GITHUB_WORKSPACE}/.hadolint.yaml,target=/cfg/hadolint.yaml,readonly"
+          "$HADOLINT_IMAGE" hadolint --config /cfg/hadolint.yaml - < "${{ matrix.dockerfile }}"
+      - name: trivy config (fail on HIGH/CRITICAL misconfiguration)
+        run: >-
+          docker run --rm --mount "type=bind,source=${GITHUB_WORKSPACE},target=/repo,readonly"
+          "$TRIVY_IMAGE" config --severity HIGH,CRITICAL --exit-code 1
+          "/repo/${{ matrix.dockerfile }}"
+
+  helm-lint:
+    name: Helm chart lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Find charts
+        id: charts
+        run: |
+          if compgen -G "deploy/charts/*/Chart.yaml" > /dev/null; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            echo "No chart under deploy/charts yet: Helm lint skipped." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - if: steps.charts.outputs.found == 'true'
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+        with:
+          version: ${{ env.HELM_VERSION }}
+      - name: helm lint (+ template with <chart>/ci/*values.yaml when present)
+        if: steps.charts.outputs.found == 'true'
+        run: |
+          for chart in deploy/charts/*/; do
+            helm lint "$chart"
+            for values in "$chart"ci/*values.yaml; do
+              [ -e "$values" ] || continue
+              helm template ci "$chart" -f "$values" > /dev/null
+            done
+          done
+
+  build:
+    name: build (${{ matrix.image }})
+    needs: [lint, dockerfile-lint]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: training
+            dockerfile: docker/training/Dockerfile
+            repository: mlops-training
+          - image: model-api
+            dockerfile: services/model-api/Dockerfile
+            repository: mlops-model-api
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build (cached for the scan job)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          tags: ${{ matrix.repository }}:ci
+          build-args: GIT_COMMIT=${{ github.sha }}
+          load: true
+          push: false
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,scope=${{ matrix.image }},mode=max
+      - name: Image size
+        run: |
+          size=$(docker image inspect --format '{{.Size}}' "${{ matrix.repository }}:ci")
+          echo "${{ matrix.repository }}:ci size ${size} bytes" >> "$GITHUB_STEP_SUMMARY"
+
+  scan:
+    name: vulnerability scan (${{ matrix.image }})
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: training
+            dockerfile: docker/training/Dockerfile
+            repository: mlops-training
+          - image: model-api
+            dockerfile: services/model-api/Dockerfile
+            repository: mlops-model-api
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Load the image from the build cache
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          tags: ${{ matrix.repository }}:ci
+          build-args: GIT_COMMIT=${{ github.sha }}
+          load: true
+          push: false
+          cache-from: type=gha,scope=${{ matrix.image }}
+      - name: Report every vulnerability (all severities, with and without a fix)
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            --mount "type=bind,source=${GITHUB_WORKSPACE},target=/repo" \
+            "$TRIVY_IMAGE" image --scanners vuln --format json --quiet \
+            --ignorefile /repo/.trivyignore --output "/repo/trivy-${{ matrix.image }}.json" \
+            "${{ matrix.repository }}:ci"
+      - name: Upload the Trivy report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trivy-${{ matrix.image }}
+          path: trivy-${{ matrix.image }}.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Gate (fail on CRITICAL or HIGH that has a fix)
+        run: >-
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock
+          --mount "type=bind,source=${GITHUB_WORKSPACE},target=/repo,readonly"
+          "$TRIVY_IMAGE" image --scanners vuln --severity CRITICAL,HIGH --ignore-unfixed
+          --ignorefile /repo/.trivyignore --exit-code 1 --format table
+          "${{ matrix.repository }}:ci"

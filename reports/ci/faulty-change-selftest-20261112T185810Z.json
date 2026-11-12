@@ -1,0 +1,347 @@
+{
+  "kind": "faulty-change-selftest",
+  "started_utc": "2026-11-12T18:58:10+00:00",
+  "source_commit": "210c5dfc888136479b14398159fe1e346a8b279d",
+  "copy": "git archive HEAD + CI files from the working tree: .github, scripts/ci_local.py, tests/dags, tests/ci, .gitleaks.toml, .hadolint.yaml, .trivyignore, .pre-commit-config.yaml",
+  "note": "shared machine: other jobs may have been running during this run",
+  "control_run": {
+    "status": "fail",
+    "stages": {
+      "lint": "pass",
+      "unit:data-contract": "pass",
+      "unit:features-common": "pass",
+      "unit:model-behaviour": "pass",
+      "unit:api": "pass",
+      "unit:other": "pass",
+      "dag-integrity": "pass",
+      "dockerfile-lint": "pass",
+      "build:model-api": "pass",
+      "scan:model-api": "fail"
+    },
+    "summaries": {
+      "lint": "ruff check: 0 findings, format: 0 files to reformat",
+      "unit:data-contract": "62 passed, 0 failed, 0 errors, 1 deselected, coverage 37.16%",
+      "unit:features-common": "212 passed, 0 failed, 0 errors, 8 deselected, coverage 42.36%",
+      "unit:model-behaviour": "89 passed, 0 failed, 0 errors, 0 deselected, coverage 68.69%",
+      "unit:api": "64 passed, 0 failed, 0 errors, 0 deselected, coverage 24.38%",
+      "unit:other": "130 passed, 0 failed, 0 errors, 2 deselected, coverage 44.69%",
+      "dag-integrity": "1 files, 1 DAGs, 3 tasks, 0 problems",
+      "dockerfile-lint": "hadolint {'training': {'info': 1}, 'model-api': {}}; trivy config HIGH/CRITICAL failures {'training': {}, 'model-api': {}}",
+      "build:model-api": "mlops-model-api:ci content 244.5 MB, on disk 1.05GB",
+      "scan:model-api": "mlops-model-api:ci: fixable CRITICAL/HIGH 7; with fix {'CRITICAL': 0, 'HIGH': 7, 'MEDIUM': 3, 'LOW': 1, 'UNKNOWN': 0}; without fix {'CRITICAL': 0, 'HIGH': 47, 'MEDIUM': 79, 'LOW': 66, 'UNKNOWN': 19}"
+    }
+  },
+  "results": [
+    {
+      "fault": "1-lint",
+      "title": "lint error: unused import added to common/months.py",
+      "expected_stage": "lint",
+      "failed_stages": [
+        "lint"
+      ],
+      "new_failures": [
+        "lint"
+      ],
+      "new_blocking_vulnerabilities": {},
+      "caught": true,
+      "caught_by_expected_stage": true,
+      "stages_run": [
+        "lint",
+        "unit:data-contract",
+        "unit:features-common",
+        "unit:model-behaviour",
+        "unit:api",
+        "unit:other",
+        "dag-integrity"
+      ],
+      "duration_s": 129.9,
+      "stage_summaries": {
+        "lint": "ruff check: 1 findings, format: 0 files to reformat"
+      }
+    },
+    {
+      "fault": "2a-record-rule-config",
+      "title": "record rule: max_duration_min 60 -> 90 in configs/data_contract.yaml",
+      "expected_stage": "unit:data-contract",
+      "failed_stages": [
+        "unit:data-contract",
+        "unit:features-common"
+      ],
+      "new_failures": [
+        "unit:data-contract",
+        "unit:features-common"
+      ],
+      "new_blocking_vulnerabilities": {},
+      "caught": true,
+      "caught_by_expected_stage": true,
+      "stages_run": [
+        "lint",
+        "unit:data-contract",
+        "unit:features-common",
+        "unit:model-behaviour",
+        "unit:api",
+        "unit:other",
+        "dag-integrity"
+      ],
+      "duration_s": 145.9,
+      "stage_summaries": {
+        "unit:data-contract": "60 passed, 2 failed, 0 errors, 1 deselected, coverage 37.16%",
+        "unit:features-common": "203 passed, 9 failed, 0 errors, 8 deselected, coverage 42.36%"
+      }
+    },
+    {
+      "fault": "2b-record-rule-default",
+      "title": "record rule: RecordRules.max_duration_min default 60 -> 90 in common/config.py",
+      "expected_stage": "unit:features-common",
+      "failed_stages": [
+        "unit:features-common"
+      ],
+      "new_failures": [
+        "unit:features-common"
+      ],
+      "new_blocking_vulnerabilities": {},
+      "caught": true,
+      "caught_by_expected_stage": true,
+      "stages_run": [
+        "lint",
+        "unit:data-contract",
+        "unit:features-common",
+        "unit:model-behaviour",
+        "unit:api",
+        "unit:other",
+        "dag-integrity"
+      ],
+      "duration_s": 358.6,
+      "stage_summaries": {
+        "unit:features-common": "203 passed, 9 failed, 0 errors, 8 deselected, coverage 42.36%"
+      }
+    },
+    {
+      "fault": "3a-tolerance-fail",
+      "title": "contract tolerance: non_positive_duration fail 0.01 -> 0.10",
+      "expected_stage": "unit:data-contract",
+      "failed_stages": [
+        "unit:data-contract",
+        "unit:features-common"
+      ],
+      "new_failures": [
+        "unit:data-contract",
+        "unit:features-common"
+      ],
+      "new_blocking_vulnerabilities": {},
+      "caught": true,
+      "caught_by_expected_stage": true,
+      "stages_run": [
+        "lint",
+        "unit:data-contract",
+        "unit:features-common",
+        "unit:model-behaviour",
+        "unit:api",
+        "unit:other",
+        "dag-integrity"
+      ],
+      "duration_s": 135.6,
+      "stage_summaries": {
+        "unit:data-contract": "60 passed, 2 failed, 0 errors, 1 deselected, coverage 37.16%",
+        "unit:features-common": "211 passed, 1 failed, 0 errors, 8 deselected, coverage 42.36%"
+      }
+    },
+    {
+      "fault": "3b-tolerance-warn",
+      "title": "contract tolerance: duration_over_60min warn 0.03 -> 0.05",
+      "expected_stage": "unit:data-contract",
+      "failed_stages": [
+        "unit:data-contract",
+        "unit:features-common"
+      ],
+      "new_failures": [
+        "unit:data-contract",
+        "unit:features-common"
+      ],
+      "new_blocking_vulnerabilities": {},
+      "caught": true,
+      "caught_by_expected_stage": true,
+      "stages_run": [
+        "lint",
+        "unit:data-contract",
+        "unit:features-common",
+        "unit:model-behaviour",
+        "unit:api",
+        "unit:other",
+        "dag-integrity"
+      ],
+      "duration_s": 130.1,
+      "stage_summaries": {
+        "unit:data-contract": "61 passed, 1 failed, 0 errors, 1 deselected, coverage 37.16%",
+        "unit:features-common": "211 passed, 1 failed, 0 errors, 8 deselected, coverage 42.36%"
+      }
+    },
+    {
+      "fault": "4a-api-distance",
+      "title": "API validation removed: trip_distance gt=0",
+      "expected_stage": "unit:api",
+      "failed_stages": [
+        "unit:api"
+      ],
+      "new_failures": [
+        "unit:api"
+      ],
+      "new_blocking_vulnerabilities": {},
+      "caught": true,
+      "caught_by_expected_stage": true,
+      "stages_run": [
+        "lint",
+        "unit:data-contract",
+        "unit:features-common",
+        "unit:model-behaviour",
+        "unit:api",
+        "unit:other",
+        "dag-integrity"
+      ],
+      "duration_s": 132.4,
+      "stage_summaries": {
+        "unit:api": "61 passed, 3 failed, 0 errors, 0 deselected, coverage 24.38%"
+      }
+    },
+    {
+      "fault": "4b-api-batch-size",
+      "title": "API validation removed: max trips per request",
+      "expected_stage": "unit:api",
+      "failed_stages": [
+        "unit:api"
+      ],
+      "new_failures": [
+        "unit:api"
+      ],
+      "new_blocking_vulnerabilities": {},
+      "caught": true,
+      "caught_by_expected_stage": true,
+      "stages_run": [
+        "lint",
+        "unit:data-contract",
+        "unit:features-common",
+        "unit:model-behaviour",
+        "unit:api",
+        "unit:other",
+        "dag-integrity"
+      ],
+      "duration_s": 149.1,
+      "stage_summaries": {
+        "unit:api": "62 passed, 2 failed, 0 errors, 0 deselected, coverage 24.38%"
+      }
+    },
+    {
+      "fault": "5-dag-import-error",
+      "title": "DAG file with an import error (dags/selftest_broken.py)",
+      "expected_stage": "dag-integrity",
+      "failed_stages": [
+        "lint",
+        "dag-integrity"
+      ],
+      "new_failures": [
+        "lint",
+        "dag-integrity"
+      ],
+      "new_blocking_vulnerabilities": {},
+      "caught": true,
+      "caught_by_expected_stage": true,
+      "stages_run": [
+        "lint",
+        "unit:data-contract",
+        "unit:features-common",
+        "unit:model-behaviour",
+        "unit:api",
+        "unit:other",
+        "dag-integrity"
+      ],
+      "duration_s": 130.2,
+      "stage_summaries": {
+        "lint": "ruff check: 1 findings, format: 0 files to reformat",
+        "dag-integrity": "2 files, 1 DAGs, 3 tasks, 1 problems"
+      }
+    },
+    {
+      "fault": "6-gate-operator",
+      "title": "gate condition (i): <= flipped to >=",
+      "expected_stage": "unit:model-behaviour",
+      "failed_stages": [
+        "unit:model-behaviour"
+      ],
+      "new_failures": [
+        "unit:model-behaviour"
+      ],
+      "new_blocking_vulnerabilities": {},
+      "caught": true,
+      "caught_by_expected_stage": true,
+      "stages_run": [
+        "lint",
+        "unit:data-contract",
+        "unit:features-common",
+        "unit:model-behaviour",
+        "unit:api",
+        "unit:other",
+        "dag-integrity"
+      ],
+      "duration_s": 127.3,
+      "stage_summaries": {
+        "unit:model-behaviour": "67 passed, 22 failed, 0 errors, 0 deselected, coverage 68.72%"
+      }
+    },
+    {
+      "fault": "7a-dockerfile-root",
+      "title": "model-api Dockerfile runs as root (USER line removed)",
+      "expected_stage": "dockerfile-lint",
+      "failed_stages": [
+        "dockerfile-lint"
+      ],
+      "new_failures": [
+        "dockerfile-lint"
+      ],
+      "new_blocking_vulnerabilities": {},
+      "caught": true,
+      "caught_by_expected_stage": true,
+      "stages_run": [
+        "dockerfile-lint"
+      ],
+      "duration_s": 13.0,
+      "stage_summaries": {
+        "dockerfile-lint": "hadolint {'training': {'info': 1}, 'model-api': {}}; trivy config HIGH/CRITICAL failures {'training': {}, 'model-api': {'HIGH': 1}}"
+      }
+    },
+    {
+      "fault": "7b-vulnerable-package",
+      "title": "model-api image gets a known-vulnerable package (urllib3 1.26.4, CVE-2021-33503)",
+      "expected_stage": "scan:model-api",
+      "failed_stages": [
+        "scan:model-api"
+      ],
+      "new_failures": [
+        "scan:model-api"
+      ],
+      "new_blocking_vulnerabilities": {
+        "scan:model-api": [
+          "CVE-2021-33503 urllib3",
+          "CVE-2023-43804 urllib3",
+          "CVE-2025-66418 urllib3",
+          "CVE-2025-66471 urllib3",
+          "CVE-2026-21441 urllib3",
+          "CVE-2026-44431 urllib3"
+        ]
+      },
+      "caught": true,
+      "caught_by_expected_stage": true,
+      "stages_run": [
+        "dockerfile-lint",
+        "build:model-api",
+        "scan:model-api"
+      ],
+      "duration_s": 38.9,
+      "stage_summaries": {
+        "scan:model-api": "mlops-model-api:ci: fixable CRITICAL/HIGH 15; with fix {'CRITICAL': 0, 'HIGH': 15, 'MEDIUM': 6, 'LOW': 1, 'UNKNOWN': 0}; without fix {'CRITICAL': 0, 'HIGH': 47, 'MEDIUM': 79, 'LOW': 66, 'UNKNOWN': 19}"
+      }
+    }
+  ],
+  "caught": 11,
+  "caught_by_expected_stage": 11,
+  "faults": 11
+}

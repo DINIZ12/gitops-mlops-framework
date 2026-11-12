@@ -1,0 +1,24 @@
+# gitleaks configuration (CI stage "secrets", pre-commit hook). Default rules plus one narrow
+# allowlist entry. Every entry names the file, the exact value and the reason.
+title = "mlops-framework gitleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = """compose/.env.example: AIRFLOW_FERNET_KEY is a documented, deliberately fake dev
+value (urlsafe base64 of "dev-only-fernet-key-not-secret!!"). Matched by rule generic-api-key.
+Real keys live only in the git-ignored compose/.env. Reviewed 2026-11-12; review again 2027-02-12."""
+condition = "AND"
+paths = ['''^compose/\.env\.example$''']
+regexTarget = "match"
+regexes = ['''AIRFLOW_FERNET_KEY=ZGV2LW9ubHktZmVybmV0LWtleS1ub3Qtc2VjcmV0ISE=''']
+
+[[allowlists]]
+description = """tests/deploy/test_chart.py: the made-up image tag `kind-abc1234` of the Helm chart
+tests (match `mlops-model-api:kind-abc1234`, line 132) matches rule generic-api-key. Test data, not a secret.
+Reviewed 2026-11-12; review again 2027-02-12."""
+condition = "AND"
+paths = ['''^tests/deploy/test_chart\.py$''']
+regexTarget = "match"
+regexes = ['''^mlops-model-api:kind-abc1234"?$''']

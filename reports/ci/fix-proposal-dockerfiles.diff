@@ -1,0 +1,31 @@
+diff --git a/docker/training/Dockerfile b/docker/training/Dockerfile
+index ec4f4cd..e436161 100644
+--- a/docker/training/Dockerfile
++++ b/docker/training/Dockerfile
+@@ -8,8 +8,10 @@ FROM python:3.13.18-slim
+ 
+ # LightGBM needs the OpenMP runtime.
+ RUN apt-get update \
++    && apt-get upgrade --yes \
+     && apt-get install --yes --no-install-recommends libgomp1 \
+-    && rm -rf /var/lib/apt/lists/*
++    && rm -rf /var/lib/apt/lists/* \
++    && python -m pip uninstall --yes pip
+ 
+ COPY --from=uv /uv /uvx /usr/local/bin/
+ 
+diff --git a/services/model-api/Dockerfile b/services/model-api/Dockerfile
+index 1bcbbfd..d5c95ad 100644
+--- a/services/model-api/Dockerfile
++++ b/services/model-api/Dockerfile
+@@ -35,8 +35,10 @@ RUN --mount=type=cache,target=/root/.cache/uv \
+ FROM ${PYTHON_IMAGE} AS runtime
+ # libgomp1: OpenMP runtime required by the LightGBM wheel (not part of the slim image).
+ RUN apt-get update \
++    && apt-get upgrade -y \
+     && apt-get install -y --no-install-recommends libgomp1 \
+     && rm -rf /var/lib/apt/lists/* \
++    && python -m pip uninstall --yes pip \
+     && groupadd --system --gid 10001 app \
+     && useradd --system --uid 10001 --gid app --home-dir /app --no-create-home app \
+     && mkdir -p /app/configs /app/logs \

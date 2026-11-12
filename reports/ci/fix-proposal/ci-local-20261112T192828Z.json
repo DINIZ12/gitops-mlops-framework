@@ -1,0 +1,172 @@
+{
+  "kind": "ci-local",
+  "started_utc": "2026-11-12T19:28:28+00:00",
+  "duration_s": 235.0,
+  "status": "pass",
+  "repo": "tree",
+  "git": {
+    "commit": "ddab8276e6079b0ccace664a43b4d8e6c93c71b1",
+    "dirty": true
+  },
+  "host": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "cpus": 16,
+    "python": "3.13.15",
+    "note": "shared machine: other jobs may have been running during this run"
+  },
+  "tools": {
+    "trivy": "aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb",
+    "actionlint": "rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667",
+    "gitleaks": "ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f",
+    "hadolint": "hadolint/hadolint:v2.15.1@sha256:32dac94127fd60b7b7e3fbfc65e1383b9b5e25c9bfd7b8536de7a539fe68a12d",
+    "airflow": "apache/airflow:3.3.2-python3.13@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371",
+    "helm": "C:\\Users\\MSI\\.local\\bin\\helm.EXE"
+  },
+  "stages": [
+    {
+      "name": "dockerfile-lint",
+      "status": "pass",
+      "duration_s": 14.6,
+      "summary": "hadolint {'training': {'info': 1}, 'model-api': {}}; trivy config HIGH/CRITICAL failures {'training': {}, 'model-api': {}}",
+      "details": {
+        "training": {
+          "dockerfile": "docker/training/Dockerfile",
+          "hadolint": {
+            "by_level": {
+              "info": 1
+            },
+            "findings": [
+              "DL3066 line 52: Non-numeric user-id may not be resolvable by host system"
+            ]
+          },
+          "hadolint_exit": 0,
+          "trivy_config": {
+            "failures_by_severity": {},
+            "failures": []
+          },
+          "status": "pass"
+        },
+        "model-api": {
+          "dockerfile": "services/model-api/Dockerfile",
+          "hadolint": {
+            "by_level": {},
+            "findings": []
+          },
+          "hadolint_exit": 0,
+          "trivy_config": {
+            "failures_by_severity": {},
+            "failures": []
+          },
+          "status": "pass"
+        }
+      },
+      "commands": [
+        "docker run --rm -i --mount type=bind,source=C:\\Users\\MSI\\AppData\\Local\\Temp\\claude\\2da70039ef667465\\c3c26007-a991-4a03-b9fe-e8c7c5003d47\\scratchpad\\ci_selftest\\tree\\.hadolint.yaml,target=/cfg/hadolint.yaml,readonly hadolint/hadolint:v2.15.1@sha256:32dac94127fd60b7b7e3fbfc65e1383b9b5e25c9bfd7b8536de7a539fe68a12d hadolint --config /cfg/hadolint.yaml --format json -",
+        "docker run --rm --mount type=bind,source=C:\\Users\\MSI\\AppData\\Local\\Temp\\claude\\2da70039ef667465\\c3c26007-a991-4a03-b9fe-e8c7c5003d47\\scratchpad\\ci_selftest\\tree,target=/repo,readonly --mount type=bind,source=C:\\Users\\MSI\\AppData\\Local\\mlops-ci\\trivy-cache,target=/root/.cache/trivy aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb config --quiet --format json --severity CRITICAL,HIGH /repo/docker/training/Dockerfile",
+        "docker run --rm -i --mount type=bind,source=C:\\Users\\MSI\\AppData\\Local\\Temp\\claude\\2da70039ef667465\\c3c26007-a991-4a03-b9fe-e8c7c5003d47\\scratchpad\\ci_selftest\\tree\\.hadolint.yaml,target=/cfg/hadolint.yaml,readonly hadolint/hadolint:v2.15.1@sha256:32dac94127fd60b7b7e3fbfc65e1383b9b5e25c9bfd7b8536de7a539fe68a12d hadolint --config /cfg/hadolint.yaml --format json -",
+        "docker run --rm --mount type=bind,source=C:\\Users\\MSI\\AppData\\Local\\Temp\\claude\\2da70039ef667465\\c3c26007-a991-4a03-b9fe-e8c7c5003d47\\scratchpad\\ci_selftest\\tree,target=/repo,readonly --mount type=bind,source=C:\\Users\\MSI\\AppData\\Local\\mlops-ci\\trivy-cache,target=/root/.cache/trivy aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb config --quiet --format json --severity CRITICAL,HIGH /repo/services/model-api/Dockerfile"
+      ],
+      "required": true
+    },
+    {
+      "name": "build:training",
+      "status": "pass",
+      "duration_s": 71.3,
+      "summary": "mlops-training:ci content 378.1 MB, on disk 1.64GB",
+      "details": {
+        "image": "mlops-training:ci",
+        "dockerfile": "docker/training/Dockerfile",
+        "exit_code": 0,
+        "image_id": "sha256:386ba5e3d5cd73d66a92d502822d126d5e71f22b4b7ed3995a3e14704b7e9f13",
+        "content_size_bytes": 378130795,
+        "content_size_mb": 378.1,
+        "disk_size": "1.64GB"
+      },
+      "commands": [
+        "docker build --file docker/training/Dockerfile --tag mlops-training:ci --build-arg GIT_COMMIT=ddab8276e6079b0ccace664a43b4d8e6c93c71b1 ."
+      ],
+      "required": true
+    },
+    {
+      "name": "build:model-api",
+      "status": "pass",
+      "duration_s": 76.3,
+      "summary": "mlops-model-api:ci content 246.3 MB, on disk 1.06GB",
+      "details": {
+        "image": "mlops-model-api:ci",
+        "dockerfile": "services/model-api/Dockerfile",
+        "exit_code": 0,
+        "image_id": "sha256:5bd224346a6a055e360e784de5a4d4a03ebb47b3d7de4f22084841d24936155c",
+        "content_size_bytes": 246263658,
+        "content_size_mb": 246.3,
+        "disk_size": "1.06GB"
+      },
+      "commands": [
+        "docker build --file services/model-api/Dockerfile --tag mlops-model-api:ci --build-arg GIT_COMMIT=ddab8276e6079b0ccace664a43b4d8e6c93c71b1 ."
+      ],
+      "required": true
+    },
+    {
+      "name": "scan:training",
+      "status": "pass",
+      "duration_s": 63.1,
+      "summary": "mlops-training:ci: fixable CRITICAL/HIGH 0; with fix {'CRITICAL': 0, 'HIGH': 0, 'MEDIUM': 4, 'LOW': 4, 'UNKNOWN': 0}; without fix {'CRITICAL': 0, 'HIGH': 47, 'MEDIUM': 80, 'LOW': 66, 'UNKNOWN': 19}",
+      "details": {
+        "image": "mlops-training:ci",
+        "os": "debian 13.7",
+        "total": 220,
+        "with_fix": {
+          "CRITICAL": 0,
+          "HIGH": 0,
+          "MEDIUM": 4,
+          "LOW": 4,
+          "UNKNOWN": 0
+        },
+        "without_fix": {
+          "CRITICAL": 0,
+          "HIGH": 47,
+          "MEDIUM": 80,
+          "LOW": 66,
+          "UNKNOWN": 19
+        },
+        "blocking": [],
+        "trivy_db_updated": null
+      },
+      "commands": [
+        "docker run --rm -v /var/run/docker.sock:/var/run/docker.sock --mount type=bind,source=C:\\Users\\MSI\\AppData\\Local\\Temp\\claude\\2da70039ef667465\\c3c26007-a991-4a03-b9fe-e8c7c5003d47\\scratchpad\\ci_selftest\\tree,target=/repo,readonly --mount type=bind,source=C:\\Users\\MSI\\AppData\\Local\\mlops-ci\\trivy-cache,target=/root/.cache/trivy aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb image --scanners vuln --format json --quiet --ignorefile /repo/.trivyignore mlops-training:ci"
+      ],
+      "required": true
+    },
+    {
+      "name": "scan:model-api",
+      "status": "pass",
+      "duration_s": 9.7,
+      "summary": "mlops-model-api:ci: fixable CRITICAL/HIGH 0; with fix {'CRITICAL': 0, 'HIGH': 0, 'MEDIUM': 0, 'LOW': 0, 'UNKNOWN': 0}; without fix {'CRITICAL': 0, 'HIGH': 47, 'MEDIUM': 79, 'LOW': 66, 'UNKNOWN': 19}",
+      "details": {
+        "image": "mlops-model-api:ci",
+        "os": "debian 13.7",
+        "total": 211,
+        "with_fix": {
+          "CRITICAL": 0,
+          "HIGH": 0,
+          "MEDIUM": 0,
+          "LOW": 0,
+          "UNKNOWN": 0
+        },
+        "without_fix": {
+          "CRITICAL": 0,
+          "HIGH": 47,
+          "MEDIUM": 79,
+          "LOW": 66,
+          "UNKNOWN": 19
+        },
+        "blocking": [],
+        "trivy_db_updated": null
+      },
+      "commands": [
+        "docker run --rm -v /var/run/docker.sock:/var/run/docker.sock --mount type=bind,source=C:\\Users\\MSI\\AppData\\Local\\Temp\\claude\\2da70039ef667465\\c3c26007-a991-4a03-b9fe-e8c7c5003d47\\scratchpad\\ci_selftest\\tree,target=/repo,readonly --mount type=bind,source=C:\\Users\\MSI\\AppData\\Local\\mlops-ci\\trivy-cache,target=/root/.cache/trivy aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb image --scanners vuln --format json --quiet --ignorefile /repo/.trivyignore mlops-model-api:ci"
+      ],
+      "required": true
+    }
+  ]
+}
