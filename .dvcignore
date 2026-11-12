@@ -1,0 +1,5 @@
+# Raw monthly files are tracked one by one (`dvc add <file>`, see
+# mlops_framework.ingestion.dvc). Keep ingestion sidecars and in-flight temporary files
+# out of DVC's view in case a directory is ever added or checked as a whole.
+**/ingest_meta.json
+**/*.tmp-*

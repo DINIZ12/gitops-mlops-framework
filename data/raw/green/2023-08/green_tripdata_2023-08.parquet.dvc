@@ -1,0 +1,5 @@
+outs:
+- md5: e54219803b9e840d52110df437f54c2a
+  size: 1477938
+  hash: md5
+  path: green_tripdata_2023-08.parquet

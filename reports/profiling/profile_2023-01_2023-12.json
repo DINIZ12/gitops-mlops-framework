@@ -1,0 +1,2197 @@
+{
+  "contract_version": "1.0.0",
+  "months": [
+    "2023-01",
+    "2023-02",
+    "2023-03",
+    "2023-04",
+    "2023-05",
+    "2023-06",
+    "2023-07",
+    "2023-08",
+    "2023-09",
+    "2023-10",
+    "2023-11",
+    "2023-12"
+  ],
+  "row_count": 787060,
+  "rows_min": 60649,
+  "rows_max": 72044,
+  "checks": {
+    "joint_missing": {
+      "count": 55613,
+      "share": 0.0706591619444515,
+      "min_monthly_share": 0.06297540391982677,
+      "max_monthly_share": 0.07919145690312739
+    },
+    "trip_type_missing": {
+      "count": 55658,
+      "share": 0.0707163367468808,
+      "min_monthly_share": 0.06307256676475487,
+      "max_monthly_share": 0.07919145690312739
+    },
+    "outside_month": {
+      "count": 141,
+      "share": 0.00017914771427845398,
+      "min_monthly_share": 4.587717151945192e-05,
+      "max_monthly_share": 0.000580409647019291
+    },
+    "non_positive_duration": {
+      "count": 1033,
+      "share": 0.0013124793535435671,
+      "min_monthly_share": 0.0008942839131518377,
+      "max_monthly_share": 0.0015663902125344193
+    },
+    "duration_under_1min": {
+      "count": 21596,
+      "share": 0.027438822961400655,
+      "min_monthly_share": 0.024116344871061852,
+      "max_monthly_share": 0.03271677536619266
+    },
+    "duration_over_60min": {
+      "count": 11604,
+      "share": 0.014743475719767234,
+      "min_monthly_share": 0.009089443051707202,
+      "max_monthly_share": 0.02041579070310675
+    },
+    "zero_distance": {
+      "count": 39494,
+      "share": 0.050179147714278456,
+      "min_monthly_share": 0.04408338348068941,
+      "max_monthly_share": 0.055185336295087414
+    },
+    "distance_over_100": {
+      "count": 573,
+      "share": 0.0007280258175996747,
+      "min_monthly_share": 0.0005424345046986556,
+      "max_monthly_share": 0.0008965978188220335
+    },
+    "negative_distance_or_null_timestamp": {
+      "count": 0,
+      "share": 0.0,
+      "min_monthly_share": 0.0,
+      "max_monthly_share": 0.0
+    },
+    "negative_fare": {
+      "count": 2217,
+      "share": 0.0028168119330165427,
+      "min_monthly_share": 0.002532418001525553,
+      "max_monthly_share": 0.0031769791205266454
+    },
+    "passenger_count_zero": {
+      "count": 6143,
+      "share": 0.007804995807181156,
+      "min_monthly_share": 0.004925891718344549,
+      "max_monthly_share": 0.011272166302637809
+    },
+    "passenger_count_7_9": {
+      "count": 84,
+      "share": 0.00010672629786801515,
+      "min_monthly_share": 1.5572685509616132e-05,
+      "max_monthly_share": 0.00025965694735073544
+    },
+    "unknown_zone": {
+      "count": 9598,
+      "share": 0.012194750082585826,
+      "min_monthly_share": 0.01019920072829391,
+      "max_monthly_share": 0.014999007194024836
+    },
+    "duplicates": {
+      "count": 0,
+      "share": 0.0,
+      "min_monthly_share": 0.0,
+      "max_monthly_share": 0.0
+    },
+    "retained_after_duration_distance": {
+      "count": 729252,
+      "share": 0.926551978248164,
+      "min_monthly_share": 0.9187633165601342,
+      "max_monthly_share": 0.9382801771358916
+    },
+    "retained_after_all_rules": {
+      "count": 729136,
+      "share": 0.926404594313013,
+      "min_monthly_share": 0.9187028725992414,
+      "max_monthly_share": 0.937956148065855
+    }
+  },
+  "partial_columns": {},
+  "per_month": [
+    {
+      "month": "2023-01",
+      "contract_version": "1.0.0",
+      "row_count": 68211,
+      "columns": [
+        "VendorID",
+        "lpep_pickup_datetime",
+        "lpep_dropoff_datetime",
+        "store_and_fwd_flag",
+        "RatecodeID",
+        "PULocationID",
+        "DOLocationID",
+        "passenger_count",
+        "trip_distance",
+        "fare_amount",
+        "extra",
+        "mta_tax",
+        "tip_amount",
+        "tolls_amount",
+        "improvement_surcharge",
+        "total_amount",
+        "payment_type",
+        "trip_type",
+        "congestion_surcharge",
+        "ehail_fee"
+      ],
+      "null_counts": {
+        "VendorID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "lpep_pickup_datetime": {
+          "count": 0,
+          "share": 0.0
+        },
+        "lpep_dropoff_datetime": {
+          "count": 0,
+          "share": 0.0
+        },
+        "store_and_fwd_flag": {
+          "count": 4324,
+          "share": 0.0633915350896483
+        },
+        "RatecodeID": {
+          "count": 4324,
+          "share": 0.0633915350896483
+        },
+        "PULocationID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "DOLocationID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "passenger_count": {
+          "count": 4324,
+          "share": 0.0633915350896483
+        },
+        "trip_distance": {
+          "count": 0,
+          "share": 0.0
+        },
+        "fare_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "extra": {
+          "count": 0,
+          "share": 0.0
+        },
+        "mta_tax": {
+          "count": 0,
+          "share": 0.0
+        },
+        "tip_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "tolls_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "improvement_surcharge": {
+          "count": 0,
+          "share": 0.0
+        },
+        "total_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "payment_type": {
+          "count": 4324,
+          "share": 0.0633915350896483
+        },
+        "trip_type": {
+          "count": 4334,
+          "share": 0.06353813900983712
+        },
+        "congestion_surcharge": {
+          "count": 4324,
+          "share": 0.0633915350896483
+        },
+        "ehail_fee": {
+          "count": 68211,
+          "share": 1.0
+        }
+      },
+      "joint_missing": {
+        "count": 4324,
+        "share": 0.0633915350896483
+      },
+      "trip_type_missing": {
+        "count": 4334,
+        "share": 0.06353813900983712
+      },
+      "outside_month": {
+        "count": 4,
+        "share": 5.864156807553034e-05
+      },
+      "non_positive_duration": {
+        "count": 61,
+        "share": 0.0008942839131518377
+      },
+      "duration_under_1min": {
+        "count": 1645,
+        "share": 0.024116344871061852
+      },
+      "duration_over_60min": {
+        "count": 620,
+        "share": 0.009089443051707202
+      },
+      "zero_distance": {
+        "count": 3350,
+        "share": 0.04911231326325666
+      },
+      "distance_over_100": {
+        "count": 37,
+        "share": 0.0005424345046986556
+      },
+      "negative_distance_or_null_timestamp": {
+        "count": 0,
+        "share": 0.0
+      },
+      "negative_fare": {
+        "count": 176,
+        "share": 0.002580228995323335
+      },
+      "passenger_count_zero": {
+        "count": 336,
+        "share": 0.004925891718344549
+      },
+      "passenger_count_7_9": {
+        "count": 8,
+        "share": 0.00011728313615106068
+      },
+      "unknown_zone": {
+        "count": 712,
+        "share": 0.0104381991174444
+      },
+      "duplicates": {
+        "count": 0,
+        "share": 0.0
+      },
+      "retained_after_duration_distance": {
+        "count": 63765,
+        "share": 0.934819897084048
+      },
+      "retained_after_all_rules": {
+        "count": 63762,
+        "share": 0.9347759159079914
+      }
+    },
+    {
+      "month": "2023-02",
+      "contract_version": "1.0.0",
+      "row_count": 64809,
+      "columns": [
+        "VendorID",
+        "lpep_pickup_datetime",
+        "lpep_dropoff_datetime",
+        "store_and_fwd_flag",
+        "RatecodeID",
+        "PULocationID",
+        "DOLocationID",
+        "passenger_count",
+        "trip_distance",
+        "fare_amount",
+        "extra",
+        "mta_tax",
+        "tip_amount",
+        "tolls_amount",
+        "improvement_surcharge",
+        "total_amount",
+        "payment_type",
+        "trip_type",
+        "congestion_surcharge",
+        "ehail_fee"
+      ],
+      "null_counts": {
+        "VendorID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "lpep_pickup_datetime": {
+          "count": 0,
+          "share": 0.0
+        },
+        "lpep_dropoff_datetime": {
+          "count": 0,
+          "share": 0.0
+        },
+        "store_and_fwd_flag": {
+          "count": 4821,
+          "share": 0.07438781650696663
+        },
+        "RatecodeID": {
+          "count": 4821,
+          "share": 0.07438781650696663
+        },
+        "PULocationID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "DOLocationID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "passenger_count": {
+          "count": 4821,
+          "share": 0.07438781650696663
+        },
+        "trip_distance": {
+          "count": 0,
+          "share": 0.0
+        },
+        "fare_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "extra": {
+          "count": 0,
+          "share": 0.0
+        },
+        "mta_tax": {
+          "count": 0,
+          "share": 0.0
+        },
+        "tip_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "tolls_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "improvement_surcharge": {
+          "count": 0,
+          "share": 0.0
+        },
+        "total_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "payment_type": {
+          "count": 4821,
+          "share": 0.07438781650696663
+        },
+        "trip_type": {
+          "count": 4826,
+          "share": 0.07446496628554676
+        },
+        "congestion_surcharge": {
+          "count": 4821,
+          "share": 0.07438781650696663
+        },
+        "ehail_fee": {
+          "count": 64809,
+          "share": 1.0
+        }
+      },
+      "joint_missing": {
+        "count": 4821,
+        "share": 0.07438781650696663
+      },
+      "trip_type_missing": {
+        "count": 4826,
+        "share": 0.07446496628554676
+      },
+      "outside_month": {
+        "count": 26,
+        "share": 0.0004011788486167045
+      },
+      "non_positive_duration": {
+        "count": 81,
+        "share": 0.0012498264129981948
+      },
+      "duration_under_1min": {
+        "count": 1624,
+        "share": 0.025058248082828003
+      },
+      "duration_over_60min": {
+        "count": 611,
+        "share": 0.009427702942492556
+      },
+      "zero_distance": {
+        "count": 2857,
+        "share": 0.04408338348068941
+      },
+      "distance_over_100": {
+        "count": 40,
+        "share": 0.0006171982286410838
+      },
+      "negative_distance_or_null_timestamp": {
+        "count": 0,
+        "share": 0.0
+      },
+      "negative_fare": {
+        "count": 183,
+        "share": 0.0028236818960329585
+      },
+      "passenger_count_zero": {
+        "count": 370,
+        "share": 0.0057090836149300255
+      },
+      "passenger_count_7_9": {
+        "count": 5,
+        "share": 7.714977858013548e-05
+      },
+      "unknown_zone": {
+        "count": 661,
+        "share": 0.01019920072829391
+      },
+      "duplicates": {
+        "count": 0,
+        "share": 0.0
+      },
+      "retained_after_duration_distance": {
+        "count": 60809,
+        "share": 0.9382801771358916
+      },
+      "retained_after_all_rules": {
+        "count": 60788,
+        "share": 0.937956148065855
+      }
+    },
+    {
+      "month": "2023-03",
+      "contract_version": "1.0.0",
+      "row_count": 72044,
+      "columns": [
+        "VendorID",
+        "lpep_pickup_datetime",
+        "lpep_dropoff_datetime",
+        "store_and_fwd_flag",
+        "RatecodeID",
+        "PULocationID",
+        "DOLocationID",
+        "passenger_count",
+        "trip_distance",
+        "fare_amount",
+        "extra",
+        "mta_tax",
+        "tip_amount",
+        "tolls_amount",
+        "improvement_surcharge",
+        "total_amount",
+        "payment_type",
+        "trip_type",
+        "congestion_surcharge",
+        "ehail_fee"
+      ],
+      "null_counts": {
+        "VendorID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "lpep_pickup_datetime": {
+          "count": 0,
+          "share": 0.0
+        },
+        "lpep_dropoff_datetime": {
+          "count": 0,
+          "share": 0.0
+        },
+        "store_and_fwd_flag": {
+          "count": 4537,
+          "share": 0.06297540391982677
+        },
+        "RatecodeID": {
+          "count": 4537,
+          "share": 0.06297540391982677
+        },
+        "PULocationID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "DOLocationID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "passenger_count": {
+          "count": 4537,
+          "share": 0.06297540391982677
+        },
+        "trip_distance": {
+          "count": 0,
+          "share": 0.0
+        },
+        "fare_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "extra": {
+          "count": 0,
+          "share": 0.0
+        },
+        "mta_tax": {
+          "count": 0,
+          "share": 0.0
+        },
+        "tip_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "tolls_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "improvement_surcharge": {
+          "count": 0,
+          "share": 0.0
+        },
+        "total_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "payment_type": {
+          "count": 4537,
+          "share": 0.06297540391982677
+        },
+        "trip_type": {
+          "count": 4544,
+          "share": 0.06307256676475487
+        },
+        "congestion_surcharge": {
+          "count": 4537,
+          "share": 0.06297540391982677
+        },
+        "ehail_fee": {
+          "count": 72044,
+          "share": 1.0
+        }
+      },
+      "joint_missing": {
+        "count": 4537,
+        "share": 0.06297540391982677
+      },
+      "trip_type_missing": {
+        "count": 4544,
+        "share": 0.06307256676475487
+      },
+      "outside_month": {
+        "count": 9,
+        "share": 0.00012492365776469935
+      },
+      "non_positive_duration": {
+        "count": 94,
+        "share": 0.0013047582033201932
+      },
+      "duration_under_1min": {
+        "count": 1768,
+        "share": 0.024540558547554273
+      },
+      "duration_over_60min": {
+        "count": 884,
+        "share": 0.012270279273777137
+      },
+      "zero_distance": {
+        "count": 3382,
+        "share": 0.04694353450669036
+      },
+      "distance_over_100": {
+        "count": 55,
+        "share": 0.000763422353006496
+      },
+      "negative_distance_or_null_timestamp": {
+        "count": 0,
+        "share": 0.0
+      },
+      "negative_fare": {
+        "count": 196,
+        "share": 0.0027205596579867857
+      },
+      "passenger_count_zero": {
+        "count": 460,
+        "share": 0.006384986952417967
+      },
+      "passenger_count_7_9": {
+        "count": 6,
+        "share": 8.328243850979956e-05
+      },
+      "unknown_zone": {
+        "count": 750,
+        "share": 0.010410304813724945
+      },
+      "duplicates": {
+        "count": 0,
+        "share": 0.0
+      },
+      "retained_after_duration_distance": {
+        "count": 67191,
+        "share": 0.9326383876519905
+      },
+      "retained_after_all_rules": {
+        "count": 67183,
+        "share": 0.932527344400644
+      }
+    },
+    {
+      "month": "2023-04",
+      "contract_version": "1.0.0",
+      "row_count": 65392,
+      "columns": [
+        "VendorID",
+        "lpep_pickup_datetime",
+        "lpep_dropoff_datetime",
+        "store_and_fwd_flag",
+        "RatecodeID",
+        "PULocationID",
+        "DOLocationID",
+        "passenger_count",
+        "trip_distance",
+        "fare_amount",
+        "extra",
+        "mta_tax",
+        "tip_amount",
+        "tolls_amount",
+        "improvement_surcharge",
+        "total_amount",
+        "payment_type",
+        "trip_type",
+        "congestion_surcharge",
+        "ehail_fee"
+      ],
+      "null_counts": {
+        "VendorID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "lpep_pickup_datetime": {
+          "count": 0,
+          "share": 0.0
+        },
+        "lpep_dropoff_datetime": {
+          "count": 0,
+          "share": 0.0
+        },
+        "store_and_fwd_flag": {
+          "count": 4482,
+          "share": 0.06854049425006117
+        },
+        "RatecodeID": {
+          "count": 4482,
+          "share": 0.06854049425006117
+        },
+        "PULocationID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "DOLocationID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "passenger_count": {
+          "count": 4482,
+          "share": 0.06854049425006117
+        },
+        "trip_distance": {
+          "count": 0,
+          "share": 0.0
+        },
+        "fare_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "extra": {
+          "count": 0,
+          "share": 0.0
+        },
+        "mta_tax": {
+          "count": 0,
+          "share": 0.0
+        },
+        "tip_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "tolls_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "improvement_surcharge": {
+          "count": 0,
+          "share": 0.0
+        },
+        "total_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "payment_type": {
+          "count": 4482,
+          "share": 0.06854049425006117
+        },
+        "trip_type": {
+          "count": 4485,
+          "share": 0.06858637142158062
+        },
+        "congestion_surcharge": {
+          "count": 4482,
+          "share": 0.06854049425006117
+        },
+        "ehail_fee": {
+          "count": 65392,
+          "share": 1.0
+        }
+      },
+      "joint_missing": {
+        "count": 4482,
+        "share": 0.06854049425006117
+      },
+      "trip_type_missing": {
+        "count": 4485,
+        "share": 0.06858637142158062
+      },
+      "outside_month": {
+        "count": 3,
+        "share": 4.587717151945192e-05
+      },
+      "non_positive_duration": {
+        "count": 85,
+        "share": 0.0012998531930511377
+      },
+      "duration_under_1min": {
+        "count": 1687,
+        "share": 0.025798262784438464
+      },
+      "duration_over_60min": {
+        "count": 726,
+        "share": 0.011102275507707364
+      },
+      "zero_distance": {
+        "count": 3085,
+        "share": 0.04717702471250306
+      },
+      "distance_over_100": {
+        "count": 38,
+        "share": 0.000581110839246391
+      },
+      "negative_distance_or_null_timestamp": {
+        "count": 0,
+        "share": 0.0
+      },
+      "negative_fare": {
+        "count": 174,
+        "share": 0.0026608759481282114
+      },
+      "passenger_count_zero": {
+        "count": 613,
+        "share": 0.009374235380474676
+      },
+      "passenger_count_7_9": {
+        "count": 2,
+        "share": 3.0584781012967946e-05
+      },
+      "unknown_zone": {
+        "count": 699,
+        "share": 0.010689380964032297
+      },
+      "duplicates": {
+        "count": 0,
+        "share": 0.0
+      },
+      "retained_after_duration_distance": {
+        "count": 61061,
+        "share": 0.933768656716418
+      },
+      "retained_after_all_rules": {
+        "count": 61058,
+        "share": 0.9337227795448985
+      }
+    },
+    {
+      "month": "2023-05",
+      "contract_version": "1.0.0",
+      "row_count": 69174,
+      "columns": [
+        "VendorID",
+        "lpep_pickup_datetime",
+        "lpep_dropoff_datetime",
+        "store_and_fwd_flag",
+        "RatecodeID",
+        "PULocationID",
+        "DOLocationID",
+        "passenger_count",
+        "trip_distance",
+        "fare_amount",
+        "extra",
+        "mta_tax",
+        "tip_amount",
+        "tolls_amount",
+        "improvement_surcharge",
+        "total_amount",
+        "payment_type",
+        "trip_type",
+        "congestion_surcharge",
+        "ehail_fee"
+      ],
+      "null_counts": {
+        "VendorID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "lpep_pickup_datetime": {
+          "count": 0,
+          "share": 0.0
+        },
+        "lpep_dropoff_datetime": {
+          "count": 0,
+          "share": 0.0
+        },
+        "store_and_fwd_flag": {
+          "count": 4732,
+          "share": 0.06840720501922688
+        },
+        "RatecodeID": {
+          "count": 4732,
+          "share": 0.06840720501922688
+        },
+        "PULocationID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "DOLocationID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "passenger_count": {
+          "count": 4732,
+          "share": 0.06840720501922688
+        },
+        "trip_distance": {
+          "count": 0,
+          "share": 0.0
+        },
+        "fare_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "extra": {
+          "count": 0,
+          "share": 0.0
+        },
+        "mta_tax": {
+          "count": 0,
+          "share": 0.0
+        },
+        "tip_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "tolls_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "improvement_surcharge": {
+          "count": 0,
+          "share": 0.0
+        },
+        "total_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "payment_type": {
+          "count": 4732,
+          "share": 0.06840720501922688
+        },
+        "trip_type": {
+          "count": 4735,
+          "share": 0.06845057391505478
+        },
+        "congestion_surcharge": {
+          "count": 4732,
+          "share": 0.06840720501922688
+        },
+        "ehail_fee": {
+          "count": 69174,
+          "share": 1.0
+        }
+      },
+      "joint_missing": {
+        "count": 4732,
+        "share": 0.06840720501922688
+      },
+      "trip_type_missing": {
+        "count": 4735,
+        "share": 0.06845057391505478
+      },
+      "outside_month": {
+        "count": 6,
+        "share": 8.673779165582444e-05
+      },
+      "non_positive_duration": {
+        "count": 94,
+        "share": 0.001358892069274583
+      },
+      "duration_under_1min": {
+        "count": 1860,
+        "share": 0.026888715413305578
+      },
+      "duration_over_60min": {
+        "count": 1001,
+        "share": 0.014470754907913377
+      },
+      "zero_distance": {
+        "count": 3420,
+        "share": 0.049440541243819934
+      },
+      "distance_over_100": {
+        "count": 47,
+        "share": 0.0006794460346372915
+      },
+      "negative_distance_or_null_timestamp": {
+        "count": 0,
+        "share": 0.0
+      },
+      "negative_fare": {
+        "count": 178,
+        "share": 0.002573221152456125
+      },
+      "passenger_count_zero": {
+        "count": 628,
+        "share": 0.009078555526642959
+      },
+      "passenger_count_7_9": {
+        "count": 9,
+        "share": 0.00013010668748373666
+      },
+      "unknown_zone": {
+        "count": 805,
+        "share": 0.01163732038048978
+      },
+      "duplicates": {
+        "count": 0,
+        "share": 0.0
+      },
+      "retained_after_duration_distance": {
+        "count": 64201,
+        "share": 0.9281088270159309
+      },
+      "retained_after_all_rules": {
+        "count": 64197,
+        "share": 0.9280510018214936
+      }
+    },
+    {
+      "month": "2023-06",
+      "contract_version": "1.0.0",
+      "row_count": 65550,
+      "columns": [
+        "VendorID",
+        "lpep_pickup_datetime",
+        "lpep_dropoff_datetime",
+        "store_and_fwd_flag",
+        "RatecodeID",
+        "PULocationID",
+        "DOLocationID",
+        "passenger_count",
+        "trip_distance",
+        "fare_amount",
+        "extra",
+        "mta_tax",
+        "tip_amount",
+        "tolls_amount",
+        "improvement_surcharge",
+        "total_amount",
+        "payment_type",
+        "trip_type",
+        "congestion_surcharge",
+        "ehail_fee"
+      ],
+      "null_counts": {
+        "VendorID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "lpep_pickup_datetime": {
+          "count": 0,
+          "share": 0.0
+        },
+        "lpep_dropoff_datetime": {
+          "count": 0,
+          "share": 0.0
+        },
+        "store_and_fwd_flag": {
+          "count": 5191,
+          "share": 0.07919145690312739
+        },
+        "RatecodeID": {
+          "count": 5191,
+          "share": 0.07919145690312739
+        },
+        "PULocationID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "DOLocationID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "passenger_count": {
+          "count": 5191,
+          "share": 0.07919145690312739
+        },
+        "trip_distance": {
+          "count": 0,
+          "share": 0.0
+        },
+        "fare_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "extra": {
+          "count": 0,
+          "share": 0.0
+        },
+        "mta_tax": {
+          "count": 0,
+          "share": 0.0
+        },
+        "tip_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "tolls_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "improvement_surcharge": {
+          "count": 0,
+          "share": 0.0
+        },
+        "total_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "payment_type": {
+          "count": 5191,
+          "share": 0.07919145690312739
+        },
+        "trip_type": {
+          "count": 5191,
+          "share": 0.07919145690312739
+        },
+        "congestion_surcharge": {
+          "count": 5191,
+          "share": 0.07919145690312739
+        },
+        "ehail_fee": {
+          "count": 65550,
+          "share": 1.0
+        }
+      },
+      "joint_missing": {
+        "count": 5191,
+        "share": 0.07919145690312739
+      },
+      "trip_type_missing": {
+        "count": 5191,
+        "share": 0.07919145690312739
+      },
+      "outside_month": {
+        "count": 12,
+        "share": 0.00018306636155606407
+      },
+      "non_positive_duration": {
+        "count": 81,
+        "share": 0.0012356979405034325
+      },
+      "duration_under_1min": {
+        "count": 1731,
+        "share": 0.026407322654462242
+      },
+      "duration_over_60min": {
+        "count": 1035,
+        "share": 0.015789473684210527
+      },
+      "zero_distance": {
+        "count": 3356,
+        "share": 0.05119755911517925
+      },
+      "distance_over_100": {
+        "count": 55,
+        "share": 0.0008390541571319603
+      },
+      "negative_distance_or_null_timestamp": {
+        "count": 0,
+        "share": 0.0
+      },
+      "negative_fare": {
+        "count": 166,
+        "share": 0.002532418001525553
+      },
+      "passenger_count_zero": {
+        "count": 443,
+        "share": 0.006758199847444699
+      },
+      "passenger_count_7_9": {
+        "count": 11,
+        "share": 0.00016781083142639207
+      },
+      "unknown_zone": {
+        "count": 909,
+        "share": 0.013867276887871854
+      },
+      "duplicates": {
+        "count": 0,
+        "share": 0.0
+      },
+      "retained_after_duration_distance": {
+        "count": 60683,
+        "share": 0.9257513348588864
+      },
+      "retained_after_all_rules": {
+        "count": 60673,
+        "share": 0.9255987795575896
+      }
+    },
+    {
+      "month": "2023-07",
+      "contract_version": "1.0.0",
+      "row_count": 61343,
+      "columns": [
+        "VendorID",
+        "lpep_pickup_datetime",
+        "lpep_dropoff_datetime",
+        "store_and_fwd_flag",
+        "RatecodeID",
+        "PULocationID",
+        "DOLocationID",
+        "passenger_count",
+        "trip_distance",
+        "fare_amount",
+        "extra",
+        "mta_tax",
+        "tip_amount",
+        "tolls_amount",
+        "improvement_surcharge",
+        "total_amount",
+        "payment_type",
+        "trip_type",
+        "congestion_surcharge",
+        "ehail_fee"
+      ],
+      "null_counts": {
+        "VendorID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "lpep_pickup_datetime": {
+          "count": 0,
+          "share": 0.0
+        },
+        "lpep_dropoff_datetime": {
+          "count": 0,
+          "share": 0.0
+        },
+        "store_and_fwd_flag": {
+          "count": 4732,
+          "share": 0.07714001597574295
+        },
+        "RatecodeID": {
+          "count": 4732,
+          "share": 0.07714001597574295
+        },
+        "PULocationID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "DOLocationID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "passenger_count": {
+          "count": 4732,
+          "share": 0.07714001597574295
+        },
+        "trip_distance": {
+          "count": 0,
+          "share": 0.0
+        },
+        "fare_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "extra": {
+          "count": 0,
+          "share": 0.0
+        },
+        "mta_tax": {
+          "count": 0,
+          "share": 0.0
+        },
+        "tip_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "tolls_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "improvement_surcharge": {
+          "count": 0,
+          "share": 0.0
+        },
+        "total_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "payment_type": {
+          "count": 4732,
+          "share": 0.07714001597574295
+        },
+        "trip_type": {
+          "count": 4736,
+          "share": 0.0772052230898391
+        },
+        "congestion_surcharge": {
+          "count": 4732,
+          "share": 0.07714001597574295
+        },
+        "ehail_fee": {
+          "count": 61343,
+          "share": 1.0
+        }
+      },
+      "joint_missing": {
+        "count": 4732,
+        "share": 0.07714001597574295
+      },
+      "trip_type_missing": {
+        "count": 4736,
+        "share": 0.0772052230898391
+      },
+      "outside_month": {
+        "count": 9,
+        "share": 0.00014671600671633275
+      },
+      "non_positive_duration": {
+        "count": 77,
+        "share": 0.001255236946350847
+      },
+      "duration_under_1min": {
+        "count": 1790,
+        "share": 0.02918018355802618
+      },
+      "duration_over_60min": {
+        "count": 831,
+        "share": 0.013546777953474724
+      },
+      "zero_distance": {
+        "count": 3347,
+        "share": 0.054562052719951744
+      },
+      "distance_over_100": {
+        "count": 55,
+        "share": 0.0008965978188220335
+      },
+      "negative_distance_or_null_timestamp": {
+        "count": 0,
+        "share": 0.0
+      },
+      "negative_fare": {
+        "count": 167,
+        "share": 0.0027223970135141743
+      },
+      "passenger_count_zero": {
+        "count": 340,
+        "share": 0.0055426046981725706
+      },
+      "passenger_count_7_9": {
+        "count": 8,
+        "share": 0.0001304142281922958
+      },
+      "unknown_zone": {
+        "count": 849,
+        "share": 0.01384020996690739
+      },
+      "duplicates": {
+        "count": 0,
+        "share": 0.0
+      },
+      "retained_after_duration_distance": {
+        "count": 56562,
+        "share": 0.9220611968765793
+      },
+      "retained_after_all_rules": {
+        "count": 56555,
+        "share": 0.921947084426911
+      }
+    },
+    {
+      "month": "2023-08",
+      "contract_version": "1.0.0",
+      "row_count": 60649,
+      "columns": [
+        "VendorID",
+        "lpep_pickup_datetime",
+        "lpep_dropoff_datetime",
+        "store_and_fwd_flag",
+        "RatecodeID",
+        "PULocationID",
+        "DOLocationID",
+        "passenger_count",
+        "trip_distance",
+        "fare_amount",
+        "extra",
+        "mta_tax",
+        "tip_amount",
+        "tolls_amount",
+        "improvement_surcharge",
+        "total_amount",
+        "payment_type",
+        "trip_type",
+        "congestion_surcharge",
+        "ehail_fee"
+      ],
+      "null_counts": {
+        "VendorID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "lpep_pickup_datetime": {
+          "count": 0,
+          "share": 0.0
+        },
+        "lpep_dropoff_datetime": {
+          "count": 0,
+          "share": 0.0
+        },
+        "store_and_fwd_flag": {
+          "count": 3880,
+          "share": 0.06397467394351103
+        },
+        "RatecodeID": {
+          "count": 3880,
+          "share": 0.06397467394351103
+        },
+        "PULocationID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "DOLocationID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "passenger_count": {
+          "count": 3880,
+          "share": 0.06397467394351103
+        },
+        "trip_distance": {
+          "count": 0,
+          "share": 0.0
+        },
+        "fare_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "extra": {
+          "count": 0,
+          "share": 0.0
+        },
+        "mta_tax": {
+          "count": 0,
+          "share": 0.0
+        },
+        "tip_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "tolls_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "improvement_surcharge": {
+          "count": 0,
+          "share": 0.0
+        },
+        "total_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "payment_type": {
+          "count": 3880,
+          "share": 0.06397467394351103
+        },
+        "trip_type": {
+          "count": 3882,
+          "share": 0.06400765057956438
+        },
+        "congestion_surcharge": {
+          "count": 3880,
+          "share": 0.06397467394351103
+        },
+        "ehail_fee": {
+          "count": 60649,
+          "share": 1.0
+        }
+      },
+      "joint_missing": {
+        "count": 3880,
+        "share": 0.06397467394351103
+      },
+      "trip_type_missing": {
+        "count": 3882,
+        "share": 0.06400765057956438
+      },
+      "outside_month": {
+        "count": 11,
+        "share": 0.0001813714982934591
+      },
+      "non_positive_duration": {
+        "count": 95,
+        "share": 0.0015663902125344193
+      },
+      "duration_under_1min": {
+        "count": 1966,
+        "share": 0.032416033240449144
+      },
+      "duration_over_60min": {
+        "count": 916,
+        "share": 0.015103299312437138
+      },
+      "zero_distance": {
+        "count": 3290,
+        "share": 0.054246566307770944
+      },
+      "distance_over_100": {
+        "count": 48,
+        "share": 0.0007914392652805487
+      },
+      "negative_distance_or_null_timestamp": {
+        "count": 0,
+        "share": 0.0
+      },
+      "negative_fare": {
+        "count": 191,
+        "share": 0.0031492687430955167
+      },
+      "passenger_count_zero": {
+        "count": 606,
+        "share": 0.009991920724166927
+      },
+      "passenger_count_7_9": {
+        "count": 7,
+        "share": 0.00011541822618674669
+      },
+      "unknown_zone": {
+        "count": 905,
+        "share": 0.01492192781414368
+      },
+      "duplicates": {
+        "count": 0,
+        "share": 0.0
+      },
+      "retained_after_duration_distance": {
+        "count": 55819,
+        "share": 0.9203614239311447
+      },
+      "retained_after_all_rules": {
+        "count": 55809,
+        "share": 0.920196540750878
+      }
+    },
+    {
+      "month": "2023-09",
+      "contract_version": "1.0.0",
+      "row_count": 65471,
+      "columns": [
+        "VendorID",
+        "lpep_pickup_datetime",
+        "lpep_dropoff_datetime",
+        "store_and_fwd_flag",
+        "RatecodeID",
+        "PULocationID",
+        "DOLocationID",
+        "passenger_count",
+        "trip_distance",
+        "fare_amount",
+        "extra",
+        "mta_tax",
+        "tip_amount",
+        "tolls_amount",
+        "improvement_surcharge",
+        "total_amount",
+        "payment_type",
+        "trip_type",
+        "congestion_surcharge",
+        "ehail_fee"
+      ],
+      "null_counts": {
+        "VendorID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "lpep_pickup_datetime": {
+          "count": 0,
+          "share": 0.0
+        },
+        "lpep_dropoff_datetime": {
+          "count": 0,
+          "share": 0.0
+        },
+        "store_and_fwd_flag": {
+          "count": 4615,
+          "share": 0.07048922423668494
+        },
+        "RatecodeID": {
+          "count": 4615,
+          "share": 0.07048922423668494
+        },
+        "PULocationID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "DOLocationID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "passenger_count": {
+          "count": 4615,
+          "share": 0.07048922423668494
+        },
+        "trip_distance": {
+          "count": 0,
+          "share": 0.0
+        },
+        "fare_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "extra": {
+          "count": 0,
+          "share": 0.0
+        },
+        "mta_tax": {
+          "count": 0,
+          "share": 0.0
+        },
+        "tip_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "tolls_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "improvement_surcharge": {
+          "count": 0,
+          "share": 0.0
+        },
+        "total_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "payment_type": {
+          "count": 4615,
+          "share": 0.07048922423668494
+        },
+        "trip_type": {
+          "count": 4621,
+          "share": 0.07058086786516167
+        },
+        "congestion_surcharge": {
+          "count": 4615,
+          "share": 0.07048922423668494
+        },
+        "ehail_fee": {
+          "count": 65471,
+          "share": 1.0
+        }
+      },
+      "joint_missing": {
+        "count": 4615,
+        "share": 0.07048922423668494
+      },
+      "trip_type_missing": {
+        "count": 4621,
+        "share": 0.07058086786516167
+      },
+      "outside_month": {
+        "count": 38,
+        "share": 0.000580409647019291
+      },
+      "non_positive_duration": {
+        "count": 102,
+        "share": 0.0015579416841044126
+      },
+      "duration_under_1min": {
+        "count": 2142,
+        "share": 0.03271677536619266
+      },
+      "duration_over_60min": {
+        "count": 1289,
+        "share": 0.019688106184417527
+      },
+      "zero_distance": {
+        "count": 3157,
+        "share": 0.04821982251683952
+      },
+      "distance_over_100": {
+        "count": 52,
+        "share": 0.0007942447801316614
+      },
+      "negative_distance_or_null_timestamp": {
+        "count": 0,
+        "share": 0.0
+      },
+      "negative_fare": {
+        "count": 208,
+        "share": 0.0031769791205266454
+      },
+      "passenger_count_zero": {
+        "count": 738,
+        "share": 0.011272166302637809
+      },
+      "passenger_count_7_9": {
+        "count": 17,
+        "share": 0.00025965694735073544
+      },
+      "unknown_zone": {
+        "count": 982,
+        "share": 0.014999007194024836
+      },
+      "duplicates": {
+        "count": 0,
+        "share": 0.0
+      },
+      "retained_after_duration_distance": {
+        "count": 60367,
+        "share": 0.9220418200424616
+      },
+      "retained_after_all_rules": {
+        "count": 60336,
+        "share": 0.9215683279619984
+      }
+    },
+    {
+      "month": "2023-10",
+      "contract_version": "1.0.0",
+      "row_count": 66177,
+      "columns": [
+        "VendorID",
+        "lpep_pickup_datetime",
+        "lpep_dropoff_datetime",
+        "store_and_fwd_flag",
+        "RatecodeID",
+        "PULocationID",
+        "DOLocationID",
+        "passenger_count",
+        "trip_distance",
+        "fare_amount",
+        "extra",
+        "mta_tax",
+        "tip_amount",
+        "tolls_amount",
+        "improvement_surcharge",
+        "total_amount",
+        "payment_type",
+        "trip_type",
+        "congestion_surcharge",
+        "ehail_fee"
+      ],
+      "null_counts": {
+        "VendorID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "lpep_pickup_datetime": {
+          "count": 0,
+          "share": 0.0
+        },
+        "lpep_dropoff_datetime": {
+          "count": 0,
+          "share": 0.0
+        },
+        "store_and_fwd_flag": {
+          "count": 4677,
+          "share": 0.07067410127385648
+        },
+        "RatecodeID": {
+          "count": 4677,
+          "share": 0.07067410127385648
+        },
+        "PULocationID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "DOLocationID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "passenger_count": {
+          "count": 4677,
+          "share": 0.07067410127385648
+        },
+        "trip_distance": {
+          "count": 0,
+          "share": 0.0
+        },
+        "fare_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "extra": {
+          "count": 0,
+          "share": 0.0
+        },
+        "mta_tax": {
+          "count": 0,
+          "share": 0.0
+        },
+        "tip_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "tolls_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "improvement_surcharge": {
+          "count": 0,
+          "share": 0.0
+        },
+        "total_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "payment_type": {
+          "count": 4677,
+          "share": 0.07067410127385648
+        },
+        "trip_type": {
+          "count": 4678,
+          "share": 0.07068921226407966
+        },
+        "congestion_surcharge": {
+          "count": 4677,
+          "share": 0.07067410127385648
+        },
+        "ehail_fee": {
+          "count": 66177,
+          "share": 1.0
+        }
+      },
+      "joint_missing": {
+        "count": 4677,
+        "share": 0.07067410127385648
+      },
+      "trip_type_missing": {
+        "count": 4678,
+        "share": 0.07068921226407966
+      },
+      "outside_month": {
+        "count": 5,
+        "share": 7.555495111594662e-05
+      },
+      "non_positive_duration": {
+        "count": 89,
+        "share": 0.00134487812986385
+      },
+      "duration_under_1min": {
+        "count": 1894,
+        "share": 0.028620215482720583
+      },
+      "duration_over_60min": {
+        "count": 1164,
+        "share": 0.017589192619792374
+      },
+      "zero_distance": {
+        "count": 3652,
+        "share": 0.055185336295087414
+      },
+      "distance_over_100": {
+        "count": 55,
+        "share": 0.0008311044622754129
+      },
+      "negative_distance_or_null_timestamp": {
+        "count": 0,
+        "share": 0.0
+      },
+      "negative_fare": {
+        "count": 200,
+        "share": 0.0030221980446378653
+      },
+      "passenger_count_zero": {
+        "count": 639,
+        "share": 0.00965592275261798
+      },
+      "passenger_count_7_9": {
+        "count": 5,
+        "share": 7.555495111594662e-05
+      },
+      "unknown_zone": {
+        "count": 835,
+        "share": 0.012617676836363088
+      },
+      "duplicates": {
+        "count": 0,
+        "share": 0.0
+      },
+      "retained_after_duration_distance": {
+        "count": 60801,
+        "share": 0.9187633165601342
+      },
+      "retained_after_all_rules": {
+        "count": 60797,
+        "share": 0.9187028725992414
+      }
+    },
+    {
+      "month": "2023-11",
+      "contract_version": "1.0.0",
+      "row_count": 64025,
+      "columns": [
+        "VendorID",
+        "lpep_pickup_datetime",
+        "lpep_dropoff_datetime",
+        "store_and_fwd_flag",
+        "RatecodeID",
+        "PULocationID",
+        "DOLocationID",
+        "passenger_count",
+        "trip_distance",
+        "fare_amount",
+        "extra",
+        "mta_tax",
+        "tip_amount",
+        "tolls_amount",
+        "improvement_surcharge",
+        "total_amount",
+        "payment_type",
+        "trip_type",
+        "congestion_surcharge",
+        "ehail_fee"
+      ],
+      "null_counts": {
+        "VendorID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "lpep_pickup_datetime": {
+          "count": 0,
+          "share": 0.0
+        },
+        "lpep_dropoff_datetime": {
+          "count": 0,
+          "share": 0.0
+        },
+        "store_and_fwd_flag": {
+          "count": 4710,
+          "share": 0.0735650136665365
+        },
+        "RatecodeID": {
+          "count": 4710,
+          "share": 0.0735650136665365
+        },
+        "PULocationID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "DOLocationID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "passenger_count": {
+          "count": 4710,
+          "share": 0.0735650136665365
+        },
+        "trip_distance": {
+          "count": 0,
+          "share": 0.0
+        },
+        "fare_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "extra": {
+          "count": 0,
+          "share": 0.0
+        },
+        "mta_tax": {
+          "count": 0,
+          "share": 0.0
+        },
+        "tip_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "tolls_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "improvement_surcharge": {
+          "count": 0,
+          "share": 0.0
+        },
+        "total_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "payment_type": {
+          "count": 4710,
+          "share": 0.0735650136665365
+        },
+        "trip_type": {
+          "count": 4712,
+          "share": 0.07359625146427178
+        },
+        "congestion_surcharge": {
+          "count": 4710,
+          "share": 0.0735650136665365
+        },
+        "ehail_fee": {
+          "count": 64025,
+          "share": 1.0
+        }
+      },
+      "joint_missing": {
+        "count": 4710,
+        "share": 0.0735650136665365
+      },
+      "trip_type_missing": {
+        "count": 4712,
+        "share": 0.07359625146427178
+      },
+      "outside_month": {
+        "count": 14,
+        "share": 0.00021866458414681765
+      },
+      "non_positive_duration": {
+        "count": 89,
+        "share": 0.001390081999219055
+      },
+      "duration_under_1min": {
+        "count": 1704,
+        "share": 0.026614603670441234
+      },
+      "duration_over_60min": {
+        "count": 1216,
+        "share": 0.018992581023037875
+      },
+      "zero_distance": {
+        "count": 3324,
+        "share": 0.05191721983600156
+      },
+      "distance_over_100": {
+        "count": 43,
+        "share": 0.0006716126513080828
+      },
+      "negative_distance_or_null_timestamp": {
+        "count": 0,
+        "share": 0.0
+      },
+      "negative_fare": {
+        "count": 189,
+        "share": 0.0029519718859820385
+      },
+      "passenger_count_zero": {
+        "count": 508,
+        "share": 0.007934400624755955
+      },
+      "passenger_count_7_9": {
+        "count": 5,
+        "share": 7.809449433814917e-05
+      },
+      "unknown_zone": {
+        "count": 746,
+        "share": 0.011651698555251855
+      },
+      "duplicates": {
+        "count": 0,
+        "share": 0.0
+      },
+      "retained_after_duration_distance": {
+        "count": 58928,
+        "share": 0.9203904724716907
+      },
+      "retained_after_all_rules": {
+        "count": 58917,
+        "share": 0.9202186645841468
+      }
+    },
+    {
+      "month": "2023-12",
+      "contract_version": "1.0.0",
+      "row_count": 64215,
+      "columns": [
+        "VendorID",
+        "lpep_pickup_datetime",
+        "lpep_dropoff_datetime",
+        "store_and_fwd_flag",
+        "RatecodeID",
+        "PULocationID",
+        "DOLocationID",
+        "passenger_count",
+        "trip_distance",
+        "fare_amount",
+        "extra",
+        "mta_tax",
+        "tip_amount",
+        "tolls_amount",
+        "improvement_surcharge",
+        "total_amount",
+        "payment_type",
+        "trip_type",
+        "congestion_surcharge",
+        "ehail_fee"
+      ],
+      "null_counts": {
+        "VendorID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "lpep_pickup_datetime": {
+          "count": 0,
+          "share": 0.0
+        },
+        "lpep_dropoff_datetime": {
+          "count": 0,
+          "share": 0.0
+        },
+        "store_and_fwd_flag": {
+          "count": 4912,
+          "share": 0.07649303122323445
+        },
+        "RatecodeID": {
+          "count": 4912,
+          "share": 0.07649303122323445
+        },
+        "PULocationID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "DOLocationID": {
+          "count": 0,
+          "share": 0.0
+        },
+        "passenger_count": {
+          "count": 4912,
+          "share": 0.07649303122323445
+        },
+        "trip_distance": {
+          "count": 0,
+          "share": 0.0
+        },
+        "fare_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "extra": {
+          "count": 0,
+          "share": 0.0
+        },
+        "mta_tax": {
+          "count": 0,
+          "share": 0.0
+        },
+        "tip_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "tolls_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "improvement_surcharge": {
+          "count": 0,
+          "share": 0.0
+        },
+        "total_amount": {
+          "count": 0,
+          "share": 0.0
+        },
+        "payment_type": {
+          "count": 4912,
+          "share": 0.07649303122323445
+        },
+        "trip_type": {
+          "count": 4914,
+          "share": 0.07652417659425367
+        },
+        "congestion_surcharge": {
+          "count": 4912,
+          "share": 0.07649303122323445
+        },
+        "ehail_fee": {
+          "count": 64215,
+          "share": 1.0
+        }
+      },
+      "joint_missing": {
+        "count": 4912,
+        "share": 0.07649303122323445
+      },
+      "trip_type_missing": {
+        "count": 4914,
+        "share": 0.07652417659425367
+      },
+      "outside_month": {
+        "count": 4,
+        "share": 6.229074203846453e-05
+      },
+      "non_positive_duration": {
+        "count": 85,
+        "share": 0.0013236782683173714
+      },
+      "duration_under_1min": {
+        "count": 1785,
+        "share": 0.0277972436346648
+      },
+      "duration_over_60min": {
+        "count": 1311,
+        "share": 0.02041579070310675
+      },
+      "zero_distance": {
+        "count": 3274,
+        "share": 0.05098497235848322
+      },
+      "distance_over_100": {
+        "count": 48,
+        "share": 0.0007474889044615744
+      },
+      "negative_distance_or_null_timestamp": {
+        "count": 0,
+        "share": 0.0
+      },
+      "negative_fare": {
+        "count": 189,
+        "share": 0.002943237561317449
+      },
+      "passenger_count_zero": {
+        "count": 462,
+        "share": 0.007194580705442654
+      },
+      "passenger_count_7_9": {
+        "count": 1,
+        "share": 1.5572685509616132e-05
+      },
+      "unknown_zone": {
+        "count": 745,
+        "share": 0.01160165070466402
+      },
+      "duplicates": {
+        "count": 0,
+        "share": 0.0
+      },
+      "retained_after_duration_distance": {
+        "count": 59065,
+        "share": 0.9198006696254769
+      },
+      "retained_after_all_rules": {
+        "count": 59061,
+        "share": 0.9197383788834385
+      }
+    }
+  ]
+}
