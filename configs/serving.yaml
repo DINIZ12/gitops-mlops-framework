@@ -1,6 +1,9 @@
-# Serving API configuration (report SR2.6, Section 5.5).
+# Serving API configuration (report SR2.6, Section 5.5). Validated by
+# mlops_framework.common.config.ServingConfig. The served model version, its source and the
+# tracking URI come from the environment (MODEL_SOURCE, MODEL_NAME, MODEL_VERSION,
+# MLFLOW_TRACKING_URI); see services/model-api/README.md.
 model:
-  name: nyc-green-duration
+  name: nyc-green-duration    # default MODEL_NAME
 
 request:
   min_batch_size: 1
@@ -14,5 +17,5 @@ clip:
   max_minutes: 60.0
 
 prediction_log:
-  sink: stdout                # stdout | file
-  path: logs/predictions.jsonl
+  sink: stdout                # stdout | file (env PREDICTION_LOG_SINK overrides)
+  path: logs/predictions.jsonl  # file sink only (env PREDICTION_LOG_PATH overrides)

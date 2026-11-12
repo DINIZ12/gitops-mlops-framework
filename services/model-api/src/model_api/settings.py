@@ -1,0 +1,86 @@
+"""Service settings from the environment (pydantic-settings) plus ``configs/serving.yaml``.
+
+Environment variables (no prefix, case-insensitive):
+
+* ``MODEL_SOURCE`` -- ``mlflow`` (default) or ``dummy``;
+* ``MODEL_NAME`` -- registered model name (default: ``model.name`` of ``serving.yaml``);
+* ``MODEL_VERSION`` -- the registered version number to serve (digits only; aliases such as
+  ``champion`` or ``latest`` are refused, so a deployment always pins one version);
+* ``MLFLOW_TRACKING_URI`` -- tracking/registry server (also read by MLflow itself);
+* ``MODEL_LOAD_ATTEMPTS`` / ``MODEL_LOAD_BACKOFF_S`` -- start-up retries of the model load;
+* ``PREDICTION_LOG_SINK`` / ``PREDICTION_LOG_PATH`` -- override ``prediction_log`` of the YAML;
+* ``LOG_LEVEL`` / ``LOG_FORMAT`` (``json`` or ``text``);
+* ``GIT_COMMIT``, ``BUILD_DATE``, ``IMAGE_TAG`` -- build information shown by ``/version``.
+
+The YAML is read from ``$MLOPS_CONFIG_DIR`` (see :mod:`mlops_framework.common.config`).
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+from typing import Literal
+from urllib.parse import urlsplit, urlunsplit
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from mlops_framework.common.config import ServingConfig, load_serving_config
+
+
+class ServiceSettings(BaseSettings):
+    """Runtime settings of the model API."""
+
+    model_config = SettingsConfigDict(extra="ignore", case_sensitive=False)
+
+    model_source: Literal["mlflow", "dummy"] = "mlflow"
+    model_name: str | None = None
+    model_version: str | None = None
+    mlflow_tracking_uri: str | None = None
+    model_load_attempts: int = Field(default=5, ge=1)
+    model_load_backoff_s: float = Field(default=2.0, ge=0)
+    model_load_backoff_max_s: float = Field(default=30.0, ge=0)
+
+    prediction_log_sink: Literal["stdout", "file"] | None = None
+    prediction_log_path: str | None = None
+    prediction_log_queue_size: int = Field(default=10_000, ge=1)
+
+    log_level: str = "INFO"
+    log_format: Literal["json", "text"] = "json"
+
+    git_commit: str = "unknown"
+    build_date: str = "unknown"
+    image_tag: str = "unknown"
+
+    def serving_config(self, directory: Path | None = None) -> ServingConfig:
+        """``serving.yaml`` with the prediction-log overrides of the environment applied."""
+        cfg = load_serving_config(directory)
+        updates: dict[str, str] = {}
+        if self.prediction_log_sink is not None:
+            updates["sink"] = self.prediction_log_sink
+        if self.prediction_log_path is not None:
+            updates["path"] = self.prediction_log_path
+        if not updates:
+            return cfg
+        return cfg.model_copy(
+            update={"prediction_log": cfg.prediction_log.model_copy(update=updates)}
+        )
+
+
+_USERINFO_RE = re.compile(r"//[^/@\s]+@")
+
+
+def scrub(text: str) -> str:
+    """Remove URL user-info (credentials) anywhere in ``text``."""
+    return _USERINFO_RE.sub("//***@", text)
+
+
+def redact_uri(uri: str | None) -> str | None:
+    """``uri`` without user-info (``http://user:secret@host`` -> ``http://***@host``)."""
+    if not uri:
+        return uri
+    parts = urlsplit(uri)
+    if "@" not in parts.netloc:
+        return uri
+    host = parts.netloc.rsplit("@", 1)[1]
+    return urlunsplit(parts._replace(netloc=f"***@{host}"))

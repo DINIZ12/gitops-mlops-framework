@@ -1,0 +1,22 @@
+# Issue log — model-api (serving service, Dockerfile)
+
+### LightGBM needs libgomp, which the slim Python base image does not ship
+- Stage: implementation / services.model-api Dockerfile
+- Detected: `docker run --rm python:3.13-slim-trixie sh -c "ls /usr/lib/x86_64-linux-gnu | grep -i gomp"` printed nothing (`no libgomp in python:3.13-slim-trixie`). The LightGBM 4.7.0 manylinux wheel loads `libgomp.so.1` (OpenMP) when `lightgbm` is imported.
+- Cause: the slim Debian image carries only the C runtime. The GCC OpenMP runtime comes in the separate `libgomp1` package, which is not installed.
+- Resolution: the runtime stage installs `libgomp1` with `--no-install-recommends` and deletes the apt lists. It installs no compiler and no build tools.
+- Verification: inside `model-api:dev`, `import lightgbm` reports 4.7.0, and `/usr/lib/x86_64-linux-gnu` contains `libgomp.so.1`. `gcc`, `cc`, `make`, `uv` and `curl` are not on PATH.
+
+### A failed registry load took minutes per attempt because of MLflow's own HTTP retries
+- Stage: implementation / services.model-api model loading
+- Detected: a container started with `MODEL_VERSION=1`, an unreachable `MLFLOW_TRACKING_URI` (`http://...@127.0.0.1:9`) and `MODEL_LOAD_ATTEMPTS=2`. After a 60 s polling loop, `/ready` still reported `"status":"loading"`. The log showed only `loading model` and no failed attempt.
+- Cause: the MLflow client retries every REST call itself. In mlflow 3.17 the defaults are `MLFLOW_HTTP_REQUEST_MAX_RETRIES=7`, `MLFLOW_HTTP_REQUEST_BACKOFF_FACTOR=2` and `MLFLOW_HTTP_REQUEST_TIMEOUT=120` (`mlflow/environment_variables.py`), which its own comment puts at about 4 minutes per call. This retry loop sits underneath the service's own retry policy (5 attempts with 2-30 s backoff), so a refused connection stayed invisible for a long time.
+- Resolution: the image sets `MLFLOW_HTTP_REQUEST_MAX_RETRIES=2`, `MLFLOW_HTTP_REQUEST_BACKOFF_FACTOR=1` and `MLFLOW_HTTP_REQUEST_TIMEOUT=30`. The service's retry loop is now the policy that matters. This is documented in `model_api/model.py` and the README.
+- Verification: the same container after the rebuild logged `model load attempt failed` for attempt 1 3.4 s after `loading model` (16:37:21.684 to 16:37:25.081, first run). In a second run, attempt 2 failed 3.2 s after attempt 1 (16:37:38.024 to 16:37:41.244), followed by `MODEL NOT LOADED: service stays alive but /ready returns 503`. `/ready` returned 503 with `"status":"failed"` after about 8 s, while `/health` returned 200 and the container showed `state=running restarts=0`. The credential in the URI appeared 0 times in the logs (redacted to `http://***@127.0.0.1:9`).
+
+### Starlette deprecates httpx as the TestClient transport
+- Stage: implementation / services.model-api tests
+- Detected: each `uv run pytest -q services/model-api/tests` run shows the warning `StarletteDeprecationWarning: Using httpx with starlette.testclient is deprecated; install httpx2 instead.` from `fastapi/testclient.py:1`. The locked versions are starlette 1.10.0, fastapi 0.161.1 and httpx 0.28.1.
+- Cause: starlette 1.10 moved its TestClient to the `httpx2` package. The repository's dev group pins `httpx`, and only the root `pyproject.toml` and `uv.lock` (both owned elsewhere) can change that.
+- Resolution: none in the service code. The tests still pass with httpx, and the warning is only a warning (the pytest config turns only `FutureWarning` from `mlops_framework.*` into errors). Adding `httpx2` to the dev group is reported to the orchestrator as a dependency request.
+- Verification: `uv run pytest -q services/model-api/tests` gives 64 passed. The warning summary lists the deprecation once.
