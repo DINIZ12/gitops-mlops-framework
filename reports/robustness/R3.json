@@ -1,0 +1,249 @@
+{
+  "check": "R3",
+  "title": "Rare/unseen zone pairs and unseen pick-up zones",
+  "fingerprint": "83c4f6fcff28804e501935f8ac2c3662cb113418f03a3dd610da5b1d719da6bb",
+  "created_at": "2026-11-12T18:48:19+00:00",
+  "git_commit": "fcd185c082a70fbcaa09240532706a4e507cf47b",
+  "git_dirty": true,
+  "framework_source_sha256": "55bc1bbd2042afa073ec806b64a75a7a9161a07cf2975ce88ab4ae85362e7bdc",
+  "fit_code_sha256": "5bf19923d442c903343a9c14c086bfba75ffa7e1fab2370b34525677dea8ad9d",
+  "harness_source_sha256": "ae12360576bea5c0dac47c51953c461ec5cf0e9dbafb3b9396367c74f268d66b",
+  "training_config_sha256": "41b95b56e20260c74a51e9097233c820befd3430b4ae0ad150eb583409711354",
+  "contract_sha256": "2c2484d1590c7cdd7ed295de8e0c5fc171fbd36f6e70f5287450433d799b9a87",
+  "seed": 42,
+  "wall_time_s": 92.70863090000057,
+  "timing_note": "wall times were taken on a shared 8-core laptop while other jobs (Docker services, other engineers' builds and tests) were running; treat them as indicative only",
+  "parameters": {
+    "month": "2023-12",
+    "shares": [
+      0.01,
+      0.05,
+      0.2
+    ]
+  },
+  "results": {
+    "m0_mae": 2.668716115371728,
+    "rare_pairs_reference_count": 9850,
+    "real_split": [
+      {
+        "group": "rare_or_unseen",
+        "trips": 9850,
+        "share": 0.1667767223717851,
+        "m0_mae": 4.677552019552069,
+        "b0_mae": 7.790186125211507
+      },
+      {
+        "group": "unseen_in_window",
+        "trips": 1264,
+        "share": 0.021401601733800648,
+        "m0_mae": 5.9180010394004094,
+        "b0_mae": 18.030353375527426
+      },
+      {
+        "group": "rare_seen_in_window",
+        "trips": 8586,
+        "share": 0.14537512063798447,
+        "m0_mae": 4.494937581968992,
+        "b0_mae": 6.282665579625747
+      },
+      {
+        "group": "frequent",
+        "trips": 49211,
+        "share": 0.8332232776282149,
+        "m0_mae": 2.2666305317384685,
+        "b0_mae": 3.3771744799604426
+      },
+      {
+        "group": "all",
+        "trips": 59061,
+        "share": 1.0,
+        "m0_mae": 2.668716115371728,
+        "b0_mae": 4.113162097943934
+      }
+    ],
+    "absent_zones": [
+      2,
+      5,
+      84,
+      99,
+      103,
+      104,
+      105,
+      109,
+      110,
+      118,
+      199,
+      204
+    ],
+    "replacement_zones": [
+      2,
+      5,
+      84,
+      99,
+      103,
+      104,
+      105,
+      109,
+      110,
+      118,
+      199,
+      204
+    ],
+    "window_zone_count": 253,
+    "synthetic": [
+      {
+        "share": 0.01,
+        "replaced_trips": 591,
+        "m0_mae": 2.6731847574818075,
+        "delta": 0.004468642110079468,
+        "delta_pct": 0.16744539010126325,
+        "m0_mae_replaced_before": 2.552493968316081,
+        "m0_mae_replaced_after": 2.999063294311597,
+        "b0_mae": 4.139048892952484,
+        "b0_mae_replaced_after": 6.782769317540891,
+        "non_finite_share": 0.0,
+        "outside_1_60_share": 0.0002539747041194697,
+        "outside_1_60_share_replaced": 0.00338409475465313,
+        "min_prediction": 0.45828548576985734,
+        "max_prediction": 61.10809513476463,
+        "unseen_pickup_ids_mapped_missing": 596
+      },
+      {
+        "share": 0.05,
+        "replaced_trips": 2953,
+        "m0_mae": 2.6945275394301853,
+        "delta": 0.025811424058457266,
+        "delta_pct": 0.967185078614552,
+        "m0_mae_replaced_before": 2.635854050624568,
+        "m0_mae_replaced_after": 3.1520912725400856,
+        "b0_mae": 4.2487242004029735,
+        "b0_mae_replaced_after": 6.74135342589457,
+        "non_finite_share": 0.0,
+        "outside_1_60_share": 0.0002539747041194697,
+        "outside_1_60_share_replaced": 0.0003386386725364037,
+        "min_prediction": 0.45828548576985734,
+        "max_prediction": 61.10809513476463,
+        "unseen_pickup_ids_mapped_missing": 2957
+      },
+      {
+        "share": 0.2,
+        "replaced_trips": 11812,
+        "m0_mae": 2.7586472641600093,
+        "delta": 0.08993114878828123,
+        "delta_pct": 3.3698282207792882,
+        "m0_mae_replaced_before": 2.6697682698928156,
+        "m0_mae_replaced_after": 3.1194316273754317,
+        "b0_mae": 4.65969096922391,
+        "b0_mae_replaced_after": 6.844557794333445,
+        "non_finite_share": 0.0,
+        "outside_1_60_share": 0.0002709063510607677,
+        "outside_1_60_share_replaced": 0.0005079580088046055,
+        "min_prediction": -0.6243067030585278,
+        "max_prediction": 60.258602840433774,
+        "unseen_pickup_ids_mapped_missing": 11814
+      }
+    ]
+  },
+  "table": [
+    {
+      "part": "real",
+      "group": "rare_or_unseen",
+      "trips": 9850,
+      "share": 0.1667767223717851,
+      "m0_mae": 4.677552019552069,
+      "b0_mae": 7.790186125211507
+    },
+    {
+      "part": "real",
+      "group": "unseen_in_window",
+      "trips": 1264,
+      "share": 0.021401601733800648,
+      "m0_mae": 5.9180010394004094,
+      "b0_mae": 18.030353375527426
+    },
+    {
+      "part": "real",
+      "group": "rare_seen_in_window",
+      "trips": 8586,
+      "share": 0.14537512063798447,
+      "m0_mae": 4.494937581968992,
+      "b0_mae": 6.282665579625747
+    },
+    {
+      "part": "real",
+      "group": "frequent",
+      "trips": 49211,
+      "share": 0.8332232776282149,
+      "m0_mae": 2.2666305317384685,
+      "b0_mae": 3.3771744799604426
+    },
+    {
+      "part": "real",
+      "group": "all",
+      "trips": 59061,
+      "share": 1.0,
+      "m0_mae": 2.668716115371728,
+      "b0_mae": 4.113162097943934
+    },
+    {
+      "part": "synthetic",
+      "share": 0.01,
+      "replaced_trips": 591,
+      "m0_mae": 2.6731847574818075,
+      "delta": 0.004468642110079468,
+      "delta_pct": 0.16744539010126325,
+      "m0_mae_replaced_before": 2.552493968316081,
+      "m0_mae_replaced_after": 2.999063294311597,
+      "b0_mae": 4.139048892952484,
+      "b0_mae_replaced_after": 6.782769317540891,
+      "non_finite_share": 0.0,
+      "outside_1_60_share": 0.0002539747041194697,
+      "outside_1_60_share_replaced": 0.00338409475465313,
+      "min_prediction": 0.45828548576985734,
+      "max_prediction": 61.10809513476463,
+      "unseen_pickup_ids_mapped_missing": 596
+    },
+    {
+      "part": "synthetic",
+      "share": 0.05,
+      "replaced_trips": 2953,
+      "m0_mae": 2.6945275394301853,
+      "delta": 0.025811424058457266,
+      "delta_pct": 0.967185078614552,
+      "m0_mae_replaced_before": 2.635854050624568,
+      "m0_mae_replaced_after": 3.1520912725400856,
+      "b0_mae": 4.2487242004029735,
+      "b0_mae_replaced_after": 6.74135342589457,
+      "non_finite_share": 0.0,
+      "outside_1_60_share": 0.0002539747041194697,
+      "outside_1_60_share_replaced": 0.0003386386725364037,
+      "min_prediction": 0.45828548576985734,
+      "max_prediction": 61.10809513476463,
+      "unseen_pickup_ids_mapped_missing": 2957
+    },
+    {
+      "part": "synthetic",
+      "share": 0.2,
+      "replaced_trips": 11812,
+      "m0_mae": 2.7586472641600093,
+      "delta": 0.08993114878828123,
+      "delta_pct": 3.3698282207792882,
+      "m0_mae_replaced_before": 2.6697682698928156,
+      "m0_mae_replaced_after": 3.1194316273754317,
+      "b0_mae": 4.65969096922391,
+      "b0_mae_replaced_after": 6.844557794333445,
+      "non_finite_share": 0.0,
+      "outside_1_60_share": 0.0002709063510607677,
+      "outside_1_60_share_replaced": 0.0005079580088046055,
+      "min_prediction": -0.6243067030585278,
+      "max_prediction": 60.258602840433774,
+      "unseen_pickup_ids_mapped_missing": 11814
+    }
+  ],
+  "notes": [
+    "M0 keeps 718 zone pairs (>= 30 trips in its window); every other pair, rare or never seen, is mapped to 'rare'. B0 uses every pair seen in the window, however rare, and the global median for unseen pairs.",
+    "12 real lookup zones (1..263) never occur in the window 2023-09..11 at pick-up or drop-off: [2, 5, 84, 99, 103, 104, 105, 109, 110, 118, 199, 204].",
+    "A replaced pick-up zone also changes zone_pair; the drop-off zone is kept."
+  ],
+  "csv": "R3.csv"
+}

@@ -1,0 +1,43 @@
+# Issue log — robustness (evaluation harness, scenario generator, preliminary checks)
+
+### Fits were slow under shared load and the training checks went past the 45-minute budget
+- Stage: experiment / harness.fits (compute budget)
+- Detected: the first M0 fit (`fit_and_evaluate(..., variants=("a",))`, batch 2023-12, 4 threads) logged `fit_wall_s = 300.96`. The reference run fitted both variants in 278 s. `Get-CimInstance Win32_Processor` showed `LoadPercentage 99` at the same time. The 16 fits that the specified checks need (M0, 8 more V1 folds, 4 more V2 seeds, 3 R4 fractions) took 3,573 s of wall time in total (59.6 min; 153-362 s per full-window fit).
+- Cause: the machine is shared, and other engineers' jobs (Docker builds and services, test runs) used the CPU while the fits ran. Not confirmed in more detail. Variant (a) also ends at the 3,000-tree cap in most folds (see `docs/issues/training.md`).
+- Resolution: one fit at a time, in priority order (M0, R4, V1, V2). Every fit is cached under `data/harness_cache/fits/`, so no fit was repeated (M0 is reused as fold 2023-12 of V1 and as seed 42 of V2). I did not drop any fold or seed to stay inside the budget. The overrun (about 15 min) is reported to the orchestrator.
+- Verification: the `fit.json` of each of the 16 fits records `fit_wall_s` (sum 3,573.0 s). A second `uv run python -m harness run --all` loaded all fits from the cache (V1, V2 and R4 took 0.0 s).
+
+### The gate's behaviour test fails on single negative raw predictions in 5 of 9 rolling-origin folds
+- Stage: model / training.gate behaviour test (iv), seen through harness check V1
+- Detected: `reports/robustness/V1.json`: `behaviour_passed = false` for batches 2023-05, 2023-06, 2023-07, 2023-08 and 2023-09, each time with `1 raw predictions are <= 0` (minimum -0.3487, -0.1483, -0.1022, -0.0667, -0.0989). The same thing happens for M0 on later months in R5: 2024-01 (2 non-positive, min -0.2006), 2025-01 (1, min -0.3543) and 2026-01 (2, min -0.9222). It also happens in R3 when 20 % of the pick-up zones are replaced by unseen zones (min -0.6243).
+- Cause: the L1 LightGBM model has no lower bound, and a few very short trips get a leaf sum below zero. Condition (iv) requires every raw prediction to be > 0, so one trip out of about 60,000 is enough to reject a challenger that is 33-37 % better than B0. The training engineer found the same mechanism on 2024-01.
+- Resolution: none. This is a finding about the gate threshold and the model, not about the harness, and I changed neither. Serving clips to [1, 60], so no negative value reaches a client. As things stand, 5 of the 9 reference-year batches would have been rejected by the gate. The orchestrator and the report should decide whether (iv) "all > 0" is the intended rule.
+- Verification: `uv run python -m harness run --only V1 --force` gives the same per-fold `behaviour_reasons` (the fits come from the cache).
+
+### The contract does not notice a column of the joint block that is missing on its own
+- Stage: data / validation contract (FR2), harness check R7
+- Detected: R7 fault F09 (`passenger_count` null in every row of the real 2023-12 file) gives `actual_status = pass`, routed to `validated`, with no warning. Its `null_counts` show the column 100 % null.
+- Cause: `joint_missing` counts a row only when all five block columns are null together; `passenger_count` is nullable; `enforce_schema` accepts an all-null column of any type. This verdict was the expected one, written down from the contract before the run, so it is a gap in the contract and not a defect in the validator.
+- Resolution: none (the contract is not mine to change). The other 11 faults were rejected by exactly the expected rule and quarantined. Possible fix for the contract owner: a per-column null-share check on the request fields (passenger_count, RatecodeID, trip_type) or on every required column.
+- Verification: `uv run python -m harness run --only R7 --force`: `12 of 12 faults handled as expected`; F09 `pass` / `validated`.
+
+### Only 12 airport pick-ups in 2023-12, so the categorical-shift scenario S2 rests on 12 trips
+- Stage: data / harness.scenarios S2
+- Detected: `R5.json` S2 row: `target_rows_before = 12` (share 0.0203 %). With weight 50, the share becomes 1.013 % (expected 1.006 %), but `distinct_target_rows_after = 12`.
+- Cause: green (boro) taxis may not pick up street hails at the airports. Pick-ups in zones 1, 132 and 138 are therefore very rare in this data set.
+- Resolution: S2 is kept as specified (pick-ups, airport zones 1/132/138, weight 50). `docs/robustness.md` and the R5 notes state that the scenario rests on 12 distinct trips, so its MAE change (+0.28 % for M0) should not be read as a general result.
+- Verification: `data/scenarios/S2_categorical_airport_pickups/manifest.json` records `target_rows_before: 12` and `distinct_target_rows_after: 12`.
+
+### A second, concurrent `run --all` rewrote result files while mine was running
+- Stage: implementation / harness.results (shared working tree)
+- Detected: `run --all` printed `R6: up to date (use --force to recompute), wall time 2.8 s`, although I had never run R6 myself. The file had `created_at 18:48:29Z`, which is while my run was still in R5 (R5 started at 18:48:20Z and wrote its file at 18:53:38Z).
+- Cause: not confirmed. A second `python -m harness run --all`, which I did not start, ran on the shared machine about two minutes behind mine, with the same code and configuration (same fingerprints). It also rewrote R1 (18:45:44Z, wall 225.0 s), R2 (18:48:26Z) and R5 (18:54:46Z) after my run had written them. The harness has no lock, so two concurrent runs both write the same files and the `data/scenarios/manifest.json` index.
+- Resolution: I recomputed R6 myself with `--force` and got identical numbers (4,320 requests, min 0.71537, max 57.94999, 1.111 % would be clipped). The R1/R2/R5 numbers in the rewritten files equal the values my own run produced (for example R1 σ = 0.10 MAE 2.828464, R5 S1 MAE 3.329067). Only `created_at` and `wall_time_s` differ. I checked the scenario store after both runs. No lock was added: one run at a time is the documented usage.
+- Verification: a script recomputed `content_hash` of all 15 `data/scenarios/*/features.parquet` and compared it with each manifest and with the index: 15 entries, 0 mismatches.
+
+### `uv run ruff check .` is red because of `scripts/ci_local.py` (another engineer's file)
+- Stage: implementation / repository lint
+- Detected: `uv run ruff check .` reported `E501` at `scripts/ci_local.py:10`, `:332`, `:612`, `:871` and `RUF005` at `:99`. `uv run ruff check harness tests/harness` gives `All checks passed!`.
+- Cause: a file that is not mine, and that changed while I was working.
+- Resolution: none from me (not my file). The owner fixed it while I was working.
+- Verification: at the end of my work, `uv run ruff check .` gives `All checks passed!`, `uv run ruff format --check .` gives `171 files already formatted`, and `uv run pytest -q -p no:cacheprovider` gives `669 passed, 11 deselected`.
