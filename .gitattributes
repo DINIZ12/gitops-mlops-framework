@@ -1,0 +1,18 @@
+# Edited on Windows, run in Linux containers: keep LF for everything that executes there.
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.toml text eol=lf
+*.cfg text eol=lf
+*.dvc text eol=lf
+Dockerfile text eol=lf
+Dockerfile.* text eol=lf
+*.Dockerfile text eol=lf
+uv.lock text eol=lf
+
+*.parquet binary
+*.zip binary
+*.docx binary
+*.png binary

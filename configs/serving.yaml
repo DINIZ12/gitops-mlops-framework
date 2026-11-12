@@ -1,0 +1,18 @@
+# Serving API configuration (report SR2.6, Section 5.5).
+model:
+  name: nyc-green-duration
+
+request:
+  min_batch_size: 1
+  max_batch_size: 100
+  zone_id_min: 1
+  zone_id_max: 265
+  max_trip_distance: 100.0    # trip_distance must be > 0 and <= this
+
+clip:
+  min_minutes: 1.0
+  max_minutes: 60.0
+
+prediction_log:
+  sink: stdout                # stdout | file
+  path: logs/predictions.jsonl

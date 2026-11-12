@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Secrets / local environment
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Data is managed by DVC: ignore everything under /data except DVC pointers and .gitignore
+/data/**
+!/data/**/
+!/data/**/*.dvc
+!/data/**/.gitignore
+
+# DVC internals
+.dvc/config.local
+.dvc/cache
+.dvc/tmp
+
+# MLflow local stores
+mlruns/
+mlartifacts/
+
+# Logs and editor files
+logs/
+*.log
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

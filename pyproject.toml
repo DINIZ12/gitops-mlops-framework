@@ -1,0 +1,123 @@
+[project]
+name = "mlops-framework"
+version = "0.2.0"
+description = "End-to-end MLOps framework for NYC green-taxi trip-duration models (Airflow, MLflow, Kubernetes)."
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+license = { text = "MIT" }
+# Base dependencies: only what the shared feature library and the model wrapper need at
+# inference time. The serving image installs the package with these alone.
+dependencies = [
+    "pandas>=3.0,<4",
+    "numpy>=2.3",
+    "pyarrow>=22",
+    "pydantic>=2.12,<3",
+    "pydantic-settings>=2.11",
+    "pyyaml>=6.0",
+    "holidays>=0.84",
+    "fsspec>=2025.10",
+]
+
+[project.optional-dependencies]
+# Everything needed for ingestion, profiling, validation and training.
+pipeline = [
+    "mlflow>=3.17,<3.18",
+    "dvc[s3]>=3.67,<3.68",
+    "pandera>=0.34,<0.35",
+    "lightgbm>=4.7,<4.8",
+    "scikit-learn>=1.9,<1.10",
+    "codecarbon>=3.0",
+    "s3fs>=2025.10",
+    "boto3>=1.40",
+    "psutil>=7.0",
+    "typer>=0.20",
+    "requests>=2.32",
+    "scipy>=1.16",
+]
+
+[project.scripts]
+mlops = "mlops_framework.cli:app"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0",
+    "pytest-cov>=7.0",
+    "ruff>=0.14",
+    "pre-commit>=4.3",
+    "httpx>=0.28",
+    "pyshp>=3.0",
+    "shapely>=2.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.12,<0.13"]
+build-backend = "uv_build"
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.uv.workspace]
+members = ["services/model-api"]
+
+# --------------------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["src", "tests", "services/model-api/src"]
+extend-exclude = ["data", "mlruns", "mlartifacts"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # bugbear
+    "UP",  # pyupgrade
+    "SIM", # simplify
+    "C4",  # comprehensions
+    "PT",  # pytest style
+    "RUF", # ruff-specific
+    "PD",  # pandas-vet
+    "NPY", # numpy
+]
+ignore = [
+    "PD011", # false positives on `.values` of non-pandas objects
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["B011"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["mlops_framework", "model_api"]
+
+[tool.ruff.format]
+line-ending = "lf"
+
+# --------------------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+minversion = "9.0"
+testpaths = ["tests", "services/model-api/tests"]
+pythonpath = ["tests"]
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--strict-config",
+    "--import-mode=importlib",
+    "-m",
+    "not integration",
+]
+markers = [
+    "integration: needs real data, Docker or network; skipped by default (run with -m integration)",
+]
+filterwarnings = ["error::FutureWarning:mlops_framework.*"]
+
+# --------------------------------------------------------------------------- coverage
+[tool.coverage.run]
+source = ["mlops_framework", "model_api"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "if __name__ == .__main__.:"]

@@ -1,0 +1,475 @@
+"""Typed configuration: Pydantic models and loaders for ``configs/*.yaml``.
+
+The config directory is ``$MLOPS_CONFIG_DIR`` if set, else ``<repo>/configs``, else
+``./configs``. Storage and MLflow settings can be overridden from ``MLOPS_*`` environment
+variables (:class:`EnvOverrides`); credentials only ever come from the environment.
+"""
+
+from __future__ import annotations
+
+import os
+from functools import cached_property
+from pathlib import Path
+from typing import Annotated, Any, Literal
+
+import yaml
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    PlainSerializer,
+    SecretStr,
+    model_validator,
+)
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from mlops_framework.common.months import Month, month_range
+
+CONFIG_DIR_ENV = "MLOPS_CONFIG_DIR"
+_REPO_ROOT = Path(__file__).resolve().parents[3]
+
+MonthField = Annotated[Month, BeforeValidator(Month.parse), PlainSerializer(str, return_type=str)]
+Stage = Literal["raw", "validated", "quarantine", "features", "reference"]
+STAGES: tuple[Stage, ...] = ("raw", "validated", "quarantine", "features", "reference")
+
+
+class _Model(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+# --------------------------------------------------------------------------- base.yaml
+class S3Buckets(_Model):
+    """Bucket name per storage stage."""
+
+    raw: str = "raw"
+    validated: str = "validated"
+    quarantine: str = "quarantine"
+    features: str = "features"
+    reference: str = "reference"
+
+    def for_stage(self, stage: Stage) -> str:
+        """Bucket that holds ``stage``."""
+        return getattr(self, stage)
+
+
+class S3Settings(_Model):
+    """S3-compatible object store (SeaweedFS in Compose/kind)."""
+
+    endpoint_url: str | None = None
+    region: str = "us-east-1"
+    buckets: S3Buckets = S3Buckets()
+    access_key_id: SecretStr | None = None
+    secret_access_key: SecretStr | None = None
+
+
+class StorageSettings(_Model):
+    """Where pipeline data lives."""
+
+    kind: Literal["local", "s3"] = "local"
+    root: str = "data"
+    s3: S3Settings = S3Settings()
+
+
+class MonthSpan(_Model):
+    """An inclusive range of months."""
+
+    start: MonthField
+    end: MonthField
+
+    @model_validator(mode="after")
+    def _ordered(self) -> MonthSpan:
+        if self.end < self.start:
+            raise ValueError(f"end {self.end} is before start {self.start}")
+        return self
+
+    def months(self) -> list[Month]:
+        """All months of the span, oldest first."""
+        return month_range(self.start, self.end)
+
+
+class SourceSettings(_Model):
+    """Public TLC source (or a mirror with the same relative paths)."""
+
+    dataset: str = "green"
+    base_url: str
+    trip_data_path: str
+    zone_lookup_path: str
+    zone_shapes_path: str
+    reference_months: MonthSpan
+    stream_months: MonthSpan
+    request_timeout_s: float = 120.0
+
+    def trip_data_url(self, month: str | Month, base_url: str | None = None) -> str:
+        """URL of the monthly trip file (``base_url`` overrides the configured one)."""
+        base = (base_url or self.base_url).rstrip("/")
+        return f"{base}/{self.trip_data_path.format(month=Month.parse(month))}"
+
+    def misc_url(self, path: str, base_url: str | None = None) -> str:
+        """URL of a misc reference file such as the zone lookup."""
+        return f"{(base_url or self.base_url).rstrip('/')}/{path}"
+
+
+class MlflowSettings(_Model):
+    """Tracking server and registry names."""
+
+    tracking_uri: str = "http://localhost:5000"
+    experiment_name: str = "nyc-green-duration"
+    registered_model_name: str = "nyc-green-duration"
+    champion_alias: str = "champion"
+    challenger_alias: str = "challenger"
+
+
+class ZoneSettings(_Model):
+    """TLC taxi-zone id range and special ids."""
+
+    min_id: int = 1
+    max_id: int = 265
+    unknown_id: int = 264
+    outside_nyc_id: int = 265
+    boroughs: list[str]
+
+
+class BaseConfig(_Model):
+    """``configs/base.yaml``."""
+
+    project: str
+    storage: StorageSettings
+    source: SourceSettings
+    mlflow: MlflowSettings
+    zones: ZoneSettings
+
+
+# --------------------------------------------------------------------------- data contract
+class Tolerance(_Model):
+    """Warn/fail limits on a share (fraction of batch rows); ``None`` = no limit."""
+
+    warn: float | None = Field(default=None, ge=0, le=1)
+    fail: float | None = Field(default=None, ge=0, le=1)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Tolerance:
+        if self.warn is not None and self.fail is not None and self.warn > self.fail:
+            raise ValueError(f"warn limit {self.warn} is above fail limit {self.fail}")
+        return self
+
+    def status(self, share: float) -> Literal["pass", "warn", "fail"]:
+        """Status of an observed share: above a limit means strictly greater."""
+        if self.fail is not None and share > self.fail:
+            return "fail"
+        if self.warn is not None and share > self.warn:
+            return "warn"
+        return "pass"
+
+
+CHECK_NAMES: tuple[str, ...] = (
+    "joint_missing",
+    "trip_type_missing",
+    "outside_month",
+    "non_positive_duration",
+    "duration_under_1min",
+    "duration_over_60min",
+    "zero_distance",
+    "distance_over_100",
+    "negative_distance_or_null_timestamp",
+    "negative_fare",
+    "passenger_count_zero",
+    "passenger_count_7_9",
+    "unknown_zone",
+    "duplicates",
+)
+"""Share checks of the contract; each is a field of ``stats.BatchStats``."""
+
+
+class ContractColumns(_Model):
+    """Column groups of the contract."""
+
+    required: list[str]
+    optional: list[str]
+    new_optional: list[str]
+    joint_missing_block: list[str]
+    duplicate_key: list[str]
+
+    @model_validator(mode="after")
+    def _consistent(self) -> ContractColumns:
+        overlap = set(self.required) & set(self.optional)
+        if overlap:
+            raise ValueError(f"columns both required and optional: {sorted(overlap)}")
+        if not set(self.new_optional) <= set(self.optional):
+            raise ValueError("new_optional must be a subset of optional")
+        for group in ("joint_missing_block", "duplicate_key"):
+            if not set(getattr(self, group)) <= set(self.required):
+                raise ValueError(f"{group} must only list required columns")
+        return self
+
+    @property
+    def known(self) -> list[str]:
+        """Required then optional columns."""
+        return [*self.required, *self.optional]
+
+
+class RecordRules(_Model):
+    """Thresholds of the record rules (report Section 5.1 of the brief / Table 16)."""
+
+    min_duration_min: float = 1.0
+    max_duration_min: float = 60.0
+    min_distance_miles: float = 0.0
+    max_distance_miles: float = 100.0
+    unknown_zone_ids: list[int] = [264, 265]
+    passenger_count_high_min: int = 7
+    passenger_count_high_max: int = 9
+
+
+class SchemaChecks(_Model):
+    """Severity of schema-level findings."""
+
+    missing_required_column: Literal["warn", "fail"] = "fail"
+    incompatible_type: Literal["warn", "fail"] = "fail"
+    optional_or_unknown_column: Literal["warn", "fail"] = "warn"
+
+
+class DataContract(_Model):
+    """``configs/data_contract.yaml``."""
+
+    contract_version: str
+    columns: ContractColumns
+    record_rules: RecordRules
+    schema_checks: SchemaChecks
+    min_rows: int = Field(ge=0)
+    checks: dict[str, Tolerance]
+
+    @model_validator(mode="after")
+    def _known_checks(self) -> DataContract:
+        unknown = set(self.checks) - set(CHECK_NAMES)
+        missing = set(CHECK_NAMES) - set(self.checks)
+        if unknown or missing:
+            raise ValueError(
+                f"contract checks mismatch: unknown={sorted(unknown)} missing={sorted(missing)}"
+            )
+        return self
+
+
+# --------------------------------------------------------------------------- training.yaml
+class WindowSettings(_Model):
+    length_months: int = Field(ge=2)
+    initial_validation_month: MonthField
+
+
+class InnerSplit(_Model):
+    early_stopping_months: int = Field(ge=1)
+
+
+class LightGBMSettings(_Model):
+    fixed_params: dict[str, Any]
+
+
+class SearchDim(_Model):
+    """One dimension of the random-search space."""
+
+    kind: Literal["int", "float", "choice"]
+    low: float | None = None
+    high: float | None = None
+    log: bool = False
+    values: list[Any] | None = None
+
+    @model_validator(mode="after")
+    def _shape(self) -> SearchDim:
+        if self.kind == "choice":
+            if not self.values:
+                raise ValueError("a 'choice' dimension needs non-empty 'values'")
+        else:
+            if self.low is None or self.high is None or self.low > self.high:
+                raise ValueError(f"a '{self.kind}' dimension needs low <= high")
+            if self.log and self.low <= 0:
+                raise ValueError("a log-scaled dimension needs low > 0")
+        return self
+
+
+class SearchSettings(_Model):
+    n_configs: int = Field(ge=1)
+    early_stopping_rounds: int = Field(ge=1)
+    max_trees: int = Field(ge=1)
+    space: dict[str, SearchDim]
+
+
+class FeatureSettings(_Model):
+    rare_pair_min_count: int = Field(ge=1)
+
+
+class EvaluationSettings(_Model):
+    slices: list[str]
+    min_slice_size: int = Field(ge=1)
+
+
+class BehaviourSettings(_Model):
+    min_prediction: float
+    max_prediction: float
+    min_within_range_share: float = Field(ge=0, le=1)
+    distance_deciles: int = Field(ge=2)
+
+
+class GateSettings(_Model):
+    champion_margin: float = Field(ge=0, lt=1)
+    slice_tolerance: float = Field(ge=0)
+    behaviour: BehaviourSettings
+
+
+class TrainingConfig(_Model):
+    """``configs/training.yaml``."""
+
+    window: WindowSettings
+    inner_split: InnerSplit
+    seed: int
+    num_threads: int = Field(ge=1)
+    lightgbm: LightGBMSettings
+    search: SearchSettings
+    features: FeatureSettings
+    evaluation: EvaluationSettings
+    gate: GateSettings
+
+    @model_validator(mode="after")
+    def _split_fits_window(self) -> TrainingConfig:
+        if self.inner_split.early_stopping_months >= self.window.length_months:
+            raise ValueError("inner early-stopping months must leave at least one fit month")
+        return self
+
+
+# --------------------------------------------------------------------------- serving.yaml
+class ServingModel(_Model):
+    name: str
+
+
+class RequestLimits(_Model):
+    min_batch_size: int = Field(ge=1)
+    max_batch_size: int = Field(ge=1)
+    zone_id_min: int
+    zone_id_max: int
+    max_trip_distance: float = Field(gt=0)
+
+
+class ClipRange(_Model):
+    min_minutes: float
+    max_minutes: float
+
+    @model_validator(mode="after")
+    def _ordered(self) -> ClipRange:
+        if self.min_minutes >= self.max_minutes:
+            raise ValueError("clip range must have min < max")
+        return self
+
+
+class PredictionLog(_Model):
+    sink: Literal["stdout", "file"] = "stdout"
+    path: str = "logs/predictions.jsonl"
+
+
+class ServingConfig(_Model):
+    """``configs/serving.yaml``."""
+
+    model: ServingModel
+    request: RequestLimits
+    clip: ClipRange
+    prediction_log: PredictionLog
+
+
+# --------------------------------------------------------------------------- environment
+class EnvOverrides(BaseSettings):
+    """``MLOPS_*`` environment overrides for storage and MLflow (unset = keep YAML value)."""
+
+    model_config = SettingsConfigDict(env_prefix="MLOPS_", extra="ignore")
+
+    storage_kind: Literal["local", "s3"] | None = None
+    storage_root: str | None = None
+    s3_endpoint_url: str | None = None
+    s3_region: str | None = None
+    s3_access_key_id: SecretStr | None = None
+    s3_secret_access_key: SecretStr | None = None
+    mlflow_tracking_uri: str | None = None
+
+
+# --------------------------------------------------------------------------- loaders
+def config_dir() -> Path:
+    """Directory holding the YAML configs."""
+    env = os.environ.get(CONFIG_DIR_ENV)
+    if env:
+        return Path(env)
+    repo_configs = _REPO_ROOT / "configs"
+    if repo_configs.is_dir():
+        return repo_configs
+    return Path.cwd() / "configs"
+
+
+def _read_yaml(name: str, directory: Path | None) -> dict[str, Any]:
+    path = (directory or config_dir()) / name
+    with path.open(encoding="utf-8") as fh:
+        data = yaml.safe_load(fh)
+    if not isinstance(data, dict):
+        raise ValueError(f"{path} must contain a YAML mapping")
+    return data
+
+
+def load_base_config(directory: Path | None = None, *, apply_env: bool = True) -> BaseConfig:
+    """Load ``base.yaml`` and apply ``MLOPS_*`` environment overrides."""
+    cfg = BaseConfig.model_validate(_read_yaml("base.yaml", directory))
+    return apply_env_overrides(cfg, EnvOverrides()) if apply_env else cfg
+
+
+def apply_env_overrides(cfg: BaseConfig, env: EnvOverrides) -> BaseConfig:
+    """Return ``cfg`` with every non-empty override applied."""
+    s3_updates = {
+        key: value
+        for key, value in {
+            "endpoint_url": env.s3_endpoint_url,
+            "region": env.s3_region,
+            "access_key_id": env.s3_access_key_id,
+            "secret_access_key": env.s3_secret_access_key,
+        }.items()
+        if value is not None
+    }
+    storage_updates: dict[str, Any] = {"s3": cfg.storage.s3.model_copy(update=s3_updates)}
+    if env.storage_kind is not None:
+        storage_updates["kind"] = env.storage_kind
+    if env.storage_root is not None:
+        storage_updates["root"] = env.storage_root
+    updates: dict[str, Any] = {"storage": cfg.storage.model_copy(update=storage_updates)}
+    if env.mlflow_tracking_uri is not None:
+        updates["mlflow"] = cfg.mlflow.model_copy(update={"tracking_uri": env.mlflow_tracking_uri})
+    return cfg.model_copy(update=updates)
+
+
+def load_data_contract(directory: Path | None = None) -> DataContract:
+    """Load ``data_contract.yaml``."""
+    return DataContract.model_validate(_read_yaml("data_contract.yaml", directory))
+
+
+def load_training_config(directory: Path | None = None) -> TrainingConfig:
+    """Load ``training.yaml``."""
+    return TrainingConfig.model_validate(_read_yaml("training.yaml", directory))
+
+
+def load_serving_config(directory: Path | None = None) -> ServingConfig:
+    """Load ``serving.yaml``."""
+    return ServingConfig.model_validate(_read_yaml("serving.yaml", directory))
+
+
+class Settings:
+    """Lazy bundle of all four configs from one directory."""
+
+    def __init__(self, directory: Path | None = None) -> None:
+        self.directory = directory or config_dir()
+
+    @cached_property
+    def base(self) -> BaseConfig:
+        return load_base_config(self.directory)
+
+    @cached_property
+    def contract(self) -> DataContract:
+        return load_data_contract(self.directory)
+
+    @cached_property
+    def training(self) -> TrainingConfig:
+        return load_training_config(self.directory)
+
+    @cached_property
+    def serving(self) -> ServingConfig:
+        return load_serving_config(self.directory)

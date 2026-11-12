@@ -1,0 +1,89 @@
+# Data contract for one monthly NYC green-taxi batch (report Section 4.4, Table 16).
+# Shares are fractions of the batch rows. A check is above a limit when share > limit
+# (a share exactly equal to the limit passes). "warn": the batch is processed and the
+# warning reported. "fail": the batch is quarantined and never reaches training.
+contract_version: "1.0.0"
+
+columns:
+  # The 20 columns of the 2023 files except ehail_fee (entirely null), in file order.
+  required:
+    - VendorID
+    - lpep_pickup_datetime
+    - lpep_dropoff_datetime
+    - store_and_fwd_flag
+    - RatecodeID
+    - PULocationID
+    - DOLocationID
+    - passenger_count
+    - trip_distance
+    - fare_amount
+    - extra
+    - mta_tax
+    - tip_amount
+    - tolls_amount
+    - improvement_surcharge
+    - total_amount
+    - payment_type
+    - trip_type
+    - congestion_surcharge
+  # Known optional columns (cast to their canonical type when present).
+  optional:
+    - ehail_fee
+    - cbd_congestion_fee
+    - request_source
+  # Optional columns that are not in the 2023 reference files: their presence is a
+  # warning. Any column outside required + optional is an unknown new column: also a warning.
+  new_optional:
+    - cbd_congestion_fee
+    - request_source
+  # Columns that are null in the same records (reporting pattern, not random gaps).
+  joint_missing_block:
+    - passenger_count
+    - RatecodeID
+    - payment_type
+    - store_and_fwd_flag
+    - congestion_surcharge
+  # Composite key for exact duplicates (keep first).
+  duplicate_key:
+    - VendorID
+    - lpep_pickup_datetime
+    - lpep_dropoff_datetime
+    - PULocationID
+    - DOLocationID
+    - trip_distance
+    - total_amount
+
+# Record rules: they define the evaluation population (every month, every role).
+record_rules:
+  min_duration_min: 1.0      # inclusive
+  max_duration_min: 60.0     # inclusive
+  min_distance_miles: 0.0    # exclusive: distance must be > 0
+  max_distance_miles: 100.0  # inclusive
+  # Codes used by the per-batch checks below.
+  unknown_zone_ids: [264, 265]
+  passenger_count_high_min: 7
+  passenger_count_high_max: 9
+
+# Schema-level checks.
+schema_checks:
+  missing_required_column: fail
+  incompatible_type: fail
+  optional_or_unknown_column: warn
+
+# Batch tolerances.
+min_rows: 20000
+checks:
+  joint_missing:                        { warn: 0.10, fail: 0.25 }
+  trip_type_missing:                    { warn: 0.10, fail: 0.25 }
+  outside_month:                        { fail: 0.01 }
+  non_positive_duration:                { fail: 0.01 }
+  duration_under_1min:                  { warn: 0.05, fail: 0.10 }
+  duration_over_60min:                  { warn: 0.03, fail: 0.10 }
+  zero_distance:                        { warn: 0.10, fail: 0.20 }
+  distance_over_100:                    { fail: 0.01 }
+  negative_distance_or_null_timestamp:  { fail: 0.001 }
+  negative_fare:                        { warn: 0.02 }
+  passenger_count_zero:                 { warn: 0.05 }
+  passenger_count_7_9:                  { warn: 0.01 }
+  unknown_zone:                         { warn: 0.05 }
+  duplicates:                           { fail: 0.01 }

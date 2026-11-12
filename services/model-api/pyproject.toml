@@ -1,0 +1,23 @@
+[project]
+name = "model-api"
+version = "0.2.0"
+description = "FastAPI serving service for the NYC green-taxi trip-duration model."
+requires-python = ">=3.13,<3.14"
+# Base dependencies of the root package only (no pipeline extra): the serving image must
+# never contain Airflow, DVC or pandera.
+dependencies = [
+    "mlops-framework",
+    "fastapi>=0.161,<0.162",
+    "uvicorn[standard]>=0.38",
+    "prometheus-client>=0.23",
+    "mlflow-skinny>=3.17,<3.18",
+    "lightgbm>=4.7,<4.8",
+    "boto3>=1.40",
+]
+
+[build-system]
+requires = ["uv_build>=0.12,<0.13"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+mlops-framework = { workspace = true }

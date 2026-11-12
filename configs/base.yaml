@@ -1,0 +1,41 @@
+# Shared settings: storage, data source, registry names, zone reference.
+# Storage kind/root/endpoint/credentials and the MLflow URI can be overridden with
+# MLOPS_* environment variables (see mlops_framework.common.config.EnvOverrides).
+project: nyc-green-duration
+
+storage:
+  kind: local          # local | s3
+  root: data           # local root directory (relative to the working directory)
+  s3:
+    endpoint_url: http://localhost:8333   # SeaweedFS S3 gateway (Compose)
+    region: us-east-1
+    buckets:
+      raw: raw
+      validated: validated
+      quarantine: quarantine
+      features: features
+      reference: reference
+
+source:
+  dataset: green
+  base_url: https://d37ci6vzurychx.cloudfront.net
+  trip_data_path: "trip-data/green_tripdata_{month}.parquet"
+  zone_lookup_path: misc/taxi_zone_lookup.csv
+  zone_shapes_path: misc/taxi_zones.zip
+  reference_months: { start: "2023-01", end: "2023-12" }
+  stream_months: { start: "2024-01", end: "2026-08" }
+  request_timeout_s: 120
+
+mlflow:
+  tracking_uri: http://localhost:5000
+  experiment_name: nyc-green-duration
+  registered_model_name: nyc-green-duration
+  champion_alias: champion
+  challenger_alias: challenger
+
+zones:
+  min_id: 1
+  max_id: 265
+  unknown_id: 264       # "Unknown"
+  outside_nyc_id: 265   # "N/A" / outside of NYC
+  boroughs: [Bronx, Brooklyn, EWR, Manhattan, Queens, Staten Island, Unknown, N/A]
