@@ -10,6 +10,7 @@ from pydantic import ValidationError
 from mlops_framework.common import schema
 from mlops_framework.common.config import (
     CHECK_NAMES,
+    CostSettings,
     EnvOverrides,
     RecordRules,
     Settings,
@@ -17,6 +18,7 @@ from mlops_framework.common.config import (
     apply_env_overrides,
     load_base_config,
     load_data_contract,
+    load_training_config,
 )
 from mlops_framework.common.config import (
     config_dir as resolve_config_dir,
@@ -157,6 +159,21 @@ def test_training_config_values(training_config) -> None:
         "cat_smooth",
     }
     assert t.model_dump(mode="json")["window"]["initial_validation_month"] == "2023-12"
+    assert t.cost.country_iso_code == "TUR"
+
+
+@pytest.mark.parametrize("code", ["tr", "TR", "TURK", "Tur", "T1R"])
+def test_cost_country_must_be_three_upper_case_letters(code: str) -> None:
+    with pytest.raises(ValidationError):
+        CostSettings(country_iso_code=code)
+
+
+def test_cost_section_is_optional(config_dir: Path, tmp_path: Path) -> None:
+    d = _copy_configs(config_dir, tmp_path / "cfg")
+    data = yaml.safe_load((d / "training.yaml").read_text(encoding="utf-8"))
+    del data["cost"]
+    (d / "training.yaml").write_text(yaml.safe_dump(data), encoding="utf-8")
+    assert load_training_config(d).cost.country_iso_code == "TUR"
 
 
 def test_serving_config_values(serving_config) -> None:

@@ -196,3 +196,17 @@ def test_cost_tracker_country_from_environment(monkeypatch: pytest.MonkeyPatch) 
     assert CostTracker(energy=False).country_iso_code == "DEU"
     monkeypatch.delenv(cost_module.COUNTRY_ENV)
     assert CostTracker(energy=False).country_iso_code == cost_module.DEFAULT_COUNTRY_ISO
+
+
+def test_cost_tracker_country_from_config_and_environment_override(
+    monkeypatch: pytest.MonkeyPatch, training_config: TrainingConfig
+) -> None:
+    monkeypatch.delenv(cost_module.COUNTRY_ENV, raising=False)
+    configured = training_config.model_copy(
+        update={"cost": training_config.cost.model_copy(update={"country_iso_code": "FRA"})}
+    )
+    country = configured.cost.country_iso_code
+    assert CostTracker(energy=False, country_iso_code=country).country_iso_code == "FRA"
+    monkeypatch.setenv(cost_module.COUNTRY_ENV, "DEU")
+    assert CostTracker(energy=False, country_iso_code=country).country_iso_code == "DEU"
+    assert CostTracker(energy=False, country_iso_code=country).report.country_iso_code == "DEU"

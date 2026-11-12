@@ -45,6 +45,7 @@ dev = [
     "ruff>=0.14",
     "pre-commit>=4.3",
     "httpx>=0.28",
+    "httpx2>=2.16",  # Starlette 1.10 TestClient uses httpx2 (httpx is deprecated there)
     "pyshp>=3.0",
     "shapely>=2.1",
 ]
@@ -89,7 +90,7 @@ ignore = [
 "tests/**" = ["B011"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["mlops_framework", "model_api"]
+known-first-party = ["mlops_framework", "model_api", "harness"]  # harness: root folder
 
 [tool.ruff.format]
 line-ending = "lf"
@@ -98,7 +99,7 @@ line-ending = "lf"
 [tool.pytest.ini_options]
 minversion = "9.0"
 testpaths = ["tests", "services/model-api/tests"]
-pythonpath = ["tests"]
+pythonpath = ["tests", "."]  # "." makes the root `harness` package importable
 addopts = [
     "-ra",
     "--strict-markers",

@@ -376,7 +376,7 @@ def train_batch(
     )
     champion = load_champion(names.registered_model_name, names.champion_alias)
 
-    with CostTracker(energy=energy) as tracker:
+    with CostTracker(energy=energy, country_iso_code=config.cost.country_iso_code) as tracker:
         frames = load_months(store, plan.months_used)
         result = fit_and_evaluate(plan, frames, config, seed, champion=champion)
     cost = tracker.report

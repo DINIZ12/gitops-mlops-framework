@@ -16,6 +16,9 @@ app = typer.Typer(
 
 
 def _mlflow_settings() -> MlflowSettings:
+    from mlops_framework.common.mlflow_env import prepare_mlflow_client_env
+
+    prepare_mlflow_client_env()
     import mlflow
 
     from mlops_framework.common.config import Settings

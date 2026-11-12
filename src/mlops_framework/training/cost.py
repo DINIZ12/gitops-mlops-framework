@@ -64,6 +64,14 @@ class CostReport:
         return {f"{prefix}{k}": float(v) for k, v in values.items() if v is not None}
 
 
+def resolve_country(configured: str | None = None) -> str:
+    """Country for CodeCarbon: ``$MLOPS_CODECARBON_COUNTRY`` if set, else ``configured``.
+
+    Falls back to :data:`DEFAULT_COUNTRY_ISO` when neither is given.
+    """
+    return os.environ.get(COUNTRY_ENV) or configured or DEFAULT_COUNTRY_ISO
+
+
 def _os_peak_rss_mb(process: psutil.Process) -> float | None:
     info = process.memory_info()
     peak = getattr(info, "peak_wset", None)
@@ -89,7 +97,7 @@ class CostTracker:
         measure_power_secs: float = 5.0,
     ) -> None:
         self.energy = energy
-        self.country_iso_code = country_iso_code or os.environ.get(COUNTRY_ENV, DEFAULT_COUNTRY_ISO)
+        self.country_iso_code = resolve_country(country_iso_code)
         self.sample_interval_s = sample_interval_s
         self.measure_power_secs = measure_power_secs
         self.report = CostReport(country_iso_code=self.country_iso_code)

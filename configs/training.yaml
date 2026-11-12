@@ -50,3 +50,6 @@ gate:
     max_prediction: 60.0
     min_within_range_share: 0.999
     distance_deciles: 10
+
+cost:
+  country_iso_code: TUR      # ISO 3166-1 alpha-3; $MLOPS_CODECARBON_COUNTRY overrides it

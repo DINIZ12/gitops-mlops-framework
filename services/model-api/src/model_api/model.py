@@ -32,6 +32,7 @@ from typing import Any, Protocol
 import numpy as np
 import pandas as pd
 
+from mlops_framework.common.mlflow_env import prepare_mlflow_client_env
 from mlops_framework.features import MODEL_INPUTS_A
 from model_api.logging_setup import get_logger
 from model_api.settings import ServiceSettings, redact_uri, scrub
@@ -109,6 +110,7 @@ def load_mlflow(settings: ServiceSettings, default_name: str) -> LoadedModel:
     """Load exactly ``models:/<MODEL_NAME>/<MODEL_VERSION>`` with ``mlflow.pyfunc``."""
     name = settings.model_name or default_name
     uri = model_uri(name, settings.model_version)
+    prepare_mlflow_client_env()
     import mlflow  # deferred: heavy import, not needed in dummy mode
     from mlflow import MlflowClient
 

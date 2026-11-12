@@ -314,6 +314,12 @@ class GateSettings(_Model):
     behaviour: BehaviourSettings
 
 
+class CostSettings(_Model):
+    """Compute-cost tracking; the country sets CodeCarbon's carbon intensity."""
+
+    country_iso_code: str = Field(default="TUR", pattern=r"^[A-Z]{3}$")
+
+
 class TrainingConfig(_Model):
     """``configs/training.yaml``."""
 
@@ -326,6 +332,7 @@ class TrainingConfig(_Model):
     features: FeatureSettings
     evaluation: EvaluationSettings
     gate: GateSettings
+    cost: CostSettings = CostSettings()
 
     @model_validator(mode="after")
     def _split_fits_window(self) -> TrainingConfig:

@@ -19,6 +19,7 @@ from typing import Any
 
 import pandas as pd
 
+from mlops_framework.common.mlflow_env import prepare_mlflow_client_env
 from mlops_framework.model.predictor import DurationPredictor
 from mlops_framework.model.spec import FeatureSpec, input_example, model_signature
 
@@ -33,6 +34,7 @@ def configure(tracking_uri: str, experiment_name: str) -> str:
     A new experiment gets ``$MLOPS_MLFLOW_ARTIFACT_LOCATION`` as artefact location when set
     (a local path is turned into a ``file://`` URI).
     """
+    prepare_mlflow_client_env()
     import mlflow
 
     mlflow.set_tracking_uri(tracking_uri)

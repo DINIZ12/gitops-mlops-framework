@@ -118,6 +118,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output", type=Path, help="Also write the report JSON here.")
     args = parser.parse_args(argv)
 
+    from mlops_framework.common.mlflow_env import prepare_mlflow_client_env
+
+    prepare_mlflow_client_env()
     import mlflow
     from mlflow import MlflowClient
 

@@ -49,6 +49,9 @@ def evaluate_cmd(
     ] = None,
 ) -> None:
     """Score a registered version and its B0 offline on a month's feature table."""
+    from mlops_framework.common.mlflow_env import prepare_mlflow_client_env
+
+    prepare_mlflow_client_env()
     import mlflow
 
     from mlops_framework.common.config import Settings
