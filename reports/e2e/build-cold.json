@@ -1,0 +1,7 @@
+{
+  "description": "docker compose build --no-cache at HEAD fcd185c082a70fbcaa09240532706a4e507cf47b, one image at a time, on a shared machine while other jobs were running. --no-cache rebuilds every layer, but the BuildKit cache mount of uv (/root/.cache/uv) stays warm, so packages were not downloaded again. Base images were already pulled.",
+  "measured_at": "2026-11-12T19:10Z",
+  "trainer": {"image": "mlops-training:0.2.0", "seconds": 171.9, "id": "sha256:f5b98d65e2962e10fdd16ff1a91cbf67283d3d52b934b11655720bca98615055", "content_size_bytes": 377713771, "docker_images_size": "1.64GB"},
+  "model_api": {"image": "mlops-model-api:0.2.0", "seconds": 201.4, "id": "sha256:3acf63eeab48561632cf73dc6d2c960727c8d2902f4d7a843041da878ed5bd51", "content_size_bytes": 244471323, "docker_images_size": "1.05GB"},
+  "first_rebuild_of_trainer_at_head": {"seconds": 70.8, "note": "the task-1 rebuild (apt layer cached, uv layer rebuilt because pyproject.toml/uv.lock changed); id sha256:c9ca5b1d899ed9499d5404b42a337a8710e00286241f1880407f124d2aa2ba83, content size 376555982 bytes, docker images 1.63GB"}
+}

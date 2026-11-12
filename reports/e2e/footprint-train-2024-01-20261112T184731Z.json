@@ -1,0 +1,113 @@
+{
+  "label": "train-2024-01",
+  "started_at": "2026-11-12T18:34:21.921+00:00",
+  "finished_at": "2026-11-12T18:47:29.813+00:00",
+  "host": {
+    "host_os": "Windows-11-10.0.26200-SP0",
+    "docker_server_version": "29.1.3",
+    "docker_os": "Docker Desktop",
+    "docker_ncpu": 16,
+    "docker_mem_total_mib": 15844.2
+  },
+  "settings": {
+    "project": "mlops",
+    "extra": [],
+    "duration_s": 789.5,
+    "interval_s": 5.0,
+    "elapsed_s": 789.5,
+    "source": "docker stats --no-stream (scripts/measure_footprint.py functions, sampled for the whole training container run)"
+  },
+  "summary": {
+    "containers": {
+      "mlops-airflow-apiserver-1": {
+        "service": "airflow-apiserver",
+        "samples": 157,
+        "mem_mean_mib": 298.5,
+        "mem_peak_mib": 302.9,
+        "mem_limit_mib": 1024.0,
+        "cpu_mean_pct": 0.49,
+        "cpu_peak_pct": 20.01
+      },
+      "mlops-airflow-dag-processor-1": {
+        "service": "airflow-dag-processor",
+        "samples": 157,
+        "mem_mean_mib": 234.2,
+        "mem_peak_mib": 342.9,
+        "mem_limit_mib": 512.0,
+        "cpu_mean_pct": 13.78,
+        "cpu_peak_pct": 114.07
+      },
+      "mlops-airflow-scheduler-1": {
+        "service": "airflow-scheduler",
+        "samples": 157,
+        "mem_mean_mib": 302.8,
+        "mem_peak_mib": 303.1,
+        "mem_limit_mib": 1536.0,
+        "cpu_mean_pct": 6.38,
+        "cpu_peak_pct": 52.75
+      },
+      "mlops-airflow-triggerer-1": {
+        "service": "airflow-triggerer",
+        "samples": 157,
+        "mem_mean_mib": 259.1,
+        "mem_peak_mib": 360.4,
+        "mem_limit_mib": 512.0,
+        "cpu_mean_pct": 12.16,
+        "cpu_peak_pct": 59.7
+      },
+      "mlops-mlflow-1": {
+        "service": "mlflow",
+        "samples": 157,
+        "mem_mean_mib": 426.8,
+        "mem_peak_mib": 457.2,
+        "mem_limit_mib": 1024.0,
+        "cpu_mean_pct": 3.4,
+        "cpu_peak_pct": 75.48
+      },
+      "mlops-model-api-1": {
+        "service": "model-api",
+        "samples": 157,
+        "mem_mean_mib": 190.0,
+        "mem_peak_mib": 201.2,
+        "mem_limit_mib": 1024.0,
+        "cpu_mean_pct": 4.65,
+        "cpu_peak_pct": 97.81
+      },
+      "mlops-postgres-1": {
+        "service": "postgres",
+        "samples": 157,
+        "mem_mean_mib": 50.6,
+        "mem_peak_mib": 53.0,
+        "mem_limit_mib": 768.0,
+        "cpu_mean_pct": 4.82,
+        "cpu_peak_pct": 20.69
+      },
+      "mlops-seaweedfs-1": {
+        "service": "seaweedfs",
+        "samples": 157,
+        "mem_mean_mib": 208.5,
+        "mem_peak_mib": 439.7,
+        "mem_limit_mib": 768.0,
+        "cpu_mean_pct": 1.54,
+        "cpu_peak_pct": 48.42
+      },
+      "mlops-trainer-run-b5a96b95f55b": {
+        "service": "trainer",
+        "samples": 156,
+        "mem_mean_mib": 641.8,
+        "mem_peak_mib": 707.0,
+        "mem_limit_mib": 1536.0,
+        "cpu_mean_pct": 313.05,
+        "cpu_peak_pct": 465.61
+      }
+    },
+    "totals": {
+      "sample_rounds": 157,
+      "mem_mean_mib": 2608.2,
+      "mem_peak_mib": 2940.2,
+      "mem_limit_sum_mib": 8704.0,
+      "cpu_mean_pct": 358.27,
+      "cpu_peak_pct": 669.24
+    }
+  }
+}

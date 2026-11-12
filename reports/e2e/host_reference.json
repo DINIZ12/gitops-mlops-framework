@@ -1,0 +1,128 @@
+{
+  "description": "Windows host reference runs (local storage, SQLite MLflow), extracted unchanged from the training engineer's run_<batch>.json files",
+  "runs": {
+    "2023-12": {
+      "source_file": "run_2023-12.json",
+      "seed": 42,
+      "registered_version": "1",
+      "champion_version": null,
+      "gate_verdict": "pass",
+      "gate_reasons": [
+        "no champion: only conditions (ii) and (iv) apply",
+        "(ii) passed: challenger MAE < B0 MAE -- 2.6687 vs B0 4.1132",
+        "(iv) passed: behaviour tests on raw predictions -- all behaviour tests pass"
+      ],
+      "metrics": {
+        "challenger": {
+          "mae": 2.668716115371728,
+          "rmse": 4.312259049044433
+        },
+        "variant_b": {
+          "mae": 3.384195994803117,
+          "rmse": 5.318766172109435
+        },
+        "b0": {
+          "mae": 4.113162097943934,
+          "rmse": 6.682132784930896
+        }
+      },
+      "n_trees": {
+        "a": 2996,
+        "b": 2029
+      },
+      "booster_sha256": {
+        "a": "0b6bc313c1804b7acacde8edc1e0e1ae6d5b3e2f4ac8647c0cd2712a4ef5d4af",
+        "b": "fb167c71ba71201d059ae4e07a5282bef23aae3844aa6b700a31c3454b68d705"
+      },
+      "model_size_bytes": {
+        "a": 33244350,
+        "b": 22698251
+      },
+      "rows": {
+        "2023-09": 60336,
+        "2023-10": 60797,
+        "2023-11": 58917,
+        "2023-12": 59061
+      },
+      "cost": {
+        "wall_time_s": 278.1664536999997,
+        "cpu_time_s": 1072.046875,
+        "peak_rss_mb": 627.453125,
+        "process_peak_rss_mb": 715.45703125,
+        "energy_kwh": 0.00831544356291489,
+        "cpu_measurement": "windows_emi"
+      },
+      "lineage": {
+        "git_commit": "0c1dfb776c6ccc74e1f1c5c6ab79d8dae73ebe66",
+        "git_dirty": "true",
+        "lock_hash": "3967c731bcb08dc53d7fe3be62d2f2c3d99d7bc332a091a34ff64df2309bed20",
+        "training_config_sha256": "38a0e4c21ceb4e9211cb623a6cf82ac124257cc77e140605c0b85aa1197747d8",
+        "source_sha256": "96a2a171ad8d1eee5d104ed8910015bfa37017e40935b6fccc9b1f72b3e62618"
+      }
+    },
+    "2024-01": {
+      "source_file": "run_2024-01.json",
+      "seed": 42,
+      "registered_version": null,
+      "champion_version": "1",
+      "gate_verdict": "reject",
+      "gate_reasons": [
+        "(i) FAILED: challenger MAE <= (1 - delta) * champion MAE -- 2.4437 vs limit 2.4419",
+        "(ii) passed: challenger MAE < B0 MAE -- 2.4437 vs B0 3.7199",
+        "(iii) passed: challenger slice MAE <= (1 + epsilon) * champion slice MAE -- 9 eligible slices within tolerance",
+        "(iv) passed: behaviour tests on raw predictions -- all behaviour tests pass"
+      ],
+      "metrics": {
+        "challenger": {
+          "mae": 2.4436640029213934,
+          "rmse": 3.863444774621674
+        },
+        "variant_b": {
+          "mae": 3.1638059491788457,
+          "rmse": 4.868166549105125
+        },
+        "b0": {
+          "mae": 3.719862959366929,
+          "rmse": 5.921624934676877
+        },
+        "champion": {
+          "mae": 2.4665886441499443,
+          "rmse": 3.8918293919570837
+        }
+      },
+      "n_trees": {
+        "a": 3000,
+        "b": 2136
+      },
+      "booster_sha256": {
+        "a": "26d437b11122357b40a5d07fb552fae35a2c655ae1e2caa904de340820a4ef8e",
+        "b": "4b0647f883f9d579858140aa59da0f07c0b3c9ae55aa37da8f2e81c4e2df83d9"
+      },
+      "model_size_bytes": {
+        "a": 32994298,
+        "b": 23719199
+      },
+      "rows": {
+        "2023-10": 60797,
+        "2023-11": 58917,
+        "2023-12": 59061,
+        "2024-01": 52527
+      },
+      "cost": {
+        "wall_time_s": 307.4789998999995,
+        "cpu_time_s": 1078.296875,
+        "peak_rss_mb": 649.20703125,
+        "process_peak_rss_mb": 686.171875,
+        "energy_kwh": 0.009105586483723442,
+        "cpu_measurement": "windows_emi"
+      },
+      "lineage": {
+        "git_commit": "0c1dfb776c6ccc74e1f1c5c6ab79d8dae73ebe66",
+        "git_dirty": "true",
+        "lock_hash": "3967c731bcb08dc53d7fe3be62d2f2c3d99d7bc332a091a34ff64df2309bed20",
+        "training_config_sha256": "38a0e4c21ceb4e9211cb623a6cf82ac124257cc77e140605c0b85aa1197747d8",
+        "source_sha256": "96a2a171ad8d1eee5d104ed8910015bfa37017e40935b6fccc9b1f72b3e62618"
+      }
+    }
+  }
+}

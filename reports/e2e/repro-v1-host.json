@@ -1,0 +1,442 @@
+{
+  "version": "1",
+  "batch": "2023-12",
+  "seed": "42",
+  "recorded_run_id": "799c171b383c442bb9a4d993a353a377",
+  "lineage": {
+    "git_commit": {
+      "recorded": "fcd185c082a70fbcaa09240532706a4e507cf47b",
+      "current": "fcd185c082a70fbcaa09240532706a4e507cf47b",
+      "match": true
+    },
+    "lock_hash": {
+      "recorded": "6e7a2747a20d2dbb9fb6c223ba98c5a5b924a3753a477fee21c9896d927c5855",
+      "current": "6e7a2747a20d2dbb9fb6c223ba98c5a5b924a3753a477fee21c9896d927c5855",
+      "match": true
+    },
+    "training_config_sha256": {
+      "recorded": "41b95b56e20260c74a51e9097233c820befd3430b4ae0ad150eb583409711354",
+      "current": "41b95b56e20260c74a51e9097233c820befd3430b4ae0ad150eb583409711354",
+      "match": true
+    },
+    "source_sha256": {
+      "recorded": "55bc1bbd2042afa073ec806b64a75a7a9161a07cf2975ce88ab4ae85362e7bdc",
+      "current": "55bc1bbd2042afa073ec806b64a75a7a9161a07cf2975ce88ab4ae85362e7bdc",
+      "match": true
+    },
+    "data_hashes": {
+      "recorded": {
+        "2023-09": {
+          "dvc_md5": null,
+          "rows": 65471,
+          "sha256": "d5fa110f59c10387fc2e4d3bbc4edd572291392bc209f972ce52387a8dd81c90",
+          "version": "sha256-d5fa110f59c1"
+        },
+        "2023-10": {
+          "dvc_md5": null,
+          "rows": 66177,
+          "sha256": "2ef902d6c0aa5e17f2feb32e8356db9df7e8cd0110519bcd3bc31f4c35bf6a40",
+          "version": "sha256-2ef902d6c0aa"
+        },
+        "2023-11": {
+          "dvc_md5": null,
+          "rows": 64025,
+          "sha256": "5b117ff8ee0efe0cf532021588cad7d79c477e6fee3d3a6fb42b6140d4675fbf",
+          "version": "sha256-5b117ff8ee0e"
+        },
+        "2023-12": {
+          "dvc_md5": null,
+          "rows": 64215,
+          "sha256": "1c43ac95b8b416293ab0b2953824ee5321443fc4c47e4236f295424e48e7aea3",
+          "version": "sha256-1c43ac95b8b4"
+        }
+      },
+      "current": {
+        "2023-09": {
+          "sha256": "d5fa110f59c10387fc2e4d3bbc4edd572291392bc209f972ce52387a8dd81c90",
+          "dvc_md5": "303ca21af9718a3f88f1129f56ccefaf",
+          "version": "sha256-d5fa110f59c1",
+          "rows": 65471
+        },
+        "2023-10": {
+          "sha256": "2ef902d6c0aa5e17f2feb32e8356db9df7e8cd0110519bcd3bc31f4c35bf6a40",
+          "dvc_md5": "9a9a3ae3070db06c6996e47be287e0c8",
+          "version": "sha256-2ef902d6c0aa",
+          "rows": 66177
+        },
+        "2023-11": {
+          "sha256": "5b117ff8ee0efe0cf532021588cad7d79c477e6fee3d3a6fb42b6140d4675fbf",
+          "dvc_md5": "3d2a531f7466ae30692fc07435f70fb5",
+          "version": "sha256-5b117ff8ee0e",
+          "rows": 64025
+        },
+        "2023-12": {
+          "sha256": "1c43ac95b8b416293ab0b2953824ee5321443fc4c47e4236f295424e48e7aea3",
+          "dvc_md5": "d7df327688000f2d098dee038bc3fb67",
+          "version": "sha256-1c43ac95b8b4",
+          "rows": 64215
+        }
+      },
+      "match": false
+    },
+    "git_dirty": {
+      "recorded": "unknown",
+      "current": "true"
+    }
+  },
+  "lineage_mismatches": [
+    "data_hashes"
+  ],
+  "retrained_run_id": "0fba6022f9e64f49bab4031a23d4f87d",
+  "retrained_gate_verdict": "reject",
+  "retrained_champion_version": "1",
+  "booster_sha256": {
+    "recorded": "62cfe5cfc22105e3425ef8cab8308c55b2a038e776f9654df63b8513955179af",
+    "retrained": "0b6bc313c1804b7acacde8edc1e0e1ae6d5b3e2f4ac8647c0cd2712a4ef5d4af",
+    "identical": false
+  },
+  "n_trees": {
+    "a": 2996,
+    "b": 2029
+  },
+  "theta": {
+    "a": {
+      "bagging_fraction": 0.957248448528879,
+      "bagging_freq": 1,
+      "cat_smooth": 21.011168876407453,
+      "feature_fraction": 0.677855483140787,
+      "lambda_l2": 0.07360105081983725,
+      "learning_rate": 0.022122477468539417,
+      "min_data_in_leaf": 33,
+      "num_leaves": 104
+    },
+    "b": {
+      "bagging_fraction": 0.957248448528879,
+      "bagging_freq": 1,
+      "cat_smooth": 21.011168876407453,
+      "feature_fraction": 0.677855483140787,
+      "lambda_l2": 0.07360105081983725,
+      "learning_rate": 0.022122477468539417,
+      "min_data_in_leaf": 33,
+      "num_leaves": 104
+    }
+  },
+  "comparison": {
+    "n_metrics": 40,
+    "n_identical": 40,
+    "max_abs_rel_diff": 0.0,
+    "all_within_tolerance": true,
+    "only_in_recorded": [],
+    "only_in_retrained": [],
+    "metrics": {
+      "b0_pair_coverage_validation": {
+        "recorded": 0.9785983982661993,
+        "retrained": 0.9785983982661993,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "b0_val_mae": {
+        "recorded": 4.113162097943934,
+        "retrained": 4.113162097943934,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "b0_val_mae__hour_band__evening": {
+        "recorded": 3.909869299751956,
+        "retrained": 3.909869299751956,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "b0_val_mae__hour_band__evening_peak": {
+        "recorded": 3.8078419011595703,
+        "retrained": 3.8078419011595703,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "b0_val_mae__hour_band__midday": {
+        "recorded": 4.2236988891515015,
+        "retrained": 4.2236988891515015,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "b0_val_mae__hour_band__morning_peak": {
+        "recorded": 4.374554520189636,
+        "retrained": 4.374554520189636,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "b0_val_mae__hour_band__night": {
+        "recorded": 4.851516638624043,
+        "retrained": 4.851516638624043,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "b0_val_mae__pickup_borough__Bronx": {
+        "recorded": 7.67399834779017,
+        "retrained": 7.67399834779017,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "b0_val_mae__pickup_borough__Brooklyn": {
+        "recorded": 5.581802016014308,
+        "retrained": 5.581802016014308,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "b0_val_mae__pickup_borough__Manhattan": {
+        "recorded": 3.4621283851843323,
+        "retrained": 3.4621283851843323,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "b0_val_mae__pickup_borough__N_A": {
+        "recorded": 12.722000000000001,
+        "retrained": 12.722000000000001,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "b0_val_mae__pickup_borough__Queens": {
+        "recorded": 4.594844493950116,
+        "retrained": 4.594844493950116,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "b0_val_mae__pickup_borough__Staten_Island": {
+        "recorded": 15.525,
+        "retrained": 15.525,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "b0_val_mae__pickup_borough__Unknown": {
+        "recorded": 10.823529411764707,
+        "retrained": 10.823529411764707,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "b0_val_rmse": {
+        "recorded": 6.682132784930896,
+        "retrained": 6.682132784930896,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "behaviour_min_decile_step": {
+        "recorded": 1.431542322390646,
+        "retrained": 1.431542322390646,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "behaviour_min_prediction": {
+        "recorded": 0.45828548576985734,
+        "retrained": 0.45828548576985734,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "behaviour_passed": {
+        "recorded": 1.0,
+        "retrained": 1.0,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "behaviour_share_within_range": {
+        "recorded": 0.9997629569428218,
+        "retrained": 0.9997629569428218,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "inner_val_mae": {
+        "recorded": 2.73367439314571,
+        "retrained": 2.73367439314571,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "rows_2023_09": {
+        "recorded": 60336.0,
+        "retrained": 60336.0,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "rows_2023_10": {
+        "recorded": 60797.0,
+        "retrained": 60797.0,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "rows_2023_11": {
+        "recorded": 58917.0,
+        "retrained": 58917.0,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "rows_2023_12": {
+        "recorded": 59061.0,
+        "retrained": 59061.0,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "val_mae": {
+        "recorded": 2.668716115371728,
+        "retrained": 2.668716115371728,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "val_mae__hour_band__evening": {
+        "recorded": 2.345075594814432,
+        "retrained": 2.345075594814432,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "val_mae__hour_band__evening_peak": {
+        "recorded": 2.55088686555707,
+        "retrained": 2.55088686555707,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "val_mae__hour_band__midday": {
+        "recorded": 2.8382032130421133,
+        "retrained": 2.8382032130421133,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "val_mae__hour_band__morning_peak": {
+        "recorded": 2.8482061563950585,
+        "retrained": 2.8482061563950585,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "val_mae__hour_band__night": {
+        "recorded": 2.622048196493627,
+        "retrained": 2.622048196493627,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "val_mae__pickup_borough__Bronx": {
+        "recorded": 3.57507647244505,
+        "retrained": 3.57507647244505,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "val_mae__pickup_borough__Brooklyn": {
+        "recorded": 3.5120232050264564,
+        "retrained": 3.5120232050264564,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "val_mae__pickup_borough__Manhattan": {
+        "recorded": 2.3183560854146057,
+        "retrained": 2.3183560854146057,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "val_mae__pickup_borough__N_A": {
+        "recorded": 5.130933961557694,
+        "retrained": 5.130933961557694,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "val_mae__pickup_borough__Queens": {
+        "recorded": 2.954792565963898,
+        "retrained": 2.954792565963898,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "val_mae__pickup_borough__Staten_Island": {
+        "recorded": 3.1467351675027544,
+        "retrained": 3.1467351675027544,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "val_mae__pickup_borough__Unknown": {
+        "recorded": 8.430800662839665,
+        "retrained": 8.430800662839665,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "val_rmse": {
+        "recorded": 4.312259049044433,
+        "retrained": 4.312259049044433,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "variant_b_val_mae": {
+        "recorded": 3.384195994803117,
+        "retrained": 3.384195994803117,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      },
+      "variant_b_val_rmse": {
+        "recorded": 5.318766172109435,
+        "retrained": 5.318766172109435,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0,
+        "within_tolerance": true
+      }
+    }
+  },
+  "retrain_cost": {
+    "wall_time_s": 621.9177995000009,
+    "cpu_time_s": 1643.953125,
+    "cpu_utilisation": 2.6433607887114308,
+    "peak_rss_mb": 618.80859375,
+    "process_peak_rss_mb": 687.44140625,
+    "rss_method": "sampled RSS every 0.1s in a background thread (peak_rss_mb); OS peak counter for the process lifetime (process_peak_rss_mb)",
+    "energy_kwh": 0.019871040932164206,
+    "emissions_kg_co2eq": 0.00923180742251044,
+    "energy_detail": {
+      "codecarbon_version": "3.3.2",
+      "tracking_mode": "process",
+      "cpu_energy_kwh": 0.013406266849722,
+      "ram_energy_kwh": 0.0017224813997222203,
+      "gpu_energy_kwh": 0.004742292682720001,
+      "cpu_power_w": 77.64752373652634,
+      "ram_power_w": 10.0,
+      "gpu_power_w": 27.235398292105117,
+      "cpu_model": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
+      "gpu_model": "1 x NVIDIA GeForce RTX 3070 Laptop GPU",
+      "cpu_measurement": "windows_emi",
+      "duration_s": 622.0310236999994,
+      "pue": 1.0
+    },
+    "energy_error": null,
+    "country_iso_code": "TUR"
+  },
+  "pr10_met": true
+}

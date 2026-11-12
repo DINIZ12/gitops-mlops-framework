@@ -1,0 +1,36 @@
+{
+  "description": "booster.txt of batch 2023-12 (seed 42): Windows host reference vs Linux trainer container (Compose MLflow v1 and its variant-b run)",
+  "boosters": {
+    "a": {
+      "host_sha256": "0b6bc313c1804b7acacde8edc1e0e1ae6d5b3e2f4ac8647c0cd2712a4ef5d4af",
+      "container_sha256": "62cfe5cfc22105e3425ef8cab8308c55b2a038e776f9654df63b8513955179af",
+      "host_bytes": 33224634,
+      "container_bytes": 33224632,
+      "host_cr_bytes": 2,
+      "container_cr_bytes": 0,
+      "host_sha256_crlf_normalised": "62cfe5cfc22105e3425ef8cab8308c55b2a038e776f9654df63b8513955179af",
+      "identical_after_crlf_normalisation": true,
+      "note": "the two files differ only in two CR bytes: the Windows host writes the final pandas_categorical block with CRLF; trees and parameters are byte-identical"
+    },
+    "b": {
+      "host_sha256": "fb167c71ba71201d059ae4e07a5282bef23aae3844aa6b700a31c3454b68d705",
+      "container_sha256": "671e9a88bfb87bc6da8874685211bde7a477c6ec6fc5ce6d251ec8304ab844c6",
+      "host_bytes": 22678531,
+      "container_bytes": 22678916,
+      "host_cr_bytes": 2,
+      "container_cr_bytes": 0,
+      "host_sha256_crlf_normalised": "b50f1a0e37783a5c2875ec75fd982f993f2d3e97d8e7e47ed8fe05cdbaf9c084",
+      "identical_after_crlf_normalisation": false,
+      "after_crlf_normalisation": {
+        "differing_lines": 1163,
+        "differing_line_kinds": {
+          "threshold": 1162,
+          "tree_sizes": 1
+        },
+        "differing_threshold_values": 4702,
+        "max_rel_diff_threshold": 3.2003011381662663e-16,
+        "note": "same number of lines and trees; only split thresholds on centroid_distance differ in the last bit (np.hypot on glibc vs Windows CRT), so tree_sizes changes"
+      }
+    }
+  }
+}
