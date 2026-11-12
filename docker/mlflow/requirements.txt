@@ -1,0 +1,4 @@
+# MLflow tracking server image. mlflow and boto3 match uv.lock; psycopg2 is the Postgres driver.
+mlflow==3.17.2
+boto3==1.43.117
+psycopg2-binary==2.9.13
