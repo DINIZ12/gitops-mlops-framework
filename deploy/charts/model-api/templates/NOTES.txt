@@ -1,0 +1,10 @@
+model-api serves {{ .Values.model.name }} version {{ include "model-api.modelVersion" . }}
+from {{ .Values.mlflow.trackingUri }} with image {{ include "model-api.image" . }}.
+
+  kubectl -n {{ .Release.Namespace }} rollout status deployment/{{ include "model-api.fullname" . }}
+{{- if .Values.service.nodePort }}
+  On the kind cluster "mlops" the NodePort {{ .Values.service.nodePort }} is published on the host
+  (deploy/kind/cluster.yaml), e.g. http://127.0.0.1:18000/version for NodePort 30800.
+{{- else }}
+  kubectl -n {{ .Release.Namespace }} port-forward service/{{ include "model-api.fullname" . }} 8000:{{ .Values.service.port }}
+{{- end }}

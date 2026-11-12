@@ -1,0 +1,80 @@
+# Values of the model-api chart. The chart serves exactly one registered model version:
+# model.version must be a concrete version number (an integer such as 3); aliases such as
+# "champion" are refused by values.schema.json and by the service itself.
+#
+#   helm upgrade --install model-api deploy/charts/model-api -n serving \
+#     --set image.tag=kind-<short sha> --set model.version=<n>
+
+replicaCount: 1
+
+image:
+  repository: mlops-model-api
+  tag: ""            # empty = the chart appVersion
+  digest: ""         # "sha256:<64 hex>"; when set the image is referenced by digest only
+  pullPolicy: IfNotPresent
+
+model:
+  name: nyc-green-duration
+  version: null      # REQUIRED: registered version number, e.g. 3 (never an alias)
+
+mlflow:
+  trackingUri: http://mlflow.mlops-core.svc.cluster.local:5000
+
+# Start-up retries of the model load (MODEL_LOAD_ATTEMPTS / MODEL_LOAD_BACKOFF_S).
+modelLoad:
+  attempts: 5
+  backoffSeconds: 2
+
+logLevel: INFO         # LOG_LEVEL of the service
+predictionLogSink: stdout
+
+# Extra environment variables, as a list of EnvVar objects.
+extraEnv: []
+
+service:
+  type: ClusterIP
+  port: 8000
+  nodePort: null     # e.g. 30800: the Service becomes type NodePort on that port
+
+strategy:
+  maxUnavailable: 0  # never go below the desired number of ready pods during a release
+  maxSurge: 1
+
+revisionHistoryLimit: 5
+terminationGracePeriodSeconds: 30
+# The pod keeps serving this long after it is marked for deletion, so the Service endpoints
+# and kube-proxy rules drop it before uvicorn stops accepting connections.
+preStopSleepSeconds: 5
+
+resources:
+  requests: { cpu: 250m, memory: 384Mi }
+  limits: { cpu: "1", memory: 1Gi }
+
+probes:
+  # Startup: the model is downloaded from MLflow in a background thread; /ready turns 200
+  # when it is loaded. 60 x 5 s = 5 min before the container is restarted.
+  startup: { path: /ready, periodSeconds: 5, timeoutSeconds: 3, failureThreshold: 60 }
+  readiness: { path: /ready, periodSeconds: 5, timeoutSeconds: 3, failureThreshold: 2 }
+  liveness: { path: /health, periodSeconds: 10, timeoutSeconds: 3, failureThreshold: 3 }
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  seccompProfile: { type: RuntimeDefault }
+
+securityContext:
+  runAsNonRoot: true
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities: { drop: [ALL] }
+
+# Writable scratch space on a read-only root file system (MLflow downloads the model to /tmp).
+tmpSizeLimit: 1Gi
+
+podAnnotations: {}
+podLabels: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}

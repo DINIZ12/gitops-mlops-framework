@@ -1,0 +1,103 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "model-api.fullname" . }}
+  labels:
+    {{- include "model-api.labels" . | nindent 4 }}
+    mlops-framework/model-version: {{ include "model-api.modelVersion" . | quote }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit }}
+  selector:
+    matchLabels:
+      {{- include "model-api.selectorLabels" . | nindent 6 }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: {{ .Values.strategy.maxUnavailable }}
+      maxSurge: {{ .Values.strategy.maxSurge }}
+  template:
+    metadata:
+      labels:
+        {{- include "model-api.selectorLabels" . | nindent 8 }}
+        mlops-framework/model-version: {{ include "model-api.modelVersion" . | quote }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: model-api
+          image: {{ include "model-api.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          env:
+            - { name: MODEL_SOURCE, value: mlflow }
+            - { name: MODEL_NAME, value: {{ .Values.model.name | quote }} }
+            - { name: MODEL_VERSION, value: {{ include "model-api.modelVersion" . | quote }} }
+            - { name: MLFLOW_TRACKING_URI, value: {{ .Values.mlflow.trackingUri | quote }} }
+            - { name: MLFLOW_ENABLE_PROXY_MULTIPART_DOWNLOAD, value: "false" }
+            - { name: MODEL_LOAD_ATTEMPTS, value: {{ .Values.modelLoad.attempts | quote }} }
+            - { name: MODEL_LOAD_BACKOFF_S, value: {{ .Values.modelLoad.backoffSeconds | quote }} }
+            - { name: LOG_LEVEL, value: {{ .Values.logLevel | quote }} }
+            - { name: PREDICTION_LOG_SINK, value: {{ .Values.predictionLogSink | quote }} }
+            - { name: PORT, value: "8000" }
+            - { name: TMPDIR, value: /tmp }
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          startupProbe:
+            httpGet: { path: {{ .Values.probes.startup.path }}, port: http }
+            periodSeconds: {{ .Values.probes.startup.periodSeconds }}
+            timeoutSeconds: {{ .Values.probes.startup.timeoutSeconds }}
+            failureThreshold: {{ .Values.probes.startup.failureThreshold }}
+          readinessProbe:
+            httpGet: { path: {{ .Values.probes.readiness.path }}, port: http }
+            periodSeconds: {{ .Values.probes.readiness.periodSeconds }}
+            timeoutSeconds: {{ .Values.probes.readiness.timeoutSeconds }}
+            failureThreshold: {{ .Values.probes.readiness.failureThreshold }}
+          livenessProbe:
+            httpGet: { path: {{ .Values.probes.liveness.path }}, port: http }
+            periodSeconds: {{ .Values.probes.liveness.periodSeconds }}
+            timeoutSeconds: {{ .Values.probes.liveness.timeoutSeconds }}
+            failureThreshold: {{ .Values.probes.liveness.failureThreshold }}
+          {{- if .Values.preStopSleepSeconds }}
+          lifecycle:
+            preStop:
+              sleep: { seconds: {{ .Values.preStopSleepSeconds }} }
+          {{- end }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: logs, mountPath: /app/logs }
+      volumes:
+        - name: tmp
+          emptyDir: { sizeLimit: {{ .Values.tmpSizeLimit }} }
+        - name: logs
+          emptyDir: { sizeLimit: 256Mi }
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

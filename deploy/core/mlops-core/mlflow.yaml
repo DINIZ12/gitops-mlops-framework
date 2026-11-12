@@ -1,0 +1,132 @@
+# MLflow 3.17.2 tracking server (same image and flags as Compose): Postgres backend store,
+# artefacts proxied to s3://mlflow-artifacts on SeaweedFS. One uvicorn worker and no GenAI job
+# runner (see docs/issues/platform.md for both). Clients only need the tracking URI:
+#   in the cluster  http://mlflow.mlops-core.svc.cluster.local:5000 (or http://mlflow.mlops-core:5000)
+#   on the host     http://127.0.0.1:15000
+apiVersion: v1
+kind: Service
+metadata:
+  name: mlflow
+  labels: { app.kubernetes.io/name: mlflow, app.kubernetes.io/part-of: mlops-framework }
+spec:
+  type: NodePort  # also published on the host through the kind port mapping 15000 -> 30500
+  selector: { app.kubernetes.io/name: mlflow }
+  ports:
+    - { name: http, port: 5000, targetPort: http, nodePort: 30500 }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mlflow
+  labels: { app.kubernetes.io/name: mlflow, app.kubernetes.io/part-of: mlops-framework }
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels: { app.kubernetes.io/name: mlflow }
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: mlflow, app.kubernetes.io/part-of: mlops-framework }
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 20
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      initContainers:
+        # "postgres" is a headless Service: its DNS name exists only once the pod is ready. MLflow
+        # retries a failed database connection with a doubling back-off (12.7, 25.5, 51.1 s ...),
+        # so starting it early delays it. Wait for the database port instead (at most 10 min).
+        - name: wait-for-postgres
+          image: mlops-mlflow:kind-local  # tag set by the bootstrap overlay (kind-<short sha>)
+          imagePullPolicy: IfNotPresent
+          command:
+            - python
+            - -c
+            - |
+              import socket, sys, time
+              deadline = time.monotonic() + 600
+              while time.monotonic() < deadline:
+                  try:
+                      socket.create_connection(("postgres", 5432), timeout=3).close()
+                      sys.exit(0)
+                  except OSError as exc:
+                      print(f"waiting for postgres:5432: {exc}", flush=True)
+                      time.sleep(2)
+              sys.exit(1)
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { cpu: 100m, memory: 64Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+      containers:
+        - name: mlflow
+          image: mlops-mlflow:kind-local  # tag set by the bootstrap overlay (kind-<short sha>)
+          imagePullPolicy: IfNotPresent
+          # $(VAR) is expanded by the kubelet from the env below; the password never sits in a manifest.
+          args:
+            - server
+            - --host=0.0.0.0
+            - --port=5000
+            - --workers=1
+            - --backend-store-uri=postgresql+psycopg2://$(MLFLOW_DB_USER):$(MLFLOW_DB_PASSWORD)@postgres:5432/$(MLFLOW_DB_NAME)
+            - --serve-artifacts
+            - --artifacts-destination=s3://mlflow-artifacts
+            # Host-header allow-list: the published host port and every in-cluster service name.
+            # Probes send "Host: localhost" (kubelet would otherwise send the pod IP).
+            - --allowed-hosts=localhost,localhost:*,127.0.0.1,127.0.0.1:*,mlflow,mlflow:*,mlflow.mlops-core,mlflow.mlops-core:*,mlflow.mlops-core.svc,mlflow.mlops-core.svc:*,mlflow.mlops-core.svc.cluster.local,mlflow.mlops-core.svc.cluster.local:*
+          env:
+            - { name: MLFLOW_S3_ENDPOINT_URL, value: "http://seaweedfs:8333" }
+            - { name: MLFLOW_SERVER_ENABLE_JOB_EXECUTION, value: "false" }
+            - { name: HOME, value: /home/mlflow }
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom: { secretKeyRef: { name: s3-credentials, key: S3_ACCESS_KEY_ID } }
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom: { secretKeyRef: { name: s3-credentials, key: S3_SECRET_ACCESS_KEY } }
+            - name: AWS_DEFAULT_REGION
+              valueFrom: { secretKeyRef: { name: s3-credentials, key: S3_REGION } }
+            - name: MLFLOW_DB_NAME
+              valueFrom: { secretKeyRef: { name: postgres-credentials, key: MLFLOW_DB_NAME } }
+            - name: MLFLOW_DB_USER
+              valueFrom: { secretKeyRef: { name: postgres-credentials, key: MLFLOW_DB_USER } }
+            - name: MLFLOW_DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: postgres-credentials, key: MLFLOW_DB_PASSWORD } }
+          ports:
+            - { name: http, containerPort: 5000 }
+          startupProbe:  # first start runs the database migrations
+            httpGet: { path: /health, port: http, httpHeaders: [{ name: Host, value: localhost }] }
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: { path: /health, port: http, httpHeaders: [{ name: Host, value: localhost }] }
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /health, port: http, httpHeaders: [{ name: Host, value: localhost }] }
+            periodSeconds: 20
+            timeoutSeconds: 10
+            failureThreshold: 6
+          resources:
+            requests: { cpu: 200m, memory: 384Mi }
+            limits: { cpu: "1", memory: 1Gi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: home, mountPath: /home/mlflow }
+      volumes:
+        - name: tmp
+          emptyDir: { sizeLimit: 2Gi }
+        - name: home
+          emptyDir: { sizeLimit: 256Mi }

@@ -1,0 +1,47 @@
+# Namespaces of the kind cluster. "serving" enforces the Pod Security Standard "restricted";
+# "mlops-core" runs the upstream PostgreSQL and SeaweedFS images (root entrypoints), so it
+# enforces "baseline" and only warns about "restricted". "monitoring" and "argocd" are empty
+# at M2 and reserved for the next milestone.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: mlops-core
+  labels:
+    app.kubernetes.io/part-of: mlops-framework
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/warn-version: latest
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: serving
+  labels:
+    app.kubernetes.io/part-of: mlops-framework
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/audit-version: latest
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/warn-version: latest
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: monitoring
+  labels:
+    app.kubernetes.io/part-of: mlops-framework
+    mlops-framework/reserved-for: next-milestone
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/enforce-version: latest
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: argocd
+  labels:
+    app.kubernetes.io/part-of: mlops-framework
+    mlops-framework/reserved-for: next-milestone
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/enforce-version: latest

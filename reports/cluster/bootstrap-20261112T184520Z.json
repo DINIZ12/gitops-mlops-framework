@@ -1,0 +1,159 @@
+{
+  "cluster": "mlops",
+  "started_utc": "2026-11-12T18:45:20.636280+00:00",
+  "finished_utc": "2026-11-12T18:47:59.530748+00:00",
+  "ok": false,
+  "total_seconds": 158.67,
+  "args": {
+    "destroy": false,
+    "skip_build": false,
+    "skip_train": false,
+    "retrain": false,
+    "skip_deploy": false,
+    "skip_smoke": false,
+    "batch": "2023-12",
+    "replicas": 1,
+    "no_digest": false,
+    "reference": null,
+    "tag": null
+  },
+  "git": {
+    "short": "fcd185c",
+    "commit": "fcd185c082a70fbcaa09240532706a4e507cf47b",
+    "dirty": true
+  },
+  "state": {
+    "tag": "kind-fcd185c",
+    "digest": "sha256:b5185d5347e1f1f64374ca39057998ac0fc01b9894f5fed883a9e353e81b5a78",
+    "version": 1,
+    "error": "python.exe C:\\Users\\MSI\\Desktop\\Special Topics 1\\mlops-framework\\scripts\\cluster_smoke.py smoke exited 1: [18:47:50] PASS mlflow_health\n[18:47:51] PASS s3_buckets\n2026/11/12 21:47:57 INFO mlflow.agent.hint: Load the `instrumenting-with-mlflow-tracing` skill at C:\\Users\\MSI\\Desktop\\Special Topics 1\\mlops-framework\\.venv\\Lib\\site-packages\\mlflow\\assistant\\skills\\instrumenting-with-mlflow-tracing\\SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.\n[18:47:57] PASS registry_champion\n[18:47:57] PASS api_health_ready\n[18:47:57] PASS api_version\n[18:47:57] PASS api_predict\n[18:47:57] FAIL api_pods\n[18:47:58] PASS pod_security"
+  },
+  "steps": [
+    {
+      "name": "preflight",
+      "status": "ok",
+      "seconds": 2.05,
+      "detail": {
+        "tools": {
+          "docker": "29.1.3",
+          "kind": "kind v0.33.0 go1.26.7 windows/amd64",
+          "kubectl": "Client Version: v1.34.1",
+          "helm": "v4.3.1+gc0d08d0"
+        },
+        "env_file_created_from_example": false
+      }
+    },
+    {
+      "name": "cluster",
+      "status": "skipped",
+      "seconds": 0.39,
+      "detail": {
+        "skipped": "cluster exists"
+      }
+    },
+    {
+      "name": "images",
+      "status": "ok",
+      "seconds": 8.43,
+      "detail": {
+        "images": {
+          "mlops-mlflow:kind-fcd185c": "sha256:cf92826c7dfb50a03fa545413a50bac10c9237549e360a322abe13833fb08503",
+          "mlops-model-api:kind-fcd185c": "sha256:b5185d5347e1f1f64374ca39057998ac0fc01b9894f5fed883a9e353e81b5a78"
+        },
+        "mlflow_build_s": 2.5,
+        "model_api_build_s": 5.38
+      }
+    },
+    {
+      "name": "load",
+      "status": "ok",
+      "seconds": 108.13,
+      "detail": {
+        "loaded": [
+          "mlops-mlflow:kind-fcd185c",
+          "mlops-model-api:kind-fcd185c"
+        ],
+        "already_on_node": [],
+        "model_api_digest": "sha256:b5185d5347e1f1f64374ca39057998ac0fc01b9894f5fed883a9e353e81b5a78"
+      }
+    },
+    {
+      "name": "secrets",
+      "status": "ok",
+      "seconds": 1.51,
+      "detail": {
+        "secrets": [
+          "postgres-credentials",
+          "s3-credentials"
+        ],
+        "namespace": "mlops-core"
+      }
+    },
+    {
+      "name": "core",
+      "status": "ok",
+      "seconds": 8.66,
+      "detail": {
+        "applied": [
+          "namespace/argocd configured",
+          "namespace/mlops-core configured",
+          "namespace/monitoring configured",
+          "namespace/serving configured",
+          "configmap/postgres-init-h677fddtk2 unchanged",
+          "service/mlflow unchanged",
+          "service/postgres unchanged",
+          "service/seaweedfs unchanged",
+          "service/seaweedfs-headless unchanged",
+          "deployment.apps/mlflow unchanged",
+          "statefulset.apps/postgres configured",
+          "statefulset.apps/seaweedfs configured",
+          "job.batch/create-buckets created"
+        ],
+        "wait_seconds": {
+          "postgres": 0.32,
+          "seaweedfs": 0.36,
+          "create-buckets": 5.01,
+          "mlflow": 0.43,
+          "mlflow_http_from_host": 0.18
+        }
+      }
+    },
+    {
+      "name": "seed",
+      "status": "skipped",
+      "seconds": 7.56,
+      "detail": {
+        "skipped": "registry already has @champion = version 1"
+      }
+    },
+    {
+      "name": "resolve",
+      "status": "ok",
+      "seconds": 0.05,
+      "detail": {
+        "champion_version": 1
+      }
+    },
+    {
+      "name": "deploy",
+      "status": "ok",
+      "seconds": 12.45,
+      "detail": {
+        "helm_seconds": 11.95,
+        "revision": 3,
+        "model_version": 1,
+        "image_digest": "sha256:b5185d5347e1f1f64374ca39057998ac0fc01b9894f5fed883a9e353e81b5a78",
+        "replicas": 1
+      }
+    },
+    {
+      "name": "smoke",
+      "status": "failed",
+      "seconds": 9.44,
+      "detail": {
+        "error": "python.exe C:\\Users\\MSI\\Desktop\\Special Topics 1\\mlops-framework\\scripts\\cluster_smoke.py smoke exited 1: [18:47:50] PASS mlflow_health\n[18:47:51] PASS s3_buckets\n2026/11/12 21:47:57 INFO mlflow.agent.hint: Load the `instrumenting-with-mlflow-tracing` skill at C:\\Users\\MSI\\Desktop\\Special Topics 1\\mlops-framework\\.venv\\Lib\\site-packages\\mlflow\\assistant\\skills\\instrumenting-with-mlflow-tracing\\SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.\n[18:47:57] PASS registry_champion\n[18:47:57] PASS api_health_ready\n[18:47:57] PASS api_version\n[18:47:57] PASS api_predict\n[18:47:57] FAIL api_pods\n[18:47:58] PASS pod_security"
+      }
+    }
+  ],
+  "note": "timings taken on a shared machine while other jobs were running"
+}

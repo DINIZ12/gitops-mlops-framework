@@ -1,0 +1,64 @@
+# kind cluster "mlops" (milestone M2): one control-plane node that also runs the workloads.
+#
+#   kind create cluster --config deploy/kind/cluster.yaml     (scripts/cluster_bootstrap.py does this)
+#
+# The node image is the default of kind v0.33.0, pinned by digest so a rebuild gets the same
+# Kubernetes (v1.37.0). The Compose stack already uses host ports 5000, 8000, 8080, 8333 and
+# 15432, so the cluster publishes its NodePort services on other ports, on 127.0.0.1 only:
+#
+#   MLflow      http://127.0.0.1:15000  -> NodePort 30500 (mlops-core/mlflow)
+#   S3 gateway  http://127.0.0.1:18333  -> NodePort 30833 (mlops-core/seaweedfs)
+#   model API   http://127.0.0.1:18000  -> NodePort 30800 (serving/model-api)
+#
+# Use 127.0.0.1 in URLs, not "localhost": Windows tries ::1 first and the ports are not bound
+# there, which costs about 2 s per new connection (docs/issues/platform.md).
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: mlops
+# The shared Docker Desktop VM gives etcd slow disk syncs: with the defaults, etcd logged 991
+# "took too long" requests (median 1.55 s, max 19.6 s) in 18 minutes and the scheduler and
+# controller manager lost their leader leases and restarted 4 and 3 times
+# (docs/issues/cluster.md). This throw-away dev cluster therefore runs etcd without fsync and
+# gives the two controllers longer leases. Not for any cluster whose etcd data must survive a
+# crash; the cluster is rebuilt from nothing by scripts/cluster_bootstrap.py.
+kubeadmConfigPatchesJSON6902:
+  - group: kubeadm.k8s.io
+    version: v1beta4
+    kind: ClusterConfiguration
+    patch: |
+      - op: add
+        path: /etcd
+        value:
+          local:
+            dataDir: /var/lib/etcd
+            extraArgs:
+              - { name: unsafe-no-fsync, value: "true" }
+      - op: add
+        path: /controllerManager/extraArgs/-
+        value: { name: leader-elect-lease-duration, value: 60s }
+      - op: add
+        path: /controllerManager/extraArgs/-
+        value: { name: leader-elect-renew-deadline, value: 40s }
+      - op: add
+        path: /scheduler/extraArgs
+        value:
+          - { name: leader-elect-lease-duration, value: 60s }
+          - { name: leader-elect-renew-deadline, value: 40s }
+nodes:
+  - role: control-plane
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    labels:
+      mlops-framework/node: workload
+    extraPortMappings:
+      - containerPort: 30500
+        hostPort: 15000
+        listenAddress: "127.0.0.1"
+        protocol: TCP
+      - containerPort: 30833
+        hostPort: 18333
+        listenAddress: "127.0.0.1"
+        protocol: TCP
+      - containerPort: 30800
+        hostPort: 18000
+        listenAddress: "127.0.0.1"
+        protocol: TCP

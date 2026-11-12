@@ -1,0 +1,28 @@
+$ helm lint deploy/charts/model-api --set model.version=1
+==> Linting deploy/charts/model-api
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+exit=0
+
+$ helm lint deploy/charts/model-api -f deploy/kind/model-api-values.yaml --set model.version=1 --strict
+==> Linting deploy/charts/model-api
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+exit=0
+
+$ helm lint deploy/charts/model-api   (no model.version: the required() error is only a WARN for lint; helm template and install fail, see tests/deploy)
+level=WARN msg="missing required value" message="model.version is required: the registered version number to serve"
+level=INFO msg="funcMap fail" message="model.version must be a version number, got "
+level=WARN msg="missing required value" message="model.version is required: the registered version number to serve"
+level=INFO msg="funcMap fail" message="model.version must be a version number, got "
+level=WARN msg="missing required value" message="model.version is required: the registered version number to serve"
+level=INFO msg="funcMap fail" message="model.version must be a version number, got "
+level=WARN msg="missing required value" message="model.version is required: the registered version number to serve"
+level=INFO msg="funcMap fail" message="model.version must be a version number, got "
+==> Linting deploy/charts/model-api
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+exit=0

@@ -1,0 +1,275 @@
+{
+  "cluster": "mlops",
+  "started_utc": "2026-11-12T17:50:49.450747+00:00",
+  "finished_utc": "2026-11-12T18:05:05.280808+00:00",
+  "ok": true,
+  "total_seconds": 855.66,
+  "args": {
+    "destroy": false,
+    "skip_build": true,
+    "skip_train": false,
+    "retrain": false,
+    "skip_deploy": false,
+    "skip_smoke": false,
+    "batch": "2023-12",
+    "replicas": 1,
+    "no_digest": false,
+    "reference": "C:\\Users\\MSI\\AppData\\Local\\Temp\\claude\\2da70039ef667465\\c3c26007-a991-4a03-b9fe-e8c7c5003d47\\scratchpad\\real2\\run_2023-12.json",
+    "tag": null
+  },
+  "git": {
+    "short": "fcd185c",
+    "commit": "fcd185c082a70fbcaa09240532706a4e507cf47b",
+    "dirty": true
+  },
+  "state": {
+    "tag": "kind-fcd185c",
+    "digest": "sha256:814481ee2127db06b103d93770078345faa41707435e0c686e9ac74afa492262",
+    "version": 1
+  },
+  "steps": [
+    {
+      "name": "preflight",
+      "status": "ok",
+      "seconds": 1.65,
+      "detail": {
+        "tools": {
+          "docker": "29.1.3",
+          "kind": "kind v0.33.0 go1.26.7 windows/amd64",
+          "kubectl": "Client Version: v1.34.1",
+          "helm": "v4.3.1+gc0d08d0"
+        },
+        "env_file_created_from_example": true
+      }
+    },
+    {
+      "name": "cluster",
+      "status": "skipped",
+      "seconds": 0.31,
+      "detail": {
+        "skipped": "cluster exists"
+      }
+    },
+    {
+      "name": "images",
+      "status": "skipped",
+      "seconds": 0.0,
+      "detail": {
+        "skipped": "--skip-build"
+      }
+    },
+    {
+      "name": "load",
+      "status": "ok",
+      "seconds": 0.83,
+      "detail": {
+        "loaded": [],
+        "already_on_node": [
+          "mlops-mlflow:kind-fcd185c",
+          "mlops-model-api:kind-fcd185c"
+        ],
+        "model_api_digest": "sha256:814481ee2127db06b103d93770078345faa41707435e0c686e9ac74afa492262"
+      }
+    },
+    {
+      "name": "secrets",
+      "status": "ok",
+      "seconds": 1.35,
+      "detail": {
+        "secrets": [
+          "postgres-credentials",
+          "s3-credentials"
+        ],
+        "namespace": "mlops-core"
+      }
+    },
+    {
+      "name": "core",
+      "status": "ok",
+      "seconds": 164.42,
+      "detail": {
+        "applied": [
+          "namespace/argocd configured",
+          "namespace/mlops-core configured",
+          "namespace/monitoring configured",
+          "namespace/serving configured",
+          "configmap/postgres-init-h677fddtk2 created",
+          "service/mlflow created",
+          "service/postgres created",
+          "service/seaweedfs created",
+          "service/seaweedfs-headless created",
+          "deployment.apps/mlflow created",
+          "statefulset.apps/postgres created",
+          "statefulset.apps/seaweedfs created",
+          "job.batch/create-buckets created"
+        ],
+        "wait_seconds": {
+          "postgres": 121.1,
+          "seaweedfs": 0.3,
+          "create-buckets": 6.08,
+          "mlflow": 35.35,
+          "mlflow_http_from_host": 0.07
+        }
+      }
+    },
+    {
+      "name": "seed",
+      "status": "ok",
+      "seconds": 621.66,
+      "detail": {
+        "train_seconds": 599.57,
+        "training": {
+          "batch": "2023-12",
+          "seed": 42,
+          "run_id": "6d469b000b0049699ca6e03a2d1626ca",
+          "registered_version": "1",
+          "gate_verdict": "pass",
+          "mae": {
+            "challenger": 2.668716115371728,
+            "variant_b": 3.384195994803117,
+            "b0": 4.113162097943934,
+            "champion": null,
+            "inner_val_mae": null,
+            "behaviour": null,
+            "b0_pair_coverage_validation": null,
+            "unseen_categories_validation": null
+          },
+          "rmse_challenger": 4.312259049044433,
+          "n_trees": {
+            "a": 2996,
+            "b": 2029
+          },
+          "booster_sha256": {
+            "a": "0b6bc313c1804b7acacde8edc1e0e1ae6d5b3e2f4ac8647c0cd2712a4ef5d4af",
+            "b": "fb167c71ba71201d059ae4e07a5282bef23aae3844aa6b700a31c3454b68d705"
+          },
+          "cost": {
+            "wall_time_s": 559.7241924000009,
+            "cpu_time_s": 1716.265625,
+            "cpu_utilisation": 3.066270224342008,
+            "peak_rss_mb": 623.15625,
+            "process_peak_rss_mb": 661.08203125,
+            "rss_method": "sampled RSS every 0.1s in a background thread (peak_rss_mb); OS peak counter for the process lifetime (process_peak_rss_mb)",
+            "energy_kwh": 0.017126186479935877,
+            "emissions_kg_co2eq": 0.00795658647196749,
+            "energy_detail": {
+              "codecarbon_version": "3.3.2",
+              "tracking_mode": "process",
+              "cpu_energy_kwh": 0.010934302375277004,
+              "ram_energy_kwh": 0.0015499456688888886,
+              "gpu_energy_kwh": 0.004641938435769988,
+              "cpu_power_w": 70.20126763185384,
+              "ram_power_w": 10.0,
+              "gpu_power_w": 29.603036031575353,
+              "cpu_model": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
+              "gpu_model": "1 x NVIDIA GeForce RTX 3070 Laptop GPU",
+              "cpu_measurement": "windows_emi",
+              "duration_s": 559.8572324999986,
+              "pue": 1.0
+            },
+            "energy_error": null,
+            "country_iso_code": "TUR"
+          }
+        },
+        "output": "train-2023-12-20261112T175049Z.json",
+        "bootstrap_champion": {
+          "name": "nyc-green-duration",
+          "version": "1",
+          "alias": "champion",
+          "previous_champion": null,
+          "reference_mae": 2.668716115371728,
+          "reference_validation_month": "2023-12",
+          "removed_challenger_alias": true
+        },
+        "bootstrap_champion_seconds": 16.69,
+        "reference_comparison": {
+          "reference_run_id": "de6cb8056f5d455fb91589203af70ddb",
+          "mae": {
+            "cluster": {
+              "challenger": 2.668716115371728,
+              "variant_b": 3.384195994803117,
+              "b0": 4.113162097943934,
+              "champion": null,
+              "inner_val_mae": null,
+              "behaviour": null,
+              "b0_pair_coverage_validation": null,
+              "unseen_categories_validation": null
+            },
+            "reference": {
+              "challenger": 2.668716115371728,
+              "variant_b": 3.384195994803117,
+              "b0": 4.113162097943934,
+              "champion": null,
+              "inner_val_mae": null,
+              "behaviour": null,
+              "b0_pair_coverage_validation": null,
+              "unseen_categories_validation": null
+            }
+          },
+          "n_trees": {
+            "cluster": {
+              "a": 2996,
+              "b": 2029
+            },
+            "reference": {
+              "a": 2996,
+              "b": 2029
+            }
+          },
+          "booster_sha256": {
+            "cluster": {
+              "a": "0b6bc313c1804b7acacde8edc1e0e1ae6d5b3e2f4ac8647c0cd2712a4ef5d4af",
+              "b": "fb167c71ba71201d059ae4e07a5282bef23aae3844aa6b700a31c3454b68d705"
+            },
+            "reference": {
+              "a": "0b6bc313c1804b7acacde8edc1e0e1ae6d5b3e2f4ac8647c0cd2712a4ef5d4af",
+              "b": "fb167c71ba71201d059ae4e07a5282bef23aae3844aa6b700a31c3454b68d705"
+            }
+          },
+          "identical_mae": true,
+          "identical_booster": true
+        }
+      }
+    },
+    {
+      "name": "resolve",
+      "status": "ok",
+      "seconds": 0.04,
+      "detail": {
+        "champion_version": 1
+      }
+    },
+    {
+      "name": "deploy",
+      "status": "ok",
+      "seconds": 54.19,
+      "detail": {
+        "helm_seconds": 53.75,
+        "revision": 1,
+        "model_version": 1,
+        "image_digest": "sha256:814481ee2127db06b103d93770078345faa41707435e0c686e9ac74afa492262",
+        "replicas": 1
+      }
+    },
+    {
+      "name": "smoke",
+      "status": "ok",
+      "seconds": 7.35,
+      "detail": {
+        "ok": true,
+        "output": "smoke-20261112T175049Z.json",
+        "checks": [
+          "mlflow_health",
+          "s3_buckets",
+          "registry_champion",
+          "api_health_ready",
+          "api_version",
+          "api_predict",
+          "api_pods",
+          "pod_security"
+        ]
+      }
+    }
+  ],
+  "note": "timings taken on a shared machine while other jobs were running"
+}

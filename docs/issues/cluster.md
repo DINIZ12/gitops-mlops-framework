@@ -1,0 +1,64 @@
+# Issue log — cluster (kind cluster, core manifests, model-api Helm chart, bootstrap)
+
+### Kustomize renamed the Namespace objects to "mlops-core"
+- Stage: implementation / deploy.core kustomization
+- Detected: `kubectl kustomize deploy/core` with `namespace: mlops-core` and `namespaces.yaml` in the same kustomization failed with `Error: namespace transformation produces ID conflict: [... "previousNames":"mlops-core" ... "previousNames":"serving" ... "name":"mlops-core"}]`.
+- Cause: the kustomize namespace transformer also sets `metadata.name` of `Namespace` objects to the target namespace, so all four namespaces became `mlops-core`.
+- Resolution: `deploy/core/kustomization.yaml` now lists `namespaces.yaml` and the sub-directory `deploy/core/mlops-core/`, and only the sub-directory's kustomization has `namespace: mlops-core`.
+- Verification: `kubectl kustomize deploy/core` lists the namespaces `argocd`, `mlops-core`, `monitoring`, `serving` and every other object in `mlops-core`; `tests/deploy/test_manifests.py::test_namespaces_and_pod_security_labels` and `::test_core_objects_live_in_mlops_core` pass.
+
+### kubectl 1.34 is three minor versions behind the kind node (Kubernetes 1.37)
+- Stage: implementation / tooling
+- Detected: `kubectl --context kind-mlops version` printed `Warning: version difference between client (1.34) and server (1.37) exceeds the supported minor version skew of +/-1`.
+- Cause: the node image pinned by kind v0.33.0 is `kindest/node:v1.37.0`; the kubectl on PATH is v1.34.1.
+- Resolution: none. I did not install another kubectl on the shared machine. Every command the scripts use (apply/apply -k, rollout status, wait, get -o json, label/run --dry-run=server, delete) worked; the warning is recorded here and in docs/cluster.md.
+- Verification: the bootstrap runs below finished with `ok=True` using kubectl v1.34.1.
+
+### `kind load docker-image` gave the image no digest reference inside the node
+- Stage: implementation / bootstrap image loading
+- Detected: after `kind load docker-image mlops-model-api:kind-fcd185c`, `docker exec mlops-control-plane crictl images --digests` showed `DIGEST <none>` for the model API image, while `ctr -n k8s.io images ls` showed its index digest `sha256:814481ee...` (equal to the Docker image id). A pod spec `mlops-model-api@sha256:814481ee...` would therefore not be found locally and kubelet would try to pull it from Docker Hub.
+- Cause: kind imports the `docker save` archive under the tag only; the CRI lists repo digests only for image names of the form `repo@sha256:...`.
+- Resolution: after loading, the bootstrap runs `ctr -n k8s.io images tag docker.io/library/mlops-model-api:<tag> docker.io/library/mlops-model-api@<digest>` in the node container and deploys the chart with `image.digest` (option `--no-digest` falls back to the tag).
+- Verification: `crictl images --digests` then showed the digest; the smoke test reports the pod image `mlops-model-api@sha256:814481ee...` and `imageID docker.io/library/mlops-model-api@sha256:814481ee...`, pod ready (`reports/cluster/smoke-*.json`).
+
+### Loading the two images into the node took 3.5 minutes
+- Stage: implementation / bootstrap image loading
+- Detected: `kind load docker-image mlops-mlflow:kind-fcd185c mlops-model-api:kind-fcd185c --name mlops` took `real 3m28.215s` (images 1.34 GB and 1.05 GB in Docker, 297 MiB and 233 MiB compressed in containerd).
+- Cause: kind exports each image with `docker save` and imports the tar into the node's containerd; on Docker Desktop this goes through the WSL2 VM and was slow while other jobs ran. Not further confirmed.
+- Resolution: the `load` step compares the Docker image id with the digest of the same tag in the node (`ctr images ls`) and skips images that are already there, so a re-run does not load again.
+- Verification: the re-run against the existing cluster logged `load: ok in 0.83 s` with both images under `already_on_node` (`reports/cluster/bootstrap-20261112T175049Z.json`).
+
+### MLflow waited with a doubling back-off because PostgreSQL's DNS name did not exist yet
+- Stage: implementation / deploy.core mlflow
+- Detected: on the first `kubectl apply -k`, `kubectl logs deploy/mlflow` showed `could not translate host name "postgres" to address: Temporary failure in name resolution` followed by `Operation will be retried in 12.7 seconds`, `25.5 seconds`, `51.1 seconds`; MLflow became ready 164 s after the apply (core step `164.42 s`).
+- Cause: `postgres` is the headless Service of the StatefulSet. A headless Service publishes DNS records only for ready pods, so the name does not resolve until PostgreSQL is ready; MLflow's SQLAlchemy retry doubles its wait each time.
+- Resolution: MLflow got an init container `wait-for-postgres` (same image, a small Python loop that opens a TCP connection to `postgres:5432` every 2 s, at most 10 min), so the server starts only once the database answers.
+- Verification: in the from-nothing rebuild `bootstrap-20261112T180543Z.json` the MLflow container log has 0 `name resolution` lines; the init container waited (35 attempts, 18:10:41-18:14:07) and MLflow was ready 8.88 s after PostgreSQL's rollout finished. The long wait in that run is the next issue.
+
+### The kind control plane lost its leader leases (slow etcd in the shared Docker VM)
+- Stage: experiment / kind control plane
+- Detected: during the first `seed` step (host training, 560 s wall time against 278 s for the reference run), the model API pod stayed `Pending` with no events. `kube-scheduler` was in `CrashLoopBackOff` (6 restarts) and `kube-controller-manager` had 5 restarts; their logs showed `Failed to update lease ... context deadline exceeded` and `Leaderelection lost` at 18:01:08-18:01:14 UTC, and the etcd log had 63 `took too long` lines in its last 200.
+- Cause: slow etcd requests in the shared Docker Desktop VM. It also happened without training: in the next from-nothing rebuild (default kind settings) `scripts/cluster_smoke.py control-plane` counted 991 etcd `took too long` warnings in 18 min (median 1.55 s, p95 7.8 s, max 19.58 s) and 3 controller-manager and 4 scheduler restarts (`reports/cluster/control-plane-default-kind.json`). The controller manager was down from 18:12:53 to about 18:14, so the endpoints of the ready PostgreSQL pod (ready 18:12:37) were published only at 18:14:07, which is when MLflow's init container got through. Whether the disk syncs or CPU starvation dominate is not confirmed.
+- Resolution: `deploy/kind/cluster.yaml` patches the kubeadm configuration: etcd runs with `unsafe-no-fsync=true` (acceptable for this throw-away cluster, rebuilt by the bootstrap; documented in the file and in docs/cluster.md) and the scheduler and controller manager use `leader-elect-lease-duration=60s` / `leader-elect-renew-deadline=40s` instead of 15 s / 10 s.
+- Verification: rebuild from nothing with the patch (`reports/cluster/bootstrap-20261112T182535Z.json`, including the 9-minute host training): `control-plane` after 925 s -> 39 slow requests (median 1.72 s, max 10.34 s) and no restarts in kube-system (`reports/cluster/control-plane-after-rebuild.json`); the core step took 142.14 s instead of 272.48 s.
+
+### Every image build got a new id, so a re-run loaded both images again
+- Stage: implementation / bootstrap images
+- Detected: two consecutive re-runs on the live cluster built `mlops-mlflow:kind-fcd185c` with ids `sha256:36d65aad...` and then `sha256:cf92826c...` although nothing changed and the build was a cache hit (2.5-3.5 s); `load` therefore took 134.74 s and 108.13 s instead of being skipped, and each re-run rolled the API to a new digest (Helm revisions 2 and 3). The model API image had a second source of change: `BUILD_DATE` was the wall clock.
+- Cause: BuildKit attaches a provenance attestation with build timestamps by default; with Docker's containerd image store the image id is the digest of the index that contains it, so it changes with every build. Two plain builds with `--provenance=false` gave the same id `sha256:e768bae7...` twice.
+- Resolution: the bootstrap builds with `--provenance=false --sbom=false` and passes the commit time (`git log -1 --format=%cI`) as `BUILD_DATE`.
+- Verification: after one re-run that loaded the new attestation-free images (124.93 s), the next re-run reported `load: ok in 2.21 s` (both images `already_on_node`), `deploy: ok in 1.7 s` with no rollout, total 42.49 s (`reports/cluster/bootstrap-20261112T185156Z.json`); the Docker image id equals the digest that `ctr images ls` shows in the node (`sha256:1705e1c0...`).
+
+### The smoke test failed right after a rollout because it counted the terminating pod
+- Stage: implementation / scripts.cluster_smoke
+- Detected: re-run `bootstrap-20261112T184520Z.json` ended `ok=False`: `api_pods False AssertionError: not every model API pod is ready`, although `helm upgrade --wait` had finished and the new pod was ready.
+- Cause: my check listed all pods with the selector; the old pod was still in its 5 s preStop sleep / graceful shutdown (it has a `deletionTimestamp`) and is not ready by design.
+- Resolution: `api_pods()` leaves out pods with a `deletionTimestamp` unless asked to include them.
+- Verification: the next two re-runs (each with a rollout to a new digest, then a no-op) -> `smoke: ok` (`bootstrap-20261112T184859Z.json`, `bootstrap-20261112T185156Z.json`).
+
+### Helm templates are not plain YAML, which the repository's check-yaml hook would reject
+- Stage: implementation / repository hooks
+- Detected: `yaml.safe_load_all` over `deploy/**/*.yaml` failed for `deploy/charts/model-api/templates/deployment.yaml` and `service.yaml` with `ParserError while parsing a flow node`. `.pre-commit-config.yaml` runs `check-yaml` on all YAML files (the hook is not installed in this checkout, so nothing failed yet).
+- Cause: Go-template expressions (`{{ ... }}`) are not valid YAML before rendering.
+- Resolution: none in my files; `.pre-commit-config.yaml` is not mine. Requested from the orchestrator: add `exclude: ^deploy/charts/[^/]+/templates/` to the `check-yaml` hook. The rendered output is checked instead (`helm lint`, `helm template | kubectl apply --dry-run=server`, tests/deploy).
+- Verification: `helm lint deploy/charts/model-api --set model.version=1` -> `1 chart(s) linted, 0 chart(s) failed`.

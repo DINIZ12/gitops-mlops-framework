@@ -1,0 +1,25 @@
+{
+  "command": "control-plane",
+  "started_utc": "2026-11-12T18:24:40.089803+00:00",
+  "finished_utc": "2026-11-12T18:24:40.638753+00:00",
+  "note": "timings taken on a shared machine while other jobs were running",
+  "cluster_age_s": 1097,
+  "etcd_slow_requests": {
+    "count": 991,
+    "seconds": {
+      "p50": 1.55,
+      "p95": 7.8,
+      "max": 19.58
+    }
+  },
+  "kube_system_restarts": {
+    "coredns-559f6c778d-867zc": 0,
+    "coredns-559f6c778d-z7fh6": 0,
+    "etcd-mlops-control-plane": 0,
+    "kindnet-r9nbx": 0,
+    "kube-apiserver-mlops-control-plane": 0,
+    "kube-controller-manager-mlops-control-plane": 3,
+    "kube-proxy-g9shd": 0,
+    "kube-scheduler-mlops-control-plane": 4
+  }
+}

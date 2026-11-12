@@ -1,0 +1,13 @@
+# Shared platform services in namespace mlops-core: PostgreSQL, SeaweedFS (+ bucket job), MLflow.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: mlops-core
+resources:
+  - postgres.yaml
+  - seaweedfs.yaml
+  - create-buckets.yaml
+  - mlflow.yaml
+configMapGenerator:
+  - name: postgres-init
+    files:
+      - 10-init-databases.sh=postgres-init.sh

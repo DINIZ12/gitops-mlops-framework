@@ -1,0 +1,126 @@
+{
+  "command": "smoke",
+  "started_utc": "2026-11-12T18:47:50.395288+00:00",
+  "finished_utc": "2026-11-12T18:47:58.891269+00:00",
+  "note": "timings taken on a shared machine while other jobs were running",
+  "ok": false,
+  "expect_version": "1",
+  "checks": [
+    {
+      "name": "mlflow_health",
+      "ok": true,
+      "health": "OK",
+      "server_version": "3.17.2",
+      "seconds": 0.021
+    },
+    {
+      "name": "s3_buckets",
+      "ok": true,
+      "buckets": [
+        "dvc-store",
+        "features",
+        "mlflow-artifacts",
+        "quarantine",
+        "raw",
+        "reference",
+        "validated"
+      ],
+      "mlflow_artifact_objects_listed": 43,
+      "seconds": 0.78
+    },
+    {
+      "name": "registry_champion",
+      "ok": true,
+      "champion_version": "1",
+      "run_id": "4a3ca4be3767469f91e4e66d744abe5a",
+      "seconds": 5.544
+    },
+    {
+      "name": "api_health_ready",
+      "ok": true,
+      "health": {
+        "status": "ok"
+      },
+      "ready": {
+        "status": "ready",
+        "model": {
+          "name": "nyc-green-duration",
+          "version": "1"
+        },
+        "detail": null
+      },
+      "seconds": 0.011
+    },
+    {
+      "name": "api_version",
+      "ok": true,
+      "version": {
+        "service": "model-api",
+        "service_version": "0.2.0",
+        "api_version": "v1",
+        "feature_set_version": "1.0.0",
+        "model": {
+          "name": "nyc-green-duration",
+          "version": "1",
+          "source": "mlflow",
+          "uri": "models:/nyc-green-duration/1",
+          "run_id": "4a3ca4be3767469f91e4e66d744abe5a",
+          "loaded_at": "2026-11-12T18:47:46.746285+00:00",
+          "state": "ready"
+        },
+        "build": {
+          "git_commit": "fcd185c082a70fbcaa09240532706a4e507cf47b",
+          "build_date": "2026-11-12T20:31:20+03:00",
+          "image_tag": "kind-fcd185c"
+        },
+        "clip": {
+          "min_minutes": 1.0,
+          "max_minutes": 60.0
+        }
+      },
+      "seconds": 0.005
+    },
+    {
+      "name": "api_predict",
+      "ok": true,
+      "request": {
+        "pickup_datetime": "2023-12-14T08:30:00",
+        "PULocationID": 74,
+        "DOLocationID": 236,
+        "trip_distance": 2.1,
+        "VendorID": 2
+      },
+      "response": {
+        "predictions": [
+          {
+            "duration_min": 17.482512134369177,
+            "clipped": false
+          }
+        ],
+        "model": {
+          "name": "nyc-green-duration",
+          "version": "1"
+        },
+        "request_id": "2d6d1db9287f4911aa473707c002d7b6"
+      },
+      "latency_ms": 315.77,
+      "seconds": 0.316
+    },
+    {
+      "name": "api_pods",
+      "ok": false,
+      "error": "AssertionError: not every model API pod is ready",
+      "seconds": 0.328
+    },
+    {
+      "name": "pod_security",
+      "ok": true,
+      "enforce": "restricted",
+      "running_pods_admitted": true,
+      "relabel_dry_run_warnings": [],
+      "privileged_pod_rejected": true,
+      "rejection_message": "Error from server (Forbidden): pods \"pss-probe\" is forbidden: violates PodSecurity \"restricted:latest\": privileged (container \"pss-probe\" must not set securityContext.privileged=true), allowPrivilegeEscalation != false (container \"pss-probe\" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container \"pss-probe\" must set securityContext.capabilities.drop=[\"ALL\"])",
+      "seconds": 1.117
+    }
+  ]
+}

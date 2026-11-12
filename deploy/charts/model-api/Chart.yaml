@@ -1,0 +1,9 @@
+apiVersion: v2
+name: model-api
+description: >-
+  FastAPI service that serves one pinned version of the NYC green-taxi trip-duration model
+  from the MLflow registry (Deployment + Service, probes, limits, restricted security context).
+type: application
+version: 0.1.0
+appVersion: "0.2.0"
+keywords: [mlops, mlflow, fastapi, lightgbm]

@@ -1,0 +1,136 @@
+{
+  "command": "smoke",
+  "started_utc": "2026-11-12T18:04:58.204597+00:00",
+  "finished_utc": "2026-11-12T18:05:04.843888+00:00",
+  "note": "timings taken on a shared machine while other jobs were running",
+  "ok": true,
+  "expect_version": "1",
+  "checks": [
+    {
+      "name": "mlflow_health",
+      "ok": true,
+      "health": "OK",
+      "server_version": "3.17.2",
+      "seconds": 0.017
+    },
+    {
+      "name": "s3_buckets",
+      "ok": true,
+      "buckets": [
+        "dvc-store",
+        "features",
+        "mlflow-artifacts",
+        "quarantine",
+        "raw",
+        "reference",
+        "validated"
+      ],
+      "mlflow_artifact_objects_listed": 43,
+      "seconds": 0.867
+    },
+    {
+      "name": "registry_champion",
+      "ok": true,
+      "champion_version": "1",
+      "run_id": "6d469b000b0049699ca6e03a2d1626ca",
+      "seconds": 3.826
+    },
+    {
+      "name": "api_health_ready",
+      "ok": true,
+      "health": {
+        "status": "ok"
+      },
+      "ready": {
+        "status": "ready",
+        "model": {
+          "name": "nyc-green-duration",
+          "version": "1"
+        },
+        "detail": null
+      },
+      "seconds": 0.009
+    },
+    {
+      "name": "api_version",
+      "ok": true,
+      "version": {
+        "service": "model-api",
+        "service_version": "0.2.0",
+        "api_version": "v1",
+        "feature_set_version": "1.0.0",
+        "model": {
+          "name": "nyc-green-duration",
+          "version": "1",
+          "source": "mlflow",
+          "uri": "models:/nyc-green-duration/1",
+          "run_id": "6d469b000b0049699ca6e03a2d1626ca",
+          "loaded_at": "2026-11-12T18:04:53.817922+00:00",
+          "state": "ready"
+        },
+        "build": {
+          "git_commit": "fcd185c082a70fbcaa09240532706a4e507cf47b",
+          "build_date": "2026-11-12T17:41:17Z",
+          "image_tag": "kind-fcd185c"
+        },
+        "clip": {
+          "min_minutes": 1.0,
+          "max_minutes": 60.0
+        }
+      },
+      "seconds": 0.005
+    },
+    {
+      "name": "api_predict",
+      "ok": true,
+      "request": {
+        "pickup_datetime": "2023-12-14T08:30:00",
+        "PULocationID": 74,
+        "DOLocationID": 236,
+        "trip_distance": 2.1,
+        "VendorID": 2
+      },
+      "response": {
+        "predictions": [
+          {
+            "duration_min": 17.482512134369177,
+            "clipped": false
+          }
+        ],
+        "model": {
+          "name": "nyc-green-duration",
+          "version": "1"
+        },
+        "request_id": "96f893d1d8dc4d7799b25ae98b1c79cf"
+      },
+      "latency_ms": 385.89,
+      "seconds": 0.386
+    },
+    {
+      "name": "api_pods",
+      "ok": true,
+      "pods": [
+        {
+          "name": "model-api-69ffc96d47-27srj",
+          "created": "2026-11-12T18:04:04Z",
+          "creation_to_ready_s": 53.0,
+          "restarts": 0,
+          "image": "mlops-model-api@sha256:814481ee2127db06b103d93770078345faa41707435e0c686e9ac74afa492262",
+          "image_id": "docker.io/library/mlops-model-api@sha256:814481ee2127db06b103d93770078345faa41707435e0c686e9ac74afa492262",
+          "model_version_label": "1"
+        }
+      ],
+      "seconds": 0.3
+    },
+    {
+      "name": "pod_security",
+      "ok": true,
+      "enforce": "restricted",
+      "running_pods_admitted": true,
+      "relabel_dry_run_warnings": [],
+      "privileged_pod_rejected": true,
+      "rejection_message": "Error from server (Forbidden): pods \"pss-probe\" is forbidden: violates PodSecurity \"restricted:latest\": privileged (container \"pss-probe\" must not set securityContext.privileged=true), allowPrivilegeEscalation != false (container \"pss-probe\" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container \"pss-probe\" must set securityContext.capabilities.drop=[\"ALL\"])",
+      "seconds": 0.926
+    }
+  ]
+}

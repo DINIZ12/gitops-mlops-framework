@@ -1,0 +1,169 @@
+{
+  "cluster": "mlops",
+  "started_utc": "2026-11-12T18:42:03.649189+00:00",
+  "finished_utc": "2026-11-12T18:45:16.389917+00:00",
+  "ok": true,
+  "total_seconds": 192.52,
+  "args": {
+    "destroy": false,
+    "skip_build": false,
+    "skip_train": false,
+    "retrain": false,
+    "skip_deploy": false,
+    "skip_smoke": false,
+    "batch": "2023-12",
+    "replicas": 1,
+    "no_digest": false,
+    "reference": null,
+    "tag": null
+  },
+  "git": {
+    "short": "fcd185c",
+    "commit": "fcd185c082a70fbcaa09240532706a4e507cf47b",
+    "dirty": true
+  },
+  "state": {
+    "tag": "kind-fcd185c",
+    "digest": "sha256:7696689af82a3dab6a46115a7b5fb37ac6292d85493fe6b18b6eabe1acfee0c7",
+    "version": 1
+  },
+  "steps": [
+    {
+      "name": "preflight",
+      "status": "ok",
+      "seconds": 2.2,
+      "detail": {
+        "tools": {
+          "docker": "29.1.3",
+          "kind": "kind v0.33.0 go1.26.7 windows/amd64",
+          "kubectl": "Client Version: v1.34.1",
+          "helm": "v4.3.1+gc0d08d0"
+        },
+        "env_file_created_from_example": false
+      }
+    },
+    {
+      "name": "cluster",
+      "status": "skipped",
+      "seconds": 0.46,
+      "detail": {
+        "skipped": "cluster exists"
+      }
+    },
+    {
+      "name": "images",
+      "status": "ok",
+      "seconds": 11.42,
+      "detail": {
+        "images": {
+          "mlops-mlflow:kind-fcd185c": "sha256:36d65aad0d81f31cb9355df7f2605afcff7c50d426cac738ec6847db968fe1bf",
+          "mlops-model-api:kind-fcd185c": "sha256:7696689af82a3dab6a46115a7b5fb37ac6292d85493fe6b18b6eabe1acfee0c7"
+        },
+        "mlflow_build_s": 3.54,
+        "model_api_build_s": 6.89
+      }
+    },
+    {
+      "name": "load",
+      "status": "ok",
+      "seconds": 134.74,
+      "detail": {
+        "loaded": [
+          "mlops-mlflow:kind-fcd185c",
+          "mlops-model-api:kind-fcd185c"
+        ],
+        "already_on_node": [],
+        "model_api_digest": "sha256:7696689af82a3dab6a46115a7b5fb37ac6292d85493fe6b18b6eabe1acfee0c7"
+      }
+    },
+    {
+      "name": "secrets",
+      "status": "ok",
+      "seconds": 1.5,
+      "detail": {
+        "secrets": [
+          "postgres-credentials",
+          "s3-credentials"
+        ],
+        "namespace": "mlops-core"
+      }
+    },
+    {
+      "name": "core",
+      "status": "ok",
+      "seconds": 7.83,
+      "detail": {
+        "applied": [
+          "namespace/argocd configured",
+          "namespace/mlops-core configured",
+          "namespace/monitoring configured",
+          "namespace/serving configured",
+          "configmap/postgres-init-h677fddtk2 unchanged",
+          "service/mlflow unchanged",
+          "service/postgres unchanged",
+          "service/seaweedfs unchanged",
+          "service/seaweedfs-headless unchanged",
+          "deployment.apps/mlflow unchanged",
+          "statefulset.apps/postgres configured",
+          "statefulset.apps/seaweedfs configured",
+          "job.batch/create-buckets created"
+        ],
+        "wait_seconds": {
+          "postgres": 0.37,
+          "seaweedfs": 0.3,
+          "create-buckets": 4.47,
+          "mlflow": 0.34,
+          "mlflow_http_from_host": 0.1
+        }
+      }
+    },
+    {
+      "name": "seed",
+      "status": "skipped",
+      "seconds": 6.63,
+      "detail": {
+        "skipped": "registry already has @champion = version 1"
+      }
+    },
+    {
+      "name": "resolve",
+      "status": "ok",
+      "seconds": 0.04,
+      "detail": {
+        "champion_version": 1
+      }
+    },
+    {
+      "name": "deploy",
+      "status": "ok",
+      "seconds": 11.98,
+      "detail": {
+        "helm_seconds": 11.38,
+        "revision": 2,
+        "model_version": 1,
+        "image_digest": "sha256:7696689af82a3dab6a46115a7b5fb37ac6292d85493fe6b18b6eabe1acfee0c7",
+        "replicas": 1
+      }
+    },
+    {
+      "name": "smoke",
+      "status": "ok",
+      "seconds": 15.72,
+      "detail": {
+        "ok": true,
+        "output": "smoke-20261112T184203Z.json",
+        "checks": [
+          "mlflow_health",
+          "s3_buckets",
+          "registry_champion",
+          "api_health_ready",
+          "api_version",
+          "api_predict",
+          "api_pods",
+          "pod_security"
+        ]
+      }
+    }
+  ],
+  "note": "timings taken on a shared machine while other jobs were running"
+}
