@@ -1,0 +1,35 @@
+{
+  "sources": {
+    "misc/taxi_zone_lookup.csv": "1a99e105092230f8620f301edcca7f80d3080642ff404d28ed957d3fa222c8ed",
+    "misc/taxi_zones.zip": "f6d711917bb4340f8f644d5366c51665489eb2d426dd1a4a55677721ae5adf17"
+  },
+  "crs": "NAD83 / New York Long Island (ftUS), EPSG:2263",
+  "centroid": "area-weighted centroid of the union of all polygons per LocationID",
+  "zones_with_centroid": 263,
+  "multi_polygon_zones": [
+    2,
+    34,
+    39,
+    46,
+    53,
+    54,
+    74,
+    112,
+    124,
+    127,
+    128,
+    132,
+    138,
+    154,
+    156,
+    168,
+    184,
+    187,
+    208,
+    213,
+    222,
+    233,
+    262
+  ],
+  "multi_record_zones": []
+}
