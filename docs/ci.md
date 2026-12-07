@@ -121,11 +121,10 @@ requests: write; the repository variable `RELEASE_APP_CLIENT_ID` and the secret
 `RELEASE_APP_PRIVATE_KEY`; auto-merge enabled; `CI result` required on `main`. GHCR creates the
 packages private: make each public once in the web UI so that a cluster can pull them.
 
-Plan: the kind cluster runs the released image from GHCR by digest, deployed through Argo CD.
-`scripts/cluster_bootstrap.py` still sets `image.tag` for a locally built image; it is changed
-in the work package that introduces the Argo CD deployment. Present fact: until that change is
-merged, the deploy step of the bootstrap pulls the released image as soon as a digest is in the
-values file, because the chart uses the digest whenever it is set.
+Deployment: the kind cluster runs the released image from GHCR by digest. Argo CD (Application
+`deploy/argocd/model-api-application.yaml`) polls `main` every 60 s and syncs the chart with
+`deploy/kind/model-api-values.yaml`, so the merged digest pull request is the deployment; the
+bootstrap neither builds nor loads the API image (`docs/cluster.md`, "GitOps with Argo CD").
 
 First run on GitHub: to be recorded here after it has happened (run, images, digests, scan
 result, pull request, merge).

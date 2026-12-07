@@ -1,0 +1,72 @@
+# Values of the Argo CD Helm chart in the kind cluster "mlops" (namespace "argocd").
+#
+#   helm upgrade --install argocd oci://ghcr.io/argoproj/argo-helm/argo-cd --version 10.20.2 \
+#     -n argocd -f deploy/argocd/values.yaml --wait      (scripts/cluster_bootstrap.py does this)
+#
+# The chart version is ARGOCD_CHART_VERSION in scripts/cluster_bootstrap.py (tests/deploy keeps
+# every mention equal). Components: application controller, repo server, API server with the
+# web UI, Redis. Dex and notifications are off; the ApplicationSet controller has no switch in
+# the chart and runs with 0 replicas. Login: the built-in "admin" user with the generated
+# initial password (Secret argocd-initial-admin-secret, read it with the command in
+# docs/cluster.md; it is never written to a file or report).
+#
+# Resources: every container has requests and limits. Sum of the limits of the running pods:
+# CPU 1.4 cores, memory 1536 MiB; with the copyutil init container, the redis-secret-init
+# hook Job and the (scaled-to-0) ApplicationSet controller counted as well: 1.7 cores, 1792 MiB.
+# Bound (tests/deploy): 2 cores and 2 GiB.
+#
+# The chart's own NetworkPolicies (ingress only, global.networkPolicy.create) stay on: they
+# restrict who may reach the repo server, Redis and the controller metrics; egress (DNS, the
+# Kubernetes API, HTTPS to github.com) is not restricted.
+dex:
+  enabled: false
+
+notifications:
+  enabled: false
+
+applicationSet:
+  replicas: 0
+  resources:
+    requests: { cpu: 10m, memory: 32Mi }
+    limits: { cpu: 100m, memory: 128Mi }
+
+configs:
+  params:
+    server.insecure: true # plain HTTP on 127.0.0.1 only; no TLS for a local dev cluster
+  cm:
+    url: http://127.0.0.1:18080 # external URL of the web UI (links only; no SSO)
+    # Git is polled every 60 s; no jitter, so a merge is seen within one interval.
+    timeout.reconciliation: 60s
+    timeout.reconciliation.jitter: 0s
+
+controller:
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { cpu: 500m, memory: 640Mi }
+
+repoServer:
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { cpu: 500m, memory: 512Mi }
+  copyutil:
+    resources:
+      requests: { cpu: 10m, memory: 32Mi }
+      limits: { cpu: 100m, memory: 64Mi }
+
+server:
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { cpu: 300m, memory: 256Mi }
+  service:
+    type: NodePort
+    nodePortHttp: 30880 # published on the host as http://127.0.0.1:18080 (deploy/kind/cluster.yaml)
+
+redis:
+  resources:
+    requests: { cpu: 20m, memory: 32Mi }
+    limits: { cpu: 100m, memory: 128Mi }
+
+redisSecretInit:
+  resources:
+    requests: { cpu: 10m, memory: 32Mi }
+    limits: { cpu: 100m, memory: 64Mi }

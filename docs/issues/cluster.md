@@ -62,3 +62,10 @@
 - Cause: Go-template expressions (`{{ ... }}`) are not valid YAML before rendering.
 - Resolution: none in my files; `.pre-commit-config.yaml` is not mine. Requested from the orchestrator: add `exclude: ^deploy/charts/[^/]+/templates/` to the `check-yaml` hook. The rendered output is checked instead (`helm lint`, `helm template | kubectl apply --dry-run=server`, tests/deploy).
 - Verification: `helm lint deploy/charts/model-api --set model.version=1` -> `1 chart(s) linted, 0 chart(s) failed`.
+
+### The self-heal drill with 1 replica waited for a sync that Argo CD never started
+- Stage: implementation / scripts.cluster_smoke (Argo CD drills)
+- Detected: the first `cluster_smoke.py self-heal --replicas 1` on the Argo CD cluster (2026-12-07) did not get past setting its override: after more than 5 min the Application showed `Synced Healthy` with the parameters `model.version=1, replicaCount=1`, and its last operation was still the initial sync of 11:37:44 UTC. I stopped the drill and set the parameters back by hand (`kubectl patch`, to the test-only `model.version=1`).
+- Cause: my wait required a NEW sync operation after the patch. `replicaCount=1` renders the same manifests as Git (the chart default is 1), so the Application stays `Synced` and Argo CD starts no operation.
+- Resolution: the wait now requires that the sync status was computed for the new parameters (`status.sync.comparedTo.source.helm.parameters` equals the patched list), then `Synced`, `Healthy`, the Deployment rolled out and the drill's own check (replicas, `LOG_LEVEL`).
+- Verification: the re-run of all drills passed: `self-heal --replicas 1` applied the no-op override in 1.96 s and removed it in 1.98 s, `--replicas 2` in 8.19 s / 3.18 s, `rollout` and three `gitops-drift` runs all finished with the override removed (`reports/cluster/self-heal-r1-argocd-20261207.json`, `self-heal-r2-argocd-20261207.json`, `rollout-argocd-20261207.json`, `gitops-drift-argocd-20261207*.json`).

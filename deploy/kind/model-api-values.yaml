@@ -1,10 +1,18 @@
-# kind-specific values for deploy/charts/model-api (release "model-api", namespace "serving").
-# The bootstrap adds --set image.tag=kind-<short sha> and --set model.version=<champion number>.
+# Desired state of the model API in the kind cluster (Helm release "model-api", namespace
+# "serving"). Argo CD renders deploy/charts/model-api with this file (deploy/argocd/
+# model-api-application.yaml); nothing else sets values, and the bootstrap adds nothing.
+#
+# image.repository and image.digest are written by the release workflow
+# (.github/workflows/release.yml, with yq) through a pull request. The pod pulls the public
+# GHCR image by digest. model.version is the registered version number that is served
+# (an integer, never an alias); a promotion changes it here, through a pull request.
 service:
   nodePort: 30800 # published on the host as http://127.0.0.1:18000 (deploy/kind/cluster.yaml)
 image:
-  pullPolicy: IfNotPresent # the image is loaded into the node with "kind load", never pulled
+  pullPolicy: IfNotPresent # a digest reference is immutable: pulled from GHCR once per node
   repository: ghcr.io/diniz12/mlops-model-api
   digest: sha256:1c82574bf39edcfe14f972a7599bd838ab0944d11f54556bb9c455ecc01dd9d2
+model:
+  version: 1
 mlflow:
   trackingUri: http://mlflow.mlops-core.svc.cluster.local:5000

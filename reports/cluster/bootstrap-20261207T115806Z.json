@@ -1,0 +1,229 @@
+{
+  "cluster": "mlops",
+  "started_utc": "2026-12-07T11:58:06.797886+00:00",
+  "finished_utc": "2026-12-07T11:59:22.088550+00:00",
+  "ok": true,
+  "total_seconds": 75.16,
+  "args": {
+    "destroy": false,
+    "skip_build": false,
+    "skip_train": false,
+    "retrain": false,
+    "skip_deploy": false,
+    "skip_smoke": false,
+    "batch": "2023-12",
+    "revision": "feat/gitops-argocd",
+    "test_helm_parameter": [],
+    "reference": null,
+    "tag": null
+  },
+  "git": {
+    "short": "d0dffa9",
+    "commit": "d0dffa96d8d8724d1f809e486acb479d5f7a4986",
+    "dirty": false
+  },
+  "state": {
+    "mlflow_image_tag": "kind-d0dffa9",
+    "revision": "feat/gitops-argocd",
+    "test_only_helm_parameters": null,
+    "argocd": {
+      "chart_version": "10.20.2",
+      "app_version": "v3.6.3",
+      "ui": "http://127.0.0.1:18080"
+    },
+    "application": {
+      "target_revision": "feat/gitops-argocd",
+      "head_sha": "d0dffa96d8d8724d1f809e486acb479d5f7a4986",
+      "sync_status": "Synced",
+      "health_status": "Healthy",
+      "synced_revision": "d0dffa96d8d8724d1f809e486acb479d5f7a4986",
+      "seconds_applied_to_synced_healthy_ready": 3.44,
+      "pod_images": [
+        "ghcr.io/diniz12/mlops-model-api@sha256:1c82574bf39edcfe14f972a7599bd838ab0944d11f54556bb9c455ecc01dd9d2"
+      ],
+      "model_version": 1,
+      "model_version_source": "values file"
+    }
+  },
+  "steps": [
+    {
+      "name": "preflight",
+      "status": "ok",
+      "seconds": 1.63,
+      "detail": {
+        "tools": {
+          "docker": "29.1.3",
+          "kind": "kind v0.33.0 go1.26.7 windows/amd64",
+          "kubectl": "Client Version: v1.34.1",
+          "helm": "v4.3.1+gc0d08d0",
+          "git": "git version 2.55.0.windows.3"
+        },
+        "env_file_created_from_example": false
+      }
+    },
+    {
+      "name": "cluster",
+      "status": "skipped",
+      "seconds": 0.39,
+      "detail": {
+        "skipped": "cluster exists"
+      }
+    },
+    {
+      "name": "images",
+      "status": "ok",
+      "seconds": 27.11,
+      "detail": {
+        "image": "mlops-mlflow:kind-d0dffa9",
+        "built": true,
+        "mlflow_build_s": 1.27,
+        "image_id": "sha256:0103674b2d7d934a3c9feb556fe4b087b91236c8aa7183ddc74e6ce827210bf8",
+        "loaded": true,
+        "kind_load_s": 25.32
+      }
+    },
+    {
+      "name": "secrets",
+      "status": "ok",
+      "seconds": 0.99,
+      "detail": {
+        "secrets": [
+          "postgres-credentials",
+          "s3-credentials"
+        ],
+        "namespace": "mlops-core"
+      }
+    },
+    {
+      "name": "core",
+      "status": "ok",
+      "seconds": 14.56,
+      "detail": {
+        "applied": [
+          "namespace/argocd configured",
+          "namespace/mlops-core configured",
+          "namespace/monitoring configured",
+          "namespace/serving configured",
+          "configmap/postgres-init-h677fddtk2 unchanged",
+          "service/mlflow unchanged",
+          "service/postgres unchanged",
+          "service/seaweedfs unchanged",
+          "service/seaweedfs-headless unchanged",
+          "deployment.apps/mlflow configured",
+          "statefulset.apps/postgres configured",
+          "statefulset.apps/seaweedfs configured",
+          "job.batch/create-buckets created"
+        ],
+        "wait_seconds": {
+          "postgres": 0.26,
+          "seaweedfs": 0.28,
+          "create-buckets": 3.54,
+          "mlflow": 6.89,
+          "mlflow_http_from_host": 2.11
+        }
+      }
+    },
+    {
+      "name": "seed",
+      "status": "skipped",
+      "seconds": 3.48,
+      "detail": {
+        "skipped": "registry already has @champion = version 1"
+      }
+    },
+    {
+      "name": "argocd",
+      "status": "ok",
+      "seconds": 13.67,
+      "detail": {
+        "chart": "oci://ghcr.io/argoproj/argo-helm/argo-cd",
+        "chart_version": "10.20.2",
+        "release": {
+          "chart": "argo-cd-10.20.2",
+          "app_version": "v3.6.3",
+          "revision": "3",
+          "status": "deployed"
+        },
+        "helm_seconds": 11.58,
+        "workloads": {
+          "deployment/argocd-applicationset-controller": {
+            "replicas": 0,
+            "seconds": 0.25
+          },
+          "deployment/argocd-redis": {
+            "replicas": 1,
+            "seconds": 0.24
+          },
+          "deployment/argocd-repo-server": {
+            "replicas": 1,
+            "seconds": 0.25
+          },
+          "deployment/argocd-server": {
+            "replicas": 1,
+            "seconds": 0.25
+          },
+          "statefulset/argocd-application-controller": {
+            "replicas": 1,
+            "seconds": 0.27
+          }
+        },
+        "ui": "http://127.0.0.1:18080",
+        "ui_healthz_seconds": 0.0
+      }
+    },
+    {
+      "name": "application",
+      "status": "ok",
+      "seconds": 5.3,
+      "detail": {
+        "repo_url": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+        "target_revision": "feat/gitops-argocd",
+        "head_sha": "d0dffa96d8d8724d1f809e486acb479d5f7a4986",
+        "values_file": "deploy/kind/model-api-values.yaml",
+        "model_version": 1,
+        "model_version_source": "values file",
+        "test_only_helm_parameters": null,
+        "registry": {
+          "version": 1,
+          "exists": true,
+          "champion_version": 1,
+          "is_champion": true,
+          "warning": null
+        },
+        "expected_image": "ghcr.io/diniz12/mlops-model-api@sha256:1c82574bf39edcfe14f972a7599bd838ab0944d11f54556bb9c455ecc01dd9d2",
+        "pod_images": [
+          "ghcr.io/diniz12/mlops-model-api@sha256:1c82574bf39edcfe14f972a7599bd838ab0944d11f54556bb9c455ecc01dd9d2"
+        ],
+        "pod_image_ids": [
+          "ghcr.io/diniz12/mlops-model-api@sha256:1c82574bf39edcfe14f972a7599bd838ab0944d11f54556bb9c455ecc01dd9d2"
+        ],
+        "sync_status": "Synced",
+        "health_status": "Healthy",
+        "synced_revision": "d0dffa96d8d8724d1f809e486acb479d5f7a4986",
+        "seconds_applied_to_synced_healthy_ready": 3.44
+      }
+    },
+    {
+      "name": "smoke",
+      "status": "ok",
+      "seconds": 8.01,
+      "detail": {
+        "ok": true,
+        "output": "smoke-20261207T115806Z.json",
+        "checks": [
+          "mlflow_health",
+          "s3_buckets",
+          "argocd_application",
+          "registry_version",
+          "api_health_ready",
+          "api_version",
+          "api_predict",
+          "api_pods",
+          "pod_security",
+          "pod_security_argocd"
+        ]
+      }
+    }
+  ],
+  "note": "timings taken on a shared machine while other jobs were running"
+}

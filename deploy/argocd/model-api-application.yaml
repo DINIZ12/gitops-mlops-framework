@@ -1,12 +1,14 @@
-# Argo CD Application for the model-api chart (milestone M3 preparation).
+# Argo CD Application of the model API in the kind cluster "mlops".
 #
-# NOT APPLIED at M2: the repository has no remote yet, so Argo CD would have nothing to pull,
-# and Argo CD itself is not installed (namespace "argocd" is reserved and empty). The file is
-# only checked for structure (tests/deploy). Before use, replace the placeholder repoURL below
-# and install Argo CD into the "argocd" namespace.
+# Git holds the desired state: the chart deploy/charts/model-api and ONE values file,
+# deploy/kind/model-api-values.yaml (image repository and digest, written by the release
+# workflow through a pull request; the served model version). Argo CD polls the repository
+# every 60 s (deploy/argocd/values.yaml) and syncs automatically: a deployment is a merge to
+# main, nothing else. Changes made by hand in the cluster are reverted (selfHeal) and objects
+# removed from Git are deleted (prune).
 #
-# The release pins one concrete model version number; the promotion step changes
-# model.version (and the image tag/digest) in Git, Argo CD then rolls it out.
+# Applied by scripts/cluster_bootstrap.py (step "application"); its option --revision sets
+# targetRevision for a test of a branch on the local cluster. This file always says "main".
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -19,24 +21,13 @@ metadata:
 spec:
   project: default
   source:
-    # PLACEHOLDER: the Git remote of this repository does not exist yet.
-    repoURL: https://git.example.invalid/REPLACE-ME/mlops-framework.git
+    repoURL: https://github.com/DINIZ12/gitops-mlops-framework.git # public, no credentials
     targetRevision: main
     path: deploy/charts/model-api
     helm:
       releaseName: model-api
-      valuesObject:
-        replicaCount: 1
-        image:
-          repository: mlops-model-api
-          tag: "0.2.0"          # set by the release pipeline (or image.digest)
-        model:
-          name: nyc-green-duration
-          version: 1            # a concrete registered version number, never an alias
-        mlflow:
-          trackingUri: http://mlflow.mlops-core.svc.cluster.local:5000
-        service:
-          nodePort: 30800
+      valueFiles:
+        - ../../kind/model-api-values.yaml # relative to path
   destination:
     server: https://kubernetes.default.svc
     namespace: serving
@@ -45,7 +36,7 @@ spec:
       prune: true
       selfHeal: true
     syncOptions:
-      - CreateNamespace=false   # "serving" carries the restricted Pod Security labels; created by deploy/core
+      - CreateNamespace=false # "serving" carries the restricted Pod Security labels; created by deploy/core
     retry:
       limit: 3
       backoff: { duration: 10s, factor: 2, maxDuration: 2m }

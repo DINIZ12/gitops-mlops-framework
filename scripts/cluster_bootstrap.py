@@ -1,31 +1,36 @@
-"""Rebuild the local kind cluster "mlops" from nothing (milestone M2), or delete it.
+"""Rebuild the local kind cluster "mlops" from nothing, or delete it.
 
-Steps (each one is timed; the report goes to ``reports/cluster/bootstrap-<UTC>.json``):
+The model API is deployed by Argo CD from Git (deploy/argocd/model-api-application.yaml), not
+by this script. Steps (each one is timed; the report goes to
+``reports/cluster/bootstrap-<UTC>.json``):
 
-1. ``preflight``  -- docker, kind, kubectl and helm are found; ``deploy/.env`` exists (it is
-   copied from ``deploy/.env.example`` on the first run).
-2. ``cluster``    -- ``kind create cluster --config deploy/kind/cluster.yaml`` unless the
+1. ``preflight``   -- docker, kind, kubectl, helm and git are found; ``deploy/.env`` exists (it
+   is copied from ``deploy/.env.example`` on the first run).
+2. ``cluster``     -- ``kind create cluster --config deploy/kind/cluster.yaml`` unless the
    cluster exists. The current kubectl context is restored afterwards; every command here
    passes ``--context kind-mlops`` explicitly.
-3. ``images``     -- build ``mlops-mlflow:kind-<sha>`` (docker/mlflow) and
-   ``mlops-model-api:kind-<sha>`` (services/model-api/Dockerfile, repo root as context).
-4. ``load``       -- ``kind load docker-image`` both images (skipped when the node already
-   has the same image id) and record the model-api image under its digest in the node's
-   containerd, so the chart can reference it as ``mlops-model-api@sha256:...``.
-5. ``secrets``    -- namespaces, then the Secrets ``postgres-credentials`` and
+3. ``images``      -- build ``mlops-mlflow:kind-<sha>`` (docker/mlflow) and ``kind load`` it
+   (skipped when the node already has the same image id). The model API image is NOT built
+   here: the pod pulls the released image from GHCR by digest.
+4. ``secrets``     -- namespaces, then the Secrets ``postgres-credentials`` and
    ``s3-credentials`` (namespace mlops-core) from ``deploy/.env``.
-6. ``core``       -- ``kubectl apply -k`` on a temporary overlay of ``deploy/core`` that sets the
+5. ``core``        -- ``kubectl apply -k`` on a temporary overlay of ``deploy/core`` that sets the
    mlflow image tag; wait for PostgreSQL, SeaweedFS, the bucket job and MLflow.
-7. ``seed``       -- unless the registry already has ``@champion``: on the host,
+6. ``seed``        -- unless the registry already has ``@champion``: on the host,
    ``mlops training run --batch 2023-12`` against the in-cluster MLflow with the local data/,
    then ``mlops registry bootstrap-champion --version <registered version>``.
-8. ``resolve``    -- the champion's version NUMBER from MLflow.
-9. ``deploy``     -- ``helm upgrade --install model-api deploy/charts/model-api`` with that number.
-10. ``smoke``     -- ``scripts/cluster_smoke.py smoke --expect-version <n>``.
+7. ``argocd``      -- ``helm upgrade --install argocd`` (chart ARGOCD_CHART_VERSION, values
+   deploy/argocd/values.yaml); wait until every Argo CD workload and the web UI are ready.
+8. ``application`` -- read the values file at ``--revision`` from GitHub; its ``model.version``
+   must exist in the registry (not being ``@champion`` is a warning); apply the Application
+   with ``targetRevision: <--revision>``, request a refresh, wait until it is ``Synced`` and
+   ``Healthy`` at the head commit of that revision and the Deployment is rolled out.
+9. ``smoke``       -- ``scripts/cluster_smoke.py smoke --expect-version <n>``.
 
 Usage (repository root)::
 
     uv run python scripts/cluster_bootstrap.py                  # full rebuild, safe to re-run
+    uv run python scripts/cluster_bootstrap.py --revision feat/x  # test a pushed branch
     uv run python scripts/cluster_bootstrap.py --skip-train     # never train (registry seeded)
     uv run python scripts/cluster_bootstrap.py --destroy        # delete the cluster
 """
@@ -33,6 +38,8 @@ Usage (repository root)::
 from __future__ import annotations
 
 import argparse
+import copy
+import importlib.util
 import json
 import os
 import shutil
@@ -45,14 +52,16 @@ from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEPLOY = REPO_ROOT / "deploy"
 KIND_CONFIG = DEPLOY / "kind" / "cluster.yaml"
-KIND_VALUES = DEPLOY / "kind" / "model-api-values.yaml"
 CORE_DIR = DEPLOY / "core"
-CHART_DIR = DEPLOY / "charts" / "model-api"
+ARGOCD_DIR = DEPLOY / "argocd"
+ARGOCD_VALUES = ARGOCD_DIR / "values.yaml"
+APPLICATION_FILE = ARGOCD_DIR / "model-api-application.yaml"
 ENV_FILE = DEPLOY / ".env"
 ENV_EXAMPLE = DEPLOY / ".env.example"
 REPORT_DIR = REPO_ROOT / "reports" / "cluster"
@@ -63,12 +72,20 @@ CONTEXT = f"kind-{CLUSTER}"
 NODE_CONTAINER = f"{CLUSTER}-control-plane"
 CORE_NS = "mlops-core"
 SERVING_NS = "serving"
-RELEASE = "model-api"
+ARGOCD_NS = "argocd"
+APP_NAME = "model-api"
 MLFLOW_HOST_URI = "http://127.0.0.1:15000"
+ARGOCD_HOST_URI = "http://127.0.0.1:18080"
 MODEL_NAME = "nyc-green-duration"
 CHAMPION_ALIAS = "champion"
 MLFLOW_IMAGE = "mlops-mlflow"
-API_IMAGE = "mlops-model-api"
+
+# Argo CD: the one place of the chart version (tests/deploy keeps every mention equal).
+ARGOCD_RELEASE = "argocd"
+ARGOCD_CHART = "oci://ghcr.io/argoproj/argo-helm/argo-cd"
+ARGOCD_CHART_VERSION = "10.20.2"
+DEFAULT_REVISION = "main"
+APPLICATION_TIMEOUT_S = 900  # GHCR pull + model download (startup probe allows 5 min)
 
 # BuildKit adds a provenance attestation with build timestamps by default, so every build,
 # even a full cache hit, gets a new image id and would be loaded into the node again.
@@ -84,6 +101,11 @@ SECRET_KEYS: dict[str, tuple[str, ...]] = {
     ),
     "s3-credentials": ("S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY", "S3_REGION"),
 }
+
+ADMIN_PASSWORD_HINT = (
+    f"kubectl --context {CONTEXT} -n {ARGOCD_NS} get secret argocd-initial-admin-secret "
+    '-o jsonpath="{.data.password}"   (base64; decode it, user "admin")'
+)
 
 
 class StepError(RuntimeError):
@@ -127,7 +149,7 @@ def build_secrets(env: dict[str, str], namespace: str = CORE_NS) -> list[dict[st
 
 
 def image_tag(short_sha: str) -> str:
-    """Tag of the images built for the cluster: ``kind-<short sha>``."""
+    """Tag of the MLflow image built for the cluster: ``kind-<short sha>``."""
     return f"kind-{short_sha}"
 
 
@@ -145,43 +167,73 @@ def overlay_kustomization(core_dir: Path, overlay_dir: Path, mlflow_tag: str) ->
     )
 
 
-def helm_args(
-    *,
-    image_tag_value: str,
-    model_version: int,
-    image_digest: str | None = None,
-    replicas: int = 1,
-    extra_set: Sequence[str] = (),
-) -> list[str]:
-    """Arguments of ``helm upgrade --install`` for the model API (without the binary)."""
-    if model_version < 1:
-        raise StepError(f"model version must be a positive number, got {model_version}")
-    args = [
+def argocd_helm_args() -> list[str]:
+    """Arguments of ``helm upgrade --install`` for Argo CD (without the binary)."""
+    return [
         "upgrade",
         "--install",
-        RELEASE,
-        str(CHART_DIR),
+        ARGOCD_RELEASE,
+        ARGOCD_CHART,
+        "--version",
+        ARGOCD_CHART_VERSION,
         "--namespace",
-        SERVING_NS,
+        ARGOCD_NS,
         "--kube-context",
         CONTEXT,
         "-f",
-        str(KIND_VALUES),
-        "--set",
-        f"image.tag={image_tag_value}",
-        "--set",
-        f"model.version={model_version}",
-        "--set",
-        f"replicaCount={replicas}",
+        str(ARGOCD_VALUES),
         "--wait",
         "--timeout",
         "10m",
     ]
-    if image_digest:
-        args += ["--set", f"image.digest={image_digest}"]
-    for item in extra_set:
-        args += ["--set", item]
-    return args
+
+
+def parse_parameters(items: Sequence[str]) -> dict[str, str]:
+    """``NAME=VALUE`` items (``--test-helm-parameter``) as an ordered dict."""
+    params: dict[str, str] = {}
+    for item in items:
+        name, sep, value = item.partition("=")
+        if not sep or not name.strip() or not value.strip():
+            raise StepError(f"expected NAME=VALUE, got {item!r}")
+        params[name.strip()] = value.strip()
+    return params
+
+
+def application_manifest(
+    base: dict[str, Any], revision: str, parameters: dict[str, str] | None = None
+) -> dict[str, Any]:
+    """The committed Application with ``targetRevision`` (and test-only parameters) set."""
+    doc = copy.deepcopy(base)
+    source = doc["spec"]["source"]
+    source["targetRevision"] = revision
+    if parameters:
+        source.setdefault("helm", {})["parameters"] = [
+            {"name": k, "value": v} for k, v in parameters.items()
+        ]
+    return doc
+
+
+def registry_verdict(version: int, exists: bool, champion: int | None) -> dict[str, Any]:
+    """Missing version -> StepError; present but not ``@champion`` -> a warning."""
+    if not exists:
+        raise StepError(
+            f"model version {version} of {MODEL_NAME} (model.version in the values file) "
+            "does not exist in the registry; train and register it first, or change "
+            "model.version in Git"
+        )
+    warning = None
+    if champion != version:
+        warning = (
+            f"model version {version} is served but @{CHAMPION_ALIAS} is "
+            f"{champion if champion is not None else 'not set'}"
+        )
+    return {
+        "version": version,
+        "exists": True,
+        "champion_version": champion,
+        "is_champion": champion == version,
+        "warning": warning,
+    }
 
 
 def training_summary(run: dict[str, Any]) -> dict[str, Any]:
@@ -227,6 +279,17 @@ def compare_with_reference(summary: dict[str, Any], reference: dict[str, Any]) -
 def utc_stamp(moment: datetime) -> str:
     """``20261112T201500Z`` for file names."""
     return moment.astimezone(UTC).strftime("%Y%m%dT%H%M%SZ")
+
+
+def load_smoke_module() -> ModuleType:
+    """scripts/cluster_smoke.py, which holds the Argo CD and Git helpers both scripts use."""
+    spec = importlib.util.spec_from_file_location("_cluster_smoke", SMOKE_SCRIPT)
+    if spec is None or spec.loader is None:
+        raise StepError(f"cannot load {SMOKE_SCRIPT}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
 
 
 # --------------------------------------------------------------------------- step recorder
@@ -335,34 +398,50 @@ class Tools:
         self.git = find_tool("git")
 
     def kc(self, *args: str, **kwargs: Any) -> subprocess.CompletedProcess[str]:
-        """kubectl with ``--context kind-mlops``."""
+        """kubectl with ``--context kind-mlops`` (default timeout 5 min)."""
+        kwargs.setdefault("timeout", 300)
         return run([self.kubectl, "--context", CONTEXT, *args], **kwargs)
+
+
+def wait_for(
+    predicate: Callable[[], bool], timeout_s: float, what: str, poll: float = 2.0
+) -> float:
+    """Seconds until ``predicate`` is true; StepError naming ``what`` after ``timeout_s``."""
+    started = time.perf_counter()
+    while time.perf_counter() - started < timeout_s:
+        if predicate():
+            return round(time.perf_counter() - started, 2)
+        time.sleep(poll)
+    raise StepError(f"timed out after {timeout_s} s waiting for {what}")
 
 
 # --------------------------------------------------------------------------- steps
 def cluster_exists(tools: Tools) -> bool:
     """True if kind knows a cluster named ``mlops``."""
-    out = run([tools.kind, "get", "clusters"]).stdout
+    out = run([tools.kind, "get", "clusters"], timeout=60).stdout
     return CLUSTER in out.split()
 
 
 def current_context(tools: Tools) -> str | None:
     """The kubeconfig's current context, or None."""
-    proc = run([tools.kubectl, "config", "current-context"], check=False)
+    proc = run([tools.kubectl, "config", "current-context"], check=False, timeout=60)
     return proc.stdout.strip() or None if proc.returncode == 0 else None
 
 
 def step_preflight(tools: Tools) -> dict[str, Any]:
-    run([tools.docker, "info", "--format", "{{.ServerVersion}}"])
+    run([tools.docker, "info", "--format", "{{.ServerVersion}}"], timeout=60)
     created = False
     if not ENV_FILE.is_file():
         shutil.copyfile(ENV_EXAMPLE, ENV_FILE)
         created = True
     versions = {
-        "docker": run([tools.docker, "version", "--format", "{{.Server.Version}}"]).stdout.strip(),
-        "kind": run([tools.kind, "version"]).stdout.strip(),
-        "kubectl": run([tools.kubectl, "version", "--client"]).stdout.splitlines()[0],
-        "helm": run([tools.helm, "version", "--short"]).stdout.strip(),
+        "docker": run(
+            [tools.docker, "version", "--format", "{{.Server.Version}}"], timeout=60
+        ).stdout.strip(),
+        "kind": run([tools.kind, "version"], timeout=60).stdout.strip(),
+        "kubectl": run([tools.kubectl, "version", "--client"], timeout=60).stdout.splitlines()[0],
+        "helm": run([tools.helm, "version", "--short"], timeout=60).stdout.strip(),
+        "git": run([tools.git, "--version"], timeout=60).stdout.strip(),
     }
     return {"tools": versions, "env_file_created_from_example": created}
 
@@ -376,7 +455,7 @@ def step_cluster(tools: Tools) -> dict[str, Any]:
         timeout=900,
     )
     if previous and previous != CONTEXT:
-        run([tools.kubectl, "config", "use-context", previous])
+        run([tools.kubectl, "config", "use-context", previous], timeout=60)
     return {"kubectl_context_restored": previous}
 
 
@@ -390,59 +469,15 @@ def git_info(tools: Tools) -> dict[str, Any]:
 
 def image_id(tools: Tools, ref: str) -> str:
     """Docker image id (``sha256:...``); with the containerd store it is the index digest."""
-    return run([tools.docker, "image", "inspect", "--format", "{{.Id}}", ref]).stdout.strip()
-
-
-def step_images(tools: Tools, tag: str, commit: str) -> dict[str, Any]:
-    # The commit time, not the wall clock: a rebuild of the same commit then hits the build
-    # cache and gives the same image id, so "kind load" can be skipped on a re-run.
-    build_date = run([tools.git, "log", "-1", "--format=%cI", commit]).stdout.strip()
-    mlflow_ref, api_ref = f"{MLFLOW_IMAGE}:{tag}", f"{API_IMAGE}:{tag}"
-    timings = {}
-    started = time.perf_counter()
-    run(
-        [
-            tools.docker,
-            "build",
-            *NO_ATTESTATIONS,
-            "-t",
-            mlflow_ref,
-            str(REPO_ROOT / "docker" / "mlflow"),
-        ],
-        timeout=3600,
-    )
-    timings["mlflow_build_s"] = round(time.perf_counter() - started, 2)
-    started = time.perf_counter()
-    run(
-        [
-            tools.docker,
-            "build",
-            *NO_ATTESTATIONS,
-            "-f",
-            str(REPO_ROOT / "services" / "model-api" / "Dockerfile"),
-            "-t",
-            api_ref,
-            "--build-arg",
-            f"GIT_COMMIT={commit}",
-            "--build-arg",
-            f"BUILD_DATE={build_date}",
-            "--build-arg",
-            f"IMAGE_TAG={tag}",
-            str(REPO_ROOT),
-        ],
-        timeout=3600,
-    )
-    timings["model_api_build_s"] = round(time.perf_counter() - started, 2)
-    return {
-        "images": {mlflow_ref: image_id(tools, mlflow_ref), api_ref: image_id(tools, api_ref)},
-        **timings,
-    }
+    return run(
+        [tools.docker, "image", "inspect", "--format", "{{.Id}}", ref], timeout=60
+    ).stdout.strip()
 
 
 def node_image_digests(tools: Tools) -> dict[str, str]:
     """``name -> digest`` of every image in the node's containerd (namespace k8s.io)."""
     listing = run(
-        [tools.docker, "exec", NODE_CONTAINER, "ctr", "-n", "k8s.io", "images", "ls"]
+        [tools.docker, "exec", NODE_CONTAINER, "ctr", "-n", "k8s.io", "images", "ls"], timeout=120
     ).stdout
     return parse_ctr_images(listing)
 
@@ -457,36 +492,34 @@ def parse_ctr_images(listing: str) -> dict[str, str]:
     return digests
 
 
-def step_load(tools: Tools, tag: str) -> dict[str, Any]:
-    loaded, kept = [], []
-    on_node = node_image_digests(tools)
-    for repo in (MLFLOW_IMAGE, API_IMAGE):
-        ref = f"{repo}:{tag}"
-        wanted = image_id(tools, ref)
-        if on_node.get(f"docker.io/library/{ref}") == wanted:
-            kept.append(ref)
-            continue
-        run([tools.kind, "load", "docker-image", ref, "--name", CLUSTER], timeout=1800)
-        loaded.append(ref)
-    # Give the API image a digest reference in containerd so pods can use repo@sha256:...
-    digest = image_id(tools, f"{API_IMAGE}:{tag}")
-    digest_ref = f"docker.io/library/{API_IMAGE}@{digest}"
-    if digest_ref not in node_image_digests(tools):
+def step_images(tools: Tools, tag: str, build: bool) -> dict[str, Any]:
+    """Build (unless ``build`` is false) and load the MLflow server image; nothing else."""
+    ref = f"{MLFLOW_IMAGE}:{tag}"
+    detail: dict[str, Any] = {"image": ref, "built": build}
+    if build:
+        started = time.perf_counter()
         run(
             [
                 tools.docker,
-                "exec",
-                NODE_CONTAINER,
-                "ctr",
-                "-n",
-                "k8s.io",
-                "images",
-                "tag",
-                f"docker.io/library/{API_IMAGE}:{tag}",
-                digest_ref,
-            ]
+                "build",
+                *NO_ATTESTATIONS,
+                "-t",
+                ref,
+                str(REPO_ROOT / "docker" / "mlflow"),
+            ],
+            timeout=3600,
         )
-    return {"loaded": loaded, "already_on_node": kept, "model_api_digest": digest}
+        detail["mlflow_build_s"] = round(time.perf_counter() - started, 2)
+    wanted = image_id(tools, ref)
+    detail["image_id"] = wanted
+    if node_image_digests(tools).get(f"docker.io/library/{ref}") == wanted:
+        detail["loaded"] = False
+        return detail
+    started = time.perf_counter()
+    run([tools.kind, "load", "docker-image", ref, "--name", CLUSTER], timeout=1800)
+    detail["loaded"] = True
+    detail["kind_load_s"] = round(time.perf_counter() - started, 2)
+    return detail
 
 
 def step_secrets(tools: Tools) -> dict[str, Any]:
@@ -526,15 +559,29 @@ def step_core(tools: Tools, tag: str) -> dict[str, Any]:
         ("statefulset", "seaweedfs", "300s"),
     ):
         started = time.perf_counter()
-        tools.kc("-n", CORE_NS, "rollout", "status", f"{kind}/{name}", f"--timeout={timeout}")
+        tools.kc(
+            "-n",
+            CORE_NS,
+            "rollout",
+            "status",
+            f"{kind}/{name}",
+            f"--timeout={timeout}",
+            timeout=400,
+        )
         waits[name] = round(time.perf_counter() - started, 2)
     started = time.perf_counter()
     tools.kc(
-        "-n", CORE_NS, "wait", "--for=condition=complete", "job/create-buckets", "--timeout=600s"
+        "-n",
+        CORE_NS,
+        "wait",
+        "--for=condition=complete",
+        "job/create-buckets",
+        "--timeout=600s",
+        timeout=700,
     )
     waits["create-buckets"] = round(time.perf_counter() - started, 2)
     started = time.perf_counter()
-    tools.kc("-n", CORE_NS, "rollout", "status", "deployment/mlflow", "--timeout=600s")
+    tools.kc("-n", CORE_NS, "rollout", "status", "deployment/mlflow", "--timeout=600s", timeout=700)
     waits["mlflow"] = round(time.perf_counter() - started, 2)
     waits["mlflow_http_from_host"] = wait_http(f"{MLFLOW_HOST_URI}/health", 120)
     return {"applied": applied, "wait_seconds": waits}
@@ -556,19 +603,44 @@ def host_mlflow_env() -> dict[str, str]:
     return env
 
 
-def champion_version(tracking_uri: str = MLFLOW_HOST_URI) -> int | None:
-    """Version number behind ``@champion``, or None if the alias (or the model) is missing."""
-    os.environ.setdefault("MLFLOW_ENABLE_PROXY_MULTIPART_DOWNLOAD", "false")
+def use_cluster_mlflow(tracking_uri: str = MLFLOW_HOST_URI) -> None:
+    """Point this process's MLflow client at the in-cluster server."""
     os.environ.setdefault("MLFLOW_HTTP_REQUEST_MAX_RETRIES", "2")
+    from mlops_framework.common.mlflow_env import prepare_mlflow_client_env
+
+    prepare_mlflow_client_env()
+    import mlflow
+
+    mlflow.set_tracking_uri(tracking_uri)
+    mlflow.set_registry_uri(tracking_uri)
+
+
+def champion_version(tracking_uri: str = MLFLOW_HOST_URI) -> int | None:
+    """Version number behind ``@champion``; None only if the registry says it does not exist.
+
+    Same semantics as ``mlops_framework.training.tracking.version_by_alias``: any other
+    registry error (server down, HTTP 5xx, timeout) propagates and stops the bootstrap.
+    """
+    use_cluster_mlflow(tracking_uri)
+    from mlops_framework.training.tracking import version_by_alias
+
+    mv = version_by_alias(MODEL_NAME, CHAMPION_ALIAS)
+    return None if mv is None else int(mv.version)
+
+
+def version_exists(version: int, tracking_uri: str = MLFLOW_HOST_URI) -> bool:
+    """True if ``version`` of the model is registered; other registry errors propagate."""
+    use_cluster_mlflow(tracking_uri)
     from mlflow import MlflowClient
     from mlflow.exceptions import MlflowException
 
-    client = MlflowClient(tracking_uri=tracking_uri, registry_uri=tracking_uri)
     try:
-        mv = client.get_model_version_by_alias(MODEL_NAME, CHAMPION_ALIAS)
-    except MlflowException:
-        return None
-    return int(mv.version)
+        MlflowClient().get_model_version(MODEL_NAME, str(version))
+    except MlflowException as exc:
+        if exc.error_code == "RESOURCE_DOES_NOT_EXIST":
+            return False
+        raise
+    return True
 
 
 def mlops_cli() -> list[str]:
@@ -601,7 +673,9 @@ def step_seed(batch: str, stamp: str, retrain: bool, reference: Path | None) -> 
     if existing is None:
         started = time.perf_counter()
         boot = run(
-            [*mlops_cli(), "registry", "bootstrap-champion", "--version", str(version)], env=env
+            [*mlops_cli(), "registry", "bootstrap-champion", "--version", str(version)],
+            env=env,
+            timeout=600,
         )
         detail["bootstrap_champion"] = json.loads(boot.stdout)
         detail["bootstrap_champion_seconds"] = round(time.perf_counter() - started, 2)
@@ -612,42 +686,159 @@ def step_seed(batch: str, stamp: str, retrain: bool, reference: Path | None) -> 
     return detail
 
 
-def step_deploy(
-    tools: Tools, tag: str, version: int, digest: str | None, replicas: int
-) -> dict[str, Any]:
-    args = helm_args(
-        image_tag_value=tag, model_version=version, image_digest=digest, replicas=replicas
-    )
+def helm_release_info(tools: Tools, release: str, namespace: str) -> dict[str, Any]:
+    """Chart and app version of a Helm release (``helm list -o json``)."""
+    out = run(
+        [tools.helm, "list", "-n", namespace, "--kube-context", CONTEXT, "-o", "json"], timeout=120
+    ).stdout
+    for item in json.loads(out or "[]"):
+        if item.get("name") == release:
+            return {
+                "chart": item.get("chart"),
+                "app_version": item.get("app_version"),
+                "revision": item.get("revision"),
+                "status": item.get("status"),
+            }
+    raise StepError(f"helm release {release} not found in namespace {namespace}")
+
+
+def step_argocd(tools: Tools) -> dict[str, Any]:
     started = time.perf_counter()
-    run([tools.helm, *args], timeout=900)
+    run([tools.helm, *argocd_helm_args()], timeout=900)
     helm_s = round(time.perf_counter() - started, 2)
-    status = json.loads(
-        run(
-            [
-                tools.helm,
-                "status",
-                RELEASE,
+    workloads = json.loads(
+        tools.kc("-n", ARGOCD_NS, "get", "deployments,statefulsets", "-o", "json").stdout
+    )["items"]
+    waits = {}
+    for item in workloads:
+        name = f"{item['kind'].lower()}/{item['metadata']['name']}"
+        started = time.perf_counter()
+        tools.kc("-n", ARGOCD_NS, "rollout", "status", name, "--timeout=300s", timeout=400)
+        waits[name] = {
+            "replicas": item["spec"].get("replicas"),
+            "seconds": round(time.perf_counter() - started, 2),
+        }
+    ui_s = wait_http(f"{ARGOCD_HOST_URI}/healthz", 180)
+    log(f"   Argo CD UI: {ARGOCD_HOST_URI} (user admin); password: {ADMIN_PASSWORD_HINT}")
+    return {
+        "chart": ARGOCD_CHART,
+        "chart_version": ARGOCD_CHART_VERSION,
+        "release": helm_release_info(tools, ARGOCD_RELEASE, ARGOCD_NS),
+        "helm_seconds": helm_s,
+        "workloads": waits,
+        "ui": ARGOCD_HOST_URI,
+        "ui_healthz_seconds": ui_s,
+    }
+
+
+def step_application(
+    tools: Tools, smoke: ModuleType, revision: str, test_params: dict[str, str]
+) -> dict[str, Any]:
+    import yaml
+
+    base = yaml.safe_load(APPLICATION_FILE.read_text(encoding="utf-8"))
+    source = base["spec"]["source"]
+    repo = source["repoURL"]
+    try:
+        sha = smoke.remote_head(repo, revision)
+        values_path = smoke.values_file_path(source)
+        values = smoke.fetch_values(repo, sha, values_path)
+    except Exception as exc:
+        raise StepError(f"cannot read the values file at {revision} of {repo}: {exc}") from exc
+    try:
+        version, version_source = smoke.effective_model_version(values, test_params)
+        image = smoke.expected_image(values)
+    except ValueError as exc:
+        raise StepError(f"{values_path} at {revision} ({sha[:7]}): {exc}") from exc
+    if version is None:
+        raise StepError(f"{values_path} at {revision} ({sha[:7]}) sets no model.version")
+    registry = registry_verdict(version, version_exists(version), champion_version())
+    if registry["warning"]:
+        log(f"   WARNING: {registry['warning']}")
+
+    doc = application_manifest(base, revision, test_params)
+    tools.kc("apply", "-f", "-", input_text=json.dumps(doc))
+    applied = time.perf_counter()
+    if not test_params:  # drop overrides left on the object by an earlier (test) run
+        tools.kc(
+            "-n",
+            ARGOCD_NS,
+            "patch",
+            "application",
+            APP_NAME,
+            "--type",
+            "merge",
+            "-p",
+            json.dumps({"spec": {"source": {"helm": {"parameters": None}}}}),
+        )
+    tools.kc(
+        "-n",
+        ARGOCD_NS,
+        "annotate",
+        "application",
+        APP_NAME,
+        "argocd.argoproj.io/refresh=normal",
+        "--overwrite",
+    )
+
+    last: dict[str, Any] = {}
+
+    def done() -> bool:
+        app = json.loads(
+            tools.kc("-n", ARGOCD_NS, "get", "application", APP_NAME, "-o", "json").stdout
+        )
+        last["app"] = smoke.app_summary(app)
+        if not smoke.synced_and_healthy(last["app"], sha):
+            return False
+        dep = tools.kc("-n", SERVING_NS, "get", "deployment", APP_NAME, "-o", "json", check=False)
+        if dep.returncode != 0 or not smoke.deployment_settled(json.loads(dep.stdout)):
+            return False
+        pods = json.loads(
+            tools.kc(
                 "-n",
                 SERVING_NS,
-                "--kube-context",
-                CONTEXT,
+                "get",
+                "pods",
+                "-l",
+                "app.kubernetes.io/name=model-api",
                 "-o",
                 "json",
-            ]
-        ).stdout
-    )
+            ).stdout
+        )["items"]
+        live = [p for p in pods if not p["metadata"].get("deletionTimestamp")]
+        last["images"] = sorted({c["image"] for p in live for c in p["spec"]["containers"]})
+        last["image_ids"] = sorted(
+            {s.get("imageID") for p in live for s in p["status"].get("containerStatuses", [])}
+        )
+        return bool(live) and last["images"] == [image] and all(smoke.is_ready(p) for p in live)
+
+    try:
+        wait_for(done, APPLICATION_TIMEOUT_S, "the Application to be Synced and Healthy")
+    except StepError as exc:
+        raise StepError(f"{exc}; last state: {last}") from exc
+    seconds = round(time.perf_counter() - applied, 2)
     return {
-        "helm_seconds": helm_s,
-        "revision": status.get("version"),
+        "repo_url": repo,
+        "target_revision": revision,
+        "head_sha": sha,
+        "values_file": values_path,
         "model_version": version,
-        "image_digest": digest,
-        "replicas": replicas,
+        "model_version_source": version_source,
+        "test_only_helm_parameters": test_params or None,
+        "registry": registry,
+        "expected_image": image,
+        "pod_images": last.get("images"),
+        "pod_image_ids": last.get("image_ids"),
+        "sync_status": last["app"]["sync_status"],
+        "health_status": last["app"]["health_status"],
+        "synced_revision": last["app"]["synced_revision"],
+        "seconds_applied_to_synced_healthy_ready": seconds,
     }
 
 
 def step_smoke(version: int, stamp: str) -> dict[str, Any]:
     out = REPORT_DIR / f"smoke-{stamp}.json"
-    run(
+    proc = run(
         [
             sys.executable,
             str(SMOKE_SCRIPT),
@@ -658,8 +849,14 @@ def step_smoke(version: int, stamp: str) -> dict[str, Any]:
             str(out),
         ],
         timeout=600,
+        check=False,
     )
+    if not out.is_file():
+        raise StepError(f"smoke wrote no report (exit {proc.returncode}): {proc.stderr[-1500:]}")
     result = json.loads(out.read_text(encoding="utf-8"))
+    failed = [c["name"] for c in result["checks"] if not c["ok"]]
+    if failed or proc.returncode != 0:
+        raise StepError(f"smoke checks failed: {failed} (see {out.name})")
     return {
         "ok": result.get("ok"),
         "output": out.name,
@@ -672,18 +869,36 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     """Command-line flags."""
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--destroy", action="store_true", help="delete the kind cluster and exit")
-    p.add_argument("--skip-build", action="store_true", help="use the existing kind-<sha> images")
+    p.add_argument(
+        "--skip-build", action="store_true", help="use the existing mlops-mlflow:<tag> image"
+    )
     p.add_argument(
         "--skip-train", action="store_true", help="never train; the registry must have @champion"
     )
     p.add_argument("--retrain", action="store_true", help="train even if @champion exists")
-    p.add_argument("--skip-deploy", action="store_true", help="stop after seeding the registry")
+    p.add_argument(
+        "--skip-deploy",
+        action="store_true",
+        help="stop after seeding the registry (no Argo CD, no Application)",
+    )
     p.add_argument("--skip-smoke", action="store_true", help="do not run the smoke test")
     p.add_argument("--batch", default="2023-12", help="training batch of the initial champion")
-    p.add_argument("--replicas", type=int, default=1, help="model API replicas")
-    p.add_argument("--no-digest", action="store_true", help="reference the API image by tag")
+    p.add_argument(
+        "--revision",
+        default=DEFAULT_REVISION,
+        help="git ref (branch, tag or SHA) the Application tracks (default main); "
+        "the ref must be pushed to GitHub",
+    )
+    p.add_argument(
+        "--test-helm-parameter",
+        action="append",
+        default=[],
+        metavar="NAME=VALUE",
+        help="TEST ONLY: a Helm parameter override set on the Application object "
+        "(never in Git); recorded in the report",
+    )
     p.add_argument("--reference", type=Path, help="host reference run JSON to compare with")
-    p.add_argument("--tag", help="image tag (default kind-<short sha>)")
+    p.add_argument("--tag", help="MLflow image tag (default kind-<short sha>)")
     return p.parse_args(argv)
 
 
@@ -703,51 +918,62 @@ def main(argv: Sequence[str] | None = None) -> int:
     tools = Tools()
     if args.destroy:
         return destroy(tools)
+    test_params = parse_parameters(args.test_helm_parameter)
     started_at = datetime.now(UTC)
     stamp = utc_stamp(started_at)
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     rec = Recorder()
     git = git_info(tools)
     tag = args.tag or image_tag(git["short"])
-    state: dict[str, Any] = {"tag": tag}
+    state: dict[str, Any] = {
+        "mlflow_image_tag": tag,
+        "revision": args.revision,
+        "test_only_helm_parameters": test_params or None,
+    }
     t0 = time.perf_counter()
     ok = False
     try:
+        smoke = load_smoke_module()
         rec.run("preflight", lambda: step_preflight(tools))
         rec.run("cluster", lambda: step_cluster(tools))
-        if args.skip_build:
-            rec.skip("images", "--skip-build")
-        else:
-            rec.run("images", lambda: step_images(tools, tag, git["commit"]))
-        load = rec.run("load", lambda: step_load(tools, tag))
-        state["digest"] = None if args.no_digest else load["model_api_digest"]
+        rec.run("images", lambda: step_images(tools, tag, build=not args.skip_build))
         rec.run("secrets", lambda: step_secrets(tools))
         rec.run("core", lambda: step_core(tools, tag))
         if args.skip_train:
             rec.skip("seed", "--skip-train")
         else:
             rec.run("seed", lambda: step_seed(args.batch, stamp, args.retrain, args.reference))
-
-        def resolve() -> dict[str, Any]:
-            version = champion_version()
-            if version is None:
-                raise StepError(f"no @{CHAMPION_ALIAS} in the registry; run without --skip-train")
-            state["version"] = version
-            return {"champion_version": version}
-
-        rec.run("resolve", resolve)
         if args.skip_deploy:
-            rec.skip("deploy", "--skip-deploy")
-            rec.skip("smoke", "--skip-deploy")
+            for name in ("argocd", "application", "smoke"):
+                rec.skip(name, "--skip-deploy")
         else:
-            rec.run(
-                "deploy",
-                lambda: step_deploy(tools, tag, state["version"], state["digest"], args.replicas),
+            argo = rec.run("argocd", lambda: step_argocd(tools))
+            state["argocd"] = {
+                "chart_version": argo["chart_version"],
+                "app_version": argo["release"]["app_version"],
+                "ui": argo["ui"],
+            }
+            app = rec.run(
+                "application", lambda: step_application(tools, smoke, args.revision, test_params)
             )
+            state["application"] = {
+                k: app[k]
+                for k in (
+                    "target_revision",
+                    "head_sha",
+                    "sync_status",
+                    "health_status",
+                    "synced_revision",
+                    "seconds_applied_to_synced_healthy_ready",
+                    "pod_images",
+                    "model_version",
+                    "model_version_source",
+                )
+            }
             if args.skip_smoke:
                 rec.skip("smoke", "--skip-smoke")
             else:
-                rec.run("smoke", lambda: step_smoke(state["version"], stamp))
+                rec.run("smoke", lambda: step_smoke(app["model_version"], stamp))
         ok = True
     except Exception as exc:  # recorded per step; the report is still written
         state["error"] = str(exc)
