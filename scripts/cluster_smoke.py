@@ -313,6 +313,14 @@ def app_summary(app: dict[str, Any]) -> dict[str, Any]:
         "target_revision": source.get("targetRevision"),
         "repo_url": source.get("repoURL"),
         "helm_parameters": helm_parameters(app),
+        # the parameters of the source the sync status was last computed for
+        "compared_parameters": {
+            p["name"]: str(p["value"])
+            for p in (((sync.get("comparedTo") or {}).get("source") or {}).get("helm") or {}).get(
+                "parameters"
+            )
+            or []
+        },
         "operation_phase": op.get("phase"),
         "operation_started": op.get("startedAt"),
         "operation_message": (op.get("message") or "")[:300],
@@ -909,7 +917,7 @@ class ParameterOverride:
         params: list[dict[str, str]] | None,
         check: Callable[[dict[str, Any]], bool] | None,
     ) -> float:
-        before = app_summary(get_application())["operation_started"]
+        wanted = {p["name"]: str(p["value"]) for p in params or []}
         started = time.perf_counter()
         patch = {"spec": {"source": {"helm": {"parameters": params}}}}
         kubectl(
@@ -926,8 +934,10 @@ class ParameterOverride:
 
         def done() -> bool:
             summary = app_summary(get_application())
-            if summary["operation_started"] == before or summary["operation_phase"] != "Succeeded":
-                return False  # Argo CD has not synced the new parameters yet
+            # Synced must refer to the new parameters (a change that renders the same
+            # manifests needs no sync operation, so the operation is not waited for).
+            if summary["compared_parameters"] != wanted:
+                return False
             if not synced_and_healthy(summary):
                 return False
             dep = get_deployment()

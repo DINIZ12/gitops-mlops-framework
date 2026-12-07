@@ -501,13 +501,18 @@ def test_app_summary_and_sync_state(smoke: ModuleType) -> None:
             }
         },
         "status": {
-            "sync": {"status": "Synced", "revision": SHA},
+            "sync": {
+                "status": "Synced",
+                "revision": SHA,
+                "comparedTo": {"source": {"helm": {"parameters": []}}},
+            },
             "health": {"status": "Healthy"},
             "operationState": {"phase": "Succeeded", "startedAt": "2026-12-07T10:00:00Z"},
         },
     }
     summary = smoke.app_summary(app)
     assert summary["helm_parameters"] == {"model.version": "1"}
+    assert summary["compared_parameters"] == {}  # status not yet computed for the new source
     assert smoke.synced_and_healthy(summary)
     assert smoke.synced_and_healthy(summary, SHA)
     assert not smoke.synced_and_healthy(summary, "b" * 40)
