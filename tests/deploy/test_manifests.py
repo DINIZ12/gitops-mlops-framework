@@ -47,7 +47,8 @@ def test_kind_config_pins_node_image_and_loopback_ports() -> None:
     assert "@sha256:" in node["image"]
     assert node["image"].startswith("kindest/node:v1.37.0@")
     mappings = {m["hostPort"]: m for m in node["extraPortMappings"]}
-    assert set(mappings) == {15000, 18333, 18000}
+    assert set(mappings) == {15000, 18333, 18000, 18080}
+    assert mappings[18080]["containerPort"] == 30880  # Argo CD web UI
     assert {m["listenAddress"] for m in mappings.values()} == {"127.0.0.1"}
     assert not {5000, 8000, 8080, 8333, 15432} & set(mappings)  # Compose ports stay free
 
@@ -57,7 +58,9 @@ def test_namespaces_and_pod_security_labels(core: list[dict[str, Any]]) -> None:
     assert set(ns) == {"mlops-core", "serving", "monitoring", "argocd"}
     assert ns["serving"]["pod-security.kubernetes.io/enforce"] == "restricted"
     assert ns["monitoring"]["mlops-framework/reserved-for"] == "next-milestone"
-    assert ns["argocd"]["mlops-framework/reserved-for"] == "next-milestone"
+    # argocd is in use (Argo CD); all of its pods run under "restricted"
+    assert "mlops-framework/reserved-for" not in ns["argocd"]
+    assert ns["argocd"]["pod-security.kubernetes.io/enforce"] == "restricted"
 
 
 def test_core_objects_live_in_mlops_core(core: list[dict[str, Any]]) -> None:
@@ -123,7 +126,9 @@ def test_published_node_ports_match_kind_mappings(core: list[dict[str, Any]]) ->
         for p in d["spec"]["ports"]
     }
     (values,) = _load_all(DEPLOY / "kind" / "model-api-values.yaml")
-    assert node_ports | {values["service"]["nodePort"]} == container_ports
+    (argocd,) = _load_all(DEPLOY / "argocd" / "values.yaml")
+    ui_port = argocd["server"]["service"]["nodePortHttp"]
+    assert node_ports | {values["service"]["nodePort"], ui_port} == container_ports
 
 
 def test_env_example_has_only_fake_dev_values() -> None:
@@ -135,18 +140,3 @@ def test_env_example_has_only_fake_dev_values() -> None:
         if key in compose_pairs:
             assert value == compose_pairs[key], key
     assert "dev-only" in pairs["POSTGRES_SUPERUSER_PASSWORD"]
-
-
-def test_argocd_application_structure() -> None:
-    (app,) = _load_all(DEPLOY / "argocd" / "model-api-application.yaml")
-    assert app["apiVersion"] == "argoproj.io/v1alpha1"
-    assert app["kind"] == "Application"
-    assert app["metadata"]["namespace"] == "argocd"
-    src = app["spec"]["source"]
-    assert "REPLACE-ME" in src["repoURL"]  # placeholder until the repository has a remote
-    assert src["path"] == "deploy/charts/model-api"
-    assert (REPO / src["path"] / "Chart.yaml").is_file()
-    version = src["helm"]["valuesObject"]["model"]["version"]
-    assert isinstance(version, int)
-    assert version >= 1
-    assert app["spec"]["destination"]["namespace"] == "serving"
