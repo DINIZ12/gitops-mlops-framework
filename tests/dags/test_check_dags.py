@@ -110,6 +110,16 @@ def test_dag_files_skips_cache_and_hidden(tmp_path: Path) -> None:
     assert [p.name for p in cd.dag_files(tmp_path)] == ["real.py"]
 
 
+def test_dag_files_works_below_a_hidden_parent_folder(tmp_path: Path) -> None:
+    folder = tmp_path / ".claude" / "worktrees" / "w1" / "dags"
+    (folder / "__pycache__").mkdir(parents=True)
+    (folder / "__pycache__" / "x.py").write_text("")
+    (folder / ".hidden").mkdir()
+    (folder / ".hidden" / "y.py").write_text("")
+    (folder / "real.py").write_text("")
+    assert [p.name for p in cd.dag_files(folder)] == ["real.py"]
+
+
 # --------------------------------------------------------------------------- real DAG folder
 DAG_FILES = cd.dag_files(DAG_FOLDER)
 
