@@ -207,6 +207,22 @@ def create_app(
         metrics.errors.labels(stage="validation").inc()
         return await request_validation_exception_handler(request, exc)
 
+    @app.exception_handler(Exception)
+    async def _unexpected_error(request: Request, exc: Exception) -> JSONResponse:
+        # Runs in Starlette's outermost middleware, outside RequestContextMiddleware: the
+        # header is set here, and the request counter keeps its default status 500.
+        request_id: str = request.state.request_id
+        metrics.errors.labels(stage="internal").inc()
+        log.error(
+            "unexpected error",
+            extra={"request_id": request_id, "path": request.url.path},
+            exc_info=exc,
+        )
+        body = ErrorResponse(detail="internal server error", request_id=request_id)
+        return JSONResponse(
+            body.model_dump(), status_code=500, headers={REQUEST_ID_HEADER: request_id}
+        )
+
     error_responses: dict[int | str, dict[str, Any]] = {
         500: {"model": ErrorResponse, "description": "Feature construction or model failed."},
         503: {"model": ErrorResponse, "description": "The model is not loaded yet."},

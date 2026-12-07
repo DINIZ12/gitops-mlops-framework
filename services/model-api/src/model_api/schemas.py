@@ -27,7 +27,12 @@ INT32_MAX = 2**31 - 1
 def _to_naive_new_york(value: datetime) -> datetime:
     """Aware timestamps are converted to New York local time; naive ones are taken as such."""
     if value.tzinfo is not None:
-        value = value.astimezone(_NY).replace(tzinfo=None)
+        try:
+            value = value.astimezone(_NY).replace(tzinfo=None)
+        except OverflowError:  # offset-aware value at the edge of the datetime range
+            raise ValueError(
+                f"pickup_datetime must be between {MIN_PICKUP:%Y-%m-%d} and 2099-12-31"
+            ) from None
     if not MIN_PICKUP <= value < MAX_PICKUP:
         raise ValueError(f"pickup_datetime must be between {MIN_PICKUP:%Y-%m-%d} and 2099-12-31")
     return value

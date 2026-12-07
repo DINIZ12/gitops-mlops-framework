@@ -27,3 +27,9 @@
 - Cause: the pattern `//[^/@\s]+@` stops at the first `@`, so the part of the password after it stayed in the text shown by `/ready` (`detail`) and in the `model load attempt failed` log line. `redact_uri`, which splits on the last `@`, was correct.
 - Resolution: the pattern is now `//[^/\s]*@`: it removes everything up to the last `@` before the first `/` or whitespace.
 - Verification: `test_redaction_helpers` has the `p@ss` case and fails with the old pattern.
+### Offset-aware pickup_datetime near the datetime limits gave 500
+- Stage: implementation / services.model-api request validation
+- Detected: independent review. `pickup_datetime` `0001-01-01T00:00:00Z` (the zero value of an unset Go `time.Time`) and `9999-12-31T23:59:59-12:00` returned 500 `Internal Server Error`; the naive form `0001-01-01T00:00:00` gave 422.
+- Cause: `_to_naive_new_york` calls `astimezone` before the range check. It raises `OverflowError` at the edge of the datetime range, and pydantic turns only `ValueError` into a validation error. The service also had no handler for unexpected exceptions, so the 500 had no error schema, no request id and no metric.
+- Resolution: the conversion catches `OverflowError` and raises the same range error as for other out-of-range values (422). A catch-all exception handler now answers any unexpected exception with a 500 in the `ErrorResponse` schema (`detail: internal server error`, `request_id`, header `X-Request-ID`), logs it once with its stack trace and counts it in `model_api_prediction_errors_total{stage="internal"}`. The request counter still counts the response as status 500.
+- Verification: `test_pickup_near_datetime_limits_is_422` (both values) and `test_unexpected_exception_is_a_500_in_the_error_schema` (error body, header, log line count, both counters) fail without the change.
