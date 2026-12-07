@@ -1,4 +1,8 @@
-"""Monthly feature-table job: validated batch -> ``features/green/YYYY-MM/features.parquet``."""
+"""Monthly feature-table job: validated batch -> ``features/green/YYYY-MM/features.parquet``.
+
+Only a validated batch is featurised: a month in quarantine or without a validated batch
+raises :class:`FeatureInputError`.
+"""
 
 from __future__ import annotations
 
@@ -32,17 +36,31 @@ def meta_key(month: str | Month) -> str:
     return month_key(month, META_FILENAME)
 
 
-def find_input_batch(store: DataStore, month: str | Month) -> tuple[str, str]:
-    """``(stage, key)`` of the batch to featurise.
+class FeatureInputError(RuntimeError):
+    """The month has no usable validated batch: not validated, rejected, or stale."""
 
-    Prefers the validated batch: ``validated/<raw key>``, or else the only Parquet file under
-    ``validated/green/YYYY-MM/``. Falls back to the raw file (with a warning).
+
+def find_input_batch(store: DataStore, month: str | Month) -> tuple[str, str]:
+    """``(stage, key)`` of the validated batch to featurise.
+
+    The batch is ``validated/<raw key>``, or else the only Parquet file under
+    ``validated/green/YYYY-MM/``. There is no fallback to the raw file: features are only
+    built from a batch that passed the data contract.
 
     Raises:
-        FileNotFoundError: neither a validated nor a raw batch exists for ``month``.
+        FeatureInputError: the month is in quarantine (rejected by the data contract) or has
+            no validated batch (validation has not run).
+        FileNotFoundError: several validated Parquet files exist for ``month``.
     """
+    from mlops_framework.validation.pipeline import report_key
+
     m = Month.parse(month)
     key = raw_key(m)
+    if store.exists("quarantine", key) or store.exists("quarantine", report_key(m)):
+        raise FeatureInputError(
+            f"batch {m} was rejected by the data contract (it is in quarantine); "
+            "no feature table is built for it"
+        )
     if store.exists("validated", key):
         return "validated", key
     candidates = [
@@ -52,10 +70,9 @@ def find_input_batch(store: DataStore, month: str | Month) -> tuple[str, str]:
         return "validated", candidates[0]
     if len(candidates) > 1:
         raise FileNotFoundError(f"ambiguous validated batch for {m}: {candidates}")
-    if store.exists("raw", key):
-        log.warning("no validated batch for %s; building features from the raw file", m)
-        return "raw", key
-    raise FileNotFoundError(f"no validated or raw batch for {m}")
+    raise FeatureInputError(
+        f"no validated batch for {m}: validation must run first (mlops validation run --month {m})"
+    )
 
 
 def features_month(
@@ -64,7 +81,11 @@ def features_month(
     *,
     contract: DataContract | None = None,
 ) -> dict[str, object]:
-    """Build and write the feature table and metadata of ``month``; return the metadata."""
+    """Build and write the feature table and metadata of ``month``; return the metadata.
+
+    Raises:
+        FeatureInputError: see :func:`find_input_batch`.
+    """
     m = Month.parse(month)
     contract = contract or load_data_contract()
     stage, key = find_input_batch(store, m)
@@ -84,6 +105,16 @@ def features_month(
         100 * table.retained_share,
     )
     return meta
+
+
+def delete_features(store: DataStore, month: str | Month) -> list[str]:
+    """Remove the feature table and metadata of ``month``; return the deleted keys."""
+    deleted = []
+    for key in (features_key(month), meta_key(month)):
+        if store.exists("features", key):
+            store.delete("features", key)
+            deleted.append(key)
+    return deleted
 
 
 def _retained_after_duration_distance(batch: pd.DataFrame, contract: DataContract) -> int:
