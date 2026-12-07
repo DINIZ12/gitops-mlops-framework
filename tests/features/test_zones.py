@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from importlib import resources
 
 import numpy as np
@@ -11,11 +12,17 @@ import pandas as pd
 import pytest
 
 from mlops_framework.features import (
+    FEATURE_SET_VERSION,
     borough_of,
     centroid_distance_miles,
     load_zone_centroids,
     load_zone_lookup,
 )
+from mlops_framework.features.zones import FEET_PER_MILE
+
+
+def test_feature_set_version_marks_the_hypot_free_centroid_distance() -> None:
+    assert FEATURE_SET_VERSION == "1.0.1"
 
 
 def test_lookup_keeps_literal_na_text() -> None:
@@ -72,6 +79,34 @@ def test_centroid_distance_is_symmetric_and_zero_on_the_diagonal() -> None:
     assert (forward >= 0).all()
     same = centroid_distance_miles(pu, pu)
     assert (same == 0.0).all()
+
+
+def test_centroid_distance_is_bit_identical_to_sqrt_per_row() -> None:
+    """sqrt(dx*dx + dy*dy) with correctly rounded operations, never the platform hypot."""
+    centroids = load_zone_centroids()
+    ids = centroids.index.to_numpy()
+    pu_ids, do_ids = np.repeat(ids, len(ids)), np.tile(ids, len(ids))
+    distance = centroid_distance_miles(
+        pd.Series(pu_ids, dtype="Int32"), pd.Series(do_ids, dtype="Int32")
+    ).to_numpy()
+    x = centroids["centroid_x_ft"].to_dict()
+    y = centroids["centroid_y_ft"].to_dict()
+    expected = []
+    for p, d in zip(pu_ids.tolist(), do_ids.tolist(), strict=True):
+        dx, dy = x[p] - x[d], y[p] - y[d]
+        expected.append(math.sqrt(dx * dx + dy * dy) / FEET_PER_MILE)
+    assert len(distance) == 263 * 263
+    assert distance.tobytes() == np.array(expected, dtype="float64").tobytes()
+
+
+def test_centroid_distance_does_not_call_hypot(monkeypatch: pytest.MonkeyPatch) -> None:
+    def no_hypot(*args: object, **kwargs: object) -> None:
+        raise AssertionError("np.hypot rounds differently on Windows and Linux")
+
+    monkeypatch.setattr(np, "hypot", no_hypot)
+    pu = pd.Series([132, 1], dtype="Int32")
+    do = pd.Series([230, 2], dtype="Int32")
+    assert centroid_distance_miles(pu, do).notna().all()
 
 
 def test_centroid_distance_is_nan_without_geometry() -> None:

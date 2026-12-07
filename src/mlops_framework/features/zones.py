@@ -78,6 +78,9 @@ def centroid_distance_miles(pu: pd.Series, do: pd.Series) -> pd.Series:
     """Straight-line distance in miles between the pick-up and drop-off zone centroids.
 
     NaN when either id is missing or has no centroid (264, 265, ids outside the lookup).
+    Computed as ``sqrt(dx*dx + dy*dy)`` with plain NumPy operations, not ``hypot``: these
+    are correctly rounded IEEE operations, so Windows and Linux give bit-identical values
+    (``hypot`` comes from the platform C library and differed in the last bit).
     """
     xs, ys = _centroid_arrays()
     pu_ids, do_ids = _ids_as_float(pu), _ids_as_float(do)
@@ -91,7 +94,9 @@ def centroid_distance_miles(pu: pd.Series, do: pd.Series) -> pd.Series:
         & (do_ids < len(xs))
     )
     p, d = pu_ids[ok].astype("int64"), do_ids[ok].astype("int64")
-    result[ok] = np.hypot(xs[p] - xs[d], ys[p] - ys[d]) / FEET_PER_MILE
+    dx = xs[p] - xs[d]
+    dy = ys[p] - ys[d]
+    result[ok] = np.sqrt(dx * dx + dy * dy) / FEET_PER_MILE
     return pd.Series(result, index=pu.index, dtype="float64", name="centroid_distance")
 
 

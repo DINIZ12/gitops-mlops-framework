@@ -62,3 +62,10 @@
 - Cause: `.gitattributes` has `* text=auto` and no rule for this file, so git normalised the CRLF original to LF on commit.
 - Resolution: `.gitattributes` has `src/mlops_framework/features/data/taxi_zone_lookup.csv -text`, and the file was re-added so that the committed blob is the unchanged TLC file.
 - Verification: `git ls-files --eol` now shows `i/crlf w/crlf attr/-text`; `git cat-file -p :src/mlops_framework/features/data/taxi_zone_lookup.csv | sha256sum` gives `1a99e105092230f8620f301edcca7f80d3080642ff404d28ed957d3fa222c8ed`. `tests/features/test_zones.py::test_shipped_lookup_bytes_match_the_recorded_source_hash` checks the packaged bytes against `zone_reference.json` on every checkout.
+
+### `centroid_distance` used `np.hypot`, which rounds differently on Windows and Linux
+- Stage: implementation / features.zones
+- Detected: the e2e `s3-parity` step found `centroid_distance` differing by 1 ulp between host (Windows) and container (Linux) feature tables (`docs/issues/integration.md`); listed as open issue O10 in the report.
+- Cause: `np.hypot` calls the platform C library's `hypot`, and glibc and the Windows C runtime round differently.
+- Resolution: `centroid_distance_miles` computes `np.sqrt(dx * dx + dy * dy) / 5280` with explicit NumPy operations (multiplication, addition and square root are correctly rounded IEEE operations). The distances are not stored anywhere (only the centroids in `zone_centroids.csv`), so no reference file had to be regenerated. `FEATURE_SET_VERSION` is `1.0.1`. Variant (a) and B0 do not use this column.
+- Verification: `tests/features/test_zones.py::test_centroid_distance_is_bit_identical_to_sqrt_per_row` compares all 263 x 263 zone pairs byte for byte with `math.sqrt(dx*dx + dy*dy) / 5280` computed per row; `test_centroid_distance_does_not_call_hypot` fails on the old code. A rerun of the e2e parity step on Linux has not been done.
