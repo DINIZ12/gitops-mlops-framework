@@ -126,8 +126,15 @@ def compute_batch_stats(df: pd.DataFrame, month: str | Month, contract: DataCont
         duration_over_60min=cs(duration > rules.max_duration_min),
         zero_distance=cs(distance == 0),
         distance_over_100=cs(distance > rules.max_distance_miles),
+        # The check name is kept for continuity (stored profiles, report Table 16); since
+        # contract 1.1.0 it also counts a missing trip_distance, PULocationID or DOLocationID.
         negative_distance_or_null_timestamp=cs(
-            (distance < 0) | df[PICKUP].isna() | df[DROPOFF].isna()
+            (distance < 0)
+            | distance.isna()
+            | df[PICKUP].isna()
+            | df[DROPOFF].isna()
+            | df["PULocationID"].isna()
+            | df["DOLocationID"].isna()
         ),
         negative_fare=cs(df["fare_amount"] < 0),
         passenger_count_zero=cs(passengers == 0),
