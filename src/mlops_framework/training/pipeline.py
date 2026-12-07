@@ -34,7 +34,7 @@ from mlops_framework.training.data import (
     features_metadata,
     load_months,
     plan_batch,
-    raw_data_hashes,
+    verify_data_chain,
 )
 from mlops_framework.training.evaluation import Metrics, evaluate
 from mlops_framework.training.gate import (
@@ -352,6 +352,11 @@ def train_batch(
     ``config`` overrides ``settings.training`` (tests use a tiny search budget); the seed
     defaults to ``config.seed``. The registered model name, aliases, experiment and
     tracking URI come from ``settings.base.mlflow`` unless ``tracking_uri`` is given.
+
+    Raises:
+        DataLineageError: a month of the window or the validation month has a broken chain
+            raw file -> validated batch -> feature table (checked before anything is fitted
+            or logged; see :func:`~mlops_framework.training.data.verify_data_chain`).
     """
     import mlflow
 
@@ -363,6 +368,9 @@ def train_batch(
     store = store or DataStore.from_settings(base.storage)
     seed = config.seed if seed is None else seed
     plan = plan_batch(batch_month, config)
+    # Before any fitting and before MLflow is touched: every month used must have an
+    # unbroken chain raw file -> validated batch -> feature table.
+    data_hashes = verify_data_chain(store, plan.months_used)
     names = base.mlflow
     tracking.configure(tracking_uri or names.tracking_uri, names.experiment_name)
 
@@ -370,7 +378,6 @@ def train_batch(
     lock = lock_hash()
     cfg_sha = config_hash(config)
     source_sha = source_tree_hash()
-    data_hashes = raw_data_hashes(store, plan.months_used)
     contract_version = _contract_version(
         store, plan.months_used, settings.contract.contract_version
     )

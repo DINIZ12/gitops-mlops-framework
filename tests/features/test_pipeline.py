@@ -66,6 +66,41 @@ def test_features_month_from_the_validated_batch(
     assert meta["feature_set_version"] == FEATURE_SET_VERSION
     assert meta["retained_after_duration_distance"] >= meta["rows_out"]
     assert meta["retained_share"] == pytest.approx(expected.rows_out / 2000)
+    assert meta["source_sha256"] == memory_store.sha256("raw", raw_key(MONTH))
+    assert meta["source_sha256"] == result["report"].source_sha256
+    assert meta["validation_status"] == result["report"].status
+
+
+def test_features_refuse_a_validated_batch_of_another_raw_file(
+    tmp_store: DataStore, tmp_path: Path, small_contract: DataContract
+) -> None:
+    run_data_path(tmp_store, MONTH, _batch(), tmp_path, contract=small_contract)
+    # The month is re-published and ingested, but validation is not run again.
+    run_data_path(
+        tmp_store,
+        MONTH,
+        make_raw_batch(MONTH, n=2500, seed=8),
+        tmp_path,
+        contract=small_contract,
+        validate=False,
+    )
+    with pytest.raises(FeatureInputError, match=r"another raw file.*run validation again"):
+        features_month(MONTH, tmp_store, contract=small_contract)
+
+
+def test_features_need_a_passing_validation_report(
+    memory_store: DataStore, tmp_path: Path, small_contract: DataContract
+) -> None:
+    run_data_path(memory_store, MONTH, _batch(), tmp_path, contract=small_contract, features=False)
+    report_key = month_key(MONTH, "validation_report.json")
+    report = memory_store.read_json("validated", report_key)
+    memory_store.write_json({**report, "status": "fail"}, "validated", report_key)
+    with pytest.raises(FeatureInputError, match="status fail"):
+        features_month(MONTH, memory_store, contract=small_contract)
+    memory_store.delete("validated", report_key)
+    with pytest.raises(FeatureInputError, match="no validation report"):
+        features_month(MONTH, memory_store, contract=small_contract)
+    assert not memory_store.exists("features", features_key(MONTH))
 
 
 def test_validated_batch_keys(memory_store: DataStore, tmp_path: Path) -> None:

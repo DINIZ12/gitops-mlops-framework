@@ -97,7 +97,11 @@ values; missing optional fields are sent as `null`.
   `data_hashes` tag of a version trained in the container has `dvc_md5: null`, while the
   host's local copy has a DVC md5. The step accepts this mismatch only when sha256, rows
   and version are equal for every month (`dvc_md5_only`). `git_dirty` is `unknown` inside the
-  image (no `.git`) and is reported, not compared.
+  image (no `.git`) and is reported, not compared. Since the data-path review fixes,
+  `check_reproducibility.py` compares only the recorded `sha256` with the hash recomputed
+  from each raw file (and checks the chain raw file -> validated batch -> feature table), so
+  a difference in `dvc_md5` alone is no longer a lineage mismatch; the run recorded below
+  predates that change.
 - **Drills.** (a) The API keeps serving from memory when MLflow is down. (b) The API retries
   the model load (5 attempts, backoff 2-30 s) and then stays alive with `/ready` = 503 and
   state `failed`. It does not retry again after that, so it needs a restart once MLflow is

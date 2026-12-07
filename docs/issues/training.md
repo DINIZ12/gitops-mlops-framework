@@ -76,3 +76,24 @@
 - Cause: `git_info` deliberately ignores untracked files.
 - Resolution: every run and model version also gets `source_sha256`, a SHA-256 over all `.py/.csv/.json` files of the `mlops_framework` package (relative path + content, CRLF normalised). It gets `training_config_sha256` as well. `scripts/check_reproducibility.py` compares both with the current checkout before it retrains.
 - Verification: `tests/training/test_cli.py::test_reproducibility_script_end_to_end` reports no lineage mismatch for an unchanged tree.
+
+### Training did not tie the feature tables to the raw version it tags
+- Stage: implementation / training.pipeline
+- Detected: independent review. On a scratch store, 2024-04 was ingested, validated and featurised; a re-published 2024-04 that failed the contract was then ingested and quarantined. `train_batch("2024-04")` still trained on the old feature table, passed the gate and registered version 1 as `@challenger`, and its `data_hashes` tag named the quarantined file (`tag == quarantined file: True | tag == file actually used: False`).
+- Cause: `train_batch` built `data_hashes` from `ingest_meta.json` alone and read `features/.../features.parquet` without checking the validation report or which raw version the table was built from.
+- Resolution: new `training.data.verify_data_chain(store, months)`. For every month it requires the raw file, a validation report with status other than `fail` whose `source_sha256` is the hash of the raw file, a `features_meta.json` with the same `source_sha256`, and, when `ingest_meta.json` exists, the same current `sha256`. A broken link raises `DataLineageError`, which names the month and the link. `train_batch` calls it for the window and the validation month before anything is fitted and before MLflow is configured, and builds the `data_hashes` tag from the verified chain. `fit_and_evaluate` is unchanged (no check). The training test fixtures now run the real ingest, validation and feature steps (`tests/synth.py::run_data_path`) instead of writing metadata by hand.
+- Verification: `tests/training/test_pipeline.py::test_broken_data_chain_stops_training_before_mlflow[stale]` and `[quarantined]` raise `DataLineageError` at 2024-04 / `validation_report` with no experiment and no registered model created; the `test_chain_*` tests in `tests/training/test_units.py` cover each link.
+
+### `data_hashes` came only from the git-ignored `ingest_meta.json`
+- Stage: implementation / training.data, scripts.check_reproducibility
+- Detected: independent review. Without the side-car files a version was registered with `data_hashes` all `null`, and `check_reproducibility.py` reported the lineage as matching (`null == null`, exit 0). With real hashes recorded but the side-cars absent (the state after a fresh clone and `dvc pull`), the script refused with exit 2 although the raw files were byte-identical.
+- Cause: `raw_data_hashes` read `ingest_meta.json`, which neither git nor DVC restores, and recorded `null` when it was missing; the script compared the tag with the same function's output and never hashed a file.
+- Resolution: `raw_data_hashes` is replaced by `verify_data_chain`: `sha256` is always computed from the raw file; `dvc_md5`, `version` and `rows` come from `ingest_meta.json` when it exists and are `null` otherwise, so no version can be registered with a `null` `sha256`. `check_reproducibility.py` compares the recorded `sha256` of each month with the hash recomputed from the raw file (`null` on either side is a mismatch) and also reports whether the data chain is intact (`lineage.data_hashes.chain`).
+- Verification: `tests/training/test_cli.py::test_compare_data_hashes_recomputes_from_the_raw_files` and `tests/training/test_units.py::test_chain_without_ingest_meta` pass; `test_reproducibility_script_end_to_end` still reports no mismatch.
+
+### `check_reproducibility.py` did not write `--output` on a lineage mismatch
+- Stage: implementation / scripts.check_reproducibility
+- Detected: independent review. After a successful run had written `pr10_met: true` to the `--output` file, a second run with a changed `training.yaml` exited 2, but the file kept the earlier result (`file rewritten: False`).
+- Cause: the mismatch branch printed the report and returned 2; only the retrain branch wrote `--output`.
+- Resolution: both exits use one helper, `write_report`, which prints the report and writes it to `--output`. On a mismatch the report has `pr10_met: null` and `result: "not retrained: lineage mismatch"`.
+- Verification: `tests/training/test_cli.py::test_lineage_mismatch_still_writes_the_output` passes: it pre-writes `pr10_met: true` to the output file, changes `training.yaml`, and asserts exit 2 with `pr10_met: null` and the `result` field in the file.

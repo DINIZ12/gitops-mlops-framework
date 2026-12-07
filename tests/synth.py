@@ -356,14 +356,16 @@ def run_data_path(
     contract: Any,
     era: Era = "2023",
     ingest: bool = True,
+    validate: bool = True,
     features: bool = True,
 ) -> dict[str, Any]:
     """Run the real data steps on a synthetic batch: ingest, validate, build features.
 
     The batch is written as a TLC file into a local mirror under ``work_dir`` and ingested
-    from there (``ingest=False`` stores it in the raw stage without ingest metadata). The
-    feature step runs only when ``features`` and the batch did not fail the contract.
-    Returns ``{"report": ValidationReport, "features_meta": dict | None}``.
+    from there (``ingest=False`` stores it in the raw stage without ingest metadata).
+    ``validate=False`` stops after the raw stage. The feature step runs only when
+    ``features`` and the batch did not fail the contract. Returns
+    ``{"report": ValidationReport | None, "features_meta": dict | None}``.
     """
     from mlops_framework.common.config import load_base_config
     from mlops_framework.common.storage import raw_key
@@ -379,6 +381,8 @@ def run_data_path(
         ingest_month(month, TripSource(settings, str(mirror)), store)
     else:
         store.put_file(local, "raw", raw_key(month))
+    if not validate:
+        return {"report": None, "features_meta": None}
     report = validate_month(month, store, contract)
     meta = None
     if features and report.status != "fail":

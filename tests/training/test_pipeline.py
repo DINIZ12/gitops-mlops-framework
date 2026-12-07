@@ -8,19 +8,22 @@ better challenger against a weak champion (promoted).
 from __future__ import annotations
 
 import json
+import shutil
+from pathlib import Path
 
 import mlflow
 import numpy as np
 import pytest
 from mlflow import MlflowClient
 
-from mlops_framework.common.config import Settings, TrainingConfig
-from mlops_framework.common.storage import DataStore
+from mlops_framework.common.config import DataContract, Settings, TrainingConfig
+from mlops_framework.common.storage import DataStore, raw_key
 from mlops_framework.registry.service import bootstrap_champion
-from mlops_framework.training.data import load_months, plan_batch
+from mlops_framework.training.data import DataLineageError, load_months, plan_batch
 from mlops_framework.training.offline import evaluate_version
 from mlops_framework.training.pipeline import fit_and_evaluate, train_batch
 from mlops_framework.training.tracking import register
+from synth import make_raw_batch, run_data_path, small_batch_contract
 
 NAME = "nyc-green-duration"
 LINEAGE_KEYS = {
@@ -74,11 +77,15 @@ def test_initial_batch_is_registered_as_challenger(
     assert mv.tags["train_window"] == "2024-01..2024-03"
     assert mv.tags["validation_month"] == "2024-04"
     assert mv.tags["seed"] == str(small_config.seed)
-    assert mv.tags["contract_version"] == "1.0.0"
+    assert mv.tags["contract_version"] == settings.contract.contract_version
     hashes = json.loads(mv.tags["data_hashes"])
     assert sorted(hashes) == ["2024-01", "2024-02", "2024-03", "2024-04"]
-    assert hashes["2024-01"]["sha256"] == f"{100:064x}"
-    assert hashes["2024-01"]["dvc_md5"] == f"{100:032x}"
+    for month, entry in hashes.items():
+        raw_sha = synthetic_store.sha256("raw", raw_key(month))
+        assert entry["sha256"] == raw_sha
+        assert entry["version"] == f"sha256-{raw_sha[:12]}"
+        assert entry["rows"] == len(synthetic_store.read_parquet("raw", raw_key(month)))
+        assert entry["dvc_md5"] is None  # ingested without DVC
     assert len(mv.tags["lock_hash"]) == 64
 
     run = client.get_run(summary.run_id)
@@ -181,6 +188,41 @@ def test_offline_evaluation_of_a_version(
         first.metrics["b0"]["mae"],
         rel=1e-12,  # type: ignore[attr-defined]
     )
+
+
+@pytest.mark.parametrize("revalidate", [False, True], ids=["stale", "quarantined"])
+def test_broken_data_chain_stops_training_before_mlflow(
+    settings: Settings,
+    small_config: TrainingConfig,
+    contract: DataContract,
+    mlflow_template_db: Path,
+    tmp_path: Path,
+    revalidate: bool,
+) -> None:
+    """A re-published validation month whose new bytes fail the contract never trains."""
+    store = DataStore.local(tmp_path / "data")
+    small = small_batch_contract(contract)
+    for i, month in enumerate(("2024-01", "2024-02", "2024-03", "2024-04")):
+        batch = make_raw_batch(month, n=1500, seed=200 + i)
+        run_data_path(store, month, batch, tmp_path / "work", contract=small)
+    rejected = make_raw_batch("2024-04", n=1500, seed=9, non_positive_share=0.05)
+    # Re-published 2024-04 is ingested; "stale": validation and features are not re-run.
+    result = run_data_path(
+        store, "2024-04", rejected, tmp_path / "work", contract=small, validate=revalidate
+    )
+    if revalidate:
+        assert result["report"].status == "fail"
+
+    db = tmp_path / "mlflow.db"
+    shutil.copyfile(mlflow_template_db, db)
+    uri = f"sqlite:///{db.as_posix()}"
+    with pytest.raises(DataLineageError) as info:
+        _train(settings, small_config, store, uri)
+    assert (info.value.month, info.value.link) == ("2024-04", "validation_report")
+    client = MlflowClient(uri)
+    names = {e.name for e in client.search_experiments()}
+    assert settings.base.mlflow.experiment_name not in names
+    assert client.search_registered_models() == []
 
 
 def test_training_is_deterministic(
