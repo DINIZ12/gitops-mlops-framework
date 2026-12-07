@@ -97,3 +97,11 @@
 - Cause: the workflow had no aggregate job.
 - Resolution: job `ci-ok` (name `CI result`) in `ci.yml`: `needs` every other job, `if: always()`, fails unless every result is `success` (skipped and cancelled fail too); `tests/ci` fails when a job is missing from its `needs`.
 - Verification: `uv run pytest -q tests/ci` -> `test_ci_ok_aggregates_every_other_job` passes; `actionlint` 0 findings. The job itself has not run on GitHub yet.
+
+### Released model-api image reported no build date and the tag `dev`
+- Stage: integration / release workflow
+- Detected: 2026-12-07, `/version` of the service deployed by Argo CD from the released image: `"build": {"git_commit": "18a7e50...", "build_date": "unknown", "image_tag": "dev"}`.
+- Cause: `release.yml` passed only `GIT_COMMIT` as a build argument. `services/model-api/Dockerfile` also has `BUILD_DATE` (default `unknown`) and `IMAGE_TAG` (default `dev`); the removed scripted deployment had set them, the release workflow never did.
+- Resolution: the release build passes `BUILD_DATE` (the commit time from `git log -1 --format=%cI`, so the same commit always gives the same value) and `IMAGE_TAG` (the commit SHA, which is the pushed tag), and sets the label `org.opencontainers.image.created`. `tests/ci/test_release_workflow.py` fails when a build argument with the default `unknown` or `dev` is not set by the release build.
+- Verification: `uv run pytest -q tests/ci` -> 54 passed; `actionlint` 0 findings. On GitHub: see "Release" in `docs/ci.md` (the first release after this change).
+

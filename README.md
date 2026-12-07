@@ -7,19 +7,47 @@ MLflow and Kubernetes (AIN4312 research project, milestone M2).
 ## Layout
 
 ```
+.github/workflows/       ci.yml (lint, tests, image build and scan), release.yml (GHCR, digest pull request)
+compose/                 Docker Compose platform: PostgreSQL, SeaweedFS (S3), MLflow; profiles airflow, serving, jobs
 configs/                 YAML configuration validated with Pydantic
   base.yaml              storage, data source, registry names, zones
   data_contract.yaml     versioned data contract (columns, record rules, tolerances)
   training.yaml          windows, search space, seeds, gate margins
   serving.yaml           API limits, clip range, prediction log
+dags/                    Airflow DAGs (only platform_smoke at this milestone)
+deploy/                  kind cluster: core manifests (kustomize), model-api Helm chart,
+                         Argo CD values and Application, environment values file
+docker/                  Dockerfiles of the training and MLflow images
+docs/                    operator notes (platform, cluster, e2e, ci, robustness), issue logs per component
+harness/                 evaluation harness: scenario generator and robustness checks (not installed)
+reports/                 raw outputs of the executed runs that the docs cite
+scripts/                 user-run scripts: local CI, platform and cluster bootstrap, smoke tests, end-to-end run
+services/model-api/      FastAPI serving service (uv workspace member)
 src/mlops_framework/
   common/                config, storage, months, hashing, lineage, schema, rules, stats, logging
+  ingestion/ validation/ features/ profiling/    data path, one function of (month, store) per step
+  model/                 category state, feature spec and booster behind one predictor
+  training/ registry/    training pipeline, promotion gate, MLflow registry actions
   cli.py                 `mlops` entry point (component CLIs register themselves)
-services/model-api/      FastAPI serving service (uv workspace member)
 tests/                   unit tests (offline) + synthetic data generator (tests/synth.py)
-docs/issues/             issue logs per component
 data/                    working data, git-ignored (raw files tracked by DVC)
 ```
+
+## Platform and deployment
+
+- **Compose stack** (PostgreSQL, S3 object store, MLflow; optional Airflow and the serving
+  API): `docker compose -f compose/docker-compose.yaml up -d --wait`, see `docs/platform.md`.
+  `uv run python scripts/e2e_compose.py --mirror <dir>` runs the whole chain on it
+  (`docs/e2e.md`).
+- **Local Kubernetes**: `uv run python scripts/cluster_bootstrap.py` rebuilds the kind cluster
+  `mlops` from nothing, including Argo CD (`docs/cluster.md`).
+- **CI**: `.github/workflows/ci.yml` runs on every pull request and on `main`;
+  `uv run python scripts/ci_local.py` runs the same stages locally (`docs/ci.md`).
+- **Deployment (GitOps)**: a merge to `main` that changes an image input starts
+  `release.yml`. It builds, scans and pushes the training and model-api images to GHCR, and a
+  pull request writes the new model-api digest into `deploy/kind/model-api-values.yaml`. Argo CD
+  in the cluster tracks `main` and rolls that digest out. The served model version is
+  `model.version` in the same file. Nobody runs `helm` or `kubectl` to deploy.
 
 ## Quick start
 
