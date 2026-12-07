@@ -212,8 +212,16 @@ def ingest_month(
                     current=meta.current,
                 )
             # The bytes are already stored but the metadata is missing or stale
-            # (e.g. an interrupted earlier run): rewrite the metadata only.
-            history = meta.history if meta is not None else []
+            # (e.g. an earlier update interrupted between storing the bytes and writing the
+            # metadata): rewrite the metadata only, keeping the previous version.
+            history = list(meta.history) if meta is not None else []
+            if meta is not None and meta.current.sha256 != sha:
+                archived = archive_key(m, version_tag(meta.current.sha256), dataset)
+                history.append(
+                    meta.current.model_copy(
+                        update={"archived_key": archived if store.exists("raw", archived) else None}
+                    )
+                )
             write_meta(
                 store,
                 RawMeta(month=str(m), dataset=dataset, raw_key=key, current=entry, history=history),

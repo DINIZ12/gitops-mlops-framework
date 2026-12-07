@@ -34,3 +34,10 @@
 - Cause: `negative_distance_or_null_timestamp` counted only negative distances and missing timestamps, no other share check counted a missing distance or zone id, and the not-null domain rules have only a warn limit.
 - Resolution: the check `negative_distance_or_null_timestamp` (fail above 0.1 %) also counts a record whose `trip_distance`, `PULocationID` or `DOLocationID` is missing. The check id and the number of checks in a report are unchanged; the profile label now reads "Negative or missing distance, missing zone id or missing timestamp". `contract_version` is `1.1.0`, with a change note in the header of `configs/data_contract.yaml`. The count is computed in `common/stats.py`, the single source shared by profiling and validation. The expected verdicts of harness check R7 do not change (see `docs/robustness.md`).
 - Verification: `tests/validation/test_evaluate.py::test_missing_core_fields_are_rejected` (30 % and 100 % missing distance, 0.2 % missing pick-up or drop-off zone: all `fail`), `test_missing_distance_below_the_limit_is_not_rejected` and `tests/common/test_stats.py::test_missing_distance_or_zone_counts_as_a_core_field_failure` fail on the old code and pass now.
+
+### `mlops validation run` with `--to` before `--from` validated nothing and exited 0
+- Stage: implementation / validation.cli
+- Detected: independent review. `mlops --log-level WARNING validation run --from 2024-03 --to 2024-01` printed only the table header and exited 0.
+- Cause: the command did not check for an empty month range, unlike the ingestion, features and profiling commands.
+- Resolution: an empty range raises `typer.BadParameter("--to is before --from")` (exit 2).
+- Verification: `tests/validation/test_cli.py::test_bad_arguments` has the swapped range as a new case; it fails on the old code (exit 0) and passes now.

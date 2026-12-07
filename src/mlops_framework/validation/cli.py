@@ -36,6 +36,8 @@ def run(
         months = month_range(start, end)
     else:
         raise typer.BadParameter("give --month, or both --from and --to")
+    if not months:
+        raise typer.BadParameter("--to is before --from")
 
     settings = Settings()
     store = DataStore.from_settings(settings.base.storage)

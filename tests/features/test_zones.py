@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
+from importlib import resources
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -22,6 +26,15 @@ def test_lookup_keeps_literal_na_text() -> None:
     assert lookup.loc[265, "Borough"] == "N/A"
     assert lookup.loc[264, "Zone"] == "N/A"
     assert not lookup.isna().any().any()
+
+
+def test_shipped_lookup_bytes_match_the_recorded_source_hash() -> None:
+    """The packaged lookup is the unchanged TLC file (CRLF) on every checkout (.gitattributes)."""
+    data = resources.files("mlops_framework.features").joinpath("data")
+    reference = json.loads(data.joinpath("zone_reference.json").read_text("utf-8"))
+    shipped = data.joinpath("taxi_zone_lookup.csv").read_bytes()
+    assert b"\r\n" in shipped
+    assert hashlib.sha256(shipped).hexdigest() == reference["sources"]["misc/taxi_zone_lookup.csv"]
 
 
 def test_centroids_exist_for_every_zone_with_geometry() -> None:

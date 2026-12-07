@@ -27,3 +27,10 @@
 - Cause: E721 treats a comparison with the builtin `object` as a type comparison; PD901 was removed from ruff before 0.17.4 (the version resolved in `uv.lock`).
 - Resolution: replaced the comparisons with `pandas.api.types.is_object_dtype` inside one helper `_is_text`; removed PD901 from the ignore list in `pyproject.toml`.
 - Verification: `uv run ruff check .` -> "All checks passed!"; `uv run pytest -q` -> 130 passed.
+
+### `DataStore._write` removed the existing object before the rename
+- Stage: implementation / common.storage
+- Detected: independent review. Writing an object again with `fs.mv` raising `PermissionError` ("[WinError 32] file is being used by another process") left no object at all (`object still exists after the failed write: False`), although `write_bytes` was documented as atomic.
+- Cause: on local and in-memory file systems `_write` did `fs.rm(path)` and then `fs.mv(tmp, path)`, so a failed or interrupted rename lost both the old and the new content.
+- Resolution: on the local file system the temporary file replaces the object with `os.replace` (atomic; the old object stays when the replace fails, and the temporary file is removed). Remove-then-move is kept only for fsspec's in-memory file system (tests), which has no atomic replace. S3 writes are unchanged.
+- Verification: `tests/common/test_storage.py::test_local_overwrite_never_removes_the_old_object_first` and `::test_failed_local_replace_keeps_the_old_object` fail on the old code and pass now.

@@ -120,6 +120,40 @@ def test_timezone_aware_pickup_is_converted_to_new_york_time() -> None:
     pd.testing.assert_frame_equal(as_datetime, local)
 
 
+def test_mixed_precision_and_offsets_in_one_batch() -> None:
+    """Each string is parsed on its own: precision, 'Z' and offsets may differ per row."""
+    strings = [
+        "2024-03-04T08:15:00",  # naive, whole seconds (datetime.isoformat())
+        "2024-03-04T08:15:00.500000",  # naive, fractional seconds
+        "2024-03-04T13:15:00Z",  # UTC
+        "2024-03-10T01:30:00-05:00",  # EST, before the DST change
+        "2024-03-10T03:30:00-04:00",  # EDT, after it
+        "2024-03-04T14:15:00.25+01:00",  # another offset and precision
+    ]
+    local = [
+        datetime(2024, 3, 4, 8, 15),
+        datetime(2024, 3, 4, 8, 15, 0, 500000),
+        datetime(2024, 3, 4, 8, 15),
+        datetime(2024, 3, 10, 1, 30),
+        datetime(2024, 3, 10, 3, 30),
+        datetime(2024, 3, 4, 8, 15, 0, 250000),
+    ]
+    for variant in ("a", "b"):
+        served = build_serving_frame(
+            [{**TRIP, "pickup_datetime": s} for s in strings], variant=variant
+        )
+        expected = build_serving_frame(
+            pd.DataFrame([{**TRIP, "pickup_datetime": t} for t in local]), variant=variant
+        )
+        pd.testing.assert_frame_equal(served, expected)
+        for one, value in zip(strings, served.itertuples(index=False), strict=True):
+            single = build_serving_frame({**TRIP, "pickup_datetime": one}, variant=variant)
+            assert tuple(single.iloc[0]) == tuple(value)
+    assert build_serving_frame([{**TRIP, "pickup_datetime": s} for s in strings])[
+        "pickup_hour"
+    ].tolist() == [8, 8, 8, 1, 3, 8]
+
+
 def test_unknown_and_unlisted_zones() -> None:
     frame = build_serving_frame(
         [{**TRIP, "PULocationID": 264}, {**TRIP, "DOLocationID": 265}], variant="b"
@@ -205,7 +239,14 @@ def test_no_post_trip_field_is_a_model_input() -> None:
     assert not leaky & set(REQUEST_FIELDS)
 
 
-def test_model_inputs_do_not_depend_on_post_trip_fields() -> None:
+def test_model_inputs_do_not_depend_on_post_trip_values_for_a_fixed_null_pattern() -> None:
+    """Changing the values of post-trip fields (null pattern kept) changes no model input.
+
+    This holds only for a fixed null pattern: ``missing_block`` is built in training from
+    the contract's joint block, which includes the post-trip fields ``payment_type`` and
+    ``congestion_surcharge`` (see docs/issues/features.md). When their null pattern changes,
+    ``missing_block`` may change; every other model input must stay the same.
+    """
     month = "2024-03"
     raw = make_raw_batch(month, n=3000, seed=31)
     base = build_training_table(raw, month).frame
@@ -237,3 +278,13 @@ def test_model_inputs_do_not_depend_on_post_trip_fields() -> None:
     pd.testing.assert_frame_equal(base[list(MODEL_INPUTS_A)], after[list(MODEL_INPUTS_A)])
     pd.testing.assert_frame_equal(base[list(MODEL_INPUTS_B)], after[list(MODEL_INPUTS_B)])
     np.testing.assert_allclose(after[TARGET] - base[TARGET], 2 / 60)
+
+    # A different null pattern of the post-trip block columns: only missing_block may move.
+    refilled = raw.copy()
+    for column in ("payment_type", "congestion_surcharge"):
+        refilled[column] = refilled[column].fillna(1)
+    changed = build_training_table(refilled, month).frame
+    assert (changed["missing_block"] != base["missing_block"]).any()  # the known dependency
+    for inputs in (MODEL_INPUTS_A, MODEL_INPUTS_B):
+        others = [c for c in inputs if c != "missing_block"]
+        pd.testing.assert_frame_equal(base[others], changed[others])

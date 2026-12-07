@@ -109,6 +109,38 @@ def test_local_store_writes_on_disk(tmp_store: DataStore) -> None:
     assert path.read_bytes() == b"1"
 
 
+def test_local_overwrite_never_removes_the_old_object_first(
+    tmp_store: DataStore, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tmp_store.write_bytes("raw", "k/file.bin", b"old good bytes")
+
+    def no_remove(*args: object, **kwargs: object) -> None:
+        raise PermissionError("[WinError 32] file is being used by another process")
+
+    # A remove-then-move would lose the object here; the atomic replace does not need either.
+    monkeypatch.setattr(tmp_store.fs, "rm", no_remove)
+    monkeypatch.setattr(tmp_store.fs, "mv", no_remove)
+    tmp_store.write_bytes("raw", "k/file.bin", b"new bytes")
+    assert tmp_store.read_bytes("raw", "k/file.bin") == b"new bytes"
+
+
+def test_failed_local_replace_keeps_the_old_object(
+    tmp_store: DataStore, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from mlops_framework.common import storage
+
+    tmp_store.write_bytes("raw", "k/file.bin", b"old good bytes")
+
+    def failing_replace(src: str, dst: str) -> None:
+        raise PermissionError("[WinError 32] file is being used by another process")
+
+    monkeypatch.setattr(storage.os, "replace", failing_replace)
+    with pytest.raises(PermissionError):
+        tmp_store.write_bytes("raw", "k/file.bin", b"new bytes")
+    assert tmp_store.read_bytes("raw", "k/file.bin") == b"old good bytes"
+    assert tmp_store.list_keys("raw", "k") == ["k/file.bin"]  # no temporary file left
+
+
 def test_from_settings_local(tmp_path: Path) -> None:
     store = DataStore.from_settings(StorageSettings(kind="local", root=str(tmp_path / "d")))
     assert store.path("raw").endswith("/d/raw")

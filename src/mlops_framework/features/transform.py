@@ -357,11 +357,38 @@ def _integer(raw: pd.Series, name: str, dtype: str) -> pd.Series:
 
 
 def _naive_local(raw: pd.Series) -> pd.Series:
-    """Pick-up times as naive New York local ``datetime64[us]``."""
-    try:
-        parsed = raw if pd.api.types.is_datetime64_any_dtype(raw.dtype) else pd.to_datetime(raw)
-    except (TypeError, ValueError) as exc:
-        raise ValueError(f"pickup_datetime: unparseable timestamp ({exc})") from exc
+    """Pick-up times as naive New York local ``datetime64[us]``.
+
+    A datetime column is used as is (a tz-aware one is converted to New York time). Any
+    other column is parsed element by element: strings as ISO 8601, so one batch may mix
+    precisions (whole and fractional seconds), naive values and values with different UTC
+    offsets; every value that carries an offset is converted to New York local time.
+    """
+    if pd.api.types.is_datetime64_any_dtype(raw.dtype):
+        parsed = raw
+    else:
+        parsed = pd.Series(
+            [_naive_local_scalar(v) for v in raw], index=raw.index, dtype=DATETIME_DTYPE
+        )
     if isinstance(parsed.dtype, pd.DatetimeTZDtype):
         parsed = parsed.dt.tz_convert(SOURCE_TIMEZONE).dt.tz_localize(None)
     return parsed.astype(DATETIME_DTYPE)
+
+
+def _naive_local_scalar(value: object) -> object:
+    """One pick-up value (ISO 8601 string, datetime or missing) as naive New York time."""
+    if value is None or value is pd.NaT or (isinstance(value, float) and np.isnan(value)):
+        return pd.NaT
+    try:
+        ts = (
+            pd.to_datetime(value, format="ISO8601")
+            if isinstance(value, str)
+            else pd.Timestamp(value)
+        )
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(f"pickup_datetime: unparseable timestamp {value!r} ({exc})") from exc
+    if ts is pd.NaT:
+        return pd.NaT
+    if ts.tzinfo is not None:
+        ts = ts.tz_convert(SOURCE_TIMEZONE).tz_localize(None)
+    return ts

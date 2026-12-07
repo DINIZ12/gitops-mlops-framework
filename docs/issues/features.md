@@ -41,3 +41,24 @@
 - Cause: `find_input_batch` returned the validated batch whenever it existed; nothing compared the validation report's `source_sha256` with the current raw file, and `features_meta.json` recorded no hash of the file it was built from.
 - Resolution: `features_month` reads the month's validation report and fails with `FeatureInputError` when it is missing, has status `fail`, or its `source_sha256` differs from `store.sha256("raw", ...)` of the current raw file; the message says to run validation again. `features_meta.json` has two new fields: `source_sha256` (copied from the validation report) and `validation_status` (`pass` or `warn`).
 - Verification: `tests/features/test_pipeline.py::test_features_refuse_a_validated_batch_of_another_raw_file` and `test_features_need_a_passing_validation_report` fail on the old code and pass now; `test_features_month_from_the_validated_batch` asserts the two new fields.
+
+### `build_serving_frame` rejected a batch of pick-up strings with mixed ISO-8601 forms or offsets
+- Stage: implementation / features.transform
+- Detected: independent review. A batch with `2026-08-14T08:30:00` and `2026-08-14T08:30:00.500000` (what `datetime.isoformat()` writes) raised `ValueError: pickup_datetime: unparseable timestamp (unconverted data remains ...)`; an EST and an EDT offset in one batch raised "Mixed timezones detected"; naive plus `Z` failed too. Each string alone was accepted.
+- Cause: `_naive_local` called `pd.to_datetime(raw)` on the whole column without `format="ISO8601"`, so pandas inferred one strptime format from the first element and refused mixed offsets.
+- Resolution: a non-datetime column is parsed element by element; strings as ISO 8601 (`format="ISO8601"`). A value with an offset is converted to New York local time, a naive value is taken as New York time. Datetime columns (the API path) are handled as before.
+- Verification: `tests/features/test_serving.py::test_mixed_precision_and_offsets_in_one_batch` (whole and fractional seconds, `Z`, -05:00/-04:00 around the DST change, +01:00) fails on the old code and passes now; the parity tests pass unchanged.
+
+### The leakage test could not see the post-trip dependency of `missing_block`
+- Stage: test / features
+- Detected: independent review. Filling the nulls of `payment_type` and `congestion_surcharge` only (both in `POST_TRIP_FIELDS`) changed `missing_block` in 184 of 2,723 rows, while `test_model_inputs_do_not_depend_on_post_trip_fields` passed, because it kept the null pattern of every perturbed column.
+- Cause: the test perturbed values only; `missing_block` depends on the null pattern of the joint block, which includes post-trip fields (the documented gap above).
+- Resolution: no change to the feature definition. The test is renamed `test_model_inputs_do_not_depend_on_post_trip_values_for_a_fixed_null_pattern` and its docstring states the limitation. It now also changes the null pattern of `payment_type` and `congestion_surcharge`, asserts that `missing_block` changes, and asserts that every other model input of variants (a) and (b) is unchanged.
+- Verification: `uv run pytest -q tests/features/test_serving.py` passes.
+
+### The shipped `taxi_zone_lookup.csv` was committed with LF line endings
+- Stage: repository / features data
+- Detected: independent review. `git ls-files --eol` showed `i/lf w/crlf attr/text=auto` for the file; the committed blob hashed to `5e8f5ff1...`, while `zone_reference.json` records the TLC original `1a99e105...` (CRLF), which only the CRLF working copy of a Windows checkout with `core.autocrlf=true` reproduced.
+- Cause: `.gitattributes` has `* text=auto` and no rule for this file, so git normalised the CRLF original to LF on commit.
+- Resolution: `.gitattributes` has `src/mlops_framework/features/data/taxi_zone_lookup.csv -text`, and the file was re-added so that the committed blob is the unchanged TLC file.
+- Verification: `git ls-files --eol` now shows `i/crlf w/crlf attr/-text`; `git cat-file -p :src/mlops_framework/features/data/taxi_zone_lookup.csv | sha256sum` gives `1a99e105092230f8620f301edcca7f80d3080642ff404d28ed957d3fa222c8ed`. `tests/features/test_zones.py::test_shipped_lookup_bytes_match_the_recorded_source_hash` checks the packaged bytes against `zone_reference.json` on every checkout.
