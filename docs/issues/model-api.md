@@ -20,3 +20,10 @@
 - Cause: starlette 1.10 moved its TestClient to the `httpx2` package. The repository's dev group pins `httpx`, and only the root `pyproject.toml` and `uv.lock` (both owned elsewhere) can change that.
 - Resolution: none in the service code. The tests still pass with httpx, and the warning is only a warning (the pytest config turns only `FutureWarning` from `mlops_framework.*` into errors). Adding `httpx2` to the dev group is reported to the orchestrator as a dependency request.
 - Verification: `uv run pytest -q services/model-api/tests` gives 64 passed. The warning summary lists the deprecation once.
+
+### scrub() leaked the tail of a password that contains '@'
+- Stage: implementation / services.model-api settings
+- Detected: independent review. `scrub('API request to http://user:p@ss@mlflow:5000/api failed')` returned `API request to http://***@ss@mlflow:5000/api failed`.
+- Cause: the pattern `//[^/@\s]+@` stops at the first `@`, so the part of the password after it stayed in the text shown by `/ready` (`detail`) and in the `model load attempt failed` log line. `redact_uri`, which splits on the last `@`, was correct.
+- Resolution: the pattern is now `//[^/\s]*@`: it removes everything up to the last `@` before the first `/` or whitespace.
+- Verification: `test_redaction_helpers` has the `p@ss` case and fails with the old pattern.

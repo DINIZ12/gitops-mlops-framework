@@ -136,6 +136,10 @@ def test_redaction_helpers() -> None:
     assert redact_uri("http://u:p@host:5000/x") == "http://***@host:5000/x"
     assert redact_uri("http://host:5000") == "http://host:5000"
     assert scrub("see https://a:b@h/ and s3://k@bucket") == "see https://***@h/ and s3://***@bucket"
+    # a password that contains '@': nothing of it may remain
+    assert scrub("API request to http://user:p@ss@mlflow:5000/api failed") == (
+        "API request to http://***@mlflow:5000/api failed"
+    )
 
 
 def test_version(client_factory: Callable[..., Any]) -> None:

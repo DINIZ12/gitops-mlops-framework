@@ -67,11 +67,11 @@ class ServiceSettings(BaseSettings):
         )
 
 
-_USERINFO_RE = re.compile(r"//[^/@\s]+@")
+_USERINFO_RE = re.compile(r"//[^/\s]*@")
 
 
 def scrub(text: str) -> str:
-    """Remove URL user-info (credentials) anywhere in ``text``."""
+    """Remove URL user-info anywhere in ``text``, up to the last ``@`` of the authority."""
     return _USERINFO_RE.sub("//***@", text)
 
 
