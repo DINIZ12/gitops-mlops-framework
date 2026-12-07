@@ -15,12 +15,13 @@ as the workflow. What is and is not exercised is listed at the end.
 | File | Purpose |
 |---|---|
 | `.github/workflows/ci.yml` | CI on every pull request, every push to `main`, and by hand |
-| `.github/workflows/release.yml` | Skeleton for M3: push images to GHCR, open a digest PR (never run) |
+| `.github/workflows/release.yml` | Release: push and scan the two images, open a self-merging digest PR (see "Release") |
 | `.github/dependabot.yml` | Weekly updates of actions, `uv.lock` and base images (7-day cool-down) |
 | `scripts/ci_local.py` | The same stages on this machine; JSON report; faulty-change self-test |
 | `tests/dags/check_dags.py` | DAG integrity checker, runs inside the pinned Airflow image |
 | `tests/dags/test_check_dags.py` | Unit tests of the checker + static checks of `dags/` (no Airflow needed) |
 | `tests/ci/test_ci_local.py` | Unit tests of the runner, the workflow files and the fault definitions |
+| `tests/ci/test_release_workflow.py` | Guards of `release.yml`: trigger paths, App token, permissions, scan order |
 | `.gitleaks.toml`, `.hadolint.yaml`, `.trivyignore` | Scanner configuration (every exception has a reason and a review date) |
 | `.pre-commit-config.yaml` | Local hooks: ruff, hygiene, gitleaks, actionlint, hadolint |
 | `reports/ci/` | Raw outputs of the local runs (JSON, CSV) |
@@ -89,6 +90,45 @@ working tree, including other people's uncommitted files.
 
 Pre-commit (`uv run pre-commit install`) runs ruff, the hygiene hooks, gitleaks (with
 `.gitleaks.toml`), actionlint and hadolint on each commit, with the same pinned images.
+
+## Release
+
+`release.yml` publishes the two images that run in the cluster and proposes their deployment.
+It starts on a push to `main` that changes an image input, or by hand (`workflow_dispatch`).
+
+1. **Trigger.** The `paths` filter lists what the two Dockerfiles copy from the build context
+   (`src/**`, `configs/**`, `services/model-api/Dockerfile`, `services/model-api/pyproject.toml`,
+   `services/model-api/src/**`, `docker/training/Dockerfile`, `pyproject.toml`,
+   `uv.lock`, `README.md`, `.python-version`), plus `.dockerignore` and the workflow itself.
+   `deploy/**`, `docs/**` and `tests/**` are not inputs: the digest pull request (step 4)
+   changes only the values file, so it cannot start another release.
+2. **Build and push** (job `images`, one leg per image). Each image goes to
+   `ghcr.io/<lower-case owner>/mlops-<image>:<commit SHA>` with provenance (`mode=max`), an
+   SBOM and the OCI labels `source`, `revision` and `licenses`. The MLflow server image is not
+   released.
+3. **Scan.** The pushed image is scanned by its digest with the Trivy image pinned in `ci.yml`
+   and the same gate as the `scan` job there (fixable CRITICAL/HIGH fail, `.trivyignore`
+   honoured). The digest is exported only after the scan.
+4. **Digest pull request** (job `helm-digest-pr`, only if both legs succeeded). `yq` writes
+   `image.repository` and `image.digest` into `deploy/kind/model-api-values.yaml`; the pull
+   request on the fixed branch `release/model-api-digest` (updated in place by a newer release)
+   is opened as a GitHub App, so that `ci.yml` runs on it, and `gh pr merge --auto --squash`
+   enables auto-merge: it merges when `CI result` is green. `GITHUB_TOKEN` has `contents: read`
+   only in that job. The chart's own `values.yaml` and `model.version` are not touched.
+
+One-time setup: a GitHub App installed on the repository with Contents: write and Pull
+requests: write; the repository variable `RELEASE_APP_CLIENT_ID` and the secret
+`RELEASE_APP_PRIVATE_KEY`; auto-merge enabled; `CI result` required on `main`. GHCR creates the
+packages private: make each public once in the web UI so that a cluster can pull them.
+
+Plan: the kind cluster runs the released image from GHCR by digest, deployed through Argo CD.
+`scripts/cluster_bootstrap.py` still sets `image.tag` for a locally built image; it is changed
+in the work package that introduces the Argo CD deployment. Present fact: until that change is
+merged, the deploy step of the bootstrap pulls the released image as soon as a digest is in the
+values file, because the chart uses the digest whenever it is set.
+
+First run on GitHub: to be recorded here after it has happened (run, images, digests, scan
+result, pull request, merge).
 
 ## Faulty-change self-test
 
@@ -165,6 +205,7 @@ straight at commits). The raw answers are in `reports/ci/action-pins-20261112.js
 | docker/login-action | v4.8.0 | `8aa5831fb8d48d8f76594c7ddde61ae58019f550` |
 | azure/setup-helm | v5.1.0 | `2f5e7bc67f1f9972ab16657bb795f36d8f04de0e` |
 | peter-evans/create-pull-request | v8.1.3 | `3ffccacd46053766916f087ce41d627c0b8cf2d1` |
+| actions/create-github-app-token | v3.4.0 | `f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc` |
 
 Tool containers are pinned by tag **and** digest (the digests are those Docker reported after
 `docker pull` on 2026-11-12): `aquasec/trivy:0.76.2`, `rhysd/actionlint:1.7.12`,
@@ -183,13 +224,15 @@ v4.8.0, Trivy 0.76.2); Dependabot's 7-day cool-down applies to later updates onl
   checked here are untested: `setup-uv` caching, the BuildKit GHA cache between
   `build` and `scan`, artefact upload/download and coverage combination across jobs, job
   summaries, Ubuntu-runner paths, and the time each job takes there.
-- **`release.yml` has never run** (marked in the file). It needs: GHCR write access
-  (`packages: write`), "Allow GitHub Actions to create pull requests" enabled, and — because
-  pull requests opened with `GITHUB_TOKEN` do not trigger other workflows — a GitHub App token
-  if CI must run on the digest PR. It writes `image.repository` and `image.digest` of
-  `deploy/charts/model-api/values.yaml` with `yq` (pre-installed on GitHub's Ubuntu runners).
+- **`release.yml` has not run on GitHub yet** (see "Release"). Only `actionlint`, the guard
+  tests in `tests/ci/test_release_workflow.py` and a dry run of the `yq` expression have
+  checked it. Not checked: the GHCR push, the Trivy scan of a pushed image by digest, the
+  GitHub App token, the pull request and its auto-merge.
 - **Dependabot** only runs on GitHub.
-- **Branch protection** (requiring `CI result` before merge) is a repository setting that has
-  not been switched on; until then GitHub does not enforce "before merge".
+- **Branch protection** has been on since 2026-12-07: repository ruleset `main` (id 28925948),
+  enforcement active, no bypass actors. Rules: pull request required (0 approvals, squash merge
+  only), required status check `CI result` reported by GitHub Actions, no force push, no branch
+  deletion; branches need not be up to date before merging. Pull requests #1, #2 and #3 were
+  merged under or just before it with 21 of 21 checks passing.
 - On GitHub the Trivy database is downloaded on every scan job (no cache step yet); GHCR rate
   limits on that download are a known source of flaky scans.
