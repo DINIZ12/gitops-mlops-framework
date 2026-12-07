@@ -2,14 +2,19 @@
 # from uv.lock (--frozen). Build context = repository root:
 #   docker build -f docker/training/Dockerfile -t mlops-training:0.2.0 \
 #     --build-arg GIT_COMMIT=$(git rev-parse HEAD) .
-FROM ghcr.io/astral-sh/uv:0.12.5 AS uv
+FROM ghcr.io/astral-sh/uv:0.12.5@sha256:e85be844203885286c60ffad8a858d48afb6c5a5c237ca0e67f12e74b8f174b1 AS uv
 
-FROM python:3.13.18-slim
+FROM python:3.13.18-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
 
-# LightGBM needs the OpenMP runtime.
+# LightGBM needs the OpenMP runtime. `apt-get upgrade` takes the Debian security fixes that
+# are newer than the pinned base image. pip (with setuptools and wheel, if the base ships
+# them) is removed: uv installs everything, and pip's vendored libraries (msgpack, urllib3)
+# are what the vulnerability scan flagged.
 RUN apt-get update \
+    && apt-get upgrade --yes \
     && apt-get install --yes --no-install-recommends libgomp1 \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && python -m pip uninstall --yes pip setuptools wheel
 
 COPY --from=uv /uv /uvx /usr/local/bin/
 

@@ -9,7 +9,7 @@ volumes, networks or host ports.
 
 | Namespace | Objects | Source |
 |---|---|---|
-| `mlops-core` | PostgreSQL 17 (StatefulSet + 2 Gi PVC), SeaweedFS 4.51 with S3 gateway (StatefulSet + 10 Gi PVC), bucket Job, MLflow 3.17.2 tracking server (Deployment) | `deploy/core` (kustomize) |
+| `mlops-core` | PostgreSQL 17 (StatefulSet + 2 Gi PVC), SeaweedFS 4.51 with S3 gateway (StatefulSet + 10 Gi PVC), bucket Job, MLflow 3.18.0 tracking server (Deployment) | `deploy/core` (kustomize) |
 | `serving` | model API (Deployment + NodePort Service) | `deploy/charts/model-api` (Helm) |
 | `monitoring`, `argocd` | empty, labelled `mlops-framework/reserved-for: next-milestone` | `deploy/core/namespaces.yaml` |
 

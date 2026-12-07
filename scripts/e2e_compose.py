@@ -739,7 +739,7 @@ def step_stack(ctx: Context, r: StepResult) -> None:
     r.data["versions"] = {
         "docker": run(["docker", "version", "--format", "{{.Server.Version}}"]).stdout.strip(),
         "compose": run(["docker", "compose", "version", "--short"]).stdout.strip(),
-        "mlflow_image": image_facts("mlops-mlflow:3.17.2").get("id"),
+        "mlflow_image": image_facts("mlops-mlflow:3.18.0").get("id"),
     }
 
 

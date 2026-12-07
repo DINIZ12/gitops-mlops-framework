@@ -179,7 +179,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        dockerfile: [docker/training/Dockerfile, services/model-api/Dockerfile]
+        dockerfile: [docker/training/Dockerfile, services/model-api/Dockerfile, docker/mlflow/Dockerfile]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -239,9 +239,15 @@ jobs:
           - image: training
             dockerfile: docker/training/Dockerfile
             repository: mlops-training
+            context: .
           - image: model-api
             dockerfile: services/model-api/Dockerfile
             repository: mlops-model-api
+            context: .
+          - image: mlflow
+            dockerfile: docker/mlflow/Dockerfile
+            repository: mlops-mlflow
+            context: docker/mlflow
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -250,7 +256,7 @@ jobs:
       - name: Build (cached for the scan job)
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
-          context: .
+          context: ${{ matrix.context }}
           file: ${{ matrix.dockerfile }}
           tags: ${{ matrix.repository }}:ci
           build-args: GIT_COMMIT=${{ github.sha }}
@@ -275,9 +281,15 @@ jobs:
           - image: training
             dockerfile: docker/training/Dockerfile
             repository: mlops-training
+            context: .
           - image: model-api
             dockerfile: services/model-api/Dockerfile
             repository: mlops-model-api
+            context: .
+          - image: mlflow
+            dockerfile: docker/mlflow/Dockerfile
+            repository: mlops-mlflow
+            context: docker/mlflow
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -286,7 +298,7 @@ jobs:
       - name: Load the image from the build cache
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
-          context: .
+          context: ${{ matrix.context }}
           file: ${{ matrix.dockerfile }}
           tags: ${{ matrix.repository }}:ci
           build-args: GIT_COMMIT=${{ github.sha }}
@@ -315,3 +327,31 @@ jobs:
           "$TRIVY_IMAGE" image --scanners vuln --severity CRITICAL,HIGH --ignore-unfixed
           --ignorefile /repo/.trivyignore --exit-code 1 --format table
           "${{ matrix.repository }}:ci"
+
+  # One check that can be made a required status check: the matrix jobs have dynamic names, and
+  # a job skipped because a dependency failed counts as passed for branch protection. Runs even
+  # when needed jobs failed, were skipped or cancelled; passes only if every one succeeded.
+  # tests/ci checks that every job above is listed in `needs`.
+  ci-ok:
+    name: CI result
+    if: always()
+    needs:
+      - lint
+      - secrets
+      - unit
+      - coverage
+      - dag-integrity
+      - workflow-lint
+      - dockerfile-lint
+      - helm-lint
+      - build
+      - scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Every needed job must have succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$NEEDS" | jq -e 'all(.[]; .result == "success")' > /dev/null

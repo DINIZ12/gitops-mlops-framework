@@ -67,10 +67,11 @@ AIRFLOW_IMAGE = (
     "@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371"
 )
 
-#: name -> (Dockerfile, image repository); built with the repository root as context.
-IMAGES: dict[str, tuple[str, str]] = {
-    "training": ("docker/training/Dockerfile", "mlops-training"),
-    "model-api": ("services/model-api/Dockerfile", "mlops-model-api"),
+#: name -> (Dockerfile, image repository, build context relative to the repository root).
+IMAGES: dict[str, tuple[str, str, str]] = {
+    "training": ("docker/training/Dockerfile", "mlops-training", "."),
+    "model-api": ("services/model-api/Dockerfile", "mlops-model-api", "."),
+    "mlflow": ("docker/mlflow/Dockerfile", "mlops-mlflow", "docker/mlflow"),
 }
 IMAGE_TAG = "ci"
 
@@ -564,7 +565,7 @@ def stage_dockerfile_lint(ctx: Context) -> StageResult:
     commands: list[str] = []
     ok = True
     cfg = ctx.repo / ".hadolint.yaml"
-    for name, (dockerfile, _) in IMAGES.items():
+    for name, (dockerfile, _, _) in IMAGES.items():
         path = ctx.repo / dockerfile
         if not path.is_file():
             ok = False
@@ -687,20 +688,12 @@ def image_ref(ctx: Context, name: str) -> str:
 
 
 def stage_build(ctx: Context, name: str) -> StageResult:
-    dockerfile, _ = IMAGES[name]
+    dockerfile, _, context = IMAGES[name]
     ref = image_ref(ctx, name)
+    text = (ctx.repo / dockerfile).read_text(encoding="utf-8")
+    build_args = ["--build-arg", f"GIT_COMMIT={ctx.git_commit}"] if "ARG GIT_COMMIT" in text else []
     res = run(
-        [
-            "docker",
-            "build",
-            "--file",
-            dockerfile,
-            "--tag",
-            ref,
-            "--build-arg",
-            f"GIT_COMMIT={ctx.git_commit}",
-            ".",
-        ],
+        ["docker", "build", "--file", dockerfile, "--tag", ref, *build_args, context],
         ctx.repo,
         timeout=3600,
     )
