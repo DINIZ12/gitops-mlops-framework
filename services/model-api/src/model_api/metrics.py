@@ -84,7 +84,8 @@ class Metrics:
         )
         self.errors = Counter(
             f"{PREFIX}_prediction_errors",
-            "Prediction requests that failed by stage (validation, not_ready, features, model).",
+            "Prediction requests that failed by stage "
+            "(validation, not_ready, features, model, internal).",
             ["stage"],
             registry=r,
         )
@@ -102,7 +103,7 @@ class Metrics:
         self.model_loaded = Gauge(
             f"{PREFIX}_model_loaded", "1 when a model is loaded and /ready is 200.", registry=r
         )
-        for stage in ("validation", "not_ready", "features", "model"):
+        for stage in ("validation", "not_ready", "features", "model", "internal"):
             self.errors.labels(stage=stage)
         for side in ("low", "high"):
             self.clipped.labels(side=side)

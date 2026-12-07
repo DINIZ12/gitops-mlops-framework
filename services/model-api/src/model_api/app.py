@@ -27,7 +27,6 @@ from typing import Any
 
 import numpy as np
 from fastapi import FastAPI, Request
-from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, PlainTextResponse, Response
 
@@ -205,7 +204,30 @@ def create_app(
     @app.exception_handler(RequestValidationError)
     async def _validation_error(request: Request, exc: RequestValidationError) -> Response:
         metrics.errors.labels(stage="validation").inc()
-        return await request_validation_exception_handler(request, exc)
+        # FastAPI's default handler echoes ``input`` and ``ctx``: a body with NaN, Infinity
+        # or 1e999 then cannot be serialised (500), and ``ctx`` can hold exception objects.
+        # Clients need only where, what and which rule.
+        errors = [
+            {"loc": list(e["loc"]), "msg": str(e["msg"]), "type": str(e["type"])}
+            for e in exc.errors()
+        ]
+        return JSONResponse({"detail": errors}, status_code=422)
+
+    @app.exception_handler(Exception)
+    async def _unexpected_error(request: Request, exc: Exception) -> JSONResponse:
+        # Runs in Starlette's outermost middleware, outside RequestContextMiddleware: the
+        # header is set here, and the request counter keeps its default status 500.
+        request_id: str = request.state.request_id
+        metrics.errors.labels(stage="internal").inc()
+        log.error(
+            "unexpected error",
+            extra={"request_id": request_id, "path": request.url.path},
+            exc_info=exc,
+        )
+        body = ErrorResponse(detail="internal server error", request_id=request_id)
+        return JSONResponse(
+            body.model_dump(), status_code=500, headers={REQUEST_ID_HEADER: request_id}
+        )
 
     error_responses: dict[int | str, dict[str, Any]] = {
         500: {"model": ErrorResponse, "description": "Feature construction or model failed."},
@@ -283,7 +305,9 @@ def create_app(
     @app.get(
         "/ready",
         response_model=ReadyResponse,
-        responses={503: {"model": ReadyResponse, "description": "Model loading or failed."}},
+        responses={
+            503: {"model": ReadyResponse, "description": "Model loading, retrying or failed."}
+        },
         tags=["operations"],
     )
     async def ready() -> Response:
@@ -293,8 +317,10 @@ def create_app(
             body = ReadyResponse(
                 status="ready", model=ModelRef(name=model.name, version=model.version)
             )
-            return JSONResponse(body.model_dump())
-        body = ReadyResponse(status=holder.state.value, detail=holder.error)
+            return JSONResponse(body.model_dump(exclude={"attempts"}))
+        body = ReadyResponse(
+            status=holder.state.value, detail=holder.error, attempts=holder.attempts
+        )
         return JSONResponse(body.model_dump(), status_code=503)
 
     @app.get("/version", response_model=VersionResponse, tags=["operations"])

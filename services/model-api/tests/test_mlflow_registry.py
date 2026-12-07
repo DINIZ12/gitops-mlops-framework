@@ -97,9 +97,10 @@ def test_unknown_registry_version_fails_cleanly(
         model_version="99",
         mlflow_tracking_uri=registry,
         model_load_attempts=2,
+        model_load_backoff_s=0.05,
     ) as c:
         ready = c.get("/ready")
         assert ready.status_code == 503
-        assert ready.json()["status"] == "failed"
-        assert c.app.state.holder.attempts == 2  # type: ignore[attr-defined]
+        assert ready.json()["status"] == "retrying"  # not registered yet: retried, not final
+        assert c.app.state.holder.attempts >= 2  # type: ignore[attr-defined]
         assert c.get("/health").status_code == 200
