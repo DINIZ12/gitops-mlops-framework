@@ -129,3 +129,50 @@ def test_reproducibility_script_end_to_end(cli_env: Path) -> None:
     assert report["pr10_met"] is True
     assert report["comparison"]["max_abs_rel_diff"] == 0.0
     assert report["booster_sha256"]["identical"] is True
+    assert report["lineage"]["data_hashes"]["match"] is True
+    assert report["lineage"]["data_hashes"]["chain"] == {"ok": True}
+
+
+def test_compare_data_hashes_recomputes_from_the_raw_files(synthetic_store: DataStore) -> None:
+    from mlops_framework.common.months import Month
+    from mlops_framework.training.data import verify_data_chain
+
+    script = _load_script()
+    months = [Month.parse("2024-01"), Month.parse("2024-02")]
+    recorded = verify_data_chain(synthetic_store, months)
+    same = script.compare_data_hashes(recorded, synthetic_store)
+    assert same["match"] is True
+    assert same["current"] == recorded
+
+    # A version registered without hashes never matches, nor does a month without raw file.
+    nulls = {m: {**v, "sha256": None} for m, v in recorded.items()}
+    assert script.compare_data_hashes(nulls, synthetic_store)["match"] is False
+    other = {**recorded, "2024-02": {**recorded["2024-02"], "sha256": "0" * 64}}
+    result = script.compare_data_hashes(other, synthetic_store)
+    assert result["match"] is False
+    assert result["sha256_match"] == {"2024-01": True, "2024-02": False}
+    gone = script.compare_data_hashes({"2030-01": {"sha256": "0" * 64}}, synthetic_store)
+    assert gone["match"] is False
+    assert gone["current"]["2030-01"]["sha256"] is None
+    assert gone["chain"]["ok"] is False
+    assert gone["chain"]["link"] == "raw"
+    assert script.compare_data_hashes({}, synthetic_store)["match"] is False
+
+
+def test_lineage_mismatch_still_writes_the_output(cli_env: Path) -> None:
+    trained = runner.invoke(app, ["training", "run", "--batch", "2024-04", "--no-energy"])
+    assert trained.exit_code == 0, trained.output
+    out = cli_env / "repro.json"
+    out.write_text(json.dumps({"pr10_met": True, "lineage_mismatches": []}), encoding="utf-8")
+    training_yaml = cli_env / "configs" / "training.yaml"
+    training = yaml.safe_load(training_yaml.read_text("utf-8"))
+    training["num_threads"] = 3  # the configuration hash no longer matches
+    training_yaml.write_text(yaml.safe_dump(training), encoding="utf-8")
+
+    script = _load_script()
+    code = script.main(["--version", "1", "--no-energy", "--output", str(out)])
+    report = json.loads(out.read_text("utf-8"))
+    assert code == 2
+    assert report["lineage_mismatches"] == ["training_config_sha256"]
+    assert report["result"] == "not retrained: lineage mismatch"
+    assert report["pr10_met"] is None

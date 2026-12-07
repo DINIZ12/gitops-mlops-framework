@@ -86,7 +86,7 @@ def test_apply_env_overrides_noop(base_config) -> None:
 
 
 def test_contract_matches_schema_and_rules(contract) -> None:
-    assert contract.contract_version == "1.0.0"
+    assert contract.contract_version == "1.1.0"
     assert tuple(contract.columns.required) == schema.REQUIRED_COLUMNS
     assert tuple(contract.columns.optional) == schema.OPTIONAL_COLUMNS
     assert tuple(contract.columns.duplicate_key) == DUPLICATE_KEY
@@ -185,7 +185,7 @@ def test_serving_config_values(serving_config) -> None:
 
 def test_settings_bundle(config_dir: Path) -> None:
     s = Settings(config_dir)
-    assert s.contract.contract_version == "1.0.0"
+    assert s.contract.contract_version == "1.1.0"
     assert s.training.seed == 42
     assert s.serving.model.name == s.base.mlflow.registered_model_name
 

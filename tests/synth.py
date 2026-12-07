@@ -13,7 +13,7 @@ zone popularity) is fixed and independent of ``seed``, so different months share
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 import numpy as np
 import pandas as pd
@@ -21,6 +21,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 Era = Literal["2023", "2025", "2026"]
+_CONFIG_DIR = Path(__file__).resolve().parents[1] / "configs"
 
 JOINT_BLOCK = [
     "passenger_count",
@@ -339,6 +340,54 @@ def raw_arrow_schema(era: Era) -> pa.Schema:
     if era == "2026":
         fields.append(("request_source", pa.large_string()))
     return pa.schema(fields)
+
+
+def small_batch_contract(contract: Any, min_rows: int = 100) -> Any:
+    """``contract`` with a lower ``min_rows``, so that small synthetic batches can pass."""
+    return contract.model_copy(update={"min_rows": min_rows})
+
+
+def run_data_path(
+    store: Any,
+    month: str,
+    batch: pd.DataFrame,
+    work_dir: str | Path,
+    *,
+    contract: Any,
+    era: Era = "2023",
+    ingest: bool = True,
+    validate: bool = True,
+    features: bool = True,
+) -> dict[str, Any]:
+    """Run the real data steps on a synthetic batch: ingest, validate, build features.
+
+    The batch is written as a TLC file into a local mirror under ``work_dir`` and ingested
+    from there (``ingest=False`` stores it in the raw stage without ingest metadata).
+    ``validate=False`` stops after the raw stage. The feature step runs only when
+    ``features`` and the batch did not fail the contract. Returns
+    ``{"report": ValidationReport | None, "features_meta": dict | None}``.
+    """
+    from mlops_framework.common.config import load_base_config
+    from mlops_framework.common.storage import raw_key
+    from mlops_framework.features.pipeline import features_month
+    from mlops_framework.ingestion.ingest import ingest_month
+    from mlops_framework.ingestion.source import TripSource
+    from mlops_framework.validation.pipeline import validate_month
+
+    mirror = Path(work_dir) / "mirror"
+    local = write_raw_parquet(batch, mirror / "trip-data" / f"green_tripdata_{month}.parquet", era)
+    if ingest:
+        settings = load_base_config(_CONFIG_DIR, apply_env=False).source
+        ingest_month(month, TripSource(settings, str(mirror)), store)
+    else:
+        store.put_file(local, "raw", raw_key(month))
+    if not validate:
+        return {"report": None, "features_meta": None}
+    report = validate_month(month, store, contract)
+    meta = None
+    if features and report.status != "fail":
+        meta = features_month(month, store, contract=contract)
+    return {"report": report, "features_meta": meta}
 
 
 def write_raw_parquet(frame: pd.DataFrame, path: str | Path, era: Era) -> Path:

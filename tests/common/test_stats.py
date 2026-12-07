@@ -131,6 +131,18 @@ def test_null_pickup_is_not_counted_outside_month(contract) -> None:
     assert stats.negative_distance_or_null_timestamp.count == 3
 
 
+def test_missing_distance_or_zone_counts_as_a_core_field_failure(contract) -> None:
+    frame, _ = enforce_schema(make_raw_batch("2024-06", n=500, seed=9))
+    base = compute_batch_stats(frame, Month(2024, 6), contract)
+    assert base.negative_distance_or_null_timestamp.count == 0
+    frame.loc[frame.index[:4], "trip_distance"] = float("nan")
+    frame.loc[frame.index[2:6], "PULocationID"] = pd.NA  # rows 2-3 overlap: counted once
+    frame.loc[frame.index[10], "DOLocationID"] = pd.NA
+    stats = compute_batch_stats(frame, Month(2024, 6), contract)
+    assert stats.negative_distance_or_null_timestamp.count == 7
+    assert stats.zero_distance.count == base.zero_distance.count
+
+
 def test_empty_batch(contract) -> None:
     frame, _ = enforce_schema(make_raw_batch("2024-06", n=100).iloc[0:0])
     stats = compute_batch_stats(frame, "2024-06", contract)

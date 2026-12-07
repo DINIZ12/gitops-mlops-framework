@@ -12,6 +12,9 @@ Dockerfile.* text eol=lf
 *.Dockerfile text eol=lf
 uv.lock text eol=lf
 
+# The TLC original (CRLF) whose SHA-256 is recorded in zone_reference.json: keep its bytes.
+src/mlops_framework/features/data/taxi_zone_lookup.csv -text
+
 *.parquet binary
 *.zip binary
 *.docx binary

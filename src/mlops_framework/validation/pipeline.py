@@ -4,7 +4,8 @@ pass / warn: the canonical-typed batch (all rows) and the report go to the ``val
 stage. fail: the untouched raw file and the report go to the ``quarantine`` stage and
 nothing is written to ``validated``. Each run first writes its own outputs, then removes
 any output of an earlier run in the other stage, so re-running is idempotent and a month is
-never both validated and quarantined.
+never both validated and quarantined. A month routed to quarantine also loses any feature
+table built from an earlier version of it, so a rejected batch never reaches training.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from mlops_framework.common.config import DataContract, load_data_contract
 from mlops_framework.common.logging import get_logger
 from mlops_framework.common.months import Month
 from mlops_framework.common.storage import DataStore, month_key, raw_key
+from mlops_framework.features.pipeline import delete_features
 from mlops_framework.validation.evaluate import evaluate_batch
 from mlops_framework.validation.report import CheckResult, Stage, ValidationReport
 
@@ -79,6 +81,14 @@ def validate_month(
     other: Stage = "validated" if stage == "quarantine" else "quarantine"
     for key in (batch_key(month), report_key(month)):
         store.delete(other, key)
+    if stage == "quarantine":
+        removed = delete_features(store, month)
+        if removed:
+            log.warning(
+                "%s rejected by the data contract: removed its earlier feature table (%s)",
+                month,
+                ", ".join(f"features/{k}" for k in removed),
+            )
 
     log.info(
         "validated %s: %s -> %s (warnings: %s; failures: %s)",

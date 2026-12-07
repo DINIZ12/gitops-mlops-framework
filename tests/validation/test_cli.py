@@ -83,6 +83,7 @@ def test_missing_raw_month_is_an_error(cli_store: DataStore) -> None:
         [],
         ["--from", "2024-01"],
         ["--month", "2024-01", "--from", "2024-01", "--to", "2024-02"],
+        ["--from", "2024-03", "--to", "2024-01"],  # empty range: nothing would be validated
     ],
 )
 def test_bad_arguments(cli_store: DataStore, args: list[str]) -> None:

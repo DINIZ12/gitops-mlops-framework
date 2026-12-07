@@ -27,3 +27,17 @@
 - Cause: in the real files `trip_type` is null in the same records as the joint missing block (the trip_type share is at most 0.02 percentage points above the joint share in every month). The two checks therefore cross the 10 % warn limit together. The contract gives `trip_type_missing` its own limits (brief 5.2), so this is the expected behaviour of the contract and not a defect. The expectation "months from mid-2025 warn on the joint missing block" just does not mention it.
 - Resolution: no change to the limits. The double warning is reported as observed, and the integration test asserts the observed joint-warn months.
 - Verification: `TLC_MIRROR=... uv run pytest -q -m integration tests/validation/test_real_months.py` passes. The per-month table is in the final report.
+
+### A batch with missing distances or zone ids could never fail the contract
+- Stage: implementation / common.stats, configs/data_contract.yaml
+- Detected: independent review. Synthetic 25,000-row batches with 40 % and 100 % null `trip_distance`, an all-null text `trip_distance` column, and 100 % null `PULocationID` all ended with `status=warn` (only `domain.<column>.not_null` warned) and were routed to `validated`; the 100 % case gave a feature table with 0 rows.
+- Cause: `negative_distance_or_null_timestamp` counted only negative distances and missing timestamps, no other share check counted a missing distance or zone id, and the not-null domain rules have only a warn limit.
+- Resolution: the check `negative_distance_or_null_timestamp` (fail above 0.1 %) also counts a record whose `trip_distance`, `PULocationID` or `DOLocationID` is missing. The check id and the number of checks in a report are unchanged; the profile label now reads "Negative or missing distance, missing zone id or missing timestamp". `contract_version` is `1.1.0`, with a change note in the header of `configs/data_contract.yaml`. The count is computed in `common/stats.py`, the single source shared by profiling and validation. The expected verdicts of harness check R7 do not change (see `docs/robustness.md`).
+- Verification: `tests/validation/test_evaluate.py::test_missing_core_fields_are_rejected` (30 % and 100 % missing distance, 0.2 % missing pick-up or drop-off zone: all `fail`), `test_missing_distance_below_the_limit_is_not_rejected` and `tests/common/test_stats.py::test_missing_distance_or_zone_counts_as_a_core_field_failure` fail on the old code and pass now.
+
+### `mlops validation run` with `--to` before `--from` validated nothing and exited 0
+- Stage: implementation / validation.cli
+- Detected: independent review. `mlops --log-level WARNING validation run --from 2024-03 --to 2024-01` printed only the table header and exited 0.
+- Cause: the command did not check for an empty month range, unlike the ingestion, features and profiling commands.
+- Resolution: an empty range raises `typer.BadParameter("--to is before --from")` (exit 2).
+- Verification: `tests/validation/test_cli.py::test_bad_arguments` has the swapped range as a new case; it fails on the old code (exit 0) and passes now.

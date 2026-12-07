@@ -34,3 +34,10 @@
 - Cause: Table 16's range counts trips by pick-up month across all twelve files, while a batch (and the profile) is one file. Counting the pick-up months of the 12 stored 2023 files gives min 60,675 (2023-08) and max 72,039 (2023-03), and 7 pick-ups fall outside 2023, which matches the report's "7 of them outside 2023". The per-file counts are 2023-08 60,649 and 2023-03 72,044.
 - Resolution: no code change. The profile stays per file, because the contract tolerances apply to a batch (= file). The report text should give the per-file range (60,649–72,044) or say that its range is by pick-up month.
 - Verification: the pick-up-month count above (one-off `uv run python -c ...` over `data/raw/green/2023-*/`) printed `min 60675 max 72039 total in 2023 787053 outside 2023 7`.
+
+### An update interrupted before the metadata write lost the previous version from the history
+- Stage: implementation / ingestion.ingest
+- Detected: independent review. Ingest v1; change the upstream file; a second ingest killed after the new bytes were stored (simulated by `write_meta` raising `KeyboardInterrupt` once); a third ingest reported `repaired` with `history entries in ingest_meta.json: 0`, while the archived v1 object was still in `raw/green/<month>/versions/`.
+- Cause: the repair branch (stored bytes equal the source, metadata stale) wrote the new `current` with the old `history` and dropped the previous `current`.
+- Resolution: in the repair branch, when metadata exists and its current hash differs from the stored file's hash, the previous current version is appended to the history, with `archived_key` set when the archive object exists.
+- Verification: `tests/ingestion/test_ingest.py::test_interrupted_update_keeps_the_previous_version` fails on the old code and passes now (one history entry with the v1 hash, `ingested_at` and existing `archived_key`).

@@ -19,7 +19,9 @@ belong to the model wrapper (:mod:`mlops_framework.model`).
 from __future__ import annotations
 
 #: Bump when a feature definition or the dtype contract changes.
-FEATURE_SET_VERSION = "1.0.0"
+#: 1.0.1: centroid_distance computed as sqrt(dx*dx + dy*dy) instead of hypot (bit-identical
+#: on Windows and Linux; some values change in the last binary digit on Linux).
+FEATURE_SET_VERSION = "1.0.1"
 
 #: Request fields accepted by :func:`~mlops_framework.features.build_serving_frame`.
 REQUEST_FIELDS: tuple[str, ...] = (

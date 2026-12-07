@@ -73,6 +73,50 @@ def test_thirty_percent_core_nulls_are_rejected(small_contract: DataContract) ->
         assert report.null_counts[column].share == pytest.approx(0.30)
 
 
+def _with_missing(raw: pd.DataFrame, column: str, count: int) -> pd.DataFrame:
+    """``raw`` with ``column`` missing in its first ``count`` rows (ids become nullable)."""
+    out = raw.copy()
+    values = out[column].astype("Float64" if column == "trip_distance" else "Int64")
+    values.iloc[:count] = pd.NA
+    out[column] = values
+    return out
+
+
+CORE_FIELD_CHECK = "negative_distance_or_null_timestamp"
+
+
+@pytest.mark.parametrize(
+    ("column", "share"),
+    [("trip_distance", 0.30), ("trip_distance", 1.0), ("PULocationID", 0.002),
+     ("DOLocationID", 0.002)],
+    ids=["distance-30pct", "distance-all", "pu-zone-0.2pct", "do-zone-0.2pct"],
+)  # fmt: skip
+def test_missing_core_fields_are_rejected(
+    small_contract: DataContract, column: str, share: float
+) -> None:
+    n = 5000
+    raw = _with_missing(make_raw_batch(MONTH, n=n, seed=6), column, round(share * n))
+    report, frame = evaluate_batch(raw, MONTH, small_contract)
+
+    assert report.status == "fail"
+    assert CORE_FIELD_CHECK in report.failures
+    check = report.check(CORE_FIELD_CHECK)
+    assert check.count == round(share * n)
+    assert check.share == pytest.approx(share)
+    assert report.null_counts[column].count == round(share * n)
+    assert frame is None
+
+
+def test_missing_distance_below_the_limit_is_not_rejected(small_contract: DataContract) -> None:
+    n = 10_000
+    limit = small_contract.checks[CORE_FIELD_CHECK].fail
+    count = round(limit * n)  # exactly at the limit: still passes
+    raw = _with_missing(make_raw_batch(MONTH, n=n, seed=6), "trip_distance", count)
+    check = _evaluate(raw, small_contract).check(CORE_FIELD_CHECK)
+    assert check.count == count
+    assert check.status == "pass"
+
+
 def test_five_percent_non_positive_durations_are_rejected(small_contract: DataContract) -> None:
     raw = make_raw_batch(MONTH, n=5000, seed=5, non_positive_share=0.05)
     report = _evaluate(raw, small_contract)
@@ -190,7 +234,7 @@ def test_report_json_round_trip(small_contract: DataContract, raw_batch_2026: pd
 
     assert again == report
     assert again.validated_at == now
-    assert again.contract_version == "1.0.0"
+    assert again.contract_version == small_contract.contract_version == "1.1.0"
     assert again.source_sha256 == "abc"
     assert again.warnings == report.warnings
 
