@@ -9,9 +9,33 @@ from pathlib import Path
 import pytest
 
 from mlops_framework.common.hashing import sha256_bytes, sha256_file, sha256_stream
-from mlops_framework.common.lineage import UNKNOWN, GitInfo, git_info, lock_hash
+from mlops_framework.common.lineage import (
+    UNKNOWN,
+    GitInfo,
+    git_info,
+    lock_hash,
+    model_text_sha256,
+)
 
 EMPTY_SHA = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+
+
+def test_model_text_hash_ignores_line_endings_but_not_content(tmp_path: Path) -> None:
+    """The Windows (CRLF) and Linux (LF) versions of one model text have one hash."""
+    lf = 'tree=0\nsplit_gain=1.5\n\npandas_categorical:[["a", "b"]]\n'
+    crlf = lf.replace("\n", "\r\n")
+    lone_cr = lf.replace("\n", "\r")
+    only_last_line_crlf = lf[:-1] + "\r\n"  # what the Windows host writes
+    expected = model_text_sha256(lf)
+    assert expected == hashlib.sha256(lf.encode()).hexdigest()
+    assert model_text_sha256(crlf) == model_text_sha256(lone_cr) == expected
+    assert model_text_sha256(only_last_line_crlf) == expected
+    assert model_text_sha256(crlf.encode()) == expected
+    path = tmp_path / "booster.txt"
+    path.write_bytes(crlf.encode())
+    assert model_text_sha256(path) == expected
+    assert sha256_file(path) != expected  # the raw bytes do differ
+    assert model_text_sha256(lf.replace("1.5", "1.6")) != expected
 
 
 def test_sha256_variants_agree(tmp_path: Path) -> None:

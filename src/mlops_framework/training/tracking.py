@@ -75,7 +75,7 @@ class LoggedDurationModel:
 
     model_uri: str
     model_id: str | None
-    booster_sha256: str
+    booster_sha256: str  # over LF-normalised text, see model_text_sha256
     size_bytes: int
 
 
@@ -89,7 +89,7 @@ def log_duration_model(
     """Log ``predictor`` as a ``DurationModel`` pyfunc in the active run."""
     import mlflow
 
-    from mlops_framework.common.hashing import sha256_file
+    from mlops_framework.common.lineage import model_text_sha256
     from mlops_framework.model.pyfunc import DurationModel
 
     spec: FeatureSpec = predictor.spec
@@ -105,7 +105,7 @@ def log_duration_model(
             pip_requirements=pip_requirements(),
             tags=dict(tags or {}),
         )
-        booster_sha = sha256_file(paths["booster"])
+        booster_sha = model_text_sha256(paths["booster"])
     return LoggedDurationModel(
         model_uri=info.model_uri,
         model_id=getattr(info, "model_id", None),

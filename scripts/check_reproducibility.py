@@ -108,15 +108,15 @@ def write_report(report: dict[str, Any], output: Path | None) -> None:
 
 
 def _booster_sha256(name: str, version: str) -> str:
-    """SHA-256 of the booster file inside a registered model version."""
+    """SHA-256 of the booster file inside a registered model version (LF-normalised text)."""
     import mlflow.artifacts
 
-    from mlops_framework.common.hashing import sha256_file
+    from mlops_framework.common.lineage import model_text_sha256
 
     # A ``models:/m-<id>`` source with a sub-path is read as a registered-model name by
     # download_artifacts, so download the version and pick the file locally.
     root = mlflow.artifacts.download_artifacts(artifact_uri=f"models:/{name}/{version}")
-    return sha256_file(Path(root) / "artifacts" / "booster.txt")
+    return model_text_sha256(Path(root) / "artifacts" / "booster.txt")
 
 
 def compare_metrics(

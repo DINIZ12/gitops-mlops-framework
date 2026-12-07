@@ -236,7 +236,13 @@ def relative_difference(reference: float, value: float) -> float:
 def compare_with_reference(
     summary: Mapping[str, Any], reference: Mapping[str, Any], tolerance: float = 0.01
 ) -> dict[str, Any]:
-    """Container training summary vs a host reference: metrics, K* and booster hashes."""
+    """Container training summary vs a host reference: metrics, K* and booster hashes.
+
+    The ``booster_sha256`` values of both summaries are ``common.lineage.model_text_sha256``
+    (line endings normalised), so a Windows host and a Linux container give the same hash for
+    the same model. A reference summary recorded before that change holds the hash of the raw
+    bytes; it must be re-recorded, otherwise a Windows reference differs by its CRLF bytes.
+    """
     rows: dict[str, dict[str, Any]] = {}
     for model in ("challenger", "variant_b", "b0"):
         for metric in ("mae", "rmse"):
@@ -270,6 +276,7 @@ def compare_with_reference(
         "within_tolerance": all(abs(r["rel_diff"]) <= tolerance for r in rows.values()),
         "tolerance": tolerance,
         "booster_sha256": boosters,
+        "booster_hash_basis": "lf-normalised model text",
         "n_trees": trees,
         "boosters_identical": (
             all(b["identical"] for b in boosters.values()) if boosters else None
