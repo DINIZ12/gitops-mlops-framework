@@ -175,6 +175,7 @@ def main(argv: list[str] | None = None) -> int:
     from mlops_framework.common.config import Settings
     from mlops_framework.common.logging import setup_logging
     from mlops_framework.common.storage import DataStore
+    from mlops_framework.training.data import DataLineageError
     from mlops_framework.training.pipeline import train_batch
 
     setup_logging()
@@ -201,14 +202,18 @@ def main(argv: list[str] | None = None) -> int:
         write_report(report, args.output)
         return 2
 
-    summary = train_batch(
-        tags["batch"],
-        settings=settings,
-        seed=int(tags["seed"]),
-        register=False,
-        energy=not args.no_energy,
-        run_tags={"purpose": "reproducibility-check", "reproduces_version": str(mv.version)},
-    )
+    try:
+        summary = train_batch(
+            tags["batch"],
+            settings=settings,
+            seed=int(tags["seed"]),
+            register=False,
+            energy=not args.no_energy,
+            run_tags={"purpose": "reproducibility-check", "reproduces_version": str(mv.version)},
+        )
+    except DataLineageError as exc:  # a deliberate refusal: one line, no traceback
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
     recorded_metrics = client.get_run(mv.run_id).data.metrics
     new_metrics = client.get_run(summary.run_id).data.metrics
     comparison = compare_metrics(recorded_metrics, new_metrics, args.tolerance)

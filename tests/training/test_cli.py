@@ -188,6 +188,23 @@ def test_compare_data_hashes_recomputes_from_the_raw_files(synthetic_store: Data
     assert script.compare_data_hashes({}, synthetic_store)["match"] is False
 
 
+def test_reproducibility_script_reports_a_broken_data_chain_cleanly(
+    cli_env: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    trained = runner.invoke(app, ["training", "run", "--batch", "2024-04", "--no-energy"])
+    assert trained.exit_code == 0, trained.output
+    empty = cli_env / "empty-data"
+    empty.mkdir()
+    monkeypatch.setenv("MLOPS_STORAGE_ROOT", str(empty))
+    capsys.readouterr()
+    code = _load_script().main(["--version", "1", "--no-energy", "--allow-mismatch"])
+    captured = capsys.readouterr()
+    assert code == 1
+    assert captured.out == ""
+    assert captured.err.count("error: data lineage") == 1
+    assert "Traceback" not in captured.err
+
+
 def test_lineage_mismatch_still_writes_the_output(cli_env: Path) -> None:
     trained = runner.invoke(app, ["training", "run", "--batch", "2024-04", "--no-energy"])
     assert trained.exit_code == 0, trained.output

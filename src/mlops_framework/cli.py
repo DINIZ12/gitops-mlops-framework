@@ -13,9 +13,11 @@ import json
 import platform
 import sys
 from importlib import metadata
-from typing import Annotated
+from typing import Annotated, Any
 
+import click
 import typer
+from typer.core import TyperGroup
 
 from mlops_framework import __version__
 from mlops_framework.common.config import Settings
@@ -46,7 +48,43 @@ _VERSIONED_PACKAGES = (
 
 _REGISTERED: list[str] = []
 
+
+def is_data_path_refusal(exc: BaseException) -> bool:
+    """True for the two deliberate refusals of the data path (and only for these).
+
+    ``FeatureInputError``: no usable validated batch for a month. ``DataLineageError``: the
+    chain raw file -> validated batch -> feature table of a month is broken. The modules are
+    imported only here, so a missing optional dependency never breaks ``mlops --help``.
+    """
+    if not isinstance(exc, RuntimeError):
+        return False
+    try:
+        from mlops_framework.features.pipeline import FeatureInputError
+        from mlops_framework.training.data import DataLineageError
+    except ImportError:
+        return False
+    return isinstance(exc, FeatureInputError | DataLineageError)
+
+
+class _MlopsGroup(TyperGroup):
+    """Root group that turns a data-path refusal into ``error: <message>`` and exit code 1.
+
+    The commands of a range stop at the first failing month because the exception leaves the
+    command at once. Every other exception keeps its traceback.
+    """
+
+    def invoke(self, ctx: click.Context) -> Any:
+        try:
+            return super().invoke(ctx)
+        except RuntimeError as exc:
+            if not is_data_path_refusal(exc):
+                raise
+            typer.echo(f"error: {exc}", err=True)
+            raise typer.Exit(code=1) from exc
+
+
 app = typer.Typer(
+    cls=_MlopsGroup,
     name="mlops",
     help="MLOps framework for NYC green-taxi trip-duration models.",
     no_args_is_help=True,

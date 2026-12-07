@@ -200,8 +200,9 @@ def test_cli_build(
     assert single.exit_code == 0, single.output
 
     not_validated = runner.invoke(app, ["features", "build", "--month", "2024-04"])
-    assert not_validated.exit_code != 0
-    assert isinstance(not_validated.exception, FeatureInputError)
+    assert not_validated.exit_code == 1  # clean error line, see tests/common/test_cli_errors.py
+    assert not_validated.stdout == ""
+    assert "error: " in not_validated.stderr
 
     for bad in (
         ["features", "build"],
