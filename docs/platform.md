@@ -91,10 +91,19 @@ before the services they gate and are not counted. Measured usage: `reports/foot
 | PostgreSQL | `postgres:17.11-alpine` | `sha256:e5d2edd28b1f8d40a0a6c0c9cdc545b19b56a0d5d88f94bc11a97d970d4700d0` |
 | SeaweedFS | `chrislusf/seaweedfs:4.51` | `sha256:f7a49e3f3972ebed5be2ed4befa4a0c68eb7bdddba6e692d42729ceb545134b8` |
 | Airflow | `apache/airflow:3.3.2-python3.13` | `sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371` |
-| Python base (mlflow, training) | `python:3.13.18-slim` | `sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90` |
+| Python base (mlflow, training, model-api) | `python:3.13.18-slim` | `sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7` |
 | uv | `ghcr.io/astral-sh/uv:0.12.5` | `sha256:e85be844203885286c60ffad8a858d48afb6c5a5c237ca0e67f12e74b8f174b1` |
 
-Built here: `mlops-mlflow:3.17.2` (`docker/mlflow`, mlflow 3.17.2 + boto3 1.43.117 +
-psycopg2-binary 2.9.13) and `mlops-training:<version>` (`docker/training/Dockerfile`, build
+The Python base digest is the one `docker buildx imagetools inspect python:3.13.18-slim` returned
+on 2026-12-07; the tag had moved from the earlier digest `sha256:e48f59cd...ee9ed90`. All three
+Dockerfiles use the tag and this digest and the uv tag and digest above (the model-api Dockerfile
+as the defaults of its `PYTHON_IMAGE` / `UV_IMAGE` build args).
+
+Built here: `mlops-mlflow:3.18.0` (`docker/mlflow`: mlflow 3.18.0, boto3 1.43.117 and
+psycopg2-binary 2.9.13 from `requirements.in`; `requirements.txt` pins all 93 packages with
+hashes for Linux and Python 3.13, generated with `uv pip compile --generate-hashes` using the
+`uv.lock` versions as constraints, and is installed with `pip install --require-hashes`; the final stage upgrades the Debian packages and removes pip, setuptools and
+wheel, like the training and model-api images; MLflow was raised from 3.17.2 to 3.18.0 on
+2026-12-07 together with `uv.lock`) and `mlops-training:<version>` (`docker/training/Dockerfile`, build
 context = repo root, `uv sync --frozen --extra pipeline`, non-root uid 10001, entrypoint
 `mlops`, `--build-arg GIT_COMMIT=$(git rev-parse HEAD)` sets `MLOPS_GIT_COMMIT`).

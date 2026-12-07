@@ -7,7 +7,9 @@ Environment variables (no prefix, case-insensitive):
 * ``MODEL_VERSION`` -- the registered version number to serve (digits only; aliases such as
   ``champion`` or ``latest`` are refused, so a deployment always pins one version);
 * ``MLFLOW_TRACKING_URI`` -- tracking/registry server (also read by MLflow itself);
-* ``MODEL_LOAD_ATTEMPTS`` / ``MODEL_LOAD_BACKOFF_S`` -- start-up retries of the model load;
+* ``MODEL_LOAD_ATTEMPTS`` -- consecutive load failures after which the state is ``retrying``
+  (temporary errors are retried without limit); ``MODEL_LOAD_BACKOFF_S`` /
+  ``MODEL_LOAD_BACKOFF_MAX_S`` -- first and maximum backoff between attempts;
 * ``PREDICTION_LOG_SINK`` / ``PREDICTION_LOG_PATH`` -- override ``prediction_log`` of the YAML;
 * ``LOG_LEVEL`` / ``LOG_FORMAT`` (``json`` or ``text``);
 * ``GIT_COMMIT``, ``BUILD_DATE``, ``IMAGE_TAG`` -- build information shown by ``/version``.
@@ -67,11 +69,11 @@ class ServiceSettings(BaseSettings):
         )
 
 
-_USERINFO_RE = re.compile(r"//[^/@\s]+@")
+_USERINFO_RE = re.compile(r"//[^/\s]*@")
 
 
 def scrub(text: str) -> str:
-    """Remove URL user-info (credentials) anywhere in ``text``."""
+    """Remove URL user-info anywhere in ``text``, up to the last ``@`` of the authority."""
     return _USERINFO_RE.sub("//***@", text)
 
 

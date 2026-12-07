@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import threading
+import time
 from collections.abc import Callable
 from typing import Any
 
@@ -17,6 +18,13 @@ from model_api.model import (
     model_uri,
 )
 from model_api.settings import ServiceSettings, redact_uri, scrub
+
+
+def wait_until(predicate: Callable[[], bool], timeout: float = 10.0) -> bool:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline and not predicate():
+        time.sleep(0.01)
+    return predicate()
 
 
 def _metric(text: str, line_start: str) -> float:
@@ -75,7 +83,7 @@ def test_ready_before_and_after_load(client_factory: Callable[..., Any]) -> None
         assert _metric(c.get("/metrics").text, "model_api_model_loaded") == 1.0
 
 
-def test_failed_load_keeps_process_alive(
+def test_failing_load_is_retried_and_reported(
     client_factory: Callable[..., Any], capsys: pytest.CaptureFixture[str]
 ) -> None:
     calls: list[int] = []
@@ -84,19 +92,85 @@ def test_failed_load_keeps_process_alive(
         calls.append(1)
         raise ConnectionError("tracking server http://user:s3cret@mlflow:5000 unreachable")
 
-    with client_factory(failing_loader, model_load_attempts=3) as c:
+    with client_factory(failing_loader, model_load_attempts=3, model_load_backoff_s=0.01) as c:
+        holder = c.app.state.holder  # type: ignore[attr-defined]
+        assert wait_until(lambda: len(calls) >= 5)  # it keeps trying past MODEL_LOAD_ATTEMPTS
         ready = c.get("/ready")
         assert ready.status_code == 503
         body = ready.json()
-        assert body["status"] == "failed"
+        assert body["status"] == "retrying"
+        assert body["attempts"] >= 3
         assert "ConnectionError" in body["detail"]
         assert "s3cret" not in body["detail"]
         assert c.get("/health").status_code == 200
-        assert c.get("/version").json()["model"]["state"] == "failed"
-    assert len(calls) == 3
+        assert c.get("/version").json()["model"]["state"] == "retrying"
+        assert holder.state is ModelState.RETRYING
     err = capsys.readouterr().err
-    assert "MODEL NOT LOADED" in err
+    assert "model load still failing, retrying" in err
+    assert "MODEL NOT LOADED" not in err
     assert "s3cret" not in err
+
+
+def test_load_recovers_after_more_failures_than_the_attempt_budget(
+    client_factory: Callable[..., Any],
+) -> None:
+    attempts_budget = 2
+    calls: list[int] = []
+    go = threading.Event()
+
+    def recovering(settings: ServiceSettings) -> LoadedModel:
+        calls.append(1)
+        if len(calls) <= attempts_budget + 2:
+            raise OSError("registry not reachable yet")
+        go.wait(10)
+        return LoadedModel(
+            predictor=DummyDurationModel(), name="m", version="1", source="dummy", uri="x"
+        )
+
+    with client_factory(
+        recovering, wait_ready=False, model_load_attempts=attempts_budget, model_load_backoff_s=0.0
+    ) as c:
+        holder = c.app.state.holder  # type: ignore[attr-defined]
+        assert wait_until(lambda: len(calls) == attempts_budget + 3)  # blocked in the 5th call
+        assert c.get("/ready").json()["status"] == "retrying"
+        go.set()
+        assert wait_until(lambda: holder.ready)
+        ready = c.get("/ready")
+        assert ready.status_code == 200
+        assert ready.json()["model"] == {"name": "m", "version": "1"}
+        assert holder.attempts == attempts_budget + 3
+
+
+def test_configuration_error_is_final(
+    client_factory: Callable[..., Any], capsys: pytest.CaptureFixture[str]
+) -> None:
+    calls: list[int] = []
+
+    def misconfigured(settings: ServiceSettings) -> LoadedModel:
+        calls.append(1)
+        raise ModelConfigError("MODEL_VERSION must be a registered version number")
+
+    with client_factory(misconfigured, model_load_attempts=2, model_load_backoff_s=0.01) as c:
+        time.sleep(0.1)  # a retry, if there were one, would happen within this time
+        ready = c.get("/ready")
+        assert ready.status_code == 503
+        assert ready.json()["status"] == "failed"
+    assert len(calls) == 1
+    assert "MODEL NOT LOADED" in capsys.readouterr().err
+
+
+def test_shutdown_during_retry_does_not_hang(client_factory: Callable[..., Any]) -> None:
+    def failing(settings: ServiceSettings) -> LoadedModel:
+        raise OSError("down")
+
+    started = time.monotonic()
+    with client_factory(failing, model_load_attempts=1, model_load_backoff_s=60.0) as c:
+        holder = c.app.state.holder  # type: ignore[attr-defined]
+        assert holder.state is ModelState.RETRYING  # now sleeping in its 60 s backoff
+        thread = holder._thread
+    assert thread is not None
+    assert not thread.is_alive()
+    assert time.monotonic() - started < 4.0
 
 
 def test_load_succeeds_after_transient_failures(client_factory: Callable[..., Any]) -> None:
@@ -136,6 +210,10 @@ def test_redaction_helpers() -> None:
     assert redact_uri("http://u:p@host:5000/x") == "http://***@host:5000/x"
     assert redact_uri("http://host:5000") == "http://host:5000"
     assert scrub("see https://a:b@h/ and s3://k@bucket") == "see https://***@h/ and s3://***@bucket"
+    # a password that contains '@': nothing of it may remain
+    assert scrub("API request to http://user:p@ss@mlflow:5000/api failed") == (
+        "API request to http://***@mlflow:5000/api failed"
+    )
 
 
 def test_version(client_factory: Callable[..., Any]) -> None:

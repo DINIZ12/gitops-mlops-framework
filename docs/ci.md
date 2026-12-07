@@ -4,9 +4,11 @@ Requirement FR6: *run CI on every pull request before merge: linting, unit, data
 DAG-integrity, API and model-behaviour tests, image build and vulnerability scan.* Its
 verification method is "faulty-change tests": plant a defect and show that CI goes red.
 
-The repository has no GitHub remote yet, so GitHub Actions has never run. Every stage was
-therefore run locally with `scripts/ci_local.py`, which runs the same tools, the same pinned
-versions and the same order as the workflow. What is and is not exercised is listed at the end.
+The workflow first ran on GitHub on 2026-12-07 (run 47790853475, repository
+`DINIZ12/gitops-mlops-framework`): 15 of 17 jobs passed, both `vulnerability scan` jobs failed
+(see "Vulnerability findings"). Before that every stage was run locally with
+`scripts/ci_local.py`, which runs the same tools, the same pinned versions and the same order
+as the workflow. What is and is not exercised is listed at the end.
 
 ## Files
 
@@ -42,8 +44,14 @@ stage in the same order.
 | 10 | `workflow-lint` | `workflow lint (actionlint)` | actionlint 1.7.12 (with shellcheck) | any finding in `.github/workflows/*` |
 | 11 | `dockerfile-lint` | `Dockerfile lint (...)` | hadolint 2.15.1 + `trivy config` | hadolint warning or error; HIGH/CRITICAL Dockerfile misconfiguration (e.g. DS002 "runs as root") |
 | 12 | `helm-lint` | `Helm chart lint` | helm v4.3.1 | `helm lint` fails for a chart under `deploy/charts/`; `helm template` with `<chart>/ci/*values.yaml` fails. Skipped (not failed) when there is no chart |
-| 13 | `build:training`, `build:model-api` | `build (...)` | docker buildx | the image does not build (context = repository root, as in Compose) |
-| 14 | `scan:training`, `scan:model-api` | `vulnerability scan (...)` | Trivy 0.76.2 | any CRITICAL or HIGH vulnerability **that has a fix**; all others are reported (JSON artefact / CSV) |
+| 13 | `build:training`, `build:model-api`, `build:mlflow` | `build (...)` | docker buildx | the image does not build (context = repository root for training and model-api, `docker/mlflow` for mlflow, as in Compose and the cluster bootstrap) |
+| 14 | `scan:training`, `scan:model-api`, `scan:mlflow` | `vulnerability scan (...)` | Trivy 0.76.2 | any CRITICAL or HIGH vulnerability **that has a fix**; all others are reported (JSON artefact / CSV) |
+| 15 | (GitHub only) | `CI result` (job id `ci-ok`) | `jq` over `toJSON(needs)` | any job it `needs` (every other job) has a result other than `success`; a skipped or cancelled job fails it too. Runs with `if: always()`, needs no checkout |
+
+`CI result` is the check to mark as required in the branch-protection rule: the matrix jobs have
+generated names, and a job skipped because a dependency failed would otherwise count as passed.
+`tests/ci/test_ci_local.py::test_ci_ok_aggregates_every_other_job` fails when a job of `ci.yml`
+is missing from its `needs` list, so a new job must be added there.
 
 Data-contract tests (FR6) = stage 3; model-behaviour tests = stage 5 (gate conditions,
 raw-prediction behaviour tests, registry rules); API tests = stage 6.
@@ -70,7 +78,7 @@ uv run python scripts/ci_local.py --list                # stage names
 ```
 
 Exit code 1 when a required stage fails (a skipped stage never fails the run). Images are
-tagged `mlops-training:ci` and `mlops-model-api:ci`. The Trivy database is cached outside the
+tagged `mlops-training:ci`, `mlops-model-api:ci` and `mlops-mlflow:ci`. The Trivy database is cached outside the
 repository in `%LOCALAPPDATA%\mlops-ci\trivy-cache` (`--trivy-cache` to change it). The
 runner never pushes, never touches the Compose project and never prunes anything.
 
@@ -103,9 +111,38 @@ SELFTEST_RESULTS
 
 MEASURED_RESULTS
 
-## Vulnerability findings and proposed fix
+## Vulnerability findings and fix
 
-VULN_RESULTS
+First GitHub run (2026-12-07): `vulnerability scan (training)` and `(model-api)` failed on
+fixable HIGH/CRITICAL findings in the Debian base layer and in the copies vendored inside pip
+(see `docs/issues/ci.md`).
+
+Fix (both images): the final stage runs `apt-get upgrade` in the existing `apt-get` layer and
+removes pip (with setuptools and wheel, if the base ships them) after the install. All three
+Dockerfiles use the base `python:3.13.18-slim@sha256:168d3a5d...` and the uv image
+`ghcr.io/astral-sh/uv:0.12.5@sha256:e85be844...` (full digests in `docs/platform.md`);
+`services/model-api/Dockerfile` used the floating tag `python:3.13-slim-trixie` before.
+
+The MLflow server image (`docker/mlflow`) is in the same gate since 2026-12-07 (stages
+`build:mlflow`, `scan:mlflow`, a leg in the `build`, `vulnerability scan` and Dockerfile lint
+matrices; the cluster bootstrap builds it from the same context). It had 13 fixable HIGH findings
+(Debian openssl/libssl3t64/openssl-provider-legacy/libzstd1, the pip-vendored msgpack,
+setuptools and urllib3, and mlflow 3.17.2); it got the same treatment as the other two images.
+
+The training scan had two further fixable HIGH findings in the locked environment: `mlflow 3.17.2`
+(CVE-2026-53995, fixed in 3.18.0) and `semver 3.1.1` (CVE-2026-140095, fixed in 3.1.3).
+`uv.lock` was changed narrowly (`uv lock --upgrade-package`): mlflow, mlflow-skinny and
+mlflow-tracing 3.17.2 -> 3.18.0, semver 3.1.1 -> 3.1.3, and python-multipart 0.0.34 added (new
+dependency of MLflow 3.18). `.trivyignore` is still empty.
+
+Measured locally on 2026-12-07 (`ci_local.py --no-report`, all 18 stages pass, 494.5 s,
+combined coverage 95.44 %):
+
+| Image | Content size | On disk | Fixable CRITICAL/HIGH |
+|---|---|---|---|
+| `mlops-training:ci` | 383.7 MB (before the fix: 376.6) | 1.66 GB (before: 1.63) | 0 (before: 7) |
+| `mlops-model-api:ci` | 251.6 MB (before: 244.5) | 1.08 GB (before: 1.05) | 0 (before: 7) |
+| `mlops-mlflow:ci` | 315.6 MB | 1.36 GB | 0 (a scan of the earlier `pintest` image by the project owner: 13) |
 
 ## Action pins and how they were verified
 
@@ -140,9 +177,10 @@ v4.8.0, Trivy 0.76.2); Dependabot's 7-day cool-down applies to later updates onl
 
 ## Not yet exercised on GitHub, and why
 
-- **Nothing has run on GitHub Actions**: there is no remote. `actionlint` (with shellcheck)
-  passes on both workflows, and every stage's commands were run locally with the same tools,
-  but GitHub-only parts are untested: `setup-uv` caching, the BuildKit GHA cache between
+- **Only the first run (2026-12-07) has run on GitHub Actions**: `actionlint` (with
+  shellcheck) passes on both workflows and every stage's commands were run locally with the
+  same tools. `CI result` has not run on GitHub yet. GitHub-only parts that were not
+  checked here are untested: `setup-uv` caching, the BuildKit GHA cache between
   `build` and `scan`, artefact upload/download and coverage combination across jobs, job
   summaries, Ubuntu-runner paths, and the time each job takes there.
 - **`release.yml` has never run** (marked in the file). It needs: GHCR write access
@@ -151,8 +189,7 @@ v4.8.0, Trivy 0.76.2); Dependabot's 7-day cool-down applies to later updates onl
   if CI must run on the digest PR. It writes `image.repository` and `image.digest` of
   `deploy/charts/model-api/values.yaml` with `yq` (pre-installed on GitHub's Ubuntu runners).
 - **Dependabot** only runs on GitHub.
-- **Branch protection** (requiring these jobs before merge) is a repository setting, to be
-  switched on once the remote exists; until then "before merge" is enforced by running
-  `scripts/ci_local.py` before each commit to `main`.
+- **Branch protection** (requiring `CI result` before merge) is a repository setting that has
+  not been switched on; until then GitHub does not enforce "before merge".
 - On GitHub the Trivy database is downloaded on every scan job (no cache step yet); GHCR rate
   limits on that download are a known source of flaky scans.

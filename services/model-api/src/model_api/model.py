@@ -6,13 +6,16 @@ The service depends only on the ``mlflow.pyfunc`` interface: ``predict(frame)`` 
 
 Start-up policy. The model is loaded in a background thread started by the app lifespan, so
 the process serves ``/health`` immediately while ``/ready`` answers 503. Transient failures
-(e.g. the tracking server is still starting in Compose) are retried with exponential backoff
-(``MODEL_LOAD_ATTEMPTS``, default 5; ``MODEL_LOAD_BACKOFF_S``, default 2 s, doubling, capped
-at ``MODEL_LOAD_BACKOFF_MAX_S``). Configuration errors (no or non-numeric
-``MODEL_VERSION``) are not retried. After the last failed attempt the process stays alive
-with ``/ready`` = 503 and state ``failed``: the readiness probe keeps the pod out of the
-Service and a rollout stalls visibly instead of crash-looping, while the error is logged once
-per attempt. The MLflow client retries every HTTP call itself (by default 7 times with
+(e.g. the tracking server is still starting in Compose, or the version is not registered
+yet) are retried without limit, with exponential backoff (``MODEL_LOAD_BACKOFF_S``, default
+2 s, doubling, capped at ``MODEL_LOAD_BACKOFF_MAX_S``, default 30 s). ``/ready`` stays 503 and
+shows the state, the number of attempts and the scrubbed last error. After
+``MODEL_LOAD_ATTEMPTS`` (default 5) consecutive failures the state changes from ``loading``
+to ``retrying`` and each further failure logs a warning. Configuration errors (no or
+non-numeric ``MODEL_VERSION``) are final: no retry, state ``failed``. Either way the process
+stays alive, so the readiness probe keeps the pod out of the Service and a rollout stalls
+visibly instead of crash-looping. The loader thread stops at shutdown (the backoff wait is
+interrupted). The MLflow client retries every HTTP call itself (by default 7 times with
 exponential backoff and a 120 s timeout, about 4 minutes per attempt); the image lowers this
 with ``MLFLOW_HTTP_REQUEST_MAX_RETRIES`` / ``_BACKOFF_FACTOR`` / ``_TIMEOUT`` so that the
 retry policy above stays the one that matters.
@@ -146,6 +149,7 @@ class ModelState(StrEnum):
     """Lifecycle of the served model."""
 
     LOADING = "loading"
+    RETRYING = "retrying"  # MODEL_LOAD_ATTEMPTS consecutive failures, still retrying
     READY = "ready"
     FAILED = "failed"
 
@@ -159,6 +163,7 @@ class ModelHolder:
         self._default_name = default_name
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
+        self._settled = threading.Event()
         self.state = ModelState.LOADING
         self.model: LoadedModel | None = None
         self.error: str | None = None
@@ -183,11 +188,14 @@ class ModelHolder:
             self._thread.join(timeout)
 
     def wait(self, timeout: float | None = None) -> bool:
-        """Block until loading has finished (ready or failed); False on timeout."""
+        """Block until the state is ready, retrying or failed; False on timeout.
+
+        Temporary errors are retried without limit, so the loader thread may never finish;
+        ``retrying`` counts as settled and the caller can keep polling :attr:`ready`.
+        """
         if self._thread is None:
             return False
-        self._thread.join(timeout)
-        return not self._thread.is_alive()
+        return self._settled.wait(timeout)
 
     def _run(self) -> None:
         s = self._settings
@@ -204,18 +212,24 @@ class ModelHolder:
                 return
             except Exception as exc:
                 self.error = scrub(f"{type(exc).__name__}: {exc}")
-                log.error(
-                    "model load attempt failed",
-                    extra={
-                        "attempt": self.attempts,
-                        "max_attempts": s.model_load_attempts,
-                        "error": self.error,
-                        "model_target": target,
-                    },
-                )
-                if self.attempts >= s.model_load_attempts:
-                    self._fail(self.error, target)
-                    return
+                extra = {
+                    "attempt": self.attempts,
+                    "error": self.error,
+                    "model_target": target,
+                }
+                if self.attempts < s.model_load_attempts:
+                    log.error(
+                        "model load attempt failed",
+                        extra={**extra, "max_attempts": s.model_load_attempts},
+                    )
+                else:
+                    # Temporary errors are retried without limit; from here on the state says so.
+                    self.state = ModelState.RETRYING
+                    log.warning(
+                        "model load still failing, retrying",
+                        extra={**extra, "retry_in_s": backoff},
+                    )
+                    self._settled.set()
                 self._stop.wait(backoff)
                 backoff = min(backoff * 2, s.model_load_backoff_max_s)
                 continue
@@ -225,6 +239,7 @@ class ModelHolder:
             if self.on_loaded is not None:
                 self.on_loaded(model)
             self.state = ModelState.READY
+            self._settled.set()
             log.info(
                 "model loaded",
                 extra={
@@ -240,6 +255,7 @@ class ModelHolder:
     def _fail(self, error: str, target: str) -> None:
         self.error = error
         self.state = ModelState.FAILED
+        self._settled.set()
         log.error(
             "MODEL NOT LOADED: service stays alive but /ready returns 503",
             extra={"error": error, "attempts": self.attempts, "model_target": target},

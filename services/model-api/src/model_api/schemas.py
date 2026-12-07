@@ -8,11 +8,12 @@ string such as ``"132"`` is not accepted as a zone id), which gives clear 422 er
 
 from __future__ import annotations
 
+import re
 from datetime import datetime
 from typing import Annotated, Any
 from zoneinfo import ZoneInfo
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field
 
 from mlops_framework.common.config import RequestLimits
 from mlops_framework.common.schema import SOURCE_TIMEZONE
@@ -27,13 +28,37 @@ INT32_MAX = 2**31 - 1
 def _to_naive_new_york(value: datetime) -> datetime:
     """Aware timestamps are converted to New York local time; naive ones are taken as such."""
     if value.tzinfo is not None:
-        value = value.astimezone(_NY).replace(tzinfo=None)
+        try:
+            value = value.astimezone(_NY).replace(tzinfo=None)
+        except OverflowError:  # offset-aware value at the edge of the datetime range
+            raise ValueError(
+                f"pickup_datetime must be between {MIN_PICKUP:%Y-%m-%d} and 2099-12-31"
+            ) from None
     if not MIN_PICKUP <= value < MAX_PICKUP:
         raise ValueError(f"pickup_datetime must be between {MIN_PICKUP:%Y-%m-%d} and 2099-12-31")
     return value
 
 
-PickupTime = Annotated[datetime, AfterValidator(_to_naive_new_york)]
+#: ISO 8601 date-time with a time part: ``T`` or space, optional seconds, fraction and offset.
+_ISO_DATETIME_RE = re.compile(
+    r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}(:?\d{2})?)?",
+    re.IGNORECASE,
+)
+
+
+def _require_iso_datetime(value: Any) -> Any:
+    """Accept only an ISO 8601 date-time string (no epoch numbers, digit strings, bare dates)."""
+    if isinstance(value, str) and _ISO_DATETIME_RE.fullmatch(value):
+        return value
+    raise ValueError(
+        "pickup_datetime must be an ISO 8601 date-time string with a time part, "
+        "e.g. 2026-08-14T08:30:00"
+    )
+
+
+PickupTime = Annotated[
+    datetime, BeforeValidator(_require_iso_datetime), AfterValidator(_to_naive_new_york)
+]
 
 
 def build_request_models(limits: RequestLimits) -> tuple[type[BaseModel], type[BaseModel]]:
@@ -135,11 +160,14 @@ class HealthResponse(BaseModel):
 
 
 class ReadyResponse(BaseModel):
-    """Readiness: ``ready`` (200) or ``loading`` / ``failed`` (503)."""
+    """Readiness: ``ready`` (200) or ``loading`` / ``retrying`` / ``failed`` (503)."""
 
     status: str
     model: ModelRef | None = None
     detail: str | None = None
+    attempts: int | None = Field(
+        default=None, description="Load attempts so far; present only while not ready."
+    )
 
 
 class ModelInfo(BaseModel):

@@ -1,0 +1,6 @@
+# Direct dependencies of the MLflow tracking-server image. mlflow and boto3 match uv.lock;
+# psycopg2-binary is the Postgres driver (not in uv.lock).
+# requirements.txt is generated from this file (see its header).
+mlflow==3.18.0
+boto3==1.43.117
+psycopg2-binary==2.9.13

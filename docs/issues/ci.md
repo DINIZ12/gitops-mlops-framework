@@ -55,3 +55,45 @@
 - Cause: the autouse fixture in `tests/conftest.py` removes every `MLOPS_*` variable so that tests never see a developer's overrides.
 - Resolution: renamed the variable to `CI_FAULT_SELFTEST` (comment next to the constant in `scripts/ci_local.py`).
 - Verification: `CI_FAULT_SELFTEST=1 uv run pytest -q -p no:cacheprovider tests/ci -k planted` → `11 skipped, 31 deselected`.
+
+### Both vulnerability scan jobs failed on the first GitHub run
+- Stage: implementation / image scan (GitHub Actions run 47790853475)
+- Detected: `vulnerability scan (training)` and `vulnerability scan (model-api)` failed with exit code 1 in the Trivy gate; the other 15 jobs passed. The same finding set as the local run of 2026-11-12 (entry above): Debian zlib1g and the msgpack, setuptools and urllib3 copies vendored in pip.
+- Cause: the base image `python:3.13.18-slim` ships a zlib1g that the trixie archive had already fixed, and pip with vendored libraries nobody uses at run time; the fix proposed on 2026-11-12 had not been applied to the Dockerfiles.
+- Resolution: `apt-get upgrade` in the existing apt layer and `python -m pip uninstall --yes pip setuptools wheel` in the final stage of `docker/training/Dockerfile` and `services/model-api/Dockerfile`; no `.trivyignore` entry.
+- Verification: `ci_local.py --stages workflow-lint,dockerfile-lint,build,scan --no-report`: `scan:model-api` PASS (fixable CRITICAL/HIGH 0). `scan:training` still FAIL with 2 fixable HIGH that are not base-image findings: see the next block.
+
+### `scan:training` finds two fixable HIGH in the locked Python environment
+- Stage: implementation / image scan
+- Detected: after the base-image fix, `scan:training` -> `fixable CRITICAL/HIGH 2`: `mlflow 3.17.2` CVE-2026-53995 (fixed in 3.18.0) and `semver 3.1.1` CVE-2026-140095 (fixed in 3.1.3), both in `/opt/venv` (`uv.lock`). `scan:model-api` is not affected (it has no MLflow).
+- Cause: advisories published after `uv.lock` was written; the versions are pinned by the lock file.
+- Resolution: upgraded as decided by the project owner: `mlflow` bounds `>=3.18,<3.19` in `pyproject.toml` and `services/model-api/pyproject.toml`; `uv lock --upgrade-package mlflow --upgrade-package mlflow-skinny --upgrade-package mlflow-tracing --upgrade-package semver==3.1.3` changed only mlflow, mlflow-skinny, mlflow-tracing (3.17.2 -> 3.18.0), semver (3.1.1 -> 3.1.3) and added python-multipart 0.0.34. numpy, pandas, pyarrow, lightgbm, scikit-learn, scipy, holidays, pandera, pydantic, fastapi, uvicorn and dvc did not change. The MLflow server image and the Compose image tag follow (`mlops-mlflow:3.18.0`).
+- Verification: `ci_local.py --no-report` -> `PASS scan:training ... fixable CRITICAL/HIGH 0`, `PASS scan:model-api ... 0`, `PASS scan:mlflow ... 0`; `uv run pytest -q` -> 681 passed, 11 deselected.
+
+### The MLflow server image was not part of the CI gate and had fixable HIGH findings
+- Stage: implementation / images, CI
+- Detected: the project owner's local scan of `mlops-mlflow:pintest`: 13 fixable HIGH (libssl3t64, openssl, openssl-provider-legacy, libzstd1, msgpack, setuptools, urllib3, mlflow 3.17.2). CI built and scanned only the training and model-api images.
+- Cause: `docker/mlflow` was never added to the `build`, `scan` and Dockerfile lint matrices, so nothing checked it.
+- Resolution: `apt-get upgrade` and removal of pip, setuptools and wheel in `docker/mlflow/Dockerfile`; MLflow 3.18.0; the image is a leg of the three matrices in `ci.yml` (context `docker/mlflow`) and the stages `build:mlflow` and `scan:mlflow` in `scripts/ci_local.py`. `ci-ok` already needs `build`, `scan` and `dockerfile-lint`, so the new legs gate it.
+- Verification: `PASS dockerfile-lint` (hadolint mlflow `{info: 1}`, trivy config 0 failures), `PASS build:mlflow`, `PASS scan:mlflow ... fixable CRITICAL/HIGH 0`; `docker run mlops-mlflow:ci --version` -> `mlflow, version 3.18.0`, `server --help` works as uid 10001, pip is absent; `tests/ci/test_ci_local.py::test_ci_image_matrices_match_the_local_images`.
+
+### DAG discovery found no DAG in a checkout below a hidden folder
+- Stage: implementation / DAG integrity
+- Detected: `uv run pytest -q` in a worktree under `.claude/worktrees/...`: `tests/dags/test_check_dags.py::test_dag_folder_is_not_empty` failed with `no DAG file in ...\dags` (in all three worker checkouts).
+- Cause: `dag_files()` in `tests/dags/check_dags.py` skipped every file with a path part starting with `.` using the absolute path, so a hidden parent folder hid every DAG. The same function runs in the Airflow image in the `dag-integrity` stage.
+- Resolution: the filter is applied to the path relative to the DAG folder; new test `test_dag_files_works_below_a_hidden_parent_folder`.
+- Verification: `uv run pytest -q tests/dags` -> 17 passed; whole suite 681 passed, 0 failed; `ci_local.py` `PASS dag-integrity ... 1 files, 1 DAGs, 3 tasks, 0 problems`.
+
+### Images were not reproducible: floating Python base for the API image, unpinned MLflow dependencies
+- Stage: implementation / images
+- Detected: independent review. `services/model-api/Dockerfile` defaulted to `python:3.13-slim-trixie` without a digest, the python and uv images of all Dockerfiles had no digest, and `docker/mlflow/requirements.txt` pinned three packages but not their dependencies.
+- Cause: the Dockerfiles used tags only; `docs/platform.md` recorded a digest that no Dockerfile used.
+- Resolution: all three Dockerfiles use `python:3.13.18-slim@sha256:168d3a5d...` and `ghcr.io/astral-sh/uv:0.12.5@sha256:e85be844...` (digest from the registry on 2026-12-07; the python tag had moved from the digest in `docs/platform.md`, which is updated). `docker/mlflow/requirements.txt` is now a fully pinned file with hashes (92 packages) generated from `requirements.in`, installed with `--require-hashes`.
+- Verification: `docker build docker/mlflow` succeeds, `docker run mlops-mlflow:pintest --version` -> `mlflow, version 3.17.2` (at that time; raised to 3.18.0 later the same day), `pip check` -> `No broken requirements found`.
+
+### No single CI check to require in branch protection
+- Stage: implementation / CI workflow
+- Detected: independent review of the first GitHub run: the matrix jobs have generated names (`unit (api)`, `build (training)`, ...) and a job skipped because a dependency failed counts as passed for branch protection.
+- Cause: the workflow had no aggregate job.
+- Resolution: job `ci-ok` (name `CI result`) in `ci.yml`: `needs` every other job, `if: always()`, fails unless every result is `success` (skipped and cancelled fail too); `tests/ci` fails when a job is missing from its `needs`.
+- Verification: `uv run pytest -q tests/ci` -> `test_ci_ok_aggregates_every_other_job` passes; `actionlint` 0 findings. The job itself has not run on GitHub yet.
