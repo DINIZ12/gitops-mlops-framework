@@ -1,17 +1,18 @@
-# Local Kubernetes platform (kind) — operator notes, milestone M2
+# Local Kubernetes platform (kind) — operator notes
 
 Milestone M2 says "the serving API is deployed to the local cluster". This file describes the
-kind cluster `mlops`, how one script rebuilds it from nothing, and what was measured on it.
-The Compose stack (`docs/platform.md`) keeps running next to it; the two share no containers,
-volumes, networks or host ports.
+kind cluster `mlops`, how one script rebuilds it from nothing, how Argo CD deploys the model
+API from Git, and what was measured on it. The Compose stack (`docs/platform.md`) keeps running
+next to it; the two share no containers, volumes, networks or host ports.
 
 ## What runs where
 
 | Namespace | Objects | Source |
 |---|---|---|
-| `mlops-core` | PostgreSQL 17 (StatefulSet + 2 Gi PVC), SeaweedFS 4.51 with S3 gateway (StatefulSet + 10 Gi PVC), bucket Job, MLflow 3.18.0 tracking server (Deployment) | `deploy/core` (kustomize) |
-| `serving` | model API (Deployment + NodePort Service) | `deploy/charts/model-api` (Helm) |
-| `monitoring`, `argocd` | empty, labelled `mlops-framework/reserved-for: next-milestone` | `deploy/core/namespaces.yaml` |
+| `mlops-core` | PostgreSQL 17 (StatefulSet + 2 Gi PVC), SeaweedFS 4.51 with S3 gateway (StatefulSet + 10 Gi PVC), bucket Job, MLflow 3.18.0 tracking server (Deployment) | `deploy/core` (kustomize, applied by the bootstrap) |
+| `argocd` | Argo CD v3.6.3: application controller, repo server, API server with web UI, Redis (ApplicationSet controller at 0 replicas; no Dex, no notifications) | Helm chart argo-cd 10.20.2 with `deploy/argocd/values.yaml` (installed by the bootstrap) |
+| `serving` | model API (Deployment + NodePort Service) | `deploy/charts/model-api` + `deploy/kind/model-api-values.yaml`, synced by Argo CD (Application `argocd/model-api`) |
+| `monitoring` | empty, labelled `mlops-framework/reserved-for: next-milestone` | `deploy/core/namespaces.yaml` |
 
 **Airflow stays on Compose at M2.** Its DAGs are milestone M3 work; the cluster has no Airflow
 and its PostgreSQL has only the MLflow database.
@@ -30,6 +31,20 @@ requests and limits. MLflow waits for PostgreSQL in an init container (see the i
 | MLflow UI / API | http://127.0.0.1:15000 | 30500 | none |
 | S3 gateway | http://127.0.0.1:18333 | 30833 | `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` in `deploy/.env` |
 | model API | http://127.0.0.1:18000 | 30800 | none |
+| Argo CD web UI / API (plain HTTP) | http://127.0.0.1:18080 | 30880 | user `admin`, generated initial password (below) |
+
+The Argo CD admin password is generated at install time and kept only in the Secret
+`argocd-initial-admin-secret`; the bootstrap prints this command, never the password:
+
+```powershell
+# PowerShell
+[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String((kubectl --context kind-mlops -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}")))
+```
+
+```sh
+# Git Bash
+kubectl --context kind-mlops -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d; echo
+```
 
 Use `127.0.0.1`, not `localhost`: Windows tries `::1` first and these ports are bound on IPv4
 only, which costs about 2 s per new connection (`docs/issues/platform.md`). In the cluster:
@@ -40,27 +55,47 @@ current context, so always pass `--context kind-mlops`).
 ## Rebuild, re-run, delete
 
 ```sh
-uv run python scripts/cluster_bootstrap.py              # from nothing, or re-run (idempotent)
-uv run python scripts/cluster_bootstrap.py --skip-train # never train; the registry must have @champion
-uv run python scripts/cluster_bootstrap.py --destroy    # delete the cluster (and its volumes)
+uv run python scripts/cluster_bootstrap.py                     # from nothing, or re-run (idempotent)
+uv run python scripts/cluster_bootstrap.py --revision feat/x   # the Application tracks a pushed branch
+uv run python scripts/cluster_bootstrap.py --skip-train        # never train; the registry must have @champion
+uv run python scripts/cluster_bootstrap.py --destroy           # delete the cluster (and its volumes)
 uv run python scripts/cluster_smoke.py smoke --expect-version 1
 ```
+
+The seed step trains on the host with the data store of the checkout (`data/`); from a git
+worktree without `data/`, point `MLOPS_STORAGE_ROOT` at the main checkout's `data` directory
+(training only reads it).
 
 Steps, each timed in `reports/cluster/bootstrap-<UTC>.json`: `preflight` (tools; copies
 `deploy/.env.example` to the git-ignored `deploy/.env` if missing) -> `cluster` (`kind create
 cluster --config deploy/kind/cluster.yaml`, skipped if it exists) -> `images` (build
-`mlops-mlflow:kind-<sha>` and `mlops-model-api:kind-<sha>` with `--provenance=false`) ->
-`load` (`kind load docker-image`, skipped per image when the node already has the same id; the
-API image also gets its digest name in containerd) -> `secrets` (namespaces, Secrets
-`postgres-credentials` and `s3-credentials` from `deploy/.env`) -> `core` (delete the finished
-bucket Job, `kubectl apply -k` on a temporary overlay that only sets the image tag, wait for
-everything) -> `seed` (only if MLflow has no `@champion`: `mlops training run --batch 2023-12`
-on the host against `http://127.0.0.1:15000` with the local `data/`, then `mlops registry
-bootstrap-champion --version <n>`) -> `resolve` (the champion's version number) -> `deploy`
-(`helm upgrade --install model-api ... --set model.version=<n> --set image.digest=sha256:...`)
--> `smoke`. Flags: `--skip-build`, `--skip-train`, `--retrain`, `--skip-deploy`,
-`--skip-smoke`, `--replicas`, `--no-digest`, `--reference <run.json>` (compare MAE and booster
-sha256 with a host run), `--tag`.
+`mlops-mlflow:kind-<sha>` with `--provenance=false` and `kind load` it, skipped when the node
+already has the same image id; the model API image is NOT built or loaded) -> `secrets`
+(namespaces, Secrets `postgres-credentials` and `s3-credentials` from `deploy/.env`) -> `core`
+(delete the finished bucket Job, `kubectl apply -k` on a temporary overlay that only sets the
+MLflow image tag, wait for everything) -> `seed` (only if MLflow has no `@champion`: `mlops
+training run --batch 2023-12` on the host against `http://127.0.0.1:15000`, then `mlops
+registry bootstrap-champion --version <n>`) -> `argocd` (`helm upgrade --install argocd
+oci://ghcr.io/argoproj/argo-helm/argo-cd --version 10.20.2 -n argocd -f
+deploy/argocd/values.yaml --wait`, then `rollout status` of every Argo CD workload and
+`/healthz` of the UI) -> `application` (see below) -> `smoke`. Flags: `--skip-build` and `--tag`
+(MLflow image only), `--skip-train`, `--retrain`, `--skip-deploy` (no `argocd`, `application`,
+`smoke`), `--skip-smoke`, `--revision <ref>` (default `main`), `--reference <run.json>` (compare
+MAE and booster sha256 with a host run), `--test-helm-parameter NAME=VALUE` (test only, see
+"GitOps with Argo CD"). Every wait has a timeout and fails with the last observed state.
+
+The `application` step reads `deploy/kind/model-api-values.yaml` as committed at the head of
+`--revision` on GitHub (`git ls-remote`, then `raw.githubusercontent.com` at that commit, so
+the check sees what Argo CD will see, not the local checkout). The `model.version` in it must
+exist in the registry (missing: the step fails with a clear message); a version that exists but
+is not `@champion` is only a warning in the report. Then it applies
+`deploy/argocd/model-api-application.yaml` with `targetRevision: <--revision>`, removes any
+parameter override left from a test, requests a refresh (annotation
+`argocd.argoproj.io/refresh=normal`) and waits (at most 900 s) until the Application is `Synced`
+and `Healthy` at that commit, the Deployment is rolled out and every pod runs
+`<image.repository>@<image.digest>` of the values file. The report keeps the Argo CD chart and
+application version, sync status, health, synced revision, the seconds from "Application
+applied" to "Synced and Healthy with all replicas ready", and the image the pod runs.
 
 The node image is the default of kind v0.33.0, pinned by digest:
 `kindest/node:v1.37.0@sha256:a1ed56cf...ae5`. Because etcd was very slow in the shared Docker
@@ -92,12 +127,90 @@ kind-mlops apply --dry-run=server -f -`, and `uv run pytest tests/deploy` (rende
 the kustomization). Raw outputs: `reports/cluster/chart-lint.txt`,
 `reports/cluster/chart-dry-run-server.txt`.
 
-## Argo CD (written, not applied)
+## GitOps with Argo CD
 
-`deploy/argocd/model-api-application.yaml` is an Argo CD `Application` for the chart with a
-**placeholder repository URL** (`https://git.example.invalid/REPLACE-ME/...`). It is **not
-applied**: the repository has no remote yet and Argo CD is not installed (namespace `argocd`
-is reserved and empty). It is only checked for structure by `tests/deploy`.
+**What a deployment is.** Git holds the desired state of the model API: the chart
+`deploy/charts/model-api` and one environment values file, `deploy/kind/model-api-values.yaml`
+(`image.repository`, `image.digest`, `model.version`). A deployment is:
+
+1. a change to an image input is merged to `main`;
+2. `release.yml` builds, pushes and scans `ghcr.io/diniz12/mlops-model-api:<sha>` and opens a
+   pull request (GitHub App) that writes `image.repository`/`image.digest` into the values
+   file; the pull request merges itself when `CI result` is green (`docs/ci.md`, "Release");
+3. Argo CD polls `main` (every 60 s, no jitter), renders the chart with the values file and
+   syncs: the Deployment rolls out the new digest (`maxUnavailable: 0`). The node pulls the
+   public image from GHCR; nothing is loaded into the node for the API.
+
+Promoting another model version is the same: a pull request that changes `model.version`. A
+change made by hand in the cluster is reverted (`selfHeal: true`) and objects removed from Git
+are deleted (`prune: true`). Nobody runs `helm` against the `serving` namespace.
+
+**Installation** (`deploy/argocd/values.yaml`, chart argo-cd 10.20.2 = Argo CD v3.6.3; the
+version is the constant `ARGOCD_CHART_VERSION` in `scripts/cluster_bootstrap.py`, and
+`tests/deploy/test_argocd.py` keeps every mention equal): application controller, repo server,
+API server with web UI (`server.insecure`, plain HTTP, NodePort 30880 = host
+`127.0.0.1:18080`), Redis; Dex and notifications off; the ApplicationSet controller has no
+switch in the chart and runs with 0 replicas. The repository is the public HTTPS URL
+`https://github.com/DINIZ12/gitops-mlops-framework.git`, without credentials.
+`timeout.reconciliation: 60s`, `timeout.reconciliation.jitter: 0s`.
+
+Requests / limits per container (CPU, memory):
+
+| Container | requests | limits |
+|---|---|---|
+| application controller | 100m, 256Mi | 500m, 640Mi |
+| repo server | 50m, 128Mi | 500m, 512Mi |
+| repo server init `copyutil` | 10m, 32Mi | 100m, 64Mi |
+| API server | 50m, 128Mi | 300m, 256Mi |
+| Redis | 20m, 32Mi | 100m, 128Mi |
+| `redis-secret-init` (pre-install hook Job) | 10m, 32Mi | 100m, 64Mi |
+| ApplicationSet controller (0 replicas) | 10m, 32Mi | 100m, 128Mi |
+
+Sum of the limits of the four running pods: 1.4 CPU, 1536 MiB; counting the init container,
+the hook Job and the ApplicationSet controller too: 1.7 CPU, 1792 MiB (bound: 2 CPU, 2 GiB).
+
+**Pod Security and network.** All Argo CD pods run under the Pod Security Standard
+`restricted` (non-root, no privilege escalation, all capabilities dropped, seccomp
+`RuntimeDefault`), so the `argocd` namespace enforces `restricted` like `serving`; the smoke
+check `pod_security_argocd` confirms it with a server-side dry-run relabel and a rejected
+privileged pod. `deploy/core` has no NetworkPolicy, so nothing restricts `argocd` or `serving`.
+The chart's own NetworkPolicies (ingress only: who may reach the repo server, Redis and the
+controller metrics; the API server is open) stay on; Argo CD's egress (DNS, the Kubernetes API,
+HTTPS to github.com, image pulls) is not restricted, so no policy had to be added.
+
+**The Application** (`deploy/argocd/model-api-application.yaml`): `repoURL` above,
+`targetRevision: main`, `path: deploy/charts/model-api`, release name `model-api`,
+`helm.valueFiles: ["../../kind/model-api-values.yaml"]` (relative to the chart path), no inline
+values or parameters; destination in-cluster, namespace `serving` (created by `deploy/core`,
+`CreateNamespace=false`); `syncPolicy.automated` with `prune` and `selfHeal`, 3 retries with
+back-off.
+
+**Testing a branch.** `--revision <branch>` creates the Application with that
+`targetRevision`; the branch must be pushed (Argo CD and the values check read GitHub, not the
+local checkout). The committed manifest always says `main`. `--test-helm-parameter NAME=VALUE`
+puts a Helm parameter override on the Application object (never in Git); it exists only for
+tests and is recorded as `test_only_helm_parameters` in the report. A later run without it
+removes it.
+
+**Drills** (`scripts/cluster_smoke.py`). With `selfHeal: true` Argo CD would revert a
+`helm upgrade`, so `self-heal` and `rollout` set a temporary Helm parameter override on the
+Application (`spec.source.helm.parameters`, `kubectl patch`): `replicaCount` for the drill,
+`logLevel` for the rolling update. Each change is timed from the patch until Argo CD has synced
+it and the Deployment is rolled out. The override is removed at the end, also when the drill
+fails, and the drill waits until the Application is `Synced` and `Healthy` again; the report has
+the override and `"removed": true`. The rollout "rollback" is the removal of the `logLevel`
+override, i.e. the return to the state in Git. `gitops-drift` scales the Deployment by hand
+(`kubectl scale`, Git value + 2) and measures the seconds until Argo CD has put the Git value
+back and the extra pods are gone; it fails after `--limit` (default 180 s). All three run the
+same client as before (one prediction every 100 ms on a new connection, 2 s timeout).
+
+`smoke` checks, besides MLflow, S3 and the API: the Application is `Synced` and `Healthy`; its
+synced revision is the head of the tracked revision on GitHub (`git ls-remote`); every model API
+pod runs exactly `<image.repository>@<image.digest>` of the values file at that commit; the
+version served by `/version` and `/v1/predict` equals `model.version` of that file (or the
+test-only override when one is set, named in the report) and `--expect-version` when given; that
+version exists in the registry (whether it is `@champion` is reported, not required); Pod
+Security of `serving` and `argocd`.
 
 ## Measurements (all on a shared machine while other engineers' jobs ran; single node)
 
