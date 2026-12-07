@@ -62,7 +62,7 @@ measured during a real container training run.
 | `parity` | 2,000 seeded trips of the 2024-01 evaluation population → `POST /v1/predict` (batches of 100); `prediction_raw` from the prediction log vs the registered model offline on the stored feature rows | no difference above 1e-9 |
 | `latency` | 50 warm-up + 500 sequential single-trip requests (one keep-alive client) | no errors; server histogram counted all 500 |
 | `reproducibility` | `scripts/check_reproducibility.py --version <initial>` on the host (local `data/`, MLflow `http://127.0.0.1:5000`) | only expected lineage mismatches; PR10 (all metrics within 1 %) |
-| `drills` | (a) stop MLflow while serving; (b) restart the API while MLflow is down, then bring MLflow back; (c) start the API with version 999 | see below |
+| `drills` | (a) stop MLflow while serving; (b) restart the API while MLflow is down, wait for `/ready` state `retrying`, start MLflow again and wait for `/ready` 200 without restarting the API container; (c) start the API with version 999 and poll `/ready` twice | (b) `/ready` 503 `retrying`, never `failed`; ready by itself, the seconds from MLflow start to `/ready` 200 are recorded, and a needed restart fails the check; (c) `/ready` 503 `retrying`, `attempts` grows between two polls, 0 container restarts, no `MODEL NOT LOADED` line |
 | `restore` | core + Airflow + model API with the initial version, all healthy | every container `healthy` |
 
 How the trips of `parity` and `latency` are chosen: the validated 2024-01 batch is read
@@ -93,8 +93,11 @@ values; missing optional fields are sent as `null`.
   without `hypot` (`docs/issues/features.md`), so the tables are expected to be bit-identical;
   the recorded run below predates that change and has not been repeated.
 - **Host vs container training.** The metrics are compared exactly and against PR10's 1 %.
-  The booster SHA-256 values differ even when the trees are identical, because the Windows
-  host writes two CRLF line endings into `booster.txt` (see the issue log).
+  The `booster_sha256` fields are computed over the model text with CRLF and CR turned into
+  LF (`common.lineage.model_text_sha256`), so a Windows host and a Linux container give the
+  same value for the same model; the stored `booster.txt` is not changed. Host references
+  recorded before this change hold the hash of the raw bytes: for such a reference the
+  values differ by the CRLF bytes (see the issue log) until it is recorded again.
 - **Reproducibility lineage.** In S3 mode the raw months are ingested with `--no-dvc`, so the
   `data_hashes` tag of a version trained in the container has `dvc_md5: null`, while the
   host's local copy has a DVC md5. The step accepts this mismatch only when sha256, rows
@@ -104,7 +107,15 @@ values; missing optional fields are sent as `null`.
   from each raw file (and checks the chain raw file -> validated batch -> feature table), so
   a difference in `dvc_md5` alone is no longer a lineage mismatch; the run recorded below
   predates that change.
-- **Drills.** (a) The API keeps serving from memory when MLflow is down. (b) The API retries
+- **Drills (current logic, not yet run).** The report fields of drill (b) are
+  `seconds_restart_to_retrying`, `seconds_mlflow_start_to_ready` (clock starts when the
+  MLflow container has been started), `recovered_without_restart` and the restart counts
+  before and after; checks `b_ready_503_retrying_while_mlflow_down` and
+  `b_recovers_without_restart`. Drill (c) records `attempts_first` and `attempts_second`
+  (45 s apart); checks `c_retrying_503`, `c_attempts_grow`, `c_no_restarts` and
+  `c_logged_retrying_not_final`. The paragraph and the table row below describe the
+  measurements taken before the loader change; they have not been repeated.
+- **Drills (measured before the loader change).** (a) The API keeps serving from memory when MLflow is down. (b) The API retries
   the model load (5 attempts, backoff 2-30 s) and then stays alive with `/ready` = 503 and
   state `failed`. It did not retry again after that, so it needed a restart once MLflow was
   back. (c) A missing version behaved like (b): no crash loop and no container restarts; the

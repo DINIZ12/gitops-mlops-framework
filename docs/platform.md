@@ -32,6 +32,12 @@ clean cold start.
 | PostgreSQL | localhost:15432 | `POSTGRES_SUPERUSER` (+ per-DB users `mlflow`, `airflow`) |
 | Model API (profile `serving`) | http://localhost:8000 | none |
 
+**"healthy" is not "ready".** The model API's container health check (`/health`, in the
+Dockerfile and in Compose) is a liveness check: it passes as soon as the process answers, also
+while the model is not loaded. Readiness (the model is loaded) is `GET /ready`: 200 when ready,
+503 while `loading`, `retrying` or `failed`. Wait for `/ready`, not for `healthy`, before
+sending predictions.
+
 Inside the Compose network: `http://mlflow:5000`, `http://seaweedfs:8333`, `postgres:5432`.
 Ports are configurable in `compose/.env`. Ports are bound on `[::1]` too because Windows
 resolves `localhost` to `::1` first (IPv4-only binding costs ~2 s per new connection).
