@@ -9,7 +9,14 @@ ENV PIP_NO_CACHE_DIR=1 \
     MLFLOW_DISABLE_AGENT_HINT=1
 
 COPY requirements.txt /tmp/requirements.txt
-RUN pip install --require-hashes --no-deps --requirement /tmp/requirements.txt \
+# `apt-get upgrade` takes the Debian security fixes newer than the pinned base image. pip is
+# used once to install the hashed requirements and then removed (with setuptools and wheel, if
+# the base ships them): its vendored libraries are what the vulnerability scan flags.
+RUN apt-get update \
+    && apt-get upgrade --yes \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install --require-hashes --no-deps --requirement /tmp/requirements.txt \
+    && python -m pip uninstall --yes pip setuptools wheel \
     && rm /tmp/requirements.txt \
     && useradd --create-home --uid 10001 mlflow
 
