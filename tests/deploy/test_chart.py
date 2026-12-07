@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -141,6 +142,26 @@ def test_image_by_tag_and_by_digest() -> None:
 def test_malformed_digest_is_refused() -> None:
     proc = render("model.version=1", "image.digest=sha256:xyz", check=False)
     assert proc.returncode != 0
+
+
+def test_kind_values_image_is_the_release_pointer_or_unset() -> None:
+    """The release workflow writes image.repository and image.digest into the kind values file.
+
+    Whatever it writes must be a ghcr.io path and ``sha256:`` + 64 hex characters, and the chart
+    must then reference the image by digest only.
+    """
+    image = yaml.safe_load(KIND_VALUES.read_text(encoding="utf-8")).get("image", {})
+    digest = image.get("digest", "")
+    if digest:
+        assert re.fullmatch(r"sha256:[0-9a-f]{64}", digest), digest
+        assert image["repository"].startswith("ghcr.io/"), image["repository"]
+    elif "repository" in image:
+        assert image["repository"].startswith("ghcr.io/"), image["repository"]
+    rendered = container(render("model.version=1", values=KIND_VALUES))["image"]
+    if digest:
+        assert rendered == f"{image['repository']}@{digest}"
+    else:
+        assert "@" not in rendered
 
 
 def test_service_is_cluster_ip_unless_a_node_port_is_given(docs: list[dict[str, Any]]) -> None:
