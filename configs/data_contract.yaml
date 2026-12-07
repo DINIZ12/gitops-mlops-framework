@@ -2,7 +2,13 @@
 # Shares are fractions of the batch rows. A check is above a limit when share > limit
 # (a share exactly equal to the limit passes). "warn": the batch is processed and the
 # warning reported. "fail": the batch is quarantined and never reaches training.
-contract_version: "1.0.0"
+#
+# Changes:
+#   1.1.0  negative_distance_or_null_timestamp also counts a record with a missing
+#          trip_distance, PULocationID or DOLocationID (fail > 0.1 %); before, a batch with
+#          all distances missing only warned. Name and limit unchanged.
+#   1.0.0  first version.
+contract_version: "1.1.0"
 
 columns:
   # The 20 columns of the 2023 files except ehail_fee (entirely null), in file order.
@@ -81,6 +87,7 @@ checks:
   duration_over_60min:                  { warn: 0.03, fail: 0.10 }
   zero_distance:                        { warn: 0.10, fail: 0.20 }
   distance_over_100:                    { fail: 0.01 }
+  # negative or missing distance, missing zone id, or missing pick-up/drop-off time
   negative_distance_or_null_timestamp:  { fail: 0.001 }
   negative_fare:                        { warn: 0.02 }
   passenger_count_zero:                 { warn: 0.05 }

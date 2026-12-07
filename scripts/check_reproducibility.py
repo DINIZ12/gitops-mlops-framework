@@ -10,7 +10,9 @@ Steps:
    the raw data hashes of every month used);
 2. compare them with the current checkout and data; every mismatch is reported (and makes
    the script exit 2 unless ``--allow-mismatch``), because then the retrain does not use the
-   recorded versions;
+   recorded versions. The recorded SHA-256 of each month is compared with the hash
+   recomputed from the raw file (a ``null`` on either side is a mismatch), and the chain
+   raw file -> validated batch -> feature table must be intact;
 3. retrain the same batch with the same seed (``register=False``; the run is tagged
    ``purpose=reproducibility-check``);
 4. compare every metric of the registered run with the new run (absolute and relative
@@ -19,7 +21,8 @@ Steps:
 
 The tracking URI and storage come from ``configs/`` and the ``MLOPS_*`` environment.
 Exit code: 0 when every compared metric is within the tolerance, 1 otherwise, 2 on a
-lineage mismatch.
+lineage mismatch. The report is printed and, with ``--output``, written to that file in
+every case (on a lineage mismatch with ``pr10_met: null`` and ``result`` set).
 """
 
 from __future__ import annotations
@@ -35,28 +38,73 @@ from typing import Any
 EXCLUDED_PREFIXES = ("cost_", "champion_val_", "gate_passed")
 
 
+def compare_data_hashes(recorded: dict[str, Any], store: Any) -> dict[str, Any]:
+    """Recorded raw-file SHA-256 of each month against the hash recomputed from the file.
+
+    A ``null`` on either side (no hash recorded, or no raw file now) is a mismatch. The chain
+    raw file -> validated batch -> feature table is checked as well (``chain``), because the
+    retrain refuses to run on a broken chain.
+    """
+    from mlops_framework.common.months import Month
+    from mlops_framework.ingestion.ingest import read_meta
+    from mlops_framework.training.data import DataLineageError, raw_sha256, verify_data_chain
+
+    months = [Month.parse(m) for m in sorted(recorded)]
+    current: dict[str, dict[str, Any]] = {}
+    sha_match: dict[str, bool] = {}
+    for m in months:
+        entry = recorded[str(m)]
+        was = entry.get("sha256") if isinstance(entry, dict) else None
+        now = raw_sha256(store, m)
+        ingest = read_meta(store, m)
+        current[str(m)] = {
+            "sha256": now,
+            "dvc_md5": ingest.current.dvc_md5 if ingest else None,
+            "version": ingest.current.version if ingest else None,
+            "rows": ingest.current.row_count if ingest else None,
+        }
+        sha_match[str(m)] = was is not None and now is not None and was == now
+    try:
+        verify_data_chain(store, months)
+        chain: dict[str, Any] = {"ok": True}
+    except DataLineageError as exc:
+        chain = {"ok": False, "month": exc.month, "link": exc.link, "error": str(exc)}
+    return {
+        "recorded": recorded,
+        "current": current,
+        "sha256_match": sha_match,
+        "chain": chain,
+        "match": bool(months) and all(sha_match.values()) and chain["ok"],
+    }
+
+
 def _compare_lineage(tags: dict[str, str], store: Any, config: Any) -> dict[str, Any]:
     from mlops_framework.common.lineage import git_info, lock_hash
-    from mlops_framework.common.months import Month
-    from mlops_framework.training.data import raw_data_hashes
     from mlops_framework.training.pipeline import config_hash, source_tree_hash
 
-    recorded_hashes = json.loads(tags["data_hashes"])
-    months = [Month.parse(m) for m in sorted(recorded_hashes)]
     git = git_info()
     current = {
         "git_commit": git.commit,
         "lock_hash": lock_hash(),
         "training_config_sha256": config_hash(config),
         "source_sha256": source_tree_hash(),
-        "data_hashes": raw_data_hashes(store, months),
     }
-    checks = {}
+    checks: dict[str, Any] = {}
     for key, value in current.items():
-        recorded = recorded_hashes if key == "data_hashes" else tags.get(key)
+        recorded = tags.get(key)
         checks[key] = {"recorded": recorded, "current": value, "match": recorded == value}
+    checks["data_hashes"] = compare_data_hashes(json.loads(tags.get("data_hashes") or "{}"), store)
     checks["git_dirty"] = {"recorded": tags.get("git_dirty"), "current": git.as_tags()["git_dirty"]}
     return checks
+
+
+def write_report(report: dict[str, Any], output: Path | None) -> None:
+    """Print the report JSON on stdout and, when ``output`` is given, write it there too."""
+    text = json.dumps(report, indent=2, default=str)
+    if output:
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(text + "\n", encoding="utf-8")
+    print(text)
 
 
 def _booster_sha256(name: str, version: str) -> str:
@@ -149,7 +197,8 @@ def main(argv: list[str] | None = None) -> int:
     }
     if mismatched and not args.allow_mismatch:
         report["result"] = "not retrained: lineage mismatch"
-        print(json.dumps(report, indent=2, default=str))
+        report["pr10_met"] = None
+        write_report(report, args.output)
         return 2
 
     summary = train_batch(
@@ -181,11 +230,7 @@ def main(argv: list[str] | None = None) -> int:
             "pr10_met": comparison["all_within_tolerance"],
         }
     )
-    text = json.dumps(report, indent=2, default=str)
-    if args.output:
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(text + "\n", encoding="utf-8")
-    print(text)
+    write_report(report, args.output)
     return 0 if comparison["all_within_tolerance"] else 1
 
 

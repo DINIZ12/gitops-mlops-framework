@@ -4,20 +4,32 @@ from __future__ import annotations
 
 import json
 import sys
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import pytest
 
-from mlops_framework.common.config import SearchDim, TrainingConfig
+from mlops_framework.common.config import BaseConfig, DataContract, SearchDim, TrainingConfig
 from mlops_framework.common.months import Month
-from mlops_framework.common.storage import DataStore
+from mlops_framework.common.storage import DataStore, month_key, raw_key
+from mlops_framework.features.pipeline import meta_key
+from mlops_framework.ingestion.ingest import ingest_month, read_meta, write_meta
+from mlops_framework.ingestion.source import TripSource
 from mlops_framework.training import cost as cost_module
 from mlops_framework.training.baseline import GLOBAL_KEY, ZonePairMedian
 from mlops_framework.training.cost import CostTracker
-from mlops_framework.training.data import load_features, plan_batch, raw_data_hashes
+from mlops_framework.training.data import (
+    DataLineageError,
+    load_features,
+    plan_batch,
+    raw_sha256,
+    verify_data_chain,
+)
 from mlops_framework.training.evaluation import Metrics, evaluate
 from mlops_framework.training.search import SEED_PARAMS, lightgbm_params, sample_configs
+from mlops_framework.validation.pipeline import validate_month
+from synth import make_raw_batch, run_data_path, small_batch_contract, write_raw_parquet
 
 
 # --------------------------------------------------------------------------- plan / data
@@ -37,12 +49,99 @@ def test_load_features_missing_month(memory_store: DataStore) -> None:
         load_features(memory_store, "2030-01")
 
 
-def test_raw_hashes_read_ingest_meta(synthetic_store: DataStore, memory_store: DataStore) -> None:
-    hashes = raw_data_hashes(synthetic_store, [Month.parse("2024-01")])
-    assert hashes["2024-01"]["sha256"] == f"{100:064x}"
-    assert hashes["2024-01"]["dvc_md5"] == f"{100:032x}"
-    missing = raw_data_hashes(memory_store, [Month.parse("2024-01")])
-    assert missing["2024-01"] == {"sha256": None, "dvc_md5": None, "version": None, "rows": None}
+def test_verified_hashes_come_from_the_raw_files(synthetic_store: DataStore) -> None:
+    months = [Month.parse("2024-01"), Month.parse("2024-02")]
+    hashes = verify_data_chain(synthetic_store, months)
+    for m in months:
+        sha = synthetic_store.sha256("raw", raw_key(m))
+        meta = read_meta(synthetic_store, m)
+        assert meta is not None
+        assert hashes[str(m)] == {
+            "sha256": sha,
+            "dvc_md5": meta.current.dvc_md5,
+            "version": meta.current.version,
+            "rows": meta.current.row_count,
+        }
+        assert raw_sha256(synthetic_store, m) == sha
+
+
+# --------------------------------------------------------------------------- data chain
+CHAIN_MONTH = "2024-03"
+
+
+@pytest.fixture
+def chain_store(tmp_store: DataStore, tmp_path: Path, contract: DataContract) -> DataStore:
+    """One month ingested, validated and featurised (an intact chain)."""
+    batch = make_raw_batch(CHAIN_MONTH, n=600, seed=4)
+    run_data_path(tmp_store, CHAIN_MONTH, batch, tmp_path, contract=small_batch_contract(contract))
+    return tmp_store
+
+
+def _broken_at(store: DataStore, link: str) -> None:
+    with pytest.raises(DataLineageError, match=CHAIN_MONTH) as info:
+        verify_data_chain(store, [Month.parse(CHAIN_MONTH)])
+    assert info.value.month == CHAIN_MONTH
+    assert info.value.link == link
+
+
+def test_chain_without_raw_file(memory_store: DataStore) -> None:
+    assert raw_sha256(memory_store, CHAIN_MONTH) is None
+    _broken_at(memory_store, "raw")
+
+
+def test_chain_without_validation_report(chain_store: DataStore) -> None:
+    chain_store.delete("validated", month_key(CHAIN_MONTH, "validation_report.json"))
+    _broken_at(chain_store, "validation_report")
+
+
+def test_chain_with_features_meta_without_source_hash(chain_store: DataStore) -> None:
+    key = meta_key(CHAIN_MONTH)
+    meta = chain_store.read_json("features", key)
+    del meta["source_sha256"]  # a feature table built before the hash was recorded
+    chain_store.write_json(meta, "features", key)
+    _broken_at(chain_store, "features_meta")
+    chain_store.delete("features", key)
+    _broken_at(chain_store, "features_meta")
+
+
+def test_chain_with_a_stale_ingest_meta(chain_store: DataStore) -> None:
+    meta = read_meta(chain_store, CHAIN_MONTH)
+    assert meta is not None
+    stale = meta.current.model_copy(update={"sha256": "0" * 64})
+    write_meta(chain_store, meta.model_copy(update={"current": stale}))
+    _broken_at(chain_store, "ingest_meta")
+
+
+def test_chain_after_a_republished_raw_file(
+    chain_store: DataStore, tmp_path: Path, contract: DataContract, base_config: BaseConfig
+) -> None:
+    """New raw bytes ingested, downstream steps not re-run: the chain is broken."""
+    mirror = tmp_path / "mirror"
+    write_raw_parquet(
+        make_raw_batch(CHAIN_MONTH, n=700, seed=5),
+        mirror / "trip-data" / f"green_tripdata_{CHAIN_MONTH}.parquet",
+        "2023",
+    )
+    result = ingest_month(CHAIN_MONTH, TripSource(base_config.source, str(mirror)), chain_store)
+    assert result.status == "updated"
+    _broken_at(chain_store, "validation_report")
+
+
+def test_chain_of_a_quarantined_month(chain_store: DataStore, contract: DataContract) -> None:
+    bad = small_batch_contract(contract, min_rows=10_000)  # the month now fails row_count
+    assert validate_month(CHAIN_MONTH, chain_store, bad).status == "fail"
+    _broken_at(chain_store, "validation_report")
+
+
+def test_chain_without_ingest_meta(
+    tmp_store: DataStore, tmp_path: Path, contract: DataContract
+) -> None:
+    batch = make_raw_batch(CHAIN_MONTH, n=600, seed=4)
+    small = small_batch_contract(contract)
+    run_data_path(tmp_store, CHAIN_MONTH, batch, tmp_path, contract=small, ingest=False)
+    hashes = verify_data_chain(tmp_store, [Month.parse(CHAIN_MONTH)])
+    sha = tmp_store.sha256("raw", raw_key(CHAIN_MONTH))
+    assert hashes[CHAIN_MONTH] == {"sha256": sha, "dvc_md5": None, "version": None, "rows": None}
 
 
 # --------------------------------------------------------------------------- B0

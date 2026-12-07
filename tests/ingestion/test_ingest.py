@@ -144,6 +144,38 @@ def test_missing_meta_is_repaired_without_rewriting_file(
     assert read_meta(tmp_store, "2024-01").current.sha256 == first.current.sha256
 
 
+def test_interrupted_update_keeps_the_previous_version(
+    make_source, mirror: Path, tmp_store, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from mlops_framework.ingestion import ingest as ingest_module
+
+    source = make_source(str(mirror))
+    first = ingest_month("2024-01", source, tmp_store, now=NOW)
+    write_raw_parquet(
+        make_raw_batch("2024-01", n=350, seed=7), mirror_file(mirror, "2024-01"), "2023"
+    )
+    real_write_meta = ingest_module.write_meta
+
+    def interrupted(*args: object, **kwargs: object) -> None:
+        raise KeyboardInterrupt  # the process dies after the new bytes were stored
+
+    monkeypatch.setattr(ingest_module, "write_meta", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        ingest_month("2024-01", source, tmp_store, now=NOW)
+    monkeypatch.setattr(ingest_module, "write_meta", real_write_meta)
+
+    third = ingest_month("2024-01", source, tmp_store, now=NOW)
+    assert third.status == "repaired"
+    meta = read_meta(tmp_store, "2024-01")
+    assert meta.current.sha256 == third.current.sha256 != first.current.sha256
+    assert len(meta.history) == 1
+    old = meta.history[0]
+    assert old.sha256 == first.current.sha256
+    assert old.ingested_at == first.current.ingested_at
+    assert old.archived_key == archive_key("2024-01", first.current.version)
+    assert tmp_store.exists("raw", old.archived_key)
+
+
 def test_stored_file_without_meta_is_archived_on_change(
     make_source, mirror: Path, tmp_store
 ) -> None:

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import uuid
 from collections.abc import Mapping
 from pathlib import Path
@@ -25,6 +26,7 @@ from mlops_framework.common.months import Month
 
 DEFAULT_DATASET = "green"
 _ATOMIC_PROTOCOLS = {"file", "local", "memory"}
+_LOCAL_PROTOCOLS = {"file", "local"}
 
 
 def raw_filename(month: str | Month, dataset: str = DEFAULT_DATASET) -> str:
@@ -149,7 +151,11 @@ class DataStore:
         return self.fs.cat_file(self.path(stage, key))
 
     def write_bytes(self, stage: Stage, key: str, data: bytes) -> str:
-        """Write ``data`` (atomically on local/memory filesystems); return the full path."""
+        """Write ``data`` through a temporary file; return the full path.
+
+        On the local file system the temporary file atomically replaces the object
+        (``os.replace``). The in-memory file system (tests) removes the old object first.
+        """
         return self._write(stage, key, lambda fh: fh.write(data))
 
     def open(self, stage: Stage, key: str, mode: str = "rb") -> Any:
@@ -232,9 +238,15 @@ class DataStore:
             try:
                 with self.fs.open(tmp, "wb") as fh:
                     writer(fh)
-                if self.fs.exists(path):
-                    self.fs.rm(path)
-                self.fs.mv(tmp, path)
+                if self._protocols() & _LOCAL_PROTOCOLS:
+                    # Atomic on the local file system: the old object stays in place until
+                    # the new one replaces it, and survives a failed replace.
+                    os.replace(self._strip_protocol(tmp), self._strip_protocol(path))
+                else:
+                    # The in-memory file system has no atomic replace.
+                    if self.fs.exists(path):
+                        self.fs.rm(path)
+                    self.fs.mv(tmp, path)
             finally:
                 if self.fs.exists(tmp):
                     self.fs.rm(tmp)

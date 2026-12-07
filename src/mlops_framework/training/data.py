@@ -16,7 +16,7 @@ import pandas as pd
 
 from mlops_framework.common.config import TrainingConfig
 from mlops_framework.common.months import Month, training_window
-from mlops_framework.common.storage import DataStore
+from mlops_framework.common.storage import DataStore, raw_key
 from mlops_framework.features.pipeline import features_key, meta_key
 
 
@@ -99,24 +99,80 @@ def features_metadata(store: DataStore, month: str | Month) -> dict[str, Any] | 
     return store.read_json("features", key) if store.exists("features", key) else None
 
 
-def raw_data_hashes(store: DataStore, months: Iterable[Month]) -> dict[str, dict[str, Any]]:
-    """SHA-256, DVC md5, version and row count of the raw file of each month.
+class DataLineageError(RuntimeError):
+    """A month's chain raw file -> validated batch -> feature table is broken."""
 
-    Read from the raw ``ingest_meta.json``; a month without metadata is recorded with
-    ``null`` hashes, so the gap stays visible in the lineage tag.
+    def __init__(self, month: Month, link: str, detail: str) -> None:
+        self.month = str(month)
+        self.link = link
+        super().__init__(
+            f"data lineage of {month} broken at {link}: {detail}; run ingestion, validation "
+            f"and the feature step for {month} again"
+        )
+
+
+def raw_sha256(store: DataStore, month: str | Month) -> str | None:
+    """SHA-256 computed from the raw file of ``month``, or ``None`` when it is absent."""
+    key = raw_key(month)
+    return store.sha256("raw", key) if store.exists("raw", key) else None
+
+
+def verify_data_chain(store: DataStore, months: Iterable[Month]) -> dict[str, dict[str, Any]]:
+    """Check the chain raw file -> validated batch -> feature table of every month.
+
+    For each month: the raw file exists; its validation report exists, has a status other
+    than ``fail`` and names the raw file's SHA-256 as ``source_sha256``; ``features_meta.json``
+    exists with the same ``source_sha256``; and, when ``ingest_meta.json`` exists, its current
+    ``sha256`` is that hash too.
+
+    Returns the ``data_hashes`` lineage record per month: ``sha256`` is always the hash
+    computed from the raw file; ``dvc_md5``, ``version`` and ``rows`` come from
+    ``ingest_meta.json`` and are ``None`` without it.
+
+    Raises:
+        DataLineageError: a link is missing or does not match (names the month and link).
     """
     from mlops_framework.ingestion.ingest import read_meta
+    from mlops_framework.validation.pipeline import read_report
 
     hashes: dict[str, dict[str, Any]] = {}
     for m in months:
-        meta = read_meta(store, m)
-        if meta is None:
-            hashes[str(m)] = {"sha256": None, "dvc_md5": None, "version": None, "rows": None}
-        else:
-            hashes[str(m)] = {
-                "sha256": meta.current.sha256,
-                "dvc_md5": meta.current.dvc_md5,
-                "version": meta.current.version,
-                "rows": meta.current.row_count,
-            }
+        sha = raw_sha256(store, m)
+        if sha is None:
+            raise DataLineageError(m, "raw", f"no raw file at raw/{raw_key(m)}")
+        report = read_report(m, store)
+        if report is None:
+            raise DataLineageError(m, "validation_report", "no validation report")
+        if report.status == "fail":
+            raise DataLineageError(
+                m, "validation_report", "the batch failed the data contract (quarantined)"
+            )
+        if report.source_sha256 != sha:
+            raise DataLineageError(
+                m,
+                "validation_report",
+                f"report source_sha256 {report.source_sha256} != raw file {sha}",
+            )
+        features = features_metadata(store, m)
+        if features is None:
+            raise DataLineageError(m, "features_meta", "no features_meta.json")
+        if features.get("source_sha256") != sha:
+            raise DataLineageError(
+                m,
+                "features_meta",
+                f"features_meta source_sha256 {features.get('source_sha256')} != raw file {sha}",
+            )
+        ingest = read_meta(store, m)
+        if ingest is not None and ingest.current.sha256 != sha:
+            raise DataLineageError(
+                m,
+                "ingest_meta",
+                f"ingest_meta current sha256 {ingest.current.sha256} != raw file {sha}",
+            )
+        hashes[str(m)] = {
+            "sha256": sha,
+            "dvc_md5": ingest.current.dvc_md5 if ingest else None,
+            "version": ingest.current.version if ingest else None,
+            "rows": ingest.current.row_count if ingest else None,
+        }
     return hashes

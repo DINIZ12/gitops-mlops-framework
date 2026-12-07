@@ -33,7 +33,8 @@ _LABELS: dict[str, str] = {
     "duration_over_60min": "Duration above 60 minutes",
     "zero_distance": "Zero trip distance",
     "distance_over_100": "Trip distance above 100 miles",
-    "negative_distance_or_null_timestamp": "Negative distance or null timestamp",
+    "negative_distance_or_null_timestamp": "Negative or missing distance, missing zone id "
+    "or missing timestamp",
     "negative_fare": "Negative fare_amount",
     "passenger_count_zero": "passenger_count = 0",
     "passenger_count_7_9": "passenger_count 7-9",

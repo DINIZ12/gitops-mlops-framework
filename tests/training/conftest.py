@@ -13,13 +13,10 @@ from pathlib import Path
 import mlflow
 import pytest
 
-from mlops_framework.common.config import Settings, TrainingConfig
+from mlops_framework.common.config import DataContract, Settings, TrainingConfig
 from mlops_framework.common.months import Month, month_range
 from mlops_framework.common.storage import DataStore
-from mlops_framework.features import build_training_table
-from mlops_framework.features.pipeline import features_key, meta_key
-from mlops_framework.ingestion.ingest import RawMeta, VersionEntry, write_meta
-from synth import make_raw_batch
+from synth import make_raw_batch, run_data_path, small_batch_contract
 
 SYNTH_MONTHS = ("2024-01", "2024-06")
 ROWS_PER_MONTH = 3000
@@ -34,41 +31,23 @@ def tiny_config(base: TrainingConfig, **search: object) -> TrainingConfig:
     )
 
 
-def write_synthetic_month(store: DataStore, month: Month, seed: int) -> None:
-    """Feature table, feature metadata and raw ingest metadata of a synthetic month."""
-    table = build_training_table(make_raw_batch(str(month), n=ROWS_PER_MONTH, seed=seed), month)
-    store.write_parquet(table.frame, "features", features_key(month))
-    store.write_json(
-        {"month": str(month), "contract_version": "1.0.0", "feature_set_version": "1.0.0"},
-        "features",
-        meta_key(month),
-    )
-    sha = f"{seed:064x}"
-    write_meta(
-        store,
-        RawMeta(
-            month=str(month),
-            dataset="green",
-            raw_key=f"green/{month}/green_tripdata_{month}.parquet",
-            current=VersionEntry(
-                version=f"sha256-{sha[:12]}",
-                sha256=sha,
-                size_bytes=1,
-                row_count=ROWS_PER_MONTH,
-                source_url="synthetic",
-                ingested_at="2026-01-01T00:00:00+00:00",
-                dvc_md5=f"{seed:032x}",
-            ),
-        ),
-    )
+def write_synthetic_month(
+    store: DataStore, month: Month, seed: int, work_dir: Path, contract: DataContract
+) -> None:
+    """Run the real data path (ingest, validate, features) on a synthetic month."""
+    batch = make_raw_batch(str(month), n=ROWS_PER_MONTH, seed=seed)
+    result = run_data_path(store, str(month), batch, work_dir, contract=contract)
+    assert result["features_meta"] is not None, result["report"].failures
 
 
 @pytest.fixture(scope="session")
-def synthetic_store(tmp_path_factory: pytest.TempPathFactory) -> DataStore:
-    """Local store with synthetic feature tables for 2024-01 .. 2024-06."""
-    store = DataStore.local(tmp_path_factory.mktemp("synthetic") / "data")
+def synthetic_store(tmp_path_factory: pytest.TempPathFactory, contract: DataContract) -> DataStore:
+    """Local store with ingested, validated and featurised synthetic months 2024-01 .. 2024-06."""
+    root = tmp_path_factory.mktemp("synthetic")
+    store = DataStore.local(root / "data")
+    small = small_batch_contract(contract)
     for i, month in enumerate(month_range(*SYNTH_MONTHS)):
-        write_synthetic_month(store, month, seed=100 + i)
+        write_synthetic_month(store, month, 100 + i, root / "work", small)
     return store
 
 

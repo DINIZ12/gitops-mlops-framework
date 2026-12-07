@@ -141,6 +141,12 @@ gap matters is a question for the contract, not for the harness. A mismatch betw
 expected and the actual verdict is reported as a finding; the contract is not changed to make
 it disappear.
 
+Contract 1.1.0 (`negative_distance_or_null_timestamp` also counts a missing `trip_distance`,
+`PULocationID` or `DOLocationID`) does not change any expected verdict in this table: none of
+the twelve faults leaves a missing distance or zone id in a batch that reaches the share
+checks (F01-F03 stop at the structural checks). This was checked by reading the builders, not
+by a new run on real data; the recorded results below were produced with contract 1.0.0.
+
 ## Results (first run, 2026-11-12)
 
 The main observations of the first run are below. Read them as preliminary: one model, one seed
