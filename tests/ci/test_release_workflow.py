@@ -178,3 +178,40 @@ def test_scan_runs_before_the_digest_job(release: dict[str, Any]) -> None:
     assert not any(s.get("continue-on-error") for s in steps)
     assert not images.get("continue-on-error")
     assert not jobs["helm-digest-pr"].get("continue-on-error")
+
+
+def _placeholder_args(dockerfile: str) -> set[str]:
+    """Build ARGs whose default says "not set" (``unknown`` or ``dev``)."""
+    text = (REPO / dockerfile).read_text(encoding="utf-8")
+    return set(re.findall(r"^ARG\s+(\w+)=(?:unknown|dev)\s*$", text, flags=re.MULTILINE))
+
+
+def _build_args(step: dict[str, Any]) -> dict[str, str]:
+    lines = str(step["with"].get("build-args", "")).splitlines()
+    return dict(line.strip().split("=", 1) for line in lines if "=" in line)
+
+
+def test_release_build_sets_every_build_information_argument(release: dict[str, Any]) -> None:
+    """A released image must not report ``unknown`` or ``dev`` as its commit, date or tag."""
+    job = release["jobs"]["images"]
+    (build,) = [s for s in _steps(job) if "docker/build-push-action" in s.get("uses", "")]
+    args = _build_args(build)
+    dockerfiles = [entry["dockerfile"] for entry in job["strategy"]["matrix"]["include"]]
+    assert sorted(dockerfiles) == sorted(DOCKERFILES)
+    for dockerfile in dockerfiles:
+        missing = _placeholder_args(dockerfile) - set(args)
+        assert not missing, f"{dockerfile}: release build does not set {sorted(missing)}"
+    assert _placeholder_args("services/model-api/Dockerfile") >= {
+        "GIT_COMMIT",
+        "BUILD_DATE",
+        "IMAGE_TAG",
+    }
+    assert args["GIT_COMMIT"] == "${{ github.sha }}"
+    assert args["IMAGE_TAG"] == "${{ github.sha }}", "the tag that is pushed is the commit SHA"
+    # the commit time, not the wall clock: a rebuild of the same commit gives the same value
+    assert args["BUILD_DATE"] == "${{ steps.commit.outputs.time }}"
+    (commit,) = [s for s in _steps(job) if s.get("id") == "commit"]
+    assert "git log -1 --format=%cI" in commit["run"]
+    assert _steps(job).index(commit) < _steps(job).index(build)
+    labels = str(build["with"]["labels"])
+    assert "org.opencontainers.image.created=${{ steps.commit.outputs.time }}" in labels
