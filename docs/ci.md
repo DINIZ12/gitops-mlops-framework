@@ -97,7 +97,8 @@ Pre-commit (`uv run pre-commit install`) runs ruff, the hygiene hooks, gitleaks 
 It starts on a push to `main` that changes an image input, or by hand (`workflow_dispatch`).
 
 1. **Trigger.** The `paths` filter lists what the two Dockerfiles copy from the build context
-   (`src/**`, `configs/**`, `services/model-api/**`, `docker/training/**`, `pyproject.toml`,
+   (`src/**`, `configs/**`, `services/model-api/Dockerfile`, `services/model-api/pyproject.toml`,
+   `services/model-api/src/**`, `docker/training/Dockerfile`, `pyproject.toml`,
    `uv.lock`, `README.md`, `.python-version`), plus `.dockerignore` and the workflow itself.
    `deploy/**`, `docs/**` and `tests/**` are not inputs: the digest pull request (step 4)
    changes only the values file, so it cannot start another release.
@@ -120,10 +121,11 @@ requests: write; the repository variable `RELEASE_APP_CLIENT_ID` and the secret
 `RELEASE_APP_PRIVATE_KEY`; auto-merge enabled; `CI result` required on `main`. GHCR creates the
 packages private: make each public once in the web UI so that a cluster can pull them.
 
-Known gap: once a digest is merged, `scripts/cluster_bootstrap.py` (which sets `image.tag` for
-a locally built image) is overridden by the digest in the values file, because the chart uses
-the digest whenever it is set. How the local kind flow and the released digest coexist is not
-decided yet.
+Plan: the kind cluster runs the released image from GHCR by digest, deployed through Argo CD.
+`scripts/cluster_bootstrap.py` still sets `image.tag` for a locally built image; it is changed
+in the work package that introduces the Argo CD deployment. Present fact: until that change is
+merged, the deploy step of the bootstrap pulls the released image as soon as a digest is in the
+values file, because the chart uses the digest whenever it is set.
 
 First run on GitHub: to be recorded here after it has happened (run, images, digests, scan
 result, pull request, merge).
@@ -227,7 +229,10 @@ v4.8.0, Trivy 0.76.2); Dependabot's 7-day cool-down applies to later updates onl
   checked it. Not checked: the GHCR push, the Trivy scan of a pushed image by digest, the
   GitHub App token, the pull request and its auto-merge.
 - **Dependabot** only runs on GitHub.
-- **Branch protection** (requiring `CI result` before merge) is a repository setting that has
-  not been switched on; until then GitHub does not enforce "before merge".
+- **Branch protection** has been on since 2026-12-07: repository ruleset `main` (id 28925948),
+  enforcement active, no bypass actors. Rules: pull request required (0 approvals, squash merge
+  only), required status check `CI result` reported by GitHub Actions, no force push, no branch
+  deletion; branches need not be up to date before merging. Pull requests #1, #2 and #3 were
+  merged under or just before it with 21 of 21 checks passing.
 - On GitHub the Trivy database is downloaded on every scan job (no cache step yet); GHCR rate
   limits on that download are a known source of flaky scans.

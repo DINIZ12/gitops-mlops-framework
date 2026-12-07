@@ -83,8 +83,17 @@ def test_push_trigger_has_a_paths_filter_that_cannot_loop(release: dict[str, Any
     paths = _push_paths(release)
     values = release["env"]["VALUES_FILE"]
     assert not _matches(paths, values), "the digest pull request would start a release again"
-    for other in ("deploy/x", "docs/x.md", "tests/x.py", ".github/workflows/ci.yml"):
+    for other in (
+        "deploy/x",
+        "docs/x.md",
+        "tests/x.py",
+        ".github/workflows/ci.yml",
+        "services/model-api/tests/test_predict.py",
+        "services/model-api/README.md",
+    ):
         assert not _matches(paths, other), other
+    for dockerfile in DOCKERFILES:
+        assert _matches(paths, dockerfile), dockerfile
     assert _matches(paths, ".github/workflows/release.yml")
 
 

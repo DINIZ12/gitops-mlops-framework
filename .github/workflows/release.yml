@@ -32,8 +32,10 @@ on:
     branches: [main]
     paths:
       - "src/**"
-      - "services/model-api/**"
-      - "docker/training/**"
+      - "services/model-api/Dockerfile"
+      - "services/model-api/pyproject.toml"
+      - "services/model-api/src/**"
+      - "docker/training/Dockerfile"
       - "configs/**"
       - "pyproject.toml"
       - "uv.lock"
@@ -158,9 +160,12 @@ jobs:
           full=$(cat digests/model-api.txt)
           repository=${full%@*}
           digest=${full#*@}
-          printf '%s' "$digest" | grep -Eq '^sha256:[0-9a-f]{64}$'             || { echo "::error::bad digest '$digest'"; exit 1; }
+          printf '%s' "$digest" | grep -Eq '^sha256:[0-9a-f]{64}$' \
+            || { echo "::error::bad digest '$digest'"; exit 1; }
           case "$repository" in ghcr.io/*) ;; *) echo "::error::bad repository '$repository'"; exit 1 ;; esac
-          REPOSITORY="$repository" DIGEST="$digest"             yq -i '.image.repository = strenv(REPOSITORY) | .image.digest = strenv(DIGEST)'             "$VALUES_FILE"
+          REPOSITORY="$repository" DIGEST="$digest" \
+            yq -i '.image.repository = strenv(REPOSITORY) | .image.digest = strenv(DIGEST)' \
+            "$VALUES_FILE"
           {
             echo "digest=$digest"
             echo "repository=$repository"
