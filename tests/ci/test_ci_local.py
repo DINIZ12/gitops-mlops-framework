@@ -291,6 +291,26 @@ def test_ci_workflow_has_one_job_per_fr6_stage() -> None:
     }
 
 
+def test_ci_ok_aggregates_every_other_job() -> None:
+    """`ci-ok` is the one required status check: it must wait for every other job."""
+    jobs = _workflow("ci.yml")["jobs"]
+    gate = jobs["ci-ok"]
+    assert gate["name"] == "CI result"
+    assert gate["if"] == "always()"
+    assert gate["runs-on"] == "ubuntu-24.04"
+    assert gate["timeout-minutes"]
+    others = set(jobs) - {"ci-ok"}
+    missing = others - set(gate["needs"])
+    assert not missing, f"jobs missing from ci-ok.needs: {sorted(missing)}"
+    assert set(gate["needs"]) <= others
+    assert all(job.get("needs") != "ci-ok" for job in jobs.values())
+    steps = gate["steps"]
+    assert not any("uses" in step for step in steps)  # no checkout, no third-party action
+    script = " ".join(step.get("run", "") for step in steps)
+    assert "toJSON(needs)" in "".join(str(step.get("env", "")) for step in steps)
+    assert '.result == "success"' in script  # skipped and cancelled fail too
+
+
 def test_ci_unit_matrix_matches_the_local_groups() -> None:
     matrix = _workflow("ci.yml")["jobs"]["unit"]["strategy"]["matrix"]["include"]
     groups = {m["group"]: m["paths"].split() for m in matrix}
