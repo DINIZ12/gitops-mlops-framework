@@ -93,6 +93,35 @@ def test_configure_uses_existing_experiment(cli_env: Path) -> None:
     assert "mlartifacts" in location
 
 
+def test_stdout_is_only_json_when_mlflow_prints_view_run_lines(
+    cli_env: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Fails on the old code. MLflow prints "View run" lines only for an HTTP server, so here
+    its ``_log_url`` is replaced by a copy of that behaviour: it honours the real switch
+    (``MLFLOW_SUPPRESS_PRINTING_URL_TO_STDOUT.get()``) and prints to stdout otherwise.
+    """
+    from mlflow.environment_variables import MLFLOW_SUPPRESS_PRINTING_URL_TO_STDOUT
+    from mlflow.tracking._tracking_service.client import TrackingServiceClient
+
+    def log_url(self: object, run_id: str) -> None:
+        if MLFLOW_SUPPRESS_PRINTING_URL_TO_STDOUT.get():
+            return
+        print(f"View run at: http://mlflow:5000/#/experiments/1/runs/{run_id}")
+
+    monkeypatch.setattr(TrackingServiceClient, "_log_url", log_url)
+    monkeypatch.setenv("MLFLOW_SUPPRESS_PRINTING_URL_TO_STDOUT", "x")
+    monkeypatch.delenv("MLFLOW_SUPPRESS_PRINTING_URL_TO_STDOUT")  # absent, restored afterwards
+    result = runner.invoke(app, ["training", "run", "--batch", "2024-04", "--no-energy"])
+    assert result.exit_code == 0, result.output
+    assert json.loads(result.stdout)["registered_version"] == "1"
+    evaluated = runner.invoke(app, ["training", "evaluate", "--version", "1", "--month", "2024-06"])
+    assert evaluated.exit_code == 0, evaluated.output
+    assert json.loads(evaluated.stdout)["version"] == "1"
+    shown = runner.invoke(app, ["registry", "show"])
+    assert shown.exit_code == 0, shown.output
+    assert json.loads(shown.stdout)["exists"] is True
+
+
 def _load_script() -> ModuleType:
     path = Path(__file__).resolve().parents[2] / "scripts" / "check_reproducibility.py"
     spec = importlib.util.spec_from_file_location("check_reproducibility", path)
@@ -157,6 +186,23 @@ def test_compare_data_hashes_recomputes_from_the_raw_files(synthetic_store: Data
     assert gone["chain"]["ok"] is False
     assert gone["chain"]["link"] == "raw"
     assert script.compare_data_hashes({}, synthetic_store)["match"] is False
+
+
+def test_reproducibility_script_reports_a_broken_data_chain_cleanly(
+    cli_env: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    trained = runner.invoke(app, ["training", "run", "--batch", "2024-04", "--no-energy"])
+    assert trained.exit_code == 0, trained.output
+    empty = cli_env / "empty-data"
+    empty.mkdir()
+    monkeypatch.setenv("MLOPS_STORAGE_ROOT", str(empty))
+    capsys.readouterr()
+    code = _load_script().main(["--version", "1", "--no-energy", "--allow-mismatch"])
+    captured = capsys.readouterr()
+    assert code == 1
+    assert captured.out == ""
+    assert captured.err.count("error: data lineage") == 1
+    assert "Traceback" not in captured.err
 
 
 def test_lineage_mismatch_still_writes_the_output(cli_env: Path) -> None:

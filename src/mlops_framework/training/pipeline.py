@@ -20,6 +20,7 @@ import pandas as pd
 from mlops_framework.common.config import Settings, TrainingConfig
 from mlops_framework.common.lineage import GitInfo, git_info, lock_hash
 from mlops_framework.common.logging import get_logger
+from mlops_framework.common.mlflow_env import run_url
 from mlops_framework.common.months import Month
 from mlops_framework.common.storage import DataStore
 from mlops_framework.features.columns import FEATURE_SET_VERSION, TARGET
@@ -464,6 +465,10 @@ def train_batch(
         elif not result.gate.passed:
             mlflow.set_tag("rejection_reasons", " | ".join(result.gate.reasons)[:5000])
             log.info("challenger rejected: %s", result.gate.reasons)
+
+    url = run_url(mlflow.get_tracking_uri(), parent.info.experiment_id, parent.info.run_id)
+    if url is not None:
+        log.info("MLflow run: %s", url)
 
     metrics: dict[str, Any] = {
         "challenger": challenger.metrics.to_dict(),

@@ -236,7 +236,13 @@ def relative_difference(reference: float, value: float) -> float:
 def compare_with_reference(
     summary: Mapping[str, Any], reference: Mapping[str, Any], tolerance: float = 0.01
 ) -> dict[str, Any]:
-    """Container training summary vs a host reference: metrics, K* and booster hashes."""
+    """Container training summary vs a host reference: metrics, K* and booster hashes.
+
+    The ``booster_sha256`` values of both summaries are ``common.lineage.model_text_sha256``
+    (line endings normalised), so a Windows host and a Linux container give the same hash for
+    the same model. A reference summary recorded before that change holds the hash of the raw
+    bytes; it must be re-recorded, otherwise a Windows reference differs by its CRLF bytes.
+    """
     rows: dict[str, dict[str, Any]] = {}
     for model in ("challenger", "variant_b", "b0"):
         for metric in ("mae", "rmse"):
@@ -270,6 +276,7 @@ def compare_with_reference(
         "within_tolerance": all(abs(r["rel_diff"]) <= tolerance for r in rows.values()),
         "tolerance": tolerance,
         "booster_sha256": boosters,
+        "booster_hash_basis": "lf-normalised model text",
         "n_trees": trees,
         "boosters_identical": (
             all(b["identical"] for b in boosters.values()) if boosters else None
@@ -1368,7 +1375,7 @@ def _poll_ready(
 ) -> list[dict[str, Any]]:
     """Poll /health and /ready for up to ``seconds``; keep the samples where something changed.
 
-    Stops early when the /ready body reaches ``stop_at`` (e.g. ``"failed"``).
+    Stops early when the /ready body reaches ``stop_at`` (e.g. ``"retrying"`` or ``"ready"``).
     """
     trace: list[dict[str, Any]] = []
     end = time.monotonic() + seconds
@@ -1400,6 +1407,34 @@ def _seconds_between(start: str, end: str) -> float:
     return round((datetime.fromisoformat(end) - datetime.fromisoformat(start)).total_seconds(), 1)
 
 
+def first_state_at(trace: Sequence[Mapping[str, Any]], status: str) -> str | None:
+    """Time of the first /ready sample whose body has ``status`` (``None`` if never seen)."""
+    for sample in trace:
+        body = sample.get("ready_body")
+        if isinstance(body, dict) and body.get("status") == status:
+            return str(sample["at"])
+    return None
+
+
+def ready_attempts(sample: Mapping[str, Any]) -> int | None:
+    """``attempts`` of the /ready body in an ``_sample_api`` sample (503 bodies carry it)."""
+    body = sample["ready"][1]
+    value = body.get("attempts") if isinstance(body, dict) else None
+    return value if isinstance(value, int) else None
+
+
+def ready_status(sample: Mapping[str, Any]) -> str | None:
+    """``status`` of the /ready body in an ``_sample_api`` sample."""
+    body = sample["ready"][1]
+    value = body.get("status") if isinstance(body, dict) else None
+    return value if isinstance(value, str) else None
+
+
+def attempts_grew(first: int | None, second: int | None) -> bool:
+    """True when the load attempts rose between two polls (the loader is still retrying)."""
+    return first is not None and second is not None and second > first
+
+
 def step_drills(ctx: Context, r: StepResult) -> None:
     version = _initial_version(ctx)
     if not r.check("initial_version_known", version is not None):
@@ -1421,35 +1456,38 @@ def step_drills(ctx: Context, r: StepResult) -> None:
             "codes": sorted(set(map(str, a["during"]["predict_status_codes"]))),
         },
     )
-    # (b) API restarted while MLflow is down: wait until the loader gives up, then bring
-    # MLflow back and see whether the API recovers by itself.
+    # (b) API restarted while MLflow is down: temporary load errors are retried without limit,
+    # so after MODEL_LOAD_ATTEMPTS failures /ready says ``retrying`` (never ``failed``). Then
+    # bring MLflow back: the API must become ready by itself, without a container restart.
     b: dict[str, Any] = {"stop_mlflow": _mlflow(ctx, "stop")}
     b["restart_api_at"] = utc_now()
     b["restart_rc"] = run(["docker", "restart", MODEL_API_CONTAINER], timeout=120).returncode
-    b["trace_mlflow_down"] = _poll_ready(ctx, 300, stop_at="failed")
-    failed_at = next(
-        (
-            t["at"]
-            for t in b["trace_mlflow_down"]
-            if isinstance(t["ready_body"], dict) and t["ready_body"].get("status") == "failed"
-        ),
-        None,
+    b["trace_mlflow_down"] = _poll_ready(ctx, 300, stop_at="retrying")
+    retrying_at = first_state_at(b["trace_mlflow_down"], "retrying")
+    b["seconds_restart_to_retrying"] = (
+        None if retrying_at is None else _seconds_between(b["restart_api_at"], retrying_at)
     )
-    b["seconds_restart_to_failed"] = (
-        None if failed_at is None else _seconds_between(b["restart_api_at"], failed_at)
-    )
+    b["state_failed_seen"] = first_state_at(b["trace_mlflow_down"], "failed") is not None
     b["load_attempt_log"] = [
-        {k: e.get(k) for k in ("ts", "msg", "attempt")}
+        {k: e.get(k) for k in ("ts", "level", "msg", "attempt")}
         for e in api_log_events(b["restart_api_at"])
-        if e.get("level") == "ERROR"
+        if e.get("level") in {"ERROR", "WARNING"}
     ]
     b["state_before_mlflow_back"] = _sample_api(ctx, 1)
     b["start_mlflow"] = _mlflow(ctx, "start")
-    b["trace_mlflow_back"] = _poll_ready(ctx, 60)
-    b["state_60s_after_mlflow_back"] = _sample_api(ctx, 1)
-    recovered = b["state_60s_after_mlflow_back"]["ready"][0] == 200
+    # No restart of the API container from here on. The clock starts when MLflow is started.
+    b["trace_mlflow_back"] = _poll_ready(ctx, 180, stop_at="ready")
+    ready_at = first_state_at(b["trace_mlflow_back"], "ready")
+    b["seconds_mlflow_start_to_ready"] = (
+        None if ready_at is None else _seconds_between(b["start_mlflow"]["at"], ready_at)
+    )
+    b["state_after_mlflow_back"] = _sample_api(ctx, 1)
+    recovered = ready_at is not None
     b["recovered_without_restart"] = recovered
-    if not recovered:
+    b["restart_count_before_mlflow_back"] = b["state_before_mlflow_back"]["restart_count"]
+    b["restart_count_after_mlflow_back"] = b["state_after_mlflow_back"]["restart_count"]
+    if not recovered:  # the check below fails; restart only to leave the stack usable
+        b["manual_restart_needed"] = True
         b["manual_restart_at"] = utc_now()
         run(["docker", "restart", MODEL_API_CONTAINER], timeout=120)
         after = wait_until(lambda: http_get(f"{url}/ready", 2)[0] == 200, 180, 0.5)
@@ -1460,31 +1498,56 @@ def step_drills(ctx: Context, r: StepResult) -> None:
         health_ok_once_up(b["trace_mlflow_down"]),
         [t["health"] for t in b["trace_mlflow_down"]],
     )
-    r.check("b_ready_503_while_mlflow_down", b["state_before_mlflow_back"]["ready"][0] == 503)
     r.check(
-        "b_api_ready_again",
-        recovered or b.get("ready_after_manual_restart_s") is not None,
-        {"recovered_without_restart": recovered},
+        "b_ready_503_retrying_while_mlflow_down",
+        b["state_before_mlflow_back"]["ready"][0] == 503
+        and retrying_at is not None
+        and not b["state_failed_seen"],
+        {"seconds_restart_to_retrying": b["seconds_restart_to_retrying"]},
     )
-    # (c) a model version that does not exist
+    r.check(
+        "b_recovers_without_restart",
+        recovered and b["restart_count_before_mlflow_back"] == b["restart_count_after_mlflow_back"],
+        {
+            "seconds_mlflow_start_to_ready": b["seconds_mlflow_start_to_ready"],
+            "restart_count": b["restart_count_after_mlflow_back"],
+        },
+    )
+    # (c) a model version that does not exist: a temporary error, so ``retrying`` and no end
     c: dict[str, Any] = {"bad_version": "999", "started_at": utc_now()}
     res, _ = _start_api(ctx, "999")
     c["up_rc"] = res.returncode
-    c["trace"] = _poll_ready(ctx, 240, stop_at="failed")
-    time.sleep(10)  # stays failed, no restart
-    c["final"] = _sample_api(ctx, 1)
+    c["trace"] = _poll_ready(ctx, 240, stop_at="retrying")
+    c["first"] = _sample_api(ctx, 1)
+    time.sleep(45)  # longer than the largest backoff (30 s) plus one attempt
+    c["second"] = _sample_api(ctx, 1)
     events = api_log_events()
     c["log_lines"] = [
         {k: e.get(k) for k in ("ts", "level", "msg", "attempt", "error")}
         for e in events
         if e.get("level") in {"ERROR", "WARNING"}
     ][-8:]
+    c["attempts_first"] = ready_attempts(c["first"])
+    c["attempts_second"] = ready_attempts(c["second"])
     r.data["c_missing_model_version"] = c
-    r.check("c_ready_503", c["final"]["ready"][0] == 503, c["final"]["ready"])
-    r.check("c_no_restarts", c["final"]["restart_count"] == "0", c["final"]["restart_count"])
     r.check(
-        "c_logged_not_loaded",
-        any("MODEL NOT LOADED" in str(e.get("msg")) for e in events),
+        "c_retrying_503",
+        first_state_at(c["trace"], "retrying") is not None
+        and c["first"]["ready"][0] == 503
+        and c["second"]["ready"][0] == 503
+        and ready_status(c["second"]) == "retrying",
+        c["second"]["ready"],
+    )
+    r.check(
+        "c_attempts_grow",
+        attempts_grew(c["attempts_first"], c["attempts_second"]),
+        {"first": c["attempts_first"], "second": c["attempts_second"]},
+    )
+    r.check("c_no_restarts", c["second"]["restart_count"] == "0", c["second"]["restart_count"])
+    r.check(
+        "c_logged_retrying_not_final",
+        any("still failing, retrying" in str(e.get("msg")) for e in events)
+        and not any("MODEL NOT LOADED" in str(e.get("msg")) for e in events),
         c["log_lines"][-1:] if c["log_lines"] else None,
     )
 

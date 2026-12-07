@@ -7,7 +7,7 @@ import subprocess
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from mlops_framework.common.hashing import sha256_file
+from mlops_framework.common.hashing import sha256_bytes, sha256_file
 
 UNKNOWN = "unknown"
 GIT_COMMIT_ENV = "MLOPS_GIT_COMMIT"
@@ -66,3 +66,22 @@ def lock_hash(lock_path: str | Path | None = None) -> str:
     """SHA-256 of ``uv.lock`` (``"unknown"`` if the file is absent)."""
     path = Path(lock_path) if lock_path is not None else _REPO_ROOT / "uv.lock"
     return sha256_file(path) if path.is_file() else UNKNOWN
+
+
+def model_text_sha256(source: str | bytes | Path) -> str:
+    """SHA-256 of a saved model text (``booster.txt``) with normalised line endings.
+
+    CRLF and lone CR become LF before hashing. LightGBM on Windows writes the final
+    ``pandas_categorical`` line with CRLF and on Linux with LF, so the raw bytes of the same
+    model differ by platform; this hash does not. A ``str`` is hashed as UTF-8 text, a ``Path``
+    is read as a file. The stored artefact is never changed. This is the only function that
+    hashes a model file: the ``booster_sha256`` fields of the training summary and of the
+    reproducibility report use it.
+    """
+    if isinstance(source, Path):
+        data = source.read_bytes()
+    elif isinstance(source, str):
+        data = source.encode("utf-8")
+    else:
+        data = source
+    return sha256_bytes(data.replace(b"\r\n", b"\n").replace(b"\r", b"\n"))

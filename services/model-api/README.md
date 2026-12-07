@@ -57,7 +57,10 @@ error in `detail`. `MODEL_LOAD_ATTEMPTS` is the number of consecutive failures a
 `status` changes to `retrying` and each further failure logs a warning; it does not stop the
 retries. A missing or non-numeric `MODEL_VERSION` is a configuration error and is final: no
 retry, `status: failed`, an `MODEL NOT LOADED` error log line. In both cases the process stays
-alive, so Kubernetes keeps the pod out of the Service instead of crash-looping. The loader
+alive, so Kubernetes keeps the pod out of the Service instead of crash-looping. The container
+health check (`/health`, in the Dockerfile and in Compose) is a liveness check only: a container
+reported "healthy" is running, not necessarily ready. Readiness (the model is loaded) is
+`/ready`. The loader
 thread stops at shutdown. The image caps the MLflow client's own HTTP retries
 (`MLFLOW_HTTP_REQUEST_MAX_RETRIES=2`, `..._BACKOFF_FACTOR=1`, `..._TIMEOUT=30`); its default
 retries for about 4 minutes per call.

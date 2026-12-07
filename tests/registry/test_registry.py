@@ -83,3 +83,31 @@ def test_cli_show_and_bootstrap(add_version: Callable[..., str]) -> None:
     assert "refused" in again.stderr
     forced = runner.invoke(app, ["registry", "bootstrap-champion", "--version", version, "--force"])
     assert forced.exit_code == 0, forced.output
+
+
+def test_alias_lookup_distinguishes_not_found_from_failure(
+    add_version: Callable[..., str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Fails on the old code: every MlflowException gave None (and bootstrap moved @champion)."""
+    from mlflow.exceptions import MlflowException
+    from mlflow.protos.databricks_pb2 import INTERNAL_ERROR
+
+    from mlops_framework.training.tracking import version_by_alias
+
+    assert version_by_alias("no-such-model", "champion") is None  # model does not exist
+    version = add_version()
+    assert version_by_alias(NAME, "champion") is None  # model exists, alias does not
+    assert str(version_by_alias(NAME, "challenger").version) == version  # type: ignore[union-attr]
+
+    def down(self: object, name: str) -> object:
+        raise MlflowException("registry is down", error_code=INTERNAL_ERROR)
+
+    with monkeypatch.context() as mp:
+        mp.setattr(MlflowClient, "get_registered_model", down)
+        with pytest.raises(MlflowException, match="registry is down"):
+            version_by_alias(NAME, "champion")
+        with pytest.raises(MlflowException, match="registry is down"):
+            bootstrap_champion(NAME, version)
+        with pytest.raises(MlflowException, match="registry is down"):
+            registry_overview(NAME)
+    assert "champion" not in registry_overview(NAME)["aliases"]  # nothing was set

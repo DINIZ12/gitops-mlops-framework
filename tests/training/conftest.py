@@ -95,7 +95,21 @@ def tracking_uri(
     directory = tmp_path_factory.mktemp("mlflow")
     uri = fresh_tracking_uri(mlflow_template_db, directory)
     previous = mlflow.get_tracking_uri()
+    mlflow.set_tracking_uri(uri)  # the module never depends on a test that ran before it
     with pytest.MonkeyPatch.context() as mp:
         mp.chdir(directory)  # default artefact root ./mlruns lands in the temporary directory
         yield uri
+    mlflow.set_tracking_uri(previous)
+
+
+@pytest.fixture
+def private_tracking_uri(
+    mlflow_template_db: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[str]:
+    """A fresh MLflow store for one test, set as the tracking URI and restored afterwards."""
+    uri = fresh_tracking_uri(mlflow_template_db, tmp_path / "mlflow-store")
+    monkeypatch.chdir(tmp_path)
+    previous = mlflow.get_tracking_uri()
+    mlflow.set_tracking_uri(uri)
+    yield uri
     mlflow.set_tracking_uri(previous)

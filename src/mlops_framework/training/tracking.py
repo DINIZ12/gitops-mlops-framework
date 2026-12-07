@@ -75,7 +75,7 @@ class LoggedDurationModel:
 
     model_uri: str
     model_id: str | None
-    booster_sha256: str
+    booster_sha256: str  # over LF-normalised text, see model_text_sha256
     size_bytes: int
 
 
@@ -89,7 +89,7 @@ def log_duration_model(
     """Log ``predictor`` as a ``DurationModel`` pyfunc in the active run."""
     import mlflow
 
-    from mlops_framework.common.hashing import sha256_file
+    from mlops_framework.common.lineage import model_text_sha256
     from mlops_framework.model.pyfunc import DurationModel
 
     spec: FeatureSpec = predictor.spec
@@ -105,7 +105,7 @@ def log_duration_model(
             pip_requirements=pip_requirements(),
             tags=dict(tags or {}),
         )
-        booster_sha = sha256_file(paths["booster"])
+        booster_sha = model_text_sha256(paths["booster"])
     return LoggedDurationModel(
         model_uri=info.model_uri,
         model_id=getattr(info, "model_id", None),
@@ -172,11 +172,28 @@ def register(
 
 
 def version_by_alias(name: str, alias: str) -> Any | None:
-    """Model version holding ``alias``, or ``None`` (no registered model or no such alias)."""
+    """Model version holding ``alias``, or ``None`` when the registry says it does not exist.
+
+    Only "no registered model" and "model without this alias" mean ``None`` (no champion yet).
+    Every other registry error (server unreachable, HTTP 5xx, authentication, timeout, locked
+    store) propagates, so a caller never mistakes a failure for "no champion".
+    """
     from mlflow import MlflowClient
     from mlflow.exceptions import MlflowException
 
+    client = MlflowClient()
     try:
-        return MlflowClient().get_model_version_by_alias(name, alias)
-    except MlflowException:
+        model = client.get_registered_model(name)
+    except MlflowException as exc:
+        if exc.error_code == "RESOURCE_DOES_NOT_EXIST":
+            return None
+        raise
+    number = model.aliases.get(alias)
+    if number is None:
         return None
+    try:
+        return client.get_model_version(name, str(number))
+    except MlflowException as exc:
+        if exc.error_code == "RESOURCE_DOES_NOT_EXIST":  # alias removed between the two calls
+            return None
+        raise

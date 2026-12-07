@@ -36,6 +36,35 @@ def _isolated_env(monkeypatch: pytest.MonkeyPatch) -> None:
             monkeypatch.delenv(key, raising=False)
 
 
+#: MLflow's default stores; a test that falls through to them writes into the repository.
+_MLFLOW_STRAYS = ("mlflow.db", "mlruns")
+
+
+@pytest.fixture(scope="session")
+def _strays_before_session() -> frozenset[str]:
+    return frozenset(name for name in _MLFLOW_STRAYS if (REPO_ROOT / name).exists())
+
+
+@pytest.fixture(autouse=True)
+def _no_mlflow_files_in_repository_root(_strays_before_session: frozenset[str]) -> Iterator[None]:
+    """Fail the test that makes MLflow write ``mlflow.db`` or ``mlruns/`` into the repository root.
+
+    Files that existed before the session started are not blamed on any test.
+    """
+    yield
+    created = [
+        name
+        for name in _MLFLOW_STRAYS
+        if name not in _strays_before_session and (REPO_ROOT / name).exists()
+    ]
+    if created:
+        pytest.fail(
+            f"this test created {created} in the repository root: it used MLflow's default "
+            "store; set the tracking URI to a temporary store (see tests/training/conftest.py)",
+            pytrace=False,
+        )
+
+
 @pytest.fixture(scope="session")
 def config_dir() -> Path:
     return CONFIG_DIR

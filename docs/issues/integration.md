@@ -41,3 +41,31 @@
 - Cause: the trainer uses `num_threads: 4` under a 4.0-CPU limit, so during the search it saturates its limit. Airflow's dag-processor and triggerer add 8.3 % and 10.3 % on average (peaks 99.6 % and 51.8 % in the manual window). The refit, evaluation and MLflow logging phases use fewer threads, which lowers the mean over a whole run.
 - Resolution: none. I report the numbers as measured. Whether PR13 holds depends on the averaging window: it holds over a whole training run and does not hold over the search phase alone. Lowering the trainer limit (or `num_threads`) to 3 would give headroom, at the cost of longer runs. That is a decision for the orchestrator.
 - Verification: the footprint files above; the e2e check `pr13_cpu_mean_le_4_cores` passed with 358.27 in `reports/e2e/e2e-20261112T183314Z.json`.
+
+### The CLI printed MLflow "View run" lines before its JSON with a remote tracking server (fix of O10, part 1)
+- Stage: implementation / common.mlflow_env, training
+- Detected: the O10 entry, and the earlier entry "MLflow's "View run" lines break the JSON stdout of the CLI" above: only the Compose `trainer` service set `MLFLOW_SUPPRESS_PRINTING_URL_TO_STDOUT`, so a host command against `http://127.0.0.1:5000` was still affected.
+- Cause: MLflow writes the lines to stdout when a run ends on an HTTP server; the protection lived in one service definition and not in the framework.
+- Resolution: `prepare_mlflow_client_env()` sets `MLFLOW_SUPPRESS_PRINTING_URL_TO_STDOUT=true` with `setdefault` (an explicit value wins), and `train_batch` logs `MLflow run: <url>` at INFO through the framework logger (stderr) when the tracking URI is HTTP(S) (`common.mlflow_env.run_url`). The variable stays in the Compose file.
+- Verification: `tests/training/test_cli.py::test_stdout_is_only_json_when_mlflow_prints_view_run_lines` fails on the old code and passes now. It runs the commands against the SQLite test store with MLflow's `_log_url` replaced by a copy that honours MLflow's real switch and prints to stdout otherwise, so it proves that the commands set the switch and that stdout then parses as JSON. It does not prove the behaviour against a real HTTP server; that needs a run against the Compose MLflow, which was not possible here.
+
+### The hash of the saved model file differed between Windows and Linux (fix of O10, part 2)
+- Stage: implementation / common.lineage, training.tracking, scripts
+- Detected: the O10 entry and "Booster files of the host and the container have different SHA-256, but the trees are the same" above.
+- Cause: the booster hash was taken over the raw bytes of `booster.txt`, and LightGBM on Windows writes the last `pandas_categorical` line with CRLF.
+- Resolution: `common.lineage.model_text_sha256` hashes the text with CRLF and lone CR turned into LF. It is used by `log_duration_model` (the `booster_sha256` field of the training summary) and by `scripts/check_reproducibility.py`. The field names are unchanged; their meaning is now "hash of the LF-normalised text". The stored artefact is unchanged. `compare_with_reference` in `scripts/e2e_compose.py` compares these summary values and reports `booster_hash_basis`. Summaries recorded before this change (for example `reports/e2e/host_reference.json`) hold raw-byte hashes and must be recorded again before a host-versus-container comparison can show equality for a Windows reference.
+- Verification: `tests/common/test_hashing_lineage.py::test_model_text_hash_ignores_line_endings_but_not_content` (LF, CRLF and lone CR give one hash; a changed value gives another; the raw file hash differs). A real Windows and Linux pair was not compared here.
+
+### New data-path refusals ended commands with a traceback (fix of O10, part 3)
+- Stage: implementation / cli
+- Detected: the O10 entry: `mlops features build` raised `FeatureInputError`, and `mlops training run` and `check_reproducibility.py` could raise `DataLineageError`, as tracebacks.
+- Cause: the refusals were added to the library and nobody handled them at the command line.
+- Resolution: the root command group catches exactly these two types, writes `error: <message>` to stderr and exits with code 1; the commands of a range stop at the first failing month because the exception leaves the command. `check_reproducibility.py` does the same for `DataLineageError` around the retraining. Other exceptions keep their traceback. The group is in `src/mlops_framework/cli.py` so that `src/mlops_framework/features/` is untouched; the earlier assertion in `tests/features/test_pipeline.py::test_cli_build` (`exception` is a `FeatureInputError`) now asserts exit code 1 and the stderr line.
+- Verification: `tests/common/test_cli_errors.py` (features build for one month and for a range, training run, other errors keep their exception) and `tests/training/test_cli.py::test_reproducibility_script_reports_a_broken_data_chain_cleanly` pass.
+
+### The e2e drills still expected the old `failed` state (change after the loader fix)
+- Stage: implementation / scripts.e2e_compose
+- Detected: reading the drills against the merged loader change (temporary errors are retried without limit; `/ready` says `retrying` after `MODEL_LOAD_ATTEMPTS` failures; `failed` only for configuration errors).
+- Cause: drills (b) and (c) polled `/ready` for `failed`, which a temporary error no longer reaches, so they would wait out their timeouts and report the old behaviour as the expected one.
+- Resolution: drill (b) polls for `retrying`, starts MLflow and requires `/ready` 200 without a restart of the API container, recording `seconds_mlflow_start_to_ready`. Drill (c) expects `retrying`, a growing `attempts` between two polls 45 s apart, no restart and no `MODEL NOT LOADED` line. Pure helpers (`first_state_at`, `ready_status`, `ready_attempts`, `attempts_grew`) are unit tested.
+- Verification: `tests/e2e/test_e2e_helpers.py` passes. The drills themselves were not run (no Compose stack in this work package); `docs/e2e.md` keeps the old measurements, marked as measured before the change.

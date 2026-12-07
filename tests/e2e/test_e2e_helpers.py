@@ -227,6 +227,33 @@ def test_first_json_document_skips_mlflow_view_lines(e2e: ModuleType) -> None:
         e2e.first_json_document("nothing here\n")
 
 
+def test_first_state_at_finds_the_first_sample_with_a_status(e2e: ModuleType) -> None:
+    trace = [
+        {"at": "t1", "ready_body": {"status": "loading"}},
+        {"at": "t2", "ready_body": "not json"},
+        {"at": "t3", "ready_body": {"status": "retrying", "attempts": 5}},
+        {"at": "t4", "ready_body": {"status": "retrying", "attempts": 6}},
+        {"at": "t5", "ready_body": {"status": "ready"}},
+    ]
+    assert e2e.first_state_at(trace, "retrying") == "t3"
+    assert e2e.first_state_at(trace, "ready") == "t5"
+    assert e2e.first_state_at(trace, "failed") is None
+    assert e2e.first_state_at([], "ready") is None
+
+
+def test_ready_sample_helpers_and_attempt_growth(e2e: ModuleType) -> None:
+    retrying = {"ready": (503, {"status": "retrying", "attempts": 6})}
+    assert e2e.ready_status(retrying) == "retrying"
+    assert e2e.ready_attempts(retrying) == 6
+    unreachable = {"ready": (None, "ConnectionError")}
+    assert e2e.ready_status(unreachable) is None
+    assert e2e.ready_attempts(unreachable) is None
+    assert e2e.attempts_grew(6, 7)
+    assert not e2e.attempts_grew(6, 6)  # the loader stopped
+    assert not e2e.attempts_grew(None, 7)
+    assert not e2e.attempts_grew(6, None)
+
+
 def test_health_ok_once_up_ignores_the_restart_gap(e2e: ModuleType) -> None:
     assert e2e.health_ok_once_up([{"health": None}, {"health": 200}, {"health": 200}])
     assert not e2e.health_ok_once_up([{"health": 200}, {"health": None}])

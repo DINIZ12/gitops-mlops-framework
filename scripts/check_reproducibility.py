@@ -108,15 +108,15 @@ def write_report(report: dict[str, Any], output: Path | None) -> None:
 
 
 def _booster_sha256(name: str, version: str) -> str:
-    """SHA-256 of the booster file inside a registered model version."""
+    """SHA-256 of the booster file inside a registered model version (LF-normalised text)."""
     import mlflow.artifacts
 
-    from mlops_framework.common.hashing import sha256_file
+    from mlops_framework.common.lineage import model_text_sha256
 
     # A ``models:/m-<id>`` source with a sub-path is read as a registered-model name by
     # download_artifacts, so download the version and pick the file locally.
     root = mlflow.artifacts.download_artifacts(artifact_uri=f"models:/{name}/{version}")
-    return sha256_file(Path(root) / "artifacts" / "booster.txt")
+    return model_text_sha256(Path(root) / "artifacts" / "booster.txt")
 
 
 def compare_metrics(
@@ -175,6 +175,7 @@ def main(argv: list[str] | None = None) -> int:
     from mlops_framework.common.config import Settings
     from mlops_framework.common.logging import setup_logging
     from mlops_framework.common.storage import DataStore
+    from mlops_framework.training.data import DataLineageError
     from mlops_framework.training.pipeline import train_batch
 
     setup_logging()
@@ -201,14 +202,18 @@ def main(argv: list[str] | None = None) -> int:
         write_report(report, args.output)
         return 2
 
-    summary = train_batch(
-        tags["batch"],
-        settings=settings,
-        seed=int(tags["seed"]),
-        register=False,
-        energy=not args.no_energy,
-        run_tags={"purpose": "reproducibility-check", "reproduces_version": str(mv.version)},
-    )
+    try:
+        summary = train_batch(
+            tags["batch"],
+            settings=settings,
+            seed=int(tags["seed"]),
+            register=False,
+            energy=not args.no_energy,
+            run_tags={"purpose": "reproducibility-check", "reproduces_version": str(mv.version)},
+        )
+    except DataLineageError as exc:  # a deliberate refusal: one line, no traceback
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
     recorded_metrics = client.get_run(mv.run_id).data.metrics
     new_metrics = client.get_run(summary.run_id).data.metrics
     comparison = compare_metrics(recorded_metrics, new_metrics, args.tolerance)
