@@ -1,0 +1,171 @@
+"""Guards of .github/workflows/release.yml: the properties that keep the release safe.
+
+The workflow only runs on GitHub, so these tests read the YAML and check what can be checked
+offline: the trigger cannot loop, the digest pull request is written by the GitHub App, and
+nothing is proposed for deployment before both images have been scanned.
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+
+REPO = Path(__file__).resolve().parents[2]
+RELEASE = REPO / ".github" / "workflows" / "release.yml"
+DOCKERFILES = ("docker/training/Dockerfile", "services/model-api/Dockerfile")
+WRITE_SCOPES = ("contents", "pull-requests")
+
+
+@pytest.fixture(scope="module")
+def release() -> dict[str, Any]:
+    return yaml.safe_load(RELEASE.read_text(encoding="utf-8"))
+
+
+def _glob_regex(pattern: str) -> re.Pattern[str]:
+    """A GitHub Actions path pattern: ``*`` stays inside a folder, ``**`` crosses folders."""
+    out = ""
+    i = 0
+    while i < len(pattern):
+        if pattern.startswith("**/", i):
+            out += "(?:.*/)?"
+            i += 3
+        elif pattern.startswith("**", i):
+            out += ".*"
+            i += 2
+        elif pattern[i] == "*":
+            out += "[^/]*"
+            i += 1
+        else:
+            out += re.escape(pattern[i])
+            i += 1
+    return re.compile(out + r"\Z")
+
+
+def _matches(patterns: list[str], path: str) -> bool:
+    return any(_glob_regex(p).match(path) for p in patterns)
+
+
+def _push_paths(doc: dict[str, Any]) -> list[str]:
+    triggers = doc.get("on", doc.get(True))  # YAML 1.1 reads the key `on` as True
+    assert "push" in triggers, "the release must start on a push to main"
+    push = triggers["push"]
+    assert push["branches"] == ["main"]
+    assert push.get("paths"), "the push trigger needs a paths filter"
+    assert "paths-ignore" not in push
+    return list(push["paths"])
+
+
+def _copy_sources(dockerfile: str) -> list[str]:
+    """Build-context paths that a Dockerfile copies (``COPY --from`` copies are not context)."""
+    sources: list[str] = []
+    text = (REPO / dockerfile).read_text(encoding="utf-8").replace("\\\n", " ")
+    for line in text.splitlines():
+        parts = line.split()
+        if not parts or parts[0].upper() != "COPY":
+            continue
+        if any(a.startswith("--from") for a in parts[1:]):
+            continue
+        args = [a for a in parts[1:] if not a.startswith("--")]
+        sources += [a.removeprefix("./") for a in args[:-1]]
+    return sources
+
+
+def _steps(job: dict[str, Any]) -> list[dict[str, Any]]:
+    return job["steps"]
+
+
+# --------------------------------------------------------------------------- trigger
+def test_push_trigger_has_a_paths_filter_that_cannot_loop(release: dict[str, Any]) -> None:
+    paths = _push_paths(release)
+    values = release["env"]["VALUES_FILE"]
+    assert not _matches(paths, values), "the digest pull request would start a release again"
+    for other in ("deploy/x", "docs/x.md", "tests/x.py", ".github/workflows/ci.yml"):
+        assert not _matches(paths, other), other
+    assert _matches(paths, ".github/workflows/release.yml")
+
+
+@pytest.mark.parametrize("dockerfile", DOCKERFILES)
+def test_every_dockerfile_input_starts_a_release(release: dict[str, Any], dockerfile: str) -> None:
+    paths = _push_paths(release)
+    sources = _copy_sources(dockerfile)
+    assert sources, dockerfile
+    assert _matches(paths, dockerfile)
+    for source in sources:
+        # a source is a file or a folder: a folder is covered when its files are
+        assert _matches(paths, source) or _matches(paths, source + "/file"), (
+            f"{dockerfile} copies {source}, which the paths filter does not cover"
+        )
+    assert ".dockerignore" in paths
+    matrix = release["jobs"]["images"]["strategy"]["matrix"]["include"]
+    assert dockerfile in {m["dockerfile"] for m in matrix}
+
+
+def test_values_file_exists(release: dict[str, Any]) -> None:
+    assert (REPO / release["env"]["VALUES_FILE"]).is_file()
+
+
+# --------------------------------------------------------------------------- permissions
+def test_no_job_lets_github_token_write_contents_or_pull_requests(
+    release: dict[str, Any],
+) -> None:
+    assert release["permissions"] == {"contents": "read"}
+    for job_id, job in release["jobs"].items():
+        permissions = job.get("permissions")
+        assert isinstance(permissions, dict), f"{job_id}: permissions must be explicit"
+        for scope in WRITE_SCOPES:
+            assert permissions.get(scope, "none") != "write", (job_id, scope)
+    assert release["jobs"]["images"]["permissions"]["packages"] == "write"
+
+
+# --------------------------------------------------------------------------- the App token
+def _step_with(job: dict[str, Any], needle: str) -> dict[str, Any]:
+    (found,) = [s for s in _steps(job) if needle in s.get("uses", "") or needle in s.get("run", "")]
+    return found
+
+
+def test_digest_pull_request_and_auto_merge_use_the_app_token(release: dict[str, Any]) -> None:
+    job = release["jobs"]["helm-digest-pr"]
+    app = _step_with(job, "actions/create-github-app-token")
+    assert app["with"]["client-id"] == "${{ vars.RELEASE_APP_CLIENT_ID }}"
+    assert app["with"]["private-key"] == "${{ secrets.RELEASE_APP_PRIVATE_KEY }}"
+    token = f"${{{{ steps.{app['id']}.outputs.token }}}}"
+
+    pr = _step_with(job, "peter-evans/create-pull-request")
+    assert pr["with"]["token"] == token
+    assert "labels" not in pr["with"]
+    assert pr["with"]["branch"] == "release/model-api-digest"
+
+    merge = _step_with(job, "gh pr merge")
+    assert "--auto" in merge["run"]
+    assert merge["env"]["GH_TOKEN"] == token
+
+    steps = _steps(job)
+    assert steps.index(app) < steps.index(pr) < steps.index(merge)
+    for step in steps:
+        if "actions/checkout" in step.get("uses", ""):
+            assert step["with"]["persist-credentials"] is False
+
+
+# --------------------------------------------------------------------------- scan before digest
+def test_scan_runs_before_the_digest_job(release: dict[str, Any]) -> None:
+    jobs = release["jobs"]
+    assert "images" in jobs["helm-digest-pr"]["needs"]
+    images = jobs["images"]
+    assert images["strategy"].get("fail-fast") is True
+    steps = _steps(images)
+    scan = next(i for i, s in enumerate(steps) if "$TRIVY_IMAGE" in s.get("run", ""))
+    push = next(i for i, s in enumerate(steps) if "build-push-action" in s.get("uses", ""))
+    export = next(i for i, s in enumerate(steps) if "upload-artifact" in s.get("uses", ""))
+    assert push < scan < export
+    gate = steps[scan]["run"]
+    for flag in ("--exit-code 1", "--severity CRITICAL,HIGH", "--ignore-unfixed"):
+        assert flag in gate
+    assert "/repo/.trivyignore" in gate
+    assert "${REF}@${DIGEST}" in gate, "the image is scanned by digest, not by tag"
+    assert not any(s.get("continue-on-error") for s in steps)
+    assert not images.get("continue-on-error")
+    assert not jobs["helm-digest-pr"].get("continue-on-error")

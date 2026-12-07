@@ -349,6 +349,7 @@ def test_ci_unit_matrix_matches_the_local_groups() -> None:
 def test_ci_workflow_uses_the_same_tool_images_as_the_script() -> None:
     env = _workflow("ci.yml")["env"]
     assert env["TRIVY_IMAGE"] == ci.TRIVY_IMAGE
+    assert _workflow("release.yml")["env"]["TRIVY_IMAGE"] == ci.TRIVY_IMAGE
     assert env["ACTIONLINT_IMAGE"] == ci.ACTIONLINT_IMAGE
     assert env["GITLEAKS_IMAGE"] == ci.GITLEAKS_IMAGE
     assert env["HADOLINT_IMAGE"] == ci.HADOLINT_IMAGE
