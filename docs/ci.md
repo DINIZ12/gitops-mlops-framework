@@ -120,9 +120,10 @@ requests: write; the repository variable `RELEASE_APP_CLIENT_ID` and the secret
 `RELEASE_APP_PRIVATE_KEY`; auto-merge enabled; `CI result` required on `main`. GHCR creates the
 packages private: make each public once in the web UI so that a cluster can pull them.
 
-Once the digest is merged, `scripts/cluster_bootstrap.py` (which sets `image.tag` for a locally
-built image) would be overridden by the digest in the values file; see the open choice in the
-work package report.
+Known gap: once a digest is merged, `scripts/cluster_bootstrap.py` (which sets `image.tag` for
+a locally built image) is overridden by the digest in the values file, because the chart uses
+the digest whenever it is set. How the local kind flow and the released digest coexist is not
+decided yet.
 
 First run on GitHub: to be recorded here after it has happened (run, images, digests, scan
 result, pull request, merge).
