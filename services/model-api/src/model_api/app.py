@@ -27,7 +27,6 @@ from typing import Any
 
 import numpy as np
 from fastapi import FastAPI, Request
-from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, PlainTextResponse, Response
 
@@ -205,7 +204,14 @@ def create_app(
     @app.exception_handler(RequestValidationError)
     async def _validation_error(request: Request, exc: RequestValidationError) -> Response:
         metrics.errors.labels(stage="validation").inc()
-        return await request_validation_exception_handler(request, exc)
+        # FastAPI's default handler echoes ``input`` and ``ctx``: a body with NaN, Infinity
+        # or 1e999 then cannot be serialised (500), and ``ctx`` can hold exception objects.
+        # Clients need only where, what and which rule.
+        errors = [
+            {"loc": list(e["loc"]), "msg": str(e["msg"]), "type": str(e["type"])}
+            for e in exc.errors()
+        ]
+        return JSONResponse({"detail": errors}, status_code=422)
 
     @app.exception_handler(Exception)
     async def _unexpected_error(request: Request, exc: Exception) -> JSONResponse:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -306,3 +307,29 @@ def test_unexpected_exception_is_a_500_in_the_error_schema(
     err = capsys.readouterr().err
     assert err.count("unexpected error") == 1
     assert "RuntimeError" in err
+
+@pytest.mark.parametrize("literal", ["NaN", "Infinity", "-Infinity", "1e999"])
+@pytest.mark.parametrize("where", ["trip_distance", "PULocationID", "unknown_field"])
+def test_non_finite_numbers_in_the_body_are_422(
+    client: TestClient, literal: str, where: str
+) -> None:
+    trip = {
+        "pickup_datetime": "2026-08-12T11:15:00",
+        "PULocationID": 74,
+        "DOLocationID": 236,
+        "trip_distance": 2.5,
+        "VendorID": 2,
+    }
+    trip[where] = "@@"
+    raw = '{"trips": [' + json.dumps(trip).replace('"@@"', literal) + "]}"
+    response = client.post(
+        URL,
+        content=raw.encode(),
+        headers={"content-type": "application/json", "X-Request-ID": "nan-1"},
+    )
+    assert response.status_code == 422, response.text
+    assert response.headers["x-request-id"] == "nan-1"
+    errors = response.json()["detail"]
+    assert errors
+    for e in errors:
+        assert set(e) == {"loc", "msg", "type"}
