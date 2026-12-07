@@ -44,8 +44,8 @@ stage in the same order.
 | 10 | `workflow-lint` | `workflow lint (actionlint)` | actionlint 1.7.12 (with shellcheck) | any finding in `.github/workflows/*` |
 | 11 | `dockerfile-lint` | `Dockerfile lint (...)` | hadolint 2.15.1 + `trivy config` | hadolint warning or error; HIGH/CRITICAL Dockerfile misconfiguration (e.g. DS002 "runs as root") |
 | 12 | `helm-lint` | `Helm chart lint` | helm v4.3.1 | `helm lint` fails for a chart under `deploy/charts/`; `helm template` with `<chart>/ci/*values.yaml` fails. Skipped (not failed) when there is no chart |
-| 13 | `build:training`, `build:model-api` | `build (...)` | docker buildx | the image does not build (context = repository root, as in Compose) |
-| 14 | `scan:training`, `scan:model-api` | `vulnerability scan (...)` | Trivy 0.76.2 | any CRITICAL or HIGH vulnerability **that has a fix**; all others are reported (JSON artefact / CSV) |
+| 13 | `build:training`, `build:model-api`, `build:mlflow` | `build (...)` | docker buildx | the image does not build (context = repository root for training and model-api, `docker/mlflow` for mlflow, as in Compose and the cluster bootstrap) |
+| 14 | `scan:training`, `scan:model-api`, `scan:mlflow` | `vulnerability scan (...)` | Trivy 0.76.2 | any CRITICAL or HIGH vulnerability **that has a fix**; all others are reported (JSON artefact / CSV) |
 | 15 | (GitHub only) | `CI result` (job id `ci-ok`) | `jq` over `toJSON(needs)` | any job it `needs` (every other job) has a result other than `success`; a skipped or cancelled job fails it too. Runs with `if: always()`, needs no checkout |
 
 `CI result` is the check to mark as required in the branch-protection rule: the matrix jobs have
@@ -78,7 +78,7 @@ uv run python scripts/ci_local.py --list                # stage names
 ```
 
 Exit code 1 when a required stage fails (a skipped stage never fails the run). Images are
-tagged `mlops-training:ci` and `mlops-model-api:ci`. The Trivy database is cached outside the
+tagged `mlops-training:ci`, `mlops-model-api:ci` and `mlops-mlflow:ci`. The Trivy database is cached outside the
 repository in `%LOCALAPPDATA%\mlops-ci\trivy-cache` (`--trivy-cache` to change it). The
 runner never pushes, never touches the Compose project and never prunes anything.
 
@@ -111,7 +111,7 @@ SELFTEST_RESULTS
 
 MEASURED_RESULTS
 
-## Vulnerability findings and proposed fix
+## Vulnerability findings and fix
 
 First GitHub run (2026-12-07): `vulnerability scan (training)` and `(model-api)` failed on
 fixable HIGH/CRITICAL findings in the Debian base layer and in the copies vendored inside pip
@@ -123,18 +123,26 @@ Dockerfiles use the base `python:3.13.18-slim@sha256:168d3a5d...` and the uv ima
 `ghcr.io/astral-sh/uv:0.12.5@sha256:e85be844...` (full digests in `docs/platform.md`);
 `services/model-api/Dockerfile` used the floating tag `python:3.13-slim-trixie` before.
 
-Measured locally on 2026-12-07 (`ci_local.py --stages workflow-lint,dockerfile-lint,build,scan`):
+The MLflow server image (`docker/mlflow`) is in the same gate since 2026-12-07 (stages
+`build:mlflow`, `scan:mlflow`, a leg in the `build`, `vulnerability scan` and Dockerfile lint
+matrices; the cluster bootstrap builds it from the same context). It had 13 fixable HIGH findings
+(Debian openssl/libssl3t64/openssl-provider-legacy/libzstd1, the pip-vendored msgpack,
+setuptools and urllib3, and mlflow 3.17.2); it got the same treatment as the other two images.
+
+The training scan had two further fixable HIGH findings in the locked environment: `mlflow 3.17.2`
+(CVE-2026-53995, fixed in 3.18.0) and `semver 3.1.1` (CVE-2026-140095, fixed in 3.1.3).
+`uv.lock` was changed narrowly (`uv lock --upgrade-package`): mlflow, mlflow-skinny and
+mlflow-tracing 3.17.2 -> 3.18.0, semver 3.1.1 -> 3.1.3, and python-multipart 0.0.34 added (new
+dependency of MLflow 3.18). `.trivyignore` is still empty.
+
+Measured locally on 2026-12-07 (`ci_local.py --no-report`, all 18 stages pass, 494.5 s,
+combined coverage 95.44 %):
 
 | Image | Content size | On disk | Fixable CRITICAL/HIGH |
 |---|---|---|---|
-| `mlops-training:ci` | 382.6 MB (before: 376.6) | 1.66 GB (before: 1.63) | **2** |
-| `mlops-model-api:ci` | 250.7 MB (before: 244.5) | 1.08 GB (before: 1.05) | 0 |
-
-`scan:model-api` passes. `scan:training` still fails, now for two findings in the locked Python
-environment (`uv.lock`), not in the base image: `mlflow 3.17.2` (CVE-2026-53995, fixed in 3.18.0)
-and `semver 3.1.1` (CVE-2026-140095, fixed in 3.1.3). Fixing them means changing `uv.lock`, which
-moves the pinned MLflow version and the recorded reference results; this is open (see
-`docs/issues/ci.md`). `.trivyignore` is still empty.
+| `mlops-training:ci` | 383.7 MB (before the fix: 376.6) | 1.66 GB (before: 1.63) | 0 (before: 7) |
+| `mlops-model-api:ci` | 251.6 MB (before: 244.5) | 1.08 GB (before: 1.05) | 0 (before: 7) |
+| `mlops-mlflow:ci` | 315.6 MB | 1.36 GB | 0 (a scan of the earlier `pintest` image by the project owner: 13) |
 
 ## Action pins and how they were verified
 

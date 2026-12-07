@@ -99,9 +99,11 @@ on 2026-12-07; the tag had moved from the earlier digest `sha256:e48f59cd...ee9e
 Dockerfiles use the tag and this digest and the uv tag and digest above (the model-api Dockerfile
 as the defaults of its `PYTHON_IMAGE` / `UV_IMAGE` build args).
 
-Built here: `mlops-mlflow:3.17.2` (`docker/mlflow`: mlflow 3.17.2, boto3 1.43.117 and
-psycopg2-binary 2.9.13 from `requirements.in`; `requirements.txt` pins all 92 packages with
+Built here: `mlops-mlflow:3.18.0` (`docker/mlflow`: mlflow 3.18.0, boto3 1.43.117 and
+psycopg2-binary 2.9.13 from `requirements.in`; `requirements.txt` pins all 93 packages with
 hashes for Linux and Python 3.13, generated with `uv pip compile --generate-hashes` using the
-`uv.lock` versions as constraints, and is installed with `pip install --require-hashes`) and `mlops-training:<version>` (`docker/training/Dockerfile`, build
+`uv.lock` versions as constraints, and is installed with `pip install --require-hashes`; the final stage upgrades the Debian packages and removes pip, setuptools and
+wheel, like the training and model-api images; MLflow was raised from 3.17.2 to 3.18.0 on
+2026-12-07 together with `uv.lock`) and `mlops-training:<version>` (`docker/training/Dockerfile`, build
 context = repo root, `uv sync --frozen --extra pipeline`, non-root uid 10001, entrypoint
 `mlops`, `--build-arg GIT_COMMIT=$(git rev-parse HEAD)` sets `MLOPS_GIT_COMMIT`).
