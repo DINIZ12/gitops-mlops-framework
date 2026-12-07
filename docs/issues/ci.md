@@ -55,3 +55,31 @@
 - Cause: the autouse fixture in `tests/conftest.py` removes every `MLOPS_*` variable so that tests never see a developer's overrides.
 - Resolution: renamed the variable to `CI_FAULT_SELFTEST` (comment next to the constant in `scripts/ci_local.py`).
 - Verification: `CI_FAULT_SELFTEST=1 uv run pytest -q -p no:cacheprovider tests/ci -k planted` → `11 skipped, 31 deselected`.
+
+### Both vulnerability scan jobs failed on the first GitHub run
+- Stage: implementation / image scan (GitHub Actions run 47790853475)
+- Detected: `vulnerability scan (training)` and `vulnerability scan (model-api)` failed with exit code 1 in the Trivy gate; the other 15 jobs passed. The same finding set as the local run of 2026-11-12 (entry above): Debian zlib1g and the msgpack, setuptools and urllib3 copies vendored in pip.
+- Cause: the base image `python:3.13.18-slim` ships a zlib1g that the trixie archive had already fixed, and pip with vendored libraries nobody uses at run time; the fix proposed on 2026-11-12 had not been applied to the Dockerfiles.
+- Resolution: `apt-get upgrade` in the existing apt layer and `python -m pip uninstall --yes pip setuptools wheel` in the final stage of `docker/training/Dockerfile` and `services/model-api/Dockerfile`; no `.trivyignore` entry.
+- Verification: `ci_local.py --stages workflow-lint,dockerfile-lint,build,scan --no-report`: `scan:model-api` PASS (fixable CRITICAL/HIGH 0). `scan:training` still FAIL with 2 fixable HIGH that are not base-image findings: see the next block.
+
+### `scan:training` finds two fixable HIGH in the locked Python environment
+- Stage: implementation / image scan
+- Detected: after the base-image fix, `scan:training` -> `fixable CRITICAL/HIGH 2`: `mlflow 3.17.2` CVE-2026-53995 (fixed in 3.18.0) and `semver 3.1.1` CVE-2026-140095 (fixed in 3.1.3), both in `/opt/venv` (`uv.lock`). `scan:model-api` is not affected (it has no MLflow).
+- Cause: advisories published after `uv.lock` was written; the versions are pinned by the lock file.
+- Resolution: open. A fix changes `uv.lock` (and for MLflow the version used by the reference runs), which is outside the Dockerfile work package; it needs a decision.
+- Verification: Trivy 0.76.2 JSON of `mlops-training:ci` (`--severity CRITICAL,HIGH --ignore-unfixed`) lists exactly these two.
+
+### Images were not reproducible: floating Python base for the API image, unpinned MLflow dependencies
+- Stage: implementation / images
+- Detected: independent review. `services/model-api/Dockerfile` defaulted to `python:3.13-slim-trixie` without a digest, the python and uv images of all Dockerfiles had no digest, and `docker/mlflow/requirements.txt` pinned three packages but not their dependencies.
+- Cause: the Dockerfiles used tags only; `docs/platform.md` recorded a digest that no Dockerfile used.
+- Resolution: all three Dockerfiles use `python:3.13.18-slim@sha256:168d3a5d...` and `ghcr.io/astral-sh/uv:0.12.5@sha256:e85be844...` (digest from the registry on 2026-12-07; the python tag had moved from the digest in `docs/platform.md`, which is updated). `docker/mlflow/requirements.txt` is now a fully pinned file with hashes (92 packages) generated from `requirements.in`, installed with `--require-hashes`.
+- Verification: `docker build docker/mlflow` succeeds, `docker run mlops-mlflow:pintest --version` -> `mlflow, version 3.17.2`, `pip check` -> `No broken requirements found`.
+
+### No single CI check to require in branch protection
+- Stage: implementation / CI workflow
+- Detected: independent review of the first GitHub run: the matrix jobs have generated names (`unit (api)`, `build (training)`, ...) and a job skipped because a dependency failed counts as passed for branch protection.
+- Cause: the workflow had no aggregate job.
+- Resolution: job `ci-ok` (name `CI result`) in `ci.yml`: `needs` every other job, `if: always()`, fails unless every result is `success` (skipped and cancelled fail too); `tests/ci` fails when a job is missing from its `needs`.
+- Verification: `uv run pytest -q tests/ci` -> `test_ci_ok_aggregates_every_other_job` passes; `actionlint` 0 findings. The job itself has not run on GitHub yet.

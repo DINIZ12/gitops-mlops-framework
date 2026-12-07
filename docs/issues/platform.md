@@ -48,3 +48,31 @@
 - Cause: not confirmed. The container ran `mlflow` (which spawns uvicorn) directly as PID 1 without an init process; Docker Desktop did not receive the exit event.
 - Resolution: `init: true` on the mlflow service (tini as PID 1, signal forwarding and reaping).
 - Verification: the two later runs, `down -v` (4.6 s, all volumes removed) and `--profile airflow down` (exit 0 in 5.7 s), completed without error; one occurrence only, so the cause stays unconfirmed.
+
+### Footprint script lost a whole sample round when one container disappeared
+- Stage: implementation / scripts.measure_footprint
+- Detected: independent review. `docker stats --no-stream <names>` exits non-zero for the whole call when one named container is gone, and the script then silently dropped every sample of that round.
+- Cause: the names from `docker ps` were passed to `docker stats`; a container that stopped in between made the call fail, and the failure was not reported or counted.
+- Resolution: `docker stats` is called without names and only wanted names are kept; the report records `rounds_attempted` and `rounds_successful`, and stderr of a failed round is printed.
+- Verification: `tests/platform/test_platform_files.py::test_sample_round_*` and `test_measure_counts_attempted_and_successful_rounds` (fail on the old code, pass now).
+
+### Footprint "limit" columns counted the host's total memory for containers without a limit
+- Stage: implementation / scripts.measure_footprint
+- Detected: independent review. `docker stats` reports the host's memory as the limit of a container without one, and the script added it to the limit sum.
+- Cause: no distinction between a real limit and the host total.
+- Resolution: a limit at or above the Docker host `MemTotal` (with a 0.1 % tolerance, because `docker stats` prints 4 significant digits) is reported as `none` and left out of `mem_limit_sum_mib`; `containers_without_limit` counts them.
+- Verification: `test_limit_at_or_above_host_memory_means_no_limit`.
+
+### Compose built the model-api image without provenance build args (already fixed at the start of this work)
+- Stage: implementation / compose
+- Detected: independent review: `/version` would report `git_commit` `unknown` and `image_tag` `dev`.
+- Cause: not reproducible at commit f33bef3: `compose/docker-compose.yaml` already passes `GIT_COMMIT`, `IMAGE_TAG` and `BUILD_DATE` (from `MLOPS_GIT_COMMIT`, `MLOPS_VERSION`, `MLOPS_BUILD_DATE`, the variables `scripts/e2e_compose.py` sets), and `/version` of a freshly built image shows the commit.
+- Resolution: no code change; `test_model_api_build_passes_the_provenance_args` now guards it.
+- Verification: the test passes. (Observed separately: a `docker run -e MODEL_SOURCE=dummy mlops-model-api:ci` built by `ci_local.py` with no build args reports `image_tag` `dev`, as expected without args.)
+
+### Compose pastes passwords and the S3 secret unescaped into a URL and a JSON document
+- Stage: implementation / compose
+- Detected: independent review.
+- Cause: `MLFLOW_DB_PASSWORD`, `AIRFLOW_DB_PASSWORD` and `S3_SECRET_ACCESS_KEY` are substituted without escaping into a SQLAlchemy URL and a JSON connection document.
+- Resolution: documented in `compose/.env.example` and `deploy/.env.example`: only letters, digits, `-` and `_` are allowed. No code change.
+- Verification: `test_env_examples_document_the_password_character_set`.
