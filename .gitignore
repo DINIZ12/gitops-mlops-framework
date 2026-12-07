@@ -40,3 +40,9 @@ logs/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# MLflow default store left by a test run outside the fixtures
+mlflow.db
+
+# Claude Code local settings
+.claude/

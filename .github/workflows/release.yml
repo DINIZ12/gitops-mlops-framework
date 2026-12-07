@@ -13,9 +13,10 @@
 #   * deploy/charts/model-api/values.yaml must carry `image.repository` and `image.digest`.
 name: release
 
+# Manual start only for now: the workflow has never run, and the first push of the repository
+# must not publish images or open a pull request. The `push` trigger on main comes back with
+# the change that sets up and exercises the release path.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

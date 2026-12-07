@@ -67,3 +67,8 @@ Create `src/mlops_framework/<name>/cli.py` with a Typer `app`, where `<name>` is
 Source: `https://d37ci6vzurychx.cloudfront.net/trip-data/green_tripdata_YYYY-MM.parquet`.
 Reference year 2023; stream 2024-01 onwards. The physical schema drifts between years;
 `mlops_framework.common.schema.enforce_schema` casts every batch to one canonical schema.
+
+## Licence
+
+Apache License 2.0, see `LICENSE`. The commits made before the public import have new
+identifiers; `docs/commit-map.md` maps the identifiers named in older result files.
