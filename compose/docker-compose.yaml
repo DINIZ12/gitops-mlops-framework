@@ -116,7 +116,7 @@ services:
         limits: { cpus: "1.0", memory: 768M }
 
   create-buckets:
-    image: mlops-mlflow:3.17.2
+    image: mlops-mlflow:3.18.0
     build: { context: ../docker/mlflow }
     restart: "no"
     entrypoint: ["python", "/opt/mlops/create_buckets.py"]
@@ -132,7 +132,7 @@ services:
         limits: { cpus: "0.5", memory: 256M }
 
   mlflow:
-    image: mlops-mlflow:3.17.2
+    image: mlops-mlflow:3.18.0
     build: { context: ../docker/mlflow }
     restart: unless-stopped
     init: true  # tini as PID 1: forwards SIGTERM to the mlflow/uvicorn process tree
