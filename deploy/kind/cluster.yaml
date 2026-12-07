@@ -1,4 +1,4 @@
-# kind cluster "mlops" (milestone M2): one control-plane node that also runs the workloads.
+# kind cluster "mlops": one control-plane node that also runs the workloads.
 #
 #   kind create cluster --config deploy/kind/cluster.yaml     (scripts/cluster_bootstrap.py does this)
 #
@@ -9,6 +9,7 @@
 #   MLflow      http://127.0.0.1:15000  -> NodePort 30500 (mlops-core/mlflow)
 #   S3 gateway  http://127.0.0.1:18333  -> NodePort 30833 (mlops-core/seaweedfs)
 #   model API   http://127.0.0.1:18000  -> NodePort 30800 (serving/model-api)
+#   Argo CD UI  http://127.0.0.1:18080  -> NodePort 30880 (argocd/argocd-server, plain HTTP)
 #
 # Use 127.0.0.1 in URLs, not "localhost": Windows tries ::1 first and the ports are not bound
 # there, which costs about 2 s per new connection (docs/issues/platform.md).
@@ -60,5 +61,9 @@ nodes:
         protocol: TCP
       - containerPort: 30800
         hostPort: 18000
+        listenAddress: "127.0.0.1"
+        protocol: TCP
+      - containerPort: 30880
+        hostPort: 18080
         listenAddress: "127.0.0.1"
         protocol: TCP
