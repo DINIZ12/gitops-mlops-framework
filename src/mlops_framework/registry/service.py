@@ -28,7 +28,9 @@ def registry_overview(name: str) -> dict[str, Any]:
     client = MlflowClient()
     try:
         model = client.get_registered_model(name)
-    except MlflowException:
+    except MlflowException as exc:
+        if exc.error_code != "RESOURCE_DOES_NOT_EXIST":
+            raise
         return {"name": name, "exists": False, "aliases": {}, "versions": []}
     versions = client.search_model_versions(f"name = '{name}'")
     rows = []
@@ -71,14 +73,12 @@ def bootstrap_champion(
         ValueError: the version's run has no ``val_mae`` metric or no validation month tag.
     """
     from mlflow import MlflowClient
-    from mlflow.exceptions import MlflowException
+
+    from mlops_framework.training.tracking import version_by_alias
 
     client = MlflowClient()
     mv = client.get_model_version(name, str(version))
-    try:
-        current = client.get_model_version_by_alias(name, champion_alias)
-    except MlflowException:
-        current = None
+    current = version_by_alias(name, champion_alias)  # only "does not exist" gives None
     if current is not None and not force:
         raise ChampionExistsError(
             f"@{champion_alias} already points at version {current.version}; use --force to move it"

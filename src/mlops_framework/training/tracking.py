@@ -172,11 +172,28 @@ def register(
 
 
 def version_by_alias(name: str, alias: str) -> Any | None:
-    """Model version holding ``alias``, or ``None`` (no registered model or no such alias)."""
+    """Model version holding ``alias``, or ``None`` when the registry says it does not exist.
+
+    Only "no registered model" and "model without this alias" mean ``None`` (no champion yet).
+    Every other registry error (server unreachable, HTTP 5xx, authentication, timeout, locked
+    store) propagates, so a caller never mistakes a failure for "no champion".
+    """
     from mlflow import MlflowClient
     from mlflow.exceptions import MlflowException
 
+    client = MlflowClient()
     try:
-        return MlflowClient().get_model_version_by_alias(name, alias)
-    except MlflowException:
+        model = client.get_registered_model(name)
+    except MlflowException as exc:
+        if exc.error_code == "RESOURCE_DOES_NOT_EXIST":
+            return None
+        raise
+    number = model.aliases.get(alias)
+    if number is None:
         return None
+    try:
+        return client.get_model_version(name, str(number))
+    except MlflowException as exc:
+        if exc.error_code == "RESOURCE_DOES_NOT_EXIST":  # alias removed between the two calls
+            return None
+        raise

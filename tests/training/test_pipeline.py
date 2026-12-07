@@ -1,15 +1,18 @@
 """End-to-end training on synthetic data against a temporary local MLflow store.
 
-The module shares one MLflow store; the tests run in order and build on each other:
-initial challenger -> champion bootstrap -> forced worse challenger (rejected) -> forced
-better challenger against a weak champion (promoted).
+The module shares one MLflow store. The prerequisites of a test (initial challenger, champion
+bootstrap, forced worse challenger) are module-scoped fixtures that run on first use, so every
+test also runs alone and in any order. Facts that later tests change in the shared store (alias
+targets, the version list) are recorded when the fixture builds them.
 """
 
 from __future__ import annotations
 
 import json
 import shutil
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import mlflow
 import numpy as np
@@ -39,7 +42,18 @@ LINEAGE_KEYS = {
     "feature_set_version",
 }
 
-STATE: dict[str, object] = {}
+
+@dataclass
+class FirstRun:
+    summary: Any
+    challenger_alias_version: str
+
+
+@dataclass
+class WeakRun:
+    summary: Any
+    bootstrap: dict[str, Any]
+    versions_after: list[str]
 
 
 def _train(settings, config, store, uri, batch="2024-04", **kwargs):  # type: ignore[no-untyped-def]
@@ -54,11 +68,38 @@ def _train(settings, config, store, uri, batch="2024-04", **kwargs):  # type: ig
     )
 
 
-def test_initial_batch_is_registered_as_challenger(
+@pytest.fixture(scope="module")
+def first_run(
     settings: Settings, small_config: TrainingConfig, synthetic_store: DataStore, tracking_uri: str
-) -> None:
+) -> FirstRun:
+    """Batch 2024-04 trained against an empty registry (version 1, challenger)."""
     summary = _train(settings, small_config, synthetic_store, tracking_uri)
-    STATE["first"] = summary
+    alias = MlflowClient().get_model_version_by_alias(NAME, "challenger")
+    return FirstRun(summary, str(alias.version))
+
+
+@pytest.fixture(scope="module")
+def weak_run(
+    settings: Settings,
+    worse_config: TrainingConfig,
+    synthetic_store: DataStore,
+    tracking_uri: str,
+    first_run: FirstRun,
+) -> WeakRun:
+    """Version 1 becomes champion, then a one-tree model is trained on the same batch."""
+    boot = bootstrap_champion(NAME, "1")
+    summary = _train(settings, worse_config, synthetic_store, tracking_uri)
+    versions = [str(v.version) for v in MlflowClient().search_model_versions(f"name = '{NAME}'")]
+    return WeakRun(summary, boot, versions)
+
+
+def test_initial_batch_is_registered_as_challenger(
+    settings: Settings,
+    small_config: TrainingConfig,
+    synthetic_store: DataStore,
+    first_run: FirstRun,
+) -> None:
+    summary = first_run.summary
     assert summary.champion_version is None
     assert summary.gate["verdict"] == "pass"
     assert summary.gate["applicable_conditions"] == ["ii", "iv"]
@@ -70,8 +111,8 @@ def test_initial_batch_is_registered_as_challenger(
     json.dumps(summary.to_dict())
 
     client = MlflowClient()
-    mv = client.get_model_version_by_alias(NAME, "challenger")
-    assert str(mv.version) == "1"
+    assert first_run.challenger_alias_version == "1"
+    mv = client.get_model_version(NAME, "1")
     assert set(mv.tags) >= LINEAGE_KEYS
     assert mv.tags["variant"] == "a"
     assert mv.tags["train_window"] == "2024-01..2024-03"
@@ -112,36 +153,31 @@ def test_initial_batch_is_registered_as_challenger(
     assert mae == pytest.approx(summary.metrics["challenger"]["mae"], rel=1e-12)
 
 
-def test_forced_worse_challenger_is_rejected(
-    settings: Settings, worse_config: TrainingConfig, synthetic_store: DataStore,
-    tracking_uri: str,
-) -> None:  # fmt: skip
-    boot = bootstrap_champion(NAME, "1")
-    assert boot["reference_validation_month"] == "2024-04"
-    summary = _train(
-        settings, worse_config, synthetic_store, tracking_uri
-    )  # same batch as the champion (2024-04)
-    STATE["worse"] = summary
+def test_forced_worse_challenger_is_rejected(weak_run: WeakRun) -> None:
+    assert weak_run.bootstrap["reference_validation_month"] == "2024-04"
+    summary = weak_run.summary  # same batch as the champion (2024-04)
     assert summary.champion_version == "1"
     assert summary.gate["verdict"] == "reject"
     assert summary.registered_version is None
     assert summary.gate["applicable_conditions"] == ["i", "ii", "iii", "iv"]
     assert summary.gate["conditions"][0]["passed"] is False
-    client = MlflowClient()
-    assert [str(v.version) for v in client.search_model_versions(f"name = '{NAME}'")] == ["1"]
-    run = client.get_run(summary.run_id)
+    assert weak_run.versions_after == ["1"]
+    run = MlflowClient().get_run(summary.run_id)
     assert run.data.tags["gate_verdict"] == "reject"
     assert "(i) FAILED" in run.data.tags["rejection_reasons"]
     assert "champion_val_mae" in run.data.metrics
 
 
 def test_forced_better_challenger_is_promoted(
-    settings: Settings, small_config: TrainingConfig, synthetic_store: DataStore,
+    settings: Settings,
+    small_config: TrainingConfig,
+    synthetic_store: DataStore,
     tracking_uri: str,
-) -> None:  # fmt: skip
-    weak = STATE["worse"]
+    weak_run: WeakRun,
+) -> None:
+    weak = weak_run.summary
     # make the weak (1-tree) model of the rejected run the champion
-    mv = register(weak.model_uri, NAME, {**weak.lineage, "purpose": "forced-weak-champion"})  # type: ignore[attr-defined]
+    mv = register(weak.model_uri, NAME, {**weak.lineage, "purpose": "forced-weak-champion"})
     with pytest.raises(RuntimeError, match="already points"):
         bootstrap_champion(NAME, mv.version)
     bootstrap_champion(NAME, mv.version, force=True)
@@ -150,9 +186,11 @@ def test_forced_better_challenger_is_promoted(
     )  # same batch as the champion (2024-04)
     assert summary.champion_version == str(mv.version)
     assert summary.gate["verdict"] == "pass", summary.gate["reasons"]
-    assert summary.registered_version == "3"
+    assert summary.registered_version == str(int(mv.version) + 1)
     client = MlflowClient()
-    assert str(client.get_model_version_by_alias(NAME, "challenger").version) == "3"
+    assert str(client.get_model_version_by_alias(NAME, "challenger").version) == str(
+        summary.registered_version
+    )
     assert str(client.get_model_version_by_alias(NAME, "champion").version) == str(mv.version)
 
 
@@ -168,7 +206,10 @@ def test_no_register_flag_never_registers(
 
 
 def test_offline_evaluation_of_a_version(
-    small_config: TrainingConfig, synthetic_store: DataStore, tracking_uri: str
+    small_config: TrainingConfig,
+    synthetic_store: DataStore,
+    tracking_uri: str,
+    first_run: FirstRun,
 ) -> None:
     result = evaluate_version(NAME, "1", "2024-06", store=synthetic_store, config=small_config)
     assert result["month"] == "2024-06"
@@ -176,17 +217,17 @@ def test_offline_evaluation_of_a_version(
     assert result["metrics"]["mae"] > 0
     assert result["b0_metrics"]["mae"] > 0
     assert set(result["behaviour"]) >= {"passed", "decile_mean_predictions"}
-    first = STATE["first"]
+    first = first_run.summary
     on_validation = evaluate_version(
         NAME, "1", "2024-04", store=synthetic_store, config=small_config
     )
     assert on_validation["metrics"]["mae"] == pytest.approx(
         first.metrics["challenger"]["mae"],
-        rel=1e-12,  # type: ignore[attr-defined]
+        rel=1e-12,
     )
     assert on_validation["b0_metrics"]["mae"] == pytest.approx(
         first.metrics["b0"]["mae"],
-        rel=1e-12,  # type: ignore[attr-defined]
+        rel=1e-12,
     )
 
 
@@ -282,3 +323,35 @@ def test_search_reports_whether_early_stopping_fired(
     result = run_search(fit, stop, spec, roomy, seed=42)
     assert all(t.stopped_early for t in result.trials)
     assert all(t.best_iteration < 2000 for t in result.trials)
+
+
+def test_unreachable_registry_stops_training_instead_of_assuming_no_champion(
+    settings: Settings,
+    small_config: TrainingConfig,
+    synthetic_store: DataStore,
+    private_tracking_uri: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Fails on the old code: any registry error became "no champion" and training went on."""
+    from mlflow.exceptions import MlflowException
+    from mlflow.protos.databricks_pb2 import INTERNAL_ERROR
+
+    def down(self: object, name: str) -> object:
+        raise MlflowException("registry is down", error_code=INTERNAL_ERROR)
+
+    monkeypatch.setattr(MlflowClient, "get_registered_model", down)
+    with pytest.raises(MlflowException, match="registry is down"):
+        _train(settings, small_config, synthetic_store, private_tracking_uri)
+    monkeypatch.undo()
+    assert MlflowClient(private_tracking_uri).search_registered_models() == []
+
+
+def test_missing_registered_model_still_means_no_champion(
+    settings: Settings,
+    small_config: TrainingConfig,
+    synthetic_store: DataStore,
+    private_tracking_uri: str,
+) -> None:
+    summary = _train(settings, small_config, synthetic_store, private_tracking_uri, register=False)
+    assert summary.champion_version is None
+    assert summary.gate["applicable_conditions"] == ["ii", "iv"]
