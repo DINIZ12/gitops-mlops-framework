@@ -20,7 +20,11 @@ model:
 mlflow:
   trackingUri: http://mlflow.mlops-core.svc.cluster.local:5000
 
-# Start-up retries of the model load (MODEL_LOAD_ATTEMPTS / MODEL_LOAD_BACKOFF_S).
+# Model load (MODEL_LOAD_ATTEMPTS / MODEL_LOAD_BACKOFF_S). Temporary errors are retried
+# without limit (backoff doubles from backoffSeconds, capped at 30 s) while /ready is 503.
+# attempts = number of consecutive failures after which /ready reports "retrying" and each
+# further failure logs a warning; it does not stop the retries. A configuration error
+# (e.g. a non-numeric model.version) is final: no retry, /ready reports "failed".
 modelLoad:
   attempts: 5
   backoffSeconds: 2

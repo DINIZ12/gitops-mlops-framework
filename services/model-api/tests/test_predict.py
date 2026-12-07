@@ -314,6 +314,7 @@ def test_unexpected_exception_is_a_500_in_the_error_schema(
     assert err.count("unexpected error") == 1
     assert "RuntimeError" in err
 
+
 @pytest.mark.parametrize("literal", ["NaN", "Infinity", "-Infinity", "1e999"])
 @pytest.mark.parametrize("where", ["trip_distance", "PULocationID", "unknown_field"])
 def test_non_finite_numbers_in_the_body_are_422(
@@ -339,6 +340,7 @@ def test_non_finite_numbers_in_the_body_are_422(
     assert errors
     for e in errors:
         assert set(e) == {"loc", "msg", "type"}
+
 
 @pytest.mark.parametrize(
     ("value", "expected"),

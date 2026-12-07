@@ -9,7 +9,7 @@ FastAPI service that serves one pinned version of the trip-duration model
 |---|---|---|
 | POST | `/v1/predict` | `{"trips": [...]}` with 1-100 trips -> clipped minutes per trip, model name/version, request id |
 | GET | `/health` | liveness; never touches the model |
-| GET | `/ready` | 200 when the model is loaded, 503 while `loading` or after it `failed` |
+| GET | `/ready` | 200 when the model is loaded, 503 while `loading` or `retrying`, or after a configuration error (`failed`) |
 | GET | `/version` | service version, model name/version/source/URI/run id, git commit and build info |
 | GET | `/metrics` | Prometheus metrics (`model_api_*`) |
 | GET | `/docs`, `/openapi.json` | OpenAPI |
@@ -37,7 +37,7 @@ logging never blocks or fails a request; lost records are counted in
 | `MODEL_NAME` | `nyc-green-duration` | registered model name |
 | `MODEL_VERSION` | - | registered version number; aliases (`champion`, `latest`) are refused |
 | `MLFLOW_TRACKING_URI` | - | tracking/registry server |
-| `MODEL_LOAD_ATTEMPTS`, `MODEL_LOAD_BACKOFF_S`, `MODEL_LOAD_BACKOFF_MAX_S` | 5, 2, 30 | start-up retries |
+| `MODEL_LOAD_ATTEMPTS`, `MODEL_LOAD_BACKOFF_S`, `MODEL_LOAD_BACKOFF_MAX_S` | 5, 2, 30 | consecutive failures before state `retrying`; first and maximum backoff (s) |
 | `PREDICTION_LOG_SINK`, `PREDICTION_LOG_PATH` | from `serving.yaml` | `stdout` or `file` |
 | `LOG_LEVEL`, `LOG_FORMAT` | `INFO`, `json` | service logs |
 | `GIT_COMMIT`, `BUILD_DATE`, `IMAGE_TAG` | build args | shown by `/version` |
@@ -49,11 +49,16 @@ With an S3 artefact store that the tracking server does not proxy, the usual
 (boto3 is installed); the service never logs them.
 
 **Start-up.** The model loads in a background thread, so `/health` answers at once and
-`/ready` is 503 until the load succeeds. Transient errors are retried with exponential
-backoff; a missing or non-numeric `MODEL_VERSION` is not. After the last attempt the process
-stays alive with `/ready` = 503 (`status: failed`, reason in `detail`) and an
-`MODEL NOT LOADED` error log line, so Kubernetes keeps the pod out of the Service instead of
-crash-looping. The image caps the MLflow client's own HTTP retries
+`/ready` is 503 until the load succeeds. Temporary errors (the registry is unreachable, the
+version is not registered yet) are retried without limit, with exponential backoff
+(`MODEL_LOAD_BACKOFF_S`, doubling, capped at `MODEL_LOAD_BACKOFF_MAX_S`). While it retries,
+`/ready` is 503 with `status` `loading`, the number of `attempts` so far and the scrubbed last
+error in `detail`. `MODEL_LOAD_ATTEMPTS` is the number of consecutive failures after which
+`status` changes to `retrying` and each further failure logs a warning; it does not stop the
+retries. A missing or non-numeric `MODEL_VERSION` is a configuration error and is final: no
+retry, `status: failed`, an `MODEL NOT LOADED` error log line. In both cases the process stays
+alive, so Kubernetes keeps the pod out of the Service instead of crash-looping. The loader
+thread stops at shutdown. The image caps the MLflow client's own HTTP retries
 (`MLFLOW_HTTP_REQUEST_MAX_RETRIES=2`, `..._BACKOFF_FACTOR=1`, `..._TIMEOUT=30`); its default
 retries for about 4 minutes per call.
 

@@ -160,11 +160,14 @@ class HealthResponse(BaseModel):
 
 
 class ReadyResponse(BaseModel):
-    """Readiness: ``ready`` (200) or ``loading`` / ``failed`` (503)."""
+    """Readiness: ``ready`` (200) or ``loading`` / ``retrying`` / ``failed`` (503)."""
 
     status: str
     model: ModelRef | None = None
     detail: str | None = None
+    attempts: int | None = Field(
+        default=None, description="Load attempts so far; present only while not ready."
+    )
 
 
 class ModelInfo(BaseModel):

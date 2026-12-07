@@ -84,7 +84,8 @@ class Metrics:
         )
         self.errors = Counter(
             f"{PREFIX}_prediction_errors",
-            "Prediction requests that failed by stage (validation, not_ready, features, model, internal).",
+            "Prediction requests that failed by stage "
+            "(validation, not_ready, features, model, internal).",
             ["stage"],
             registry=r,
         )

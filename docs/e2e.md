@@ -100,9 +100,12 @@ values; missing optional fields are sent as `null`.
   image (no `.git`) and is reported, not compared.
 - **Drills.** (a) The API keeps serving from memory when MLflow is down. (b) The API retries
   the model load (5 attempts, backoff 2-30 s) and then stays alive with `/ready` = 503 and
-  state `failed`. It does not retry again after that, so it needs a restart once MLflow is
-  back. (c) A missing version behaves like (b): no crash loop and no container restarts; the
-  log line is `MODEL NOT LOADED: service stays alive but /ready returns 503`.
+  state `failed`. It did not retry again after that, so it needed a restart once MLflow was
+  back. (c) A missing version behaved like (b): no crash loop and no container restarts; the
+  log line was `MODEL NOT LOADED: service stays alive but /ready returns 503`. These
+  measurements predate the review fix: since then temporary errors (including a missing
+  version) are retried without limit and the state after 5 failures is `retrying`; only a
+  configuration error ends in `failed` with the `MODEL NOT LOADED` line.
 - **Latency.** This is a smoke measurement only (one sequential client). Requirement PR1
   (load test at 50 requests/s) is later work.
 

@@ -305,7 +305,9 @@ def create_app(
     @app.get(
         "/ready",
         response_model=ReadyResponse,
-        responses={503: {"model": ReadyResponse, "description": "Model loading or failed."}},
+        responses={
+            503: {"model": ReadyResponse, "description": "Model loading, retrying or failed."}
+        },
         tags=["operations"],
     )
     async def ready() -> Response:
@@ -315,8 +317,10 @@ def create_app(
             body = ReadyResponse(
                 status="ready", model=ModelRef(name=model.name, version=model.version)
             )
-            return JSONResponse(body.model_dump())
-        body = ReadyResponse(status=holder.state.value, detail=holder.error)
+            return JSONResponse(body.model_dump(exclude={"attempts"}))
+        body = ReadyResponse(
+            status=holder.state.value, detail=holder.error, attempts=holder.attempts
+        )
         return JSONResponse(body.model_dump(), status_code=503)
 
     @app.get("/version", response_model=VersionResponse, tags=["operations"])
