@@ -4,8 +4,8 @@
 # Installs the workspace member `model-api` and the root package `mlops-framework` (base
 # dependencies only, no `pipeline` extra, no dev group) exactly as pinned in uv.lock.
 
-ARG PYTHON_IMAGE=python:3.13-slim-trixie
-ARG UV_IMAGE=ghcr.io/astral-sh/uv:0.12.5
+ARG PYTHON_IMAGE=python:3.13.18-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+ARG UV_IMAGE=ghcr.io/astral-sh/uv:0.12.5@sha256:e85be844203885286c60ffad8a858d48afb6c5a5c237ca0e67f12e74b8f174b1
 
 FROM ${UV_IMAGE} AS uv
 
@@ -34,9 +34,13 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # --------------------------------------------------------------------------- runtime
 FROM ${PYTHON_IMAGE} AS runtime
 # libgomp1: OpenMP runtime required by the LightGBM wheel (not part of the slim image).
+# `apt-get upgrade` takes the Debian security fixes newer than the pinned base image; pip (and
+# setuptools/wheel if present) is removed from the runtime image, uv built the environment.
 RUN apt-get update \
+    && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends libgomp1 \
     && rm -rf /var/lib/apt/lists/* \
+    && python -m pip uninstall --yes pip setuptools wheel \
     && groupadd --system --gid 10001 app \
     && useradd --system --uid 10001 --gid app --home-dir /app --no-create-home app \
     && mkdir -p /app/configs /app/logs \

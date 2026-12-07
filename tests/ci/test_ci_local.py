@@ -33,11 +33,16 @@ ci = _load()
 def test_all_stages_in_order_by_default() -> None:
     assert ci.expand_stages(None) == list(ci.STAGES)
     assert ci.STAGES[0] == "lint"
-    assert ci.STAGES[-1] == "scan:model-api"
+    assert ci.STAGES[-1] == "scan:mlflow"
 
 
 def test_aliases_and_skip() -> None:
-    assert ci.expand_stages("scan,lint") == ["lint", "scan:training", "scan:model-api"]
+    assert ci.expand_stages("scan,lint") == [
+        "lint",
+        "scan:training",
+        "scan:model-api",
+        "scan:mlflow",
+    ]
     unit = ci.expand_stages("unit")
     assert unit[-1] == "coverage"
     assert "unit:data-contract" in unit
@@ -289,6 +294,45 @@ def test_ci_workflow_has_one_job_per_fr6_stage() -> None:
         "build",
         "scan",
     }
+
+
+def test_ci_ok_aggregates_every_other_job() -> None:
+    """`ci-ok` is the one required status check: it must wait for every other job."""
+    jobs = _workflow("ci.yml")["jobs"]
+    gate = jobs["ci-ok"]
+    assert gate["name"] == "CI result"
+    assert gate["if"] == "always()"
+    assert gate["runs-on"] == "ubuntu-24.04"
+    assert gate["timeout-minutes"]
+    others = set(jobs) - {"ci-ok"}
+    missing = others - set(gate["needs"])
+    assert not missing, f"jobs missing from ci-ok.needs: {sorted(missing)}"
+    assert set(gate["needs"]) <= others
+    assert all(job.get("needs") != "ci-ok" for job in jobs.values())
+    steps = gate["steps"]
+    assert not any("uses" in step for step in steps)  # no checkout, no third-party action
+    script = " ".join(step.get("run", "") for step in steps)
+    assert "toJSON(needs)" in "".join(str(step.get("env", "")) for step in steps)
+    assert '.result == "success"' in script  # skipped and cancelled fail too
+
+
+def test_ci_image_matrices_match_the_local_images() -> None:
+    """Every image of ci_local.IMAGES is linted, built and scanned on GitHub the same way."""
+    jobs = _workflow("ci.yml")["jobs"]
+    local = {
+        name: (dockerfile, repo, context) for name, (dockerfile, repo, context) in ci.IMAGES.items()
+    }
+    for job_id in ("build", "scan"):
+        matrix = jobs[job_id]["strategy"]["matrix"]["include"]
+        github = {m["image"]: (m["dockerfile"], m["repository"], m["context"]) for m in matrix}
+        assert github == local, job_id
+    assert set(jobs["dockerfile-lint"]["strategy"]["matrix"]["dockerfile"]) == {
+        dockerfile for dockerfile, _, _ in local.values()
+    }
+    for stage in ("build", "scan"):
+        assert {f"{stage}:{name}" for name in local} <= set(ci.STAGES)
+    # ci-ok needs the build and scan jobs, so every matrix leg gates the result
+    assert {"build", "scan", "dockerfile-lint"} <= set(jobs["ci-ok"]["needs"])
 
 
 def test_ci_unit_matrix_matches_the_local_groups() -> None:

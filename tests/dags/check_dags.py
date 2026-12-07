@@ -170,7 +170,9 @@ def dag_files(folder: Path) -> list[Path]:
     return sorted(
         p
         for p in folder.rglob("*.py")
-        if not any(part.startswith((".", "__pycache__")) for part in p.parts)
+        # the filter looks at the path below the DAG folder: a checkout under a hidden parent
+        # (".claude/worktrees/...") must not hide every DAG
+        if not any(part.startswith((".", "__pycache__")) for part in p.relative_to(folder).parts)
     )
 
 
