@@ -5,6 +5,6 @@ service:
 image:
   pullPolicy: IfNotPresent # the image is loaded into the node with "kind load", never pulled
   repository: ghcr.io/diniz12/mlops-model-api
-  digest: sha256:2efb991b6b2a53047598051d22017b4c5e7660f2ab91b1b4e6b4960344b6f99d
+  digest: sha256:1c82574bf39edcfe14f972a7599bd838ab0944d11f54556bb9c455ecc01dd9d2
 mlflow:
   trackingUri: http://mlflow.mlops-core.svc.cluster.local:5000
