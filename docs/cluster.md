@@ -230,6 +230,14 @@ Application object, not in Git (`test_only_helm_parameters` in the bootstrap rep
 else came from `main` on GitHub, commit `94fdbf0` (the release pull request #7, merged while the
 bootstrap ran, had just written the digest `sha256:1c82574b...`).
 
+**Without the override.** After the branch `feat/gitops-argocd` was pushed, the bootstrap was
+run on the same cluster with `--revision feat/gitops-argocd` and no override
+(`bootstrap-20261207T115806Z.json`, `smoke-20261207T115806Z.json`): ok in 75.16 s, the leftover
+override was removed, `model.version: 1` came from the values file at the branch head
+(`model_version_source: "values file"`, `test_only_helm_parameters: null`), the Application was
+`Synced` and `Healthy` at that commit (`d0dffa9`) 3.44 s after it was applied, the pod kept the
+same digest, and all 10 smoke checks passed.
+
 **Rebuild from nothing** (no cluster -> prediction through 127.0.0.1:18000),
 `bootstrap-20261207T112416Z.json`, seconds:
 
