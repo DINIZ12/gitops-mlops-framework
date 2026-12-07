@@ -14,7 +14,9 @@ FastAPI service that serves one pinned version of the trip-duration model
 | GET | `/metrics` | Prometheus metrics (`model_api_*`) |
 | GET | `/docs`, `/openapi.json` | OpenAPI |
 
-A trip has `pickup_datetime` (ISO 8601; naive = New York local time, an offset is converted),
+A trip has `pickup_datetime` (an ISO 8601 date-time string with a time part, separator `T` or
+space, seconds, fraction and offset optional; naive = New York local time, an offset is
+converted; epoch numbers, digit-only strings and bare dates are rejected with 422),
 `PULocationID`, `DOLocationID` (1-265), `trip_distance` (> 0 and <= 100 miles), `VendorID`
 and the optional, nullable `passenger_count` (0-9), `RatecodeID` (1-99) and `trip_type` (1-2).
 Unknown fields and strings for numbers are rejected with 422. Limits come from

@@ -76,8 +76,14 @@ def test_batch_size_limits(client: TestClient, trip: dict[str, Any], n: int) -> 
         ("passenger_count", 10, "less_than_equal"),
         ("RatecodeID", 0, "greater_than_equal"),
         ("trip_type", 3, "less_than_equal"),
-        ("pickup_datetime", "yesterday", "datetime_from_date_parsing"),
+        ("pickup_datetime", "yesterday", "value_error"),
         ("pickup_datetime", "2012-12-31T23:59:00", "value_error"),
+        ("pickup_datetime", 1786696200, "value_error"),
+        ("pickup_datetime", 1786696200.5, "value_error"),
+        ("pickup_datetime", "1786696200", "value_error"),
+        ("pickup_datetime", "2026-08-12", "value_error"),
+        ("pickup_datetime", True, "value_error"),
+        ("pickup_datetime", None, "value_error"),
     ],
 )
 def test_validation_rules(
@@ -333,3 +339,32 @@ def test_non_finite_numbers_in_the_body_are_422(
     assert errors
     for e in errors:
         assert set(e) == {"loc", "msg", "type"}
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("2026-08-12T11:15:00", "2026-08-12T11:15:00"),
+        ("2026-08-12 11:15:00", "2026-08-12T11:15:00"),
+        ("2026-08-12T11:15", "2026-08-12T11:15:00"),
+        ("2026-08-12 11:15", "2026-08-12T11:15:00"),
+        ("2026-08-12T11:15:00.250", "2026-08-12T11:15:00.250000"),
+        ("2026-08-12T15:15:00Z", "2026-08-12T11:15:00"),
+        ("2026-08-12T17:15:00+02:00", "2026-08-12T11:15:00"),
+        ("2026-08-12T17:15:00+0200", "2026-08-12T11:15:00"),
+        ("2026-08-12T11:15:00-04:00", "2026-08-12T11:15:00"),
+    ],
+)
+def test_documented_pickup_forms_stay_valid(
+    make_settings: Callable[..., Any],
+    log_path: Path,
+    prediction_log_reader: Callable[[Path], list[dict[str, Any]]],
+    trip: dict[str, Any],
+    value: str,
+    expected: str,
+) -> None:
+    app = create_app(make_settings(), config_dir=CONFIG_DIR)
+    with TestClient(app) as c:
+        assert app.state.holder.wait(10)
+        response = c.post(URL, json={"trips": [dict(trip, pickup_datetime=value)]})
+        assert response.status_code == 200, response.text
+    assert prediction_log_reader(log_path)[0]["inputs"]["pickup_datetime"] == expected
