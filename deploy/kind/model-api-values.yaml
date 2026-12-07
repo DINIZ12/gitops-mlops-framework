@@ -1,8 +1,10 @@
 # kind-specific values for deploy/charts/model-api (release "model-api", namespace "serving").
 # The bootstrap adds --set image.tag=kind-<short sha> and --set model.version=<champion number>.
 service:
-  nodePort: 30800    # published on the host as http://127.0.0.1:18000 (deploy/kind/cluster.yaml)
+  nodePort: 30800 # published on the host as http://127.0.0.1:18000 (deploy/kind/cluster.yaml)
 image:
-  pullPolicy: IfNotPresent   # the image is loaded into the node with "kind load", never pulled
+  pullPolicy: IfNotPresent # the image is loaded into the node with "kind load", never pulled
+  repository: ghcr.io/diniz12/mlops-model-api
+  digest: sha256:2efb991b6b2a53047598051d22017b4c5e7660f2ab91b1b4e6b4960344b6f99d
 mlflow:
   trackingUri: http://mlflow.mlops-core.svc.cluster.local:5000
