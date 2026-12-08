@@ -222,7 +222,15 @@ def test_expected_description_covers_the_four_pipeline_dags() -> None:
 
 @pytest.mark.parametrize("name", ["ingestion.py", "training.py", "monitoring.py", "promotion.py"])
 def test_pipeline_dag_imports_only_airflow_stdlib_and_dag_modules(name: str) -> None:
-    allowed = {"airflow", "pendulum", "mlops_pod", "pipeline_constants", "__future__"}
+    # pipeline_logic: stdlib-only module of the folder (D44 switch read at parse time)
+    allowed = {
+        "airflow",
+        "pendulum",
+        "mlops_pod",
+        "pipeline_constants",
+        "pipeline_logic",
+        "__future__",
+    }
     tree = ast.parse((DAG_FOLDER / name).read_text(encoding="utf-8"))
     for node in tree.body:
         if isinstance(node, ast.Import):
@@ -234,3 +242,53 @@ def test_pipeline_dag_imports_only_airflow_stdlib_and_dag_modules(name: str) -> 
         for module in modules:
             top = module.split(".", 1)[0]
             assert top in allowed or top in sys.stdlib_module_names, (name, module)
+
+
+# --------------------------------------------------------------------------- D44 schedules off
+def _info(dag_id: str, schedule: str, **tasks: dict[str, object]) -> object:
+    shape = _shape(**tasks)
+    shape["schedule"] = schedule
+    return cd.DagInfo(dag_id, f"{dag_id}.py", (cd.TaskInfo("a", "mlops"),), shape)
+
+
+def test_schedules_off_expectations_match_the_default_file() -> None:
+    import json
+
+    expected = json.loads((Path(cd.__file__).parent / "expected_dags.json").read_text("utf-8"))
+    assert cd.TIME_SCHEDULES_ENV == "MLOPS_DAG_TIME_SCHEDULES"
+    assert set(cd.SCHEDULES_OFF) == {"ingestion", "monitoring"}
+    # the default file keeps the time schedules (D44: the DAG files' default)
+    assert "CronDataIntervalTimetable" in expected["ingestion"]["schedule"]
+    assert "CronTriggerTimetable" in expected["monitoring"]["schedule"]
+    assert cd.SCHEDULES_OFF["ingestion"] == "NullTimetable"
+    assert "CronTriggerTimetable" not in cd.SCHEDULES_OFF["monitoring"]
+    assert "validated-batch" in cd.SCHEDULES_OFF["monitoring"]
+
+
+def test_schedules_off_differences() -> None:
+    default = [
+        _info("ingestion", "CronDataIntervalTimetable 0 0 1 * * UTC", a={"downstream": []}),
+        _info("training", "AssetTriggeredTimetable assets=['validated-batch']"),
+    ]
+    good = [
+        _info("ingestion", "NullTimetable", a={"downstream": []}),
+        _info("training", "AssetTriggeredTimetable assets=['validated-batch']"),
+    ]
+    rules = {"ingestion": "NullTimetable"}
+    assert cd.schedules_off_differences(default, good, rules) == []
+    # the switch had no effect
+    problems = cd.schedules_off_differences(default, default, rules)
+    assert problems == [
+        "schedules off: dag ingestion: schedule is 'CronDataIntervalTimetable 0 0 1 * * UTC', "
+        "expected 'NullTimetable'"
+    ]
+    # the switch changed something else, or a DAG vanished
+    bad = [_info("ingestion", "NullTimetable", a={"downstream": ["x"]})]
+    problems = cd.schedules_off_differences(default, bad, rules)
+    assert any("task a downstream" in p for p in problems)
+    assert "schedules off: dag training not found" in problems
+    # a rule that equals the default schedule is a mistake of the rule
+    same = cd.schedules_off_differences(good, good, rules)
+    assert same == [
+        "schedules off: dag ingestion has the same schedule by default ('NullTimetable')"
+    ]

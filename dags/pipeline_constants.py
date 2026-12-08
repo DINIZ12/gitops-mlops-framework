@@ -64,3 +64,8 @@ WAIT_MARGIN_S = 900
 MONITORING_CRON = "0 2 * * *"
 #: Monthly ingestion: the run at 00:00 UTC on the 1st covers the previous calendar month.
 INGESTION_CRON = "0 0 1 * *"
+#: Owner decision D44: environment variable read when a DAG file is parsed. Unset or "on": the
+#: time schedules of ``ingestion`` and ``monitoring`` as designed; "off": no time schedule (the
+#: asset schedules and manual runs stay). The test cluster sets "off" in its Airflow values.
+TIME_SCHEDULES_ENV = "MLOPS_DAG_TIME_SCHEDULES"
+TIME_SCHEDULES_VALUES = ("on", "off")

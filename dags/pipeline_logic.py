@@ -26,6 +26,8 @@ from pipeline_constants import (
     POINTER_MODES,
     PROMOTION_MODES,
     RUN_ID_RE,
+    TIME_SCHEDULES_ENV,
+    TIME_SCHEDULES_VALUES,
     TLC_BASE_URL,
     TRIP_DATA_PATH,
 )
@@ -246,6 +248,20 @@ def quarantine_message(row: Mapping[str, Any]) -> str:
 def asset_extra(month: str, as_of: str | None) -> dict[str, Any]:
     """``extra`` of the asset event ``validated-batch`` (brief 3.8)."""
     return {"month": check_month(month), "as_of": optional_date(as_of, "as_of")}
+
+
+def time_schedules_enabled(environ: Mapping[str, str]) -> bool:
+    """D44: whether the DAG files get their time schedules (``TIME_SCHEDULES_ENV``).
+
+    Unset, empty or ``on`` -> True; ``off`` -> False; any other value is refused, so a typing
+    error shows as an import error of the DAG file instead of a silent schedule.
+    """
+    value = str(environ.get(TIME_SCHEDULES_ENV, "") or "on").strip().lower()
+    if value not in TIME_SCHEDULES_VALUES:
+        raise ParameterError(
+            f"{TIME_SCHEDULES_ENV} must be one of {', '.join(TIME_SCHEDULES_VALUES)}, got {value!r}"
+        )
+    return value == "on"
 
 
 # --------------------------------------------------------------------------- training

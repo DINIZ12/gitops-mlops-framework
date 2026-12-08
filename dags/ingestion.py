@@ -17,9 +17,13 @@ parallel with [``pointer_mode`` -> ``publish_pointer``].
   ``extra = {"month", "as_of"}``; ``training`` and ``monitoring`` are scheduled on it.
 * ``publish_pointer`` brings the DVC pointer into Git through a pull request of the GitHub App
   (``pointer=publish``); ``pointer=skip`` only for a cluster without the App.
+* D44: with ``MLOPS_DAG_TIME_SCHEDULES=off`` (test cluster) the DAG has no schedule and only
+  manual runs start it.
 """
 
 from __future__ import annotations
+
+import os
 
 import pendulum
 from airflow.sdk import DAG, Asset, CronDataIntervalTimetable, Param, task
@@ -37,13 +41,18 @@ from pipeline_constants import (
     SOURCE_WAIT_TIMEOUT_S,
     TLC_BASE_URL,
 )
+from pipeline_logic import time_schedules_enabled
 
 VALIDATED_BATCH = Asset(ASSET_NAME)
 RESOLVED = "ti.xcom_pull(task_ids='resolve_month')"
 
 with DAG(
     dag_id=DAG_INGESTION,
-    schedule=CronDataIntervalTimetable(INGESTION_CRON, timezone="UTC"),
+    schedule=(
+        CronDataIntervalTimetable(INGESTION_CRON, timezone="UTC")
+        if time_schedules_enabled(os.environ)
+        else None
+    ),
     start_date=pendulum.datetime(2026, 1, 1, tz="UTC"),
     catchup=False,
     max_active_runs=1,

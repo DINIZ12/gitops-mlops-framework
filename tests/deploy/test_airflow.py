@@ -535,3 +535,21 @@ def test_airflow_sub_commands_parse(smoke: ModuleType) -> None:
     assert smoke.REPO_URL == boot.REPO_URL
     assert smoke.GIT_SYNC_PARAMETERS == boot.REVISION_PARAMETERS
     assert smoke.AIRFLOW_URI == boot.AIRFLOW_HOST_URI
+
+
+def test_test_cluster_switches_off_time_schedules_and_creates_dags_unpaused(
+    values: dict[str, Any],
+) -> None:
+    # decision D44: one setting for every Airflow component that parses DAG files (the global
+    # env list reaches scheduler, DAG processor and API server)
+    env = {e["name"]: e.get("value") for e in values["env"]}
+    assert env["MLOPS_DAG_TIME_SCHEDULES"] == "off"
+    for component in ("scheduler", "dagProcessor", "apiServer"):
+        names = {e["name"] for e in values.get(component, {}).get("env", [])}
+        assert "MLOPS_DAG_TIME_SCHEDULES" not in names  # no component overrides it
+    assert values["config"]["core"]["dags_are_paused_at_creation"] == "False"
+
+
+def test_task_logs_are_fetched_from_the_pod_ip(values: dict[str, Any]) -> None:
+    # the API server reads logs from the scheduler's log server by the recorded host name
+    assert values["config"]["core"]["hostname_callable"] == "airflow.utils.net.get_host_ip_address"

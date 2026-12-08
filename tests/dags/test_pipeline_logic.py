@@ -561,3 +561,23 @@ def test_rollout_branch_bad_document() -> None:
         pl.rollout_branch("success", {"result": "timeout"})
     with pytest.raises(pl.DocumentError, match="wait_rollout: no result"):
         pl.rollout_branch("success", None)
+
+
+# --------------------------------------------------------------------------- D44 switch
+@pytest.mark.parametrize(
+    ("environ", "enabled"),
+    [
+        ({}, True),
+        ({"MLOPS_DAG_TIME_SCHEDULES": ""}, True),
+        ({"MLOPS_DAG_TIME_SCHEDULES": "on"}, True),
+        ({"MLOPS_DAG_TIME_SCHEDULES": " OFF "}, False),
+        ({"MLOPS_DAG_TIME_SCHEDULES": "off"}, False),
+    ],
+)
+def test_time_schedules_enabled(environ: dict[str, str], enabled: bool) -> None:
+    assert pl.time_schedules_enabled(environ) is enabled
+
+
+def test_time_schedules_refuses_other_values() -> None:
+    with pytest.raises(pl.ParameterError, match="MLOPS_DAG_TIME_SCHEDULES must be one of on, off"):
+        pl.time_schedules_enabled({"MLOPS_DAG_TIME_SCHEDULES": "no"})

@@ -20,7 +20,10 @@ of the folder (``dags/mlops_pod.py``). It fails when:
 * a DAG named in the expected description (``expected_dags.json`` next to this file) differs
   from it: schedule, ``max_active_runs``, parameters (name, default, JSON-schema type), and per
   task its operator class, downstream task ids, trigger rule, retries and the resource class
-  of a pipeline pod; or such a DAG is missing.
+  of a pipeline pod; or such a DAG is missing;
+* with the time schedules switched off (decision D44, ``MLOPS_DAG_TIME_SCHEDULES=off``, a second
+  parse of the folder), a DAG of :data:`SCHEDULES_OFF` does not get the schedule named there, or
+  any other part of a DAG's shape differs from the default parse.
 
 The operator modules of :data:`PROVIDER_MODULES` are imported once before the files are timed
 (their import, about 4 s in the image, is the same for every DAG that builds pipeline pods and
@@ -36,6 +39,7 @@ from __future__ import annotations
 import argparse
 import ast
 import json
+import os
 import sys
 import time
 from collections import Counter
@@ -43,6 +47,14 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
+
+#: Decision D44: environment variable of the DAG files (dags/pipeline_constants.py) and the
+#: schedule each DAG must have when it is "off"; every other DAG keeps its default schedule.
+TIME_SCHEDULES_ENV = "MLOPS_DAG_TIME_SCHEDULES"
+SCHEDULES_OFF: dict[str, str] = {
+    "ingestion": "NullTimetable",
+    "monitoring": "AssetTriggeredTimetable assets=['validated-batch']",
+}
 
 #: Top-level packages that must only be imported inside task functions.
 HEAVY_MODULES: frozenset[str] = frozenset(
@@ -167,6 +179,32 @@ def shape_differences(
                     f"dag {dag_id}: task {task_id} {key} is {got[task_id].get(key)!r}, "
                     f"expected {want[task_id].get(key)!r}"
                 )
+    return problems
+
+
+def schedules_off_differences(
+    default: Sequence[DagInfo],
+    off: Sequence[DagInfo],
+    schedules_off: Mapping[str, str] = SCHEDULES_OFF,
+) -> list[str]:
+    """Problems of the parse with the time schedules off (D44) against the default parse."""
+    problems: list[str] = []
+    by_id = {d.dag_id: d.shape or {} for d in off}
+    for d in default:
+        if d.dag_id not in by_id:
+            problems.append(f"schedules off: dag {d.dag_id} not found")
+            continue
+        want = dict(d.shape or {})
+        if d.dag_id in schedules_off:
+            if want.get("schedule") == schedules_off[d.dag_id]:
+                problems.append(
+                    f"schedules off: dag {d.dag_id} has the same schedule by default "
+                    f"({want.get('schedule')!r})"
+                )
+            want["schedule"] = schedules_off[d.dag_id]
+        problems.extend(
+            f"schedules off: {p}" for p in shape_differences(d.dag_id, want, by_id[d.dag_id])
+        )
     return problems
 
 
@@ -340,6 +378,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     }
     provider_seconds = import_providers()
     dags, errors, seconds = _parse_with_airflow(args.folder)
+    previous = os.environ.get(TIME_SCHEDULES_ENV)
+    os.environ[TIME_SCHEDULES_ENV] = "off"
+    try:
+        off_dags, off_errors, _ = _parse_with_airflow(args.folder)
+    finally:
+        if previous is None:
+            os.environ.pop(TIME_SCHEDULES_ENV, None)
+        else:
+            os.environ[TIME_SCHEDULES_ENV] = previous
     report = evaluate(
         dags,
         errors,
@@ -349,12 +396,21 @@ def main(argv: Sequence[str] | None = None) -> int:
         max_parse_seconds=args.max_parse_seconds,
         expected=expected,
     )
+    report.problems.extend(f"schedules off: import error in {k}" for k in sorted(off_errors))
+    if not errors:
+        report.problems.extend(schedules_off_differences(dags, off_dags))
     if args.dump:
         shapes = {d.dag_id: d.shape for d in dags if d.dag_id in expected}
         print(json.dumps(shapes, indent=2, sort_keys=True))
     for problem in report.problems:
         print(f"FAIL {problem}")
-    summary = {**report.to_dict(), "provider_import_seconds": round(provider_seconds, 3)}
+    summary = {
+        **report.to_dict(),
+        "provider_import_seconds": round(provider_seconds, 3),
+        "schedules_off": {
+            d.dag_id: (d.shape or {}).get("schedule") for d in off_dags if d.dag_id in SCHEDULES_OFF
+        },
+    }
     print(json.dumps(summary, sort_keys=True))
     return 0 if report.passed else 1
 

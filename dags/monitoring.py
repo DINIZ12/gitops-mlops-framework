@@ -4,7 +4,8 @@
 plan names a month) ``performance`` -> ``decide_trigger`` -> (``trigger_training`` |
 ``no_trigger``).
 
-* Schedule: every day at 02:00 UTC, and after each asset event ``validated-batch``.
+* Schedule: every day at 02:00 UTC, and after each asset event ``validated-batch``. D44: with
+  ``MLOPS_DAG_TIME_SCHEDULES=off`` (test cluster) only the asset event.
 * ``date`` is day d: drift on the 7 days before it. Empty: ``as_of`` (the run's day, or the
   replayed day of the asset event).
 * ``plan`` (``mlops monitoring plan``) names the newest batch with a feature table and the
@@ -18,6 +19,8 @@ plan names a month) ``performance`` -> ``decide_trigger`` -> (``trigger_training
 """
 
 from __future__ import annotations
+
+import os
 
 import pendulum
 from airflow.providers.standard.operators.empty import EmptyOperator
@@ -40,15 +43,21 @@ from pipeline_constants import (
     MONITORING_CRON,
     OWNER,
 )
+from pipeline_logic import time_schedules_enabled
 
 VALIDATED_BATCH = Asset(ASSET_NAME)
 DAY = "{{ ti.xcom_pull(task_ids='resolve_date')['date'] }}"
 
 with DAG(
     dag_id=DAG_MONITORING,
-    schedule=AssetOrTimeSchedule(
-        timetable=CronTriggerTimetable(MONITORING_CRON, timezone="UTC"),
-        assets=[VALIDATED_BATCH],
+    # D44: MLOPS_DAG_TIME_SCHEDULES=off (test cluster) keeps only the asset schedule.
+    schedule=(
+        AssetOrTimeSchedule(
+            timetable=CronTriggerTimetable(MONITORING_CRON, timezone="UTC"),
+            assets=[VALIDATED_BATCH],
+        )
+        if time_schedules_enabled(os.environ)
+        else [VALIDATED_BATCH]
     ),
     start_date=pendulum.datetime(2026, 1, 1, tz="UTC"),
     catchup=False,
