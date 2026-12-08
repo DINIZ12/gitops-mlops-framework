@@ -5,11 +5,15 @@ by day against the kind cluster, through public interfaces only: the model API, 
 REST API, the object store and the harness's own scenario functions. `scripts/reset_model_version.py`
 sets `model.version` on `main` back after a loop run.
 
-**State: built and tested offline only** (fakes of the model API, Airflow and the object
-store, `tests/harness/test_replay_driver.py`, `tests/deploy/test_reset_model_version.py`). No
-replay has been run against the cluster yet, and the reset script has not called GitHub. The
-pipeline DAGs (`ingestion`, `training`, `monitoring`, `promotion`) were not on `main` when the
-driver was written; DAG ids, parameters and task ids follow brief 3.8.
+**State: tested offline** (fakes of the model API, Airflow and the object store,
+`tests/harness/test_replay_driver.py`, `tests/deploy/test_reset_model_version.py`) **and tried
+once against the cluster** on 8 December 2026: one `replay dag-run` of `monitoring` and one
+`replay run` of a single day of 2024-01 with its month-end step, both without a correction of the
+driver (`reports/replay/trial-m3p2b-20261208-dag-run/`, `reports/replay/trial-m3p2b-20261208/`;
+see `docs/dags.md`). No retraining, promotion or rollback has gone through the driver yet, and
+the reset script has not called GitHub. The pipeline DAGs (`ingestion`, `training`, `monitoring`,
+`promotion`) were not on `main` when the driver was written; DAG ids, parameters and task ids
+follow brief 3.8.
 
 ## What `replay run` does
 
