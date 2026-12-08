@@ -27,6 +27,7 @@ from mlops_framework.common.config import PromotionConfig, load_promotion_config
 from mlops_framework.promotion.github import AppTokenProvider, GitHubClient
 from mlops_framework.promotion.http import HttpResponse, RetryPolicy, TransportError
 from mlops_framework.promotion.service import Clock, Promoter
+from mlops_framework.promotion.values import replace_int
 
 REPO = "DINIZ12/gitops-mlops-framework"
 API = "https://api.github.test"
@@ -495,8 +496,10 @@ def promotion_config() -> PromotionConfig:
 
 @pytest.fixture
 def fake_github(app_key: AppKey, fake_clock: FakeClock, values_bytes: bytes) -> FakeGitHub:
+    # main of the fake starts at model.version 1, whatever version is deployed on disk.
+    start = replace_int(values_bytes.decode("utf-8"), "model.version", 1).encode("utf-8")
     gh = FakeGitHub(public_pem=app_key.public_pem, clock=fake_clock)
-    gh.seed({VALUES_PATH: values_bytes, "README.md": b"readme\n"})
+    gh.seed({VALUES_PATH: start, "README.md": b"readme\n"})
     return gh
 
 
