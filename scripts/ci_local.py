@@ -1,8 +1,9 @@
 """Run the CI stages of ``.github/workflows/ci.yml`` on this machine (requirement FR6).
 
-The repository has no remote yet, so GitHub Actions cannot run. This script runs the same
-stages in the same order, with the same tools: Python tools through ``uv run`` (the locked
-environment) and everything else in version-pinned containers. It prints one line per stage
+The workflows run on GitHub Actions (repository DINIZ12/gitops-mlops-framework). This script
+runs the same stages in the same order, on this machine, with the same tools: Python tools
+through ``uv run`` (the locked environment) and everything else in version-pinned containers.
+It prints one line per stage
 and writes ``reports/ci/ci-local-<UTC timestamp>.json``. The exit code is 1 when a required
 stage fails.
 
