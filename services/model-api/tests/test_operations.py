@@ -217,10 +217,10 @@ def test_redaction_helpers() -> None:
 
 
 def test_version(client_factory: Callable[..., Any]) -> None:
-    with client_factory(git_commit="abc1234", build_date="2026-11-12", image_tag="0.2.0") as c:
+    with client_factory(git_commit="abc1234", build_date="2026-11-12", image_tag="0.3.0") as c:
         body = c.get("/version").json()
     assert body["service"] == "model-api"
-    assert body["service_version"] == "0.2.0"
+    assert body["service_version"] == "0.3.0"
     assert body["api_version"] == "v1"
     assert body["model"]["name"] == "dummy-duration"
     assert body["model"]["version"] == "1"
@@ -229,7 +229,7 @@ def test_version(client_factory: Callable[..., Any]) -> None:
     assert body["build"] == {
         "git_commit": "abc1234",
         "build_date": "2026-11-12",
-        "image_tag": "0.2.0",
+        "image_tag": "0.3.0",
     }
     assert body["clip"] == {"min_minutes": 1.0, "max_minutes": 60.0}
 

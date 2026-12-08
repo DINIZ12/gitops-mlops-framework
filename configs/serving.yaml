@@ -17,5 +17,10 @@ clip:
   max_minutes: 60.0
 
 prediction_log:
-  sink: stdout                # stdout | file (env PREDICTION_LOG_SINK overrides)
+  sink: stdout                # stdout | file | s3 (env PREDICTION_LOG_SINK overrides)
   path: logs/predictions.jsonl  # file sink only (env PREDICTION_LOG_PATH overrides)
+  s3:                         # s3 sink only; env PREDICTION_LOG_S3_BUCKET etc. override
+    bucket: predictions       # PREDICTION_LOG_S3_BUCKET
+    prefix: green             # PREDICTION_LOG_S3_PREFIX
+    flush_seconds: 5.0        # PREDICTION_LOG_FLUSH_SECONDS
+    flush_records: 2000       # PREDICTION_LOG_FLUSH_RECORDS

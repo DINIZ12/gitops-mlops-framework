@@ -94,6 +94,32 @@ class Metrics:
             "Prediction-log records dropped because the log queue was full or the sink failed.",
             registry=r,
         )
+        self.prediction_log_written = Counter(
+            f"{PREFIX}_prediction_log_written",
+            "Prediction-log records written to the sink (s3: uploaded), by sink.",
+            ["sink"],
+            registry=r,
+        )
+        self.prediction_log_objects = Counter(
+            f"{PREFIX}_prediction_log_objects",
+            "Prediction-log objects uploaded to the object store.",
+            registry=r,
+        )
+        self.prediction_log_upload_failures = Counter(
+            f"{PREFIX}_prediction_log_upload_failures",
+            "Failed upload attempts of prediction-log objects.",
+            registry=r,
+        )
+        self.prediction_log_pending = Gauge(
+            f"{PREFIX}_prediction_log_pending",
+            "Prediction-log records buffered and not yet uploaded.",
+            registry=r,
+        )
+        self.prediction_log_last_flush = Gauge(
+            f"{PREFIX}_prediction_log_last_flush_timestamp_seconds",
+            "Unix time of the last successful prediction-log write.",
+            registry=r,
+        )
         self.model_info = Gauge(
             f"{PREFIX}_model_info",
             "Served model (value 1 for the loaded model).",
