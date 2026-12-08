@@ -213,3 +213,22 @@ def test_cli_register_list_remove(
     assert json.loads(capsys.readouterr().out)[0]["version"] == created["version"]
     assert main(["faults", "remove", "--version", source]) == 1
     assert main(["faults", "remove", "--version", str(created["version"])]) == 0
+
+
+def test_stored_model_names_no_host_path(registry_uri: str, source: str, tmp_path: Path) -> None:
+    """The version is logged like the framework's own model (a pickled instance), so nothing in
+    it points at a file of the registering host (a Windows path breaks a Linux pod)."""
+    failing = faults.register_faulty_version(kind="failing", from_version=int(source))
+    local = Path(
+        mlflow.artifacts.download_artifacts(
+            artifact_uri=f"models:/{NAME}/{failing['version']}", dst_path=str(tmp_path)
+        )
+    )
+    mlmodel = (local / "MLmodel").read_text(encoding="utf-8")
+    assert "model_code_path" not in mlmodel
+    assert "python_model.pkl" in mlmodel
+    assert str(REPO) not in mlmodel
+    assert str(REPO).replace("\\", "/") not in mlmodel
+    assert "harness" not in mlmodel
+    for key in faults.ARTEFACT_KEYS:
+        assert key in mlmodel
