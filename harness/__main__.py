@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import sys
 from collections.abc import Sequence
@@ -29,13 +30,51 @@ def _parser() -> argparse.ArgumentParser:
     which.add_argument("--only", nargs="+", metavar="ID", help="run these checks")
     run.add_argument("--force", action="store_true", help="recompute existing results")
     sub.add_parser("summary", help="write summary.json and summary.md")
+    faults = sub.add_parser("faults", help="faulty model versions for the rollback tests")
+    fsub = faults.add_subparsers(dest="faults_command", required=True)
+    reg = fsub.add_parser("register", help="register a faulty copy of a model version")
+    reg.add_argument("--kind", required=True, choices=("failing", "slow"))
+    reg.add_argument("--delay-ms", type=int, default=300, help="wait of a slow version (300)")
+    reg.add_argument("--from-version", type=int, required=True, help="version to copy")
+    reg.add_argument("--alias", default=None, help="alias to set on the new version")
+    reg.add_argument("--model", default=None, help="registered model (default: configuration)")
+    lst = fsub.add_parser("list", help="list the versions with the tag harness_fault")
+    lst.add_argument("--model", default=None)
+    rem = fsub.add_parser("remove", help="delete a faulty version (never the champion)")
+    rem.add_argument("--version", type=int, required=True)
+    rem.add_argument("--model", default=None)
     return parser
+
+
+def _faults(args: argparse.Namespace) -> int:
+    from harness import faults
+
+    try:
+        if args.faults_command == "register":
+            result: object = faults.register_faulty_version(
+                kind=args.kind,
+                from_version=args.from_version,
+                delay_ms=args.delay_ms,
+                alias=args.alias,
+                model=args.model,
+            )
+        elif args.faults_command == "list":
+            result = faults.list_faulty_versions(args.model)
+        else:
+            result = faults.remove_faulty_version(args.version, args.model)
+    except faults.FaultError as exc:
+        log.error("refused: %s", exc)
+        return 1
+    print(json.dumps(result, indent=2))
+    return 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     """Entry point; returns the process exit code."""
     args = _parser().parse_args(argv)
     setup_logging()
+    if args.command == "faults":
+        return _faults(args)
     if args.command == "list":
         ctx = HarnessContext.default(reports_dir=args.reports_dir)
         for check in CHECKS:

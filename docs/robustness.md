@@ -218,3 +218,43 @@ The whole harness was run again with `uv run python -m harness run --all` into a
   run (sum 922.8 s) are not comparable, because its fits came from the cache.
 - **Result.** The CSV values behind the numbers listed under "Results (first run, 2026-11-12)" are reproduced with the
   changed code, the contract hash included. The new CSV files carry the same values.
+
+## Faulty model versions
+
+Status: milestone M3 (decision D28). The automatic rollback of a canary release can only be
+proven with a model version that really fails or really is slow. The harness registers such
+versions in the MLflow registry. The framework, the model API and the images contain no
+test code for this: a faulty version is an ordinary registered version whose model code comes
+from the harness.
+
+```sh
+uv run python -m harness faults register --kind failing --from-version 1 [--alias challenger] [--model NAME]
+uv run python -m harness faults register --kind slow --delay-ms 300 --from-version 1 --alias challenger
+uv run python -m harness faults list
+uv run python -m harness faults remove --version 5
+```
+
+- `register` copies version N into a new version: the same booster, category state and feature
+  specification, the same signature and requirements. It uses the MLflow store of the framework
+  settings (`MLOPS_MLFLOW_TRACKING_URI`; the model name defaults to `registered_model_name`) and
+  prints one JSON document (model, new version, kind, source version, run id, alias).
+- `failing`: every `predict` call raises `FaultInjectedError`. The model API answers 500 and
+  counts it (`model_api_http_requests_total{status="500"}`, `model_api_prediction_errors_total{stage="model"}`);
+  `/ready` stays true.
+- `slow`: every `predict` call waits `--delay-ms` (default 300) and then answers exactly as
+  version N.
+- Tags: `harness_fault`, `fault_source_version`, `fault_delay_ms` (slow only),
+  `registered_by=harness`. No gate or lineage tag of version N is copied, so the version does
+  not look like a trained one. The MLflow run lives in the experiment `<experiment>-harness-faults`,
+  never in the training experiment, so the cool-down rule (finished training runs) is unaffected.
+- `--alias challenger` sets `@challenger` (the promotion path only accepts a challenger). The
+  command never touches `@champion`. `remove` deletes only versions that carry `harness_fault`
+  and are not the champion, and removes their `@challenger` alias first.
+- Why the version loads without the harness: the wrapper is logged as model code
+  (`mlflow.pyfunc.log_model(python_model=<file>)`, "models from code"). MLflow stores
+  `harness/model_code/faulty_duration_model.py` inside the model and executes it at load time.
+  It imports only the standard library, `mlflow` and `mlops_framework.model`, so the model API
+  image loads it. The kind and the delay are read from the stored `model_config`.
+  `tests/harness/test_faults.py` proves this in a separate Python process in which `harness`
+  cannot be imported.
+- The faulty version has no input example (MLflow would call `predict` on it while logging).
