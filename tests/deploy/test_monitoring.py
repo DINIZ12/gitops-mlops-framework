@@ -35,6 +35,8 @@ EXPECTED_ALERTS = {
     "PredictionLogUploadFailing",
     "PushgatewayDown",
     "MonitoringTargetDown",
+    "ModelReleaseAborted",
+    "ModelApiReplicasAtMaximum",
 }
 
 

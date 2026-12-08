@@ -26,6 +26,7 @@ EXPECTED_APPS = {
     "pushgateway": ("monitoring", "prometheus-pushgateway", "3.11.2"),
     "mailpit": ("monitoring", None, None),
     "monitoring-config": ("monitoring", None, None),
+    "argo-rollouts": ("argo-rollouts", "argo-rollouts", "2.43.12"),
     "model-api": ("serving", None, None),
 }
 
@@ -187,6 +188,29 @@ def test_application_tracks_main_and_pins_charts(
 def test_kube_prometheus_stack_uses_server_side_apply(apps: dict[str, dict[str, Any]]) -> None:
     options = apps["kube-prometheus-stack"]["spec"]["syncPolicy"]["syncOptions"]
     assert "ServerSideApply=true" in options  # the operator CRDs exceed the annotation limit
+
+
+def test_argo_rollouts_installs_its_crds_server_side(apps: dict[str, dict[str, Any]]) -> None:
+    options = apps["argo-rollouts"]["spec"]["syncPolicy"]["syncOptions"]
+    assert "ServerSideApply=true" in options  # the Rollout CRD exceeds the annotation limit
+    values = _yaml(KIND / "argo-rollouts-values.yaml")
+    assert values["installCRDs"] is True
+    controller = values["controller"]
+    assert controller["replicas"] == 1
+    assert set(controller["resources"]) == {"requests", "limits"}
+    assert controller["metrics"]["enabled"] is True
+    assert controller["metrics"]["serviceMonitor"]["enabled"] is True
+    assert values["dashboard"]["enabled"] is False
+    pod = values["podSecurityContext"]
+    assert pod["runAsNonRoot"] is True
+    assert pod["seccompProfile"]["type"] == "RuntimeDefault"
+    ns = [
+        d
+        for d in yaml.safe_load_all((REPO / "deploy" / "core" / "namespaces.yaml").read_text())
+        if d and d["metadata"]["name"] == "argo-rollouts"
+    ]
+    (namespace,) = ns
+    assert namespace["metadata"]["labels"]["pod-security.kubernetes.io/enforce"] == "restricted"
 
 
 def test_mailpit_and_monitoring_config_sources(apps: dict[str, dict[str, Any]]) -> None:

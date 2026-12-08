@@ -1,7 +1,7 @@
 {
   "uid": "mlops-model-api",
   "title": "Model API",
-  "description": "Requests, errors, latency, predictions and served model of the model API (namespace serving). Source: monitoring/dashboards/model-api.json.",
+  "description": "Requests, errors, latency, predictions, served model and releases (canary Rollout, autoscaler) of the model API (namespace serving). Source: monitoring/dashboards/model-api.json.",
   "tags": [
     "mlops",
     "model-api"
@@ -792,6 +792,333 @@
           },
           "expr": "sum(increase(model_api_prediction_log_dropped_total{namespace=\"serving\"}[$__rate_interval]))",
           "legendFormat": "dropped"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "type": "row",
+      "title": "Releases",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 47,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 18,
+      "type": "timeseries",
+      "title": "Pods per ReplicaSet (pod-template hash)",
+      "description": "Pods and ready pods of every ReplicaSet of the Rollout model-api, by pod-template hash (kube-state-metrics). During a canary the new and the old hash run side by side.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 48,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "fillOpacity": 10,
+            "stacking": {
+              "mode": "none"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "max",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "label_replace(kube_replicaset_status_replicas{namespace=\"serving\"} * on (namespace, replicaset) group_left () kube_replicaset_owner{namespace=\"serving\", owner_kind=\"Rollout\", owner_name=\"model-api\"}, \"hash\", \"$1\", \"replicaset\", \"model-api-(.*)\")",
+          "legendFormat": "{{hash}} pods"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "label_replace(kube_replicaset_status_ready_replicas{namespace=\"serving\"} * on (namespace, replicaset) group_left () kube_replicaset_owner{namespace=\"serving\", owner_kind=\"Rollout\", owner_name=\"model-api\"}, \"hash\", \"$1\", \"replicaset\", \"model-api-(.*)\")",
+          "legendFormat": "{{hash}} ready"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "type": "timeseries",
+      "title": "Rollout phase",
+      "description": "Phase of the Rollout model-api reported by the Argo Rollouts controller (rollout_info): Completed, Progressing, Paused, Abort, Timeout or Error (value 1 = current phase).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 48,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "fillOpacity": 10,
+            "stacking": {
+              "mode": "none"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "max",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (phase) (rollout_info{exported_namespace=\"serving\", name=\"model-api\"})",
+          "legendFormat": "{{phase}}"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "type": "timeseries",
+      "title": "Canary step under analysis",
+      "description": "Step index of the running analysis of the Rollout (from the AnalysisRun name <rollout>-<hash>-<revision>-<step>; steps 1-2 follow the 25 % weight, 4-5 the 50 %, 7-8 the 100 %), and the result of finished runs.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 56,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "fillOpacity": 10,
+            "stacking": {
+              "mode": "none"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "max",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (step) (label_replace(analysis_run_info{exported_namespace=\"serving\", name=~\"model-api-.*\", phase=\"Running\"} == 1, \"step\", \"$1\", \"name\", \".*-([0-9]+)$\"))",
+          "legendFormat": "running: step {{step}}"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "count by (phase) (analysis_run_info{exported_namespace=\"serving\", name=~\"model-api-.*\"} == 1)",
+          "legendFormat": "analysis runs {{phase}}"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "type": "timeseries",
+      "title": "Replicas wanted by the autoscaler",
+      "description": "Desired and current replicas of the HorizontalPodAutoscaler model-api with its bounds (kube-state-metrics).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 56,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "fillOpacity": 10,
+            "stacking": {
+              "mode": "none"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "max",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "kube_horizontalpodautoscaler_status_desired_replicas{namespace=\"serving\", horizontalpodautoscaler=\"model-api\"}",
+          "legendFormat": "desired"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "kube_horizontalpodautoscaler_status_current_replicas{namespace=\"serving\", horizontalpodautoscaler=\"model-api\"}",
+          "legendFormat": "current"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "kube_horizontalpodautoscaler_spec_min_replicas{namespace=\"serving\", horizontalpodautoscaler=\"model-api\"}",
+          "legendFormat": "min"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "kube_horizontalpodautoscaler_spec_max_replicas{namespace=\"serving\", horizontalpodautoscaler=\"model-api\"}",
+          "legendFormat": "max"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "type": "timeseries",
+      "title": "Autoscaler CPU against its target",
+      "description": "Average CPU of the model API pods in % of their CPU request as the autoscaler sees it, and the target (70 %) (kube-state-metrics).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 64,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "custom": {
+            "fillOpacity": 10,
+            "stacking": {
+              "mode": "none"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "max",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "kube_horizontalpodautoscaler_status_target_metric{namespace=\"serving\", horizontalpodautoscaler=\"model-api\", metric_name=\"cpu\", metric_target_type=\"utilization\"}",
+          "legendFormat": "current"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "kube_horizontalpodautoscaler_spec_target_metric{namespace=\"serving\", horizontalpodautoscaler=\"model-api\", metric_name=\"cpu\", metric_target_type=\"utilization\"}",
+          "legendFormat": "target"
         }
       ]
     }

@@ -56,8 +56,9 @@ canary:
       window: 2m
       maxErrorRate: 0.01             # share of HTTP 5xx answers of /v1/predict: below this
       maxP95LatencySeconds: 0.1      # 95th percentile of the /v1/predict latency: at most this
-  successfulRunHistoryLimit: 5
-  unsuccessfulRunHistoryLimit: 5
+  # AnalysisRuns kept (a release has two per weight: 6 keeps every run of the last release).
+  successfulRunHistoryLimit: 6
+  unsuccessfulRunHistoryLimit: 6
 
 image:
   repository: mlops-model-api

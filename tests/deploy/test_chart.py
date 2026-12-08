@@ -1,4 +1,5 @@
-"""Render the model-api Helm chart (``helm template``) and check what the cluster relies on."""
+"""Render the model-api Helm chart (``helm template``) and check what the cluster relies on:
+the Rollout (canary with analysis), the autoscaler, the canary Service and the S3 prediction log."""
 
 from __future__ import annotations
 
@@ -47,8 +48,13 @@ def by_kind(docs: list[dict[str, Any]], kind: str) -> dict[str, Any]:
     return doc
 
 
+def by_name(docs: list[dict[str, Any]], kind: str, name: str) -> dict[str, Any]:
+    (doc,) = [d for d in docs if d["kind"] == kind and d["metadata"]["name"] == name]
+    return doc
+
+
 def container(docs: list[dict[str, Any]]) -> dict[str, Any]:
-    (c,) = by_kind(docs, "Deployment")["spec"]["template"]["spec"]["containers"]
+    (c,) = by_kind(docs, "Rollout")["spec"]["template"]["spec"]["containers"]
     return c
 
 
@@ -77,7 +83,7 @@ def test_resources_have_requests_and_limits(docs: list[dict[str, Any]]) -> None:
 
 
 def test_security_context_is_restricted(docs: list[dict[str, Any]]) -> None:
-    pod = by_kind(docs, "Deployment")["spec"]["template"]["spec"]
+    pod = by_kind(docs, "Rollout")["spec"]["template"]["spec"]
     assert pod["automountServiceAccountToken"] is False
     assert pod["securityContext"]["runAsNonRoot"] is True
     assert pod["securityContext"]["seccompProfile"]["type"] == "RuntimeDefault"
@@ -91,11 +97,125 @@ def test_security_context_is_restricted(docs: list[dict[str, Any]]) -> None:
     assert all("emptyDir" in v for v in volumes.values())
 
 
-def test_rolling_update_never_drops_below_desired(docs: list[dict[str, Any]]) -> None:
-    strategy = by_kind(docs, "Deployment")["spec"]["strategy"]
-    assert strategy["type"] == "RollingUpdate"
-    assert strategy["rollingUpdate"]["maxUnavailable"] == 0
+def test_canary_never_drops_below_desired(docs: list[dict[str, Any]]) -> None:
+    rollout = by_kind(docs, "Rollout")
+    assert rollout["apiVersion"] == "argoproj.io/v1alpha1"
+    assert "workloadRef" not in rollout["spec"]  # the pod template lives in the Rollout
+    canary = rollout["spec"]["strategy"]["canary"]
+    assert canary["maxUnavailable"] == 0
+    assert canary["maxSurge"] == 1
+    assert "trafficRouting" not in canary  # basic canary: the share is the pod ratio
     assert container(docs)["lifecycle"]["preStop"]["sleep"]["seconds"] > 0
+    assert rollout["spec"]["revisionHistoryLimit"] == 3
+    assert rollout["spec"]["progressDeadlineSeconds"] == 300
+    assert rollout["spec"]["progressDeadlineAbort"] is True
+
+
+def test_canary_steps_analyse_every_weight(docs: list[dict[str, Any]]) -> None:
+    steps = by_kind(docs, "Rollout")["spec"]["strategy"]["canary"]["steps"]
+    names = []
+    for step in steps:
+        if "setWeight" in step:
+            names.append(step["setWeight"])
+        else:
+            (template,) = step["analysis"]["templates"]
+            names.append(template["templateName"])
+            (arg,) = step["analysis"]["args"]
+            assert arg == {"name": "canary-hash", "valueFrom": {"podTemplateHashValue": "Latest"}}
+    pair = ["model-api-warmup", "model-api-readings"]  # warm-up first, then the readings
+    assert names == [25, *pair, 50, *pair, 100, *pair]
+
+
+def test_canary_metadata_and_service_select_only_new_pods(docs: list[dict[str, Any]]) -> None:
+    canary = by_kind(docs, "Rollout")["spec"]["strategy"]["canary"]
+    assert canary["canaryMetadata"]["labels"] == {"mlops-framework/track": "canary"}
+    assert canary["stableMetadata"]["labels"] == {"mlops-framework/track": "stable"}
+    main = by_name(docs, "Service", "model-api")
+    svc = by_name(docs, "Service", "model-api-canary")
+    assert svc["spec"]["type"] == "ClusterIP"
+    assert svc["spec"]["selector"] == {
+        **main["spec"]["selector"],
+        "mlops-framework/track": "canary",
+    }
+    assert "mlops-framework/track" not in main["spec"]["selector"]  # main Service: every pod
+    assert svc["metadata"]["labels"]["mlops-framework/service-role"] == "canary"
+
+
+def test_warmup_job_is_restricted_and_uses_the_release_image() -> None:
+    docs = render("model.version=1", f"image.digest={DIGEST}", "image.repository=ghcr.io/x/api")
+    template = by_name(docs, "AnalysisTemplate", "model-api-warmup")
+    (metric,) = template["spec"]["metrics"]
+    job = metric["provider"]["job"]["spec"]
+    assert job["backoffLimit"] == 0
+    pod = job["template"]["spec"]
+    assert pod["restartPolicy"] == "Never"
+    assert pod["automountServiceAccountToken"] is False
+    assert pod["securityContext"]["runAsNonRoot"] is True
+    assert pod["securityContext"]["seccompProfile"]["type"] == "RuntimeDefault"
+    (c,) = pod["containers"]
+    assert c["image"] == f"ghcr.io/x/api@{DIGEST}"
+    assert c["command"] == ["python", "-I", "/warmup/warmup.py"]
+    sc = c["securityContext"]
+    assert sc["allowPrivilegeEscalation"] is False
+    assert sc["capabilities"]["drop"] == ["ALL"]
+    assert sc["readOnlyRootFilesystem"] is True
+    assert set(c["resources"]) == {"requests", "limits"}
+    env = env_of(c)
+    assert env["WARMUP_URL"] == "http://model-api-canary.serving.svc:8000/v1/predict"
+    assert env["WARMUP_REQUESTS"] == "200"
+    assert env["CANARY_HASH"] == "{{args.canary-hash}}"
+    (volume,) = pod["volumes"]
+    script = by_name(docs, "ConfigMap", volume["configMap"]["name"])["data"]["warmup.py"]
+    assert script == (CHART / "files" / "warmup.py").read_text(encoding="utf-8").rstrip("\n")
+    assert "X-Traffic-Class" in script
+    assert "import requests" not in script  # standard library only
+
+
+def test_readings_query_only_the_new_pods_and_fail_without_data(
+    docs: list[dict[str, Any]],
+) -> None:
+    template = by_name(docs, "AnalysisTemplate", "model-api-readings")
+    metrics = {m["name"]: m for m in template["spec"]["metrics"]}
+    assert set(metrics) == {"error-rate", "p95-latency"}
+    for m in metrics.values():
+        assert (m["initialDelay"], m["interval"], m["count"]) == ("30s", "30s", 3)
+        assert m["failureLimit"] == 0  # every reading must pass
+        assert m["failureCondition"].startswith("len(result) == 0 ||")  # no data = failed
+        assert m["successCondition"].startswith("len(result) > 0 &&")
+        query = m["provider"]["prometheus"]["query"]
+        assert 'rollouts_pod_template_hash="{{args.canary-hash}}"' in query
+        assert 'endpoint="/v1/predict"' in query
+        assert "[2m]" in query
+        address = m["provider"]["prometheus"]["address"]
+        assert address.startswith("http://kube-prometheus-stack-prometheus.monitoring")
+    assert metrics["error-rate"]["successCondition"].endswith("result[0] < 0.01")
+    assert 'status=~"5.."' in metrics["error-rate"]["provider"]["prometheus"]["query"]
+    assert metrics["p95-latency"]["successCondition"].endswith("result[0] <= 0.1")
+    assert "histogram_quantile(0.95" in metrics["p95-latency"]["provider"]["prometheus"]["query"]
+
+
+def test_analysis_limits_are_values(tmp_path: Path) -> None:
+    # --set turns 0.05 into a string (helm parses only integers), so a values file
+    override = tmp_path / "limits.yaml"
+    override.write_text(
+        "canary:\n  weights: [10, 100]\n  analysis:\n    readings:\n"
+        "      maxErrorRate: 0.05\n      count: 5\n",
+        encoding="utf-8",
+    )
+    docs = render("model.version=1", values=override)
+    metrics = by_name(docs, "AnalysisTemplate", "model-api-readings")["spec"]["metrics"]
+    assert metrics[0]["successCondition"].endswith("< 0.05")
+    assert {m["count"] for m in metrics} == {5}
+    steps = by_kind(docs, "Rollout")["spec"]["strategy"]["canary"]["steps"]
+    assert [s["setWeight"] for s in steps if "setWeight" in s] == [10, 100]
+
+
+def test_analysis_can_be_switched_off() -> None:
+    docs = render("model.version=1", "canary.analysis.enabled=false")
+    assert not [d for d in docs if d["kind"] == "AnalysisTemplate"]
+    assert [d["metadata"]["name"] for d in docs if d["kind"] == "Service"] == ["model-api"]
+    steps = by_kind(docs, "Rollout")["spec"]["strategy"]["canary"]["steps"]
+    assert all("setWeight" in s for s in steps)
 
 
 def test_model_version_is_a_number_in_env_and_labels(docs: list[dict[str, Any]]) -> None:
@@ -104,7 +224,7 @@ def test_model_version_is_a_number_in_env_and_labels(docs: list[dict[str, Any]])
     assert env["MODEL_VERSION"].isdigit()
     assert env["MODEL_NAME"] == "nyc-green-duration"
     assert env["MLFLOW_ENABLE_PROXY_MULTIPART_DOWNLOAD"] == "false"
-    labels = by_kind(docs, "Deployment")["spec"]["template"]["metadata"]["labels"]
+    labels = by_kind(docs, "Rollout")["spec"]["template"]["metadata"]["labels"]
     assert labels["mlops-framework/model-version"] == "7"
 
 
@@ -165,9 +285,9 @@ def test_kind_values_image_is_the_release_pointer_or_unset() -> None:
 
 
 def test_service_is_cluster_ip_unless_a_node_port_is_given(docs: list[dict[str, Any]]) -> None:
-    assert by_kind(docs, "Service")["spec"]["type"] == "ClusterIP"
+    assert by_name(docs, "Service", "model-api")["spec"]["type"] == "ClusterIP"
     kind = render("model.version=1", values=KIND_VALUES)
-    svc = by_kind(kind, "Service")["spec"]
+    svc = by_name(kind, "Service", "model-api")["spec"]
     assert svc["type"] == "NodePort"
     assert svc["ports"][0]["nodePort"] == 30800
     env = env_of(container(kind))
@@ -175,11 +295,65 @@ def test_service_is_cluster_ip_unless_a_node_port_is_given(docs: list[dict[str, 
 
 
 def test_replicas_and_selector_match_pod_labels() -> None:
-    dep = by_kind(render("model.version=1", "replicaCount=2"), "Deployment")
-    assert dep["spec"]["replicas"] == 2
-    selector = dep["spec"]["selector"]["matchLabels"]
-    labels = dep["spec"]["template"]["metadata"]["labels"]
+    docs = render("model.version=1", "replicaCount=2")
+    rollout = by_kind(docs, "Rollout")
+    assert rollout["spec"]["replicas"] == 2
+    assert not [d for d in docs if d["kind"] == "HorizontalPodAutoscaler"]
+    selector = rollout["spec"]["selector"]["matchLabels"]
+    labels = rollout["spec"]["template"]["metadata"]["labels"]
     assert selector.items() <= labels.items()
+
+
+def test_autoscaler_owns_the_replica_count() -> None:
+    docs = render("model.version=1", "autoscaling.enabled=true", "replicaCount=3")
+    rollout = by_kind(docs, "Rollout")
+    assert "replicas" not in rollout["spec"]  # no fixed count: Argo CD must not fight the HPA
+    hpa = by_kind(docs, "HorizontalPodAutoscaler")
+    assert hpa["apiVersion"] == "autoscaling/v2"
+    assert hpa["spec"]["scaleTargetRef"] == {
+        "apiVersion": "argoproj.io/v1alpha1",
+        "kind": "Rollout",
+        "name": "model-api",
+    }
+    assert (hpa["spec"]["minReplicas"], hpa["spec"]["maxReplicas"]) == (1, 4)
+    (metric,) = hpa["spec"]["metrics"]
+    assert metric["resource"]["name"] == "cpu"
+    assert metric["resource"]["target"] == {"type": "Utilization", "averageUtilization": 70}
+    assert "behavior" not in hpa["spec"]  # default behaviour
+
+
+def test_kind_values_switch_on_autoscaling_and_the_s3_sink() -> None:
+    kind = render("model.version=1", values=KIND_VALUES)
+    assert "replicas" not in by_kind(kind, "Rollout")["spec"]
+    assert by_kind(kind, "HorizontalPodAutoscaler")["spec"]["maxReplicas"] == 4
+    c = container(kind)
+    env = {e["name"]: e for e in c["env"]}
+    assert env["PREDICTION_LOG_SINK"]["value"] == "s3"
+    assert env["PREDICTION_LOG_S3_ENDPOINT_URL"]["value"] == (
+        "http://seaweedfs.mlops-core.svc.cluster.local:8333"
+    )
+    assert env["PREDICTION_LOG_WRITER_ID"]["valueFrom"] == {
+        "fieldRef": {"fieldPath": "metadata.name"}
+    }
+    for name, key in (
+        ("AWS_ACCESS_KEY_ID", "AWS_ACCESS_KEY_ID"),
+        ("AWS_SECRET_ACCESS_KEY", "AWS_SECRET_ACCESS_KEY"),
+        ("PREDICTION_LOG_S3_REGION", "AWS_DEFAULT_REGION"),
+    ):
+        ref = env[name]["valueFrom"]["secretKeyRef"]
+        assert ref == {"name": "predictions-writer", "key": key}
+        assert "value" not in env[name]  # credentials only from the Secret
+
+
+def test_s3_sink_needs_endpoint_and_secret() -> None:
+    proc = render("model.version=1", "predictionLogSink=s3", check=False)
+    assert proc.returncode != 0
+    assert "predictionLogS3" in proc.stderr
+    proc = render("model.version=1", "predictionLogSink=kafka", check=False)
+    assert proc.returncode != 0
+    plain = env_of(container(render("model.version=1")))
+    assert plain["PREDICTION_LOG_SINK"] == "stdout"
+    assert "AWS_ACCESS_KEY_ID" not in plain
 
 
 def test_service_monitor_is_off_by_default(docs: list[dict[str, Any]]) -> None:
@@ -189,9 +363,16 @@ def test_service_monitor_is_off_by_default(docs: list[dict[str, Any]]) -> None:
 def test_kind_values_render_the_service_monitor() -> None:
     kind = render("model.version=1", values=KIND_VALUES)
     monitor = by_kind(kind, "ServiceMonitor")
-    svc = by_kind(kind, "Service")
+    svc = by_name(kind, "Service", "model-api")
+    canary = by_name(kind, "Service", "model-api-canary")
     assert "namespace" not in monitor["metadata"]  # like every template: the release namespace
     assert monitor["spec"]["selector"]["matchLabels"].items() <= svc["metadata"]["labels"].items()
+    # the canary Service is left out, so the new pods are not scraped twice
+    (expr,) = monitor["spec"]["selector"]["matchExpressions"]
+    assert expr == {"key": "mlops-framework/service-role", "operator": "DoesNotExist"}
+    assert expr["key"] in canary["metadata"]["labels"]
+    assert expr["key"] not in svc["metadata"]["labels"]
+    assert "rollouts-pod-template-hash" in monitor["spec"]["podTargetLabels"]
     assert monitor["spec"]["namespaceSelector"] == {"matchNames": ["serving"]}
     assert "mlops-framework/model-version" in monitor["spec"]["podTargetLabels"]
     (endpoint,) = monitor["spec"]["endpoints"]
