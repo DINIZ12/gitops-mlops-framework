@@ -44,6 +44,7 @@ Usage (repository root)::
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import posixpath
@@ -57,7 +58,7 @@ import threading
 import time
 import urllib.request
 import uuid
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -1740,13 +1741,51 @@ def mailpit_messages() -> list[dict[str, Any]]:
     return resp.json().get("messages") or []
 
 
-def post_alerts(alerts: list[dict[str, Any]]) -> None:
-    """POST alerts to Alertmanager's v2 API through the API server's service proxy."""
-    kube_raw("create", f"{ALERTMANAGER_PROXY}/api/v2/alerts", json.dumps(alerts).encode())
+FORWARD_LINE = re.compile(r"Forwarding from 127\.0\.0\.1:(\d+) ->")
+
+
+@contextlib.contextmanager
+def port_forward(namespace: str, target: str, port: int) -> Iterator[str]:
+    """``kubectl port-forward`` to a free local port; yields ``http://127.0.0.1:<port>``.
+
+    POST bodies go this way: ``kubectl create --raw`` sends them without a Content-Type, and
+    Alertmanager's v2 API accepts only ``application/json`` (docs/issues/cluster.md).
+    """
+    cmd = [find_tool("kubectl"), "--context", CONTEXT, "-n", namespace, "port-forward"]
+    cmd += ["--address", "127.0.0.1", target, f":{port}"]
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    try:
+        assert proc.stdout is not None
+        line = proc.stdout.readline()
+        match = FORWARD_LINE.search(line)
+        if not match:
+            raise RuntimeError(f"port-forward to {target} did not start: {line.strip()!r}")
+        threading.Thread(target=proc.stdout.read, daemon=True).start()  # keep the pipe drained
+        yield f"http://127.0.0.1:{match[1]}"
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+
+
+def post_alerts(base: str, alerts: list[dict[str, Any]]) -> None:
+    """POST alerts to Alertmanager's v2 API (``base`` = a port-forward of its Service)."""
+    import requests
+
+    resp = requests.post(f"{base}/api/v2/alerts", json=alerts, timeout=10)
+    resp.raise_for_status()
 
 
 def alert_mail(limit: float) -> dict[str, Any]:
     """Post a test alert; seconds until its e-mail (and the "resolved" e-mail) is in Mailpit."""
+    with port_forward(MONITORING_NS, "svc/kube-prometheus-stack-alertmanager", 9093) as base:
+        return alert_mail_via(base, limit)
+
+
+def alert_mail_via(alertmanager: str, limit: float) -> dict[str, Any]:
+    """The drill of :func:`alert_mail` against the Alertmanager at ``alertmanager``."""
     from datetime import timedelta
 
     import requests
@@ -1775,7 +1814,9 @@ def alert_mail(limit: float) -> dict[str, Any]:
 
     starts = datetime.now(UTC)
     posted = time.perf_counter()
-    post_alerts([test_alert(alertname, drill_id, starts, starts + timedelta(minutes=10))])
+    post_alerts(
+        alertmanager, [test_alert(alertname, drill_id, starts, starts + timedelta(minutes=10))]
+    )
     try:
         message, seconds = wait_mail("FIRING")
         found["firing"] = message
@@ -1791,7 +1832,7 @@ def alert_mail(limit: float) -> dict[str, Any]:
         }
         resolved_at = datetime.now(UTC)
         resolved = time.perf_counter()
-        post_alerts([test_alert(alertname, drill_id, starts, resolved_at)])
+        post_alerts(alertmanager, [test_alert(alertname, drill_id, starts, resolved_at)])
         message, seconds = wait_mail("RESOLVED")
         found["resolved"] = message
         result["resolved"] = {

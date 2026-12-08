@@ -755,3 +755,10 @@ def test_smoke_buckets_are_the_buckets_of_the_job(smoke: ModuleType) -> None:
     (c,) = job["spec"]["template"]["spec"]["containers"]
     env = {e["name"]: e.get("value") for e in c["env"]}
     assert set(smoke.BUCKETS) == set(env["MLOPS_BUCKETS"].split(","))
+
+
+def test_port_forward_line(smoke: ModuleType) -> None:
+    match = smoke.FORWARD_LINE.search("Forwarding from 127.0.0.1:53817 -> 9093\n")
+    assert match is not None
+    assert match[1] == "53817"
+    assert smoke.FORWARD_LINE.search("error: unable to forward port") is None
