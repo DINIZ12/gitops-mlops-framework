@@ -21,6 +21,7 @@ as the workflow. What is and is not exercised is listed at the end.
 | `tests/dags/check_dags.py` | DAG integrity checker, runs inside the pinned Airflow image |
 | `tests/dags/test_check_dags.py` | Unit tests of the checker + static checks of `dags/` (no Airflow needed) |
 | `tests/ci/test_ci_local.py` | Unit tests of the runner, the workflow files and the fault definitions |
+| `scripts/check_drift_reference.py`, `tests/monitoring/evidently-requirements.txt` | Drift statistics compared with Evidently 0.7.23 in a separate pinned environment |
 | `tests/ci/test_release_workflow.py` | Guards of `release.yml`: trigger paths, App token, permissions, scan order, `dags/pipeline_images.json` |
 | `.gitleaks.toml`, `.hadolint.yaml`, `.trivyignore` | Scanner configuration (every exception has a reason and a review date) |
 | `.pre-commit-config.yaml` | Local hooks: ruff, hygiene, gitleaks, actionlint, hadolint |
@@ -41,6 +42,7 @@ stage in the same order.
 | 6 | `unit:api` | `unit (api)` | pytest | `services/model-api/tests` |
 | 7 | `unit:other` | `unit (other)` | pytest | every other test folder (`tests` minus the folders above; new folders land here automatically) |
 | 8 | `coverage` | `coverage (combined)` | coverage.py | combined branch coverage of `mlops_framework` + `model_api` below 85 % |
+| 8a | `drift-reference` | `drift statistics vs Evidently 0.7.23` | `scripts/check_drift_reference.py` in its own environment (`uv run --isolated --no-project --python 3.13 --with-requirements tests/monitoring/evidently-requirements.txt`: evidently 0.7.23, pandas 3.0.6, numpy 2.5.4, every package pinned with hashes) | a drift score of `mlops_framework/monitoring/stats.py` differs from Evidently's by more than a relative 1e-9 on the fixed samples, or Evidently chose another statistic (decision D14; see `docs/monitoring.md`) |
 | 9 | `dag-integrity` | `DAG integrity (Airflow 3.3.2)` | `tests/dags/check_dags.py` in `apache/airflow:3.3.2-python3.13` | import error, duplicate `dag_id`, task without owner, heavy library imported at module level, a file slower than 5 s to import, or no DAG at all |
 | 10 | `workflow-lint` | `workflow lint (actionlint)` | actionlint 1.7.12 (with shellcheck) | any finding in `.github/workflows/*` |
 | 11 | `dockerfile-lint` | `Dockerfile lint (...)` | hadolint 2.15.1 + `trivy config` | hadolint warning or error; HIGH/CRITICAL Dockerfile misconfiguration (e.g. DS002 "runs as root") |
@@ -48,6 +50,10 @@ stage in the same order.
 | 13 | `build:training`, `build:model-api`, `build:mlflow` | `build (...)` | docker buildx | the image does not build (context = repository root for training and model-api, `docker/mlflow` for mlflow, as in Compose and the cluster bootstrap) |
 | 14 | `scan:training`, `scan:model-api`, `scan:mlflow` | `vulnerability scan (...)` | Trivy 0.76.2 | any CRITICAL or HIGH vulnerability **that has a fix**; all others are reported (JSON artefact / CSV) |
 | 15 | (GitHub only) | `CI result` (job id `ci-ok`) | `jq` over `toJSON(needs)` | any job it `needs` (every other job) has a result other than `success`; a skipped or cancelled job fails it too. Runs with `if: always()`, needs no checkout |
+
+Since milestone M3 `ci.yml` reports 22 checks (21 before the `drift-reference` job was added;
+the counts of 21 below are those of the M2 runs) and `ci_local.py` has 19 stages (18 before).
+`tests/ci/test_ci_local.py::test_number_of_checks_and_local_stages` pins both numbers.
 
 `CI result` is the check to mark as required in the branch-protection rule: the matrix jobs have
 generated names, and a job skipped because a dependency failed would otherwise count as passed.

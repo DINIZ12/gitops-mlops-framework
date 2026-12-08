@@ -85,12 +85,17 @@ UNIT_GROUPS: dict[str, tuple[str, ...]] = {
 }
 TEST_ROOTS: tuple[str, ...] = ("tests", "services/model-api/tests")
 COVERAGE_MIN = 85.0
+#: The drift-statistics check runs Evidently in its own hash-pinned environment (decision D14).
+DRIFT_REQUIREMENTS = "tests/monitoring/evidently-requirements.txt"
+DRIFT_SCRIPT = "scripts/check_drift_reference.py"
+DRIFT_PYTHON = "3.13"
 
 STAGES: tuple[str, ...] = (
     "lint",
     "secrets",
     *(f"unit:{g}" for g in (*UNIT_GROUPS, "other")),
     "coverage",
+    "drift-reference",
     "dag-integrity",
     "workflow-lint",
     "dockerfile-lint",
@@ -500,6 +505,49 @@ def stage_coverage(ctx: Context) -> StageResult:
     )
 
 
+def drift_reference_command() -> list[str]:
+    """``uv run`` command of the drift-statistics check (same as the ``drift-reference`` job)."""
+    return [
+        "uv",
+        "run",
+        "--isolated",
+        "--no-project",
+        "--python",
+        DRIFT_PYTHON,
+        "--with-requirements",
+        DRIFT_REQUIREMENTS,
+        "python",
+        DRIFT_SCRIPT,
+    ]
+
+
+def stage_drift_reference(ctx: Context) -> StageResult:
+    if not (ctx.repo / DRIFT_SCRIPT).is_file():
+        return StageResult("drift-reference", "skip", summary="no check script", required=False)
+    res = run(drift_reference_command(), ctx.repo, timeout=1800)
+    summary = last_json_line(res.stdout) or {}
+    ok = res.code == 0 and summary.get("status") == "pass"
+    versions = summary.get("versions", {})
+    return StageResult(
+        "drift-reference",
+        "pass" if ok else "fail",
+        summary=(
+            f"{summary.get('columns_compared', '?')} columns vs Evidently "
+            f"{versions.get('evidently', '?')}, max relative difference "
+            f"{summary.get('max_rel_diff', '?')} "
+            f"(tolerance {summary.get('relative_tolerance', '?')})"
+        ),
+        details={
+            "status": summary.get("status"),
+            "max_rel_diff": summary.get("max_rel_diff"),
+            "versions": versions,
+            "problems": summary.get("problems", ["check produced no summary"]),
+            "output": "" if ok else tail(res.text, 20),
+        },
+        commands=[res.shown()],
+    )
+
+
 def stage_dag_integrity(ctx: Context) -> StageResult:
     dags, checker = ctx.repo / "dags", ctx.repo / "tests" / "dags" / "check_dags.py"
     if not dags.is_dir():
@@ -786,6 +834,7 @@ STAGE_FUNCS: dict[str, Callable[[Context], StageResult]] = {
     "secrets": stage_secrets,
     **{f"unit:{g}": (lambda c, g=g: stage_unit(c, g)) for g in (*UNIT_GROUPS, "other")},
     "coverage": stage_coverage,
+    "drift-reference": stage_drift_reference,
     "dag-integrity": stage_dag_integrity,
     "workflow-lint": stage_workflow_lint,
     "dockerfile-lint": stage_dockerfile_lint,

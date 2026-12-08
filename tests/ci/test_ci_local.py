@@ -306,6 +306,7 @@ def test_ci_workflow_has_one_job_per_fr6_stage() -> None:
         "secrets",
         "unit",
         "coverage",
+        "drift-reference",
         "dag-integrity",
         "workflow-lint",
         "dockerfile-lint",
@@ -313,6 +314,36 @@ def test_ci_workflow_has_one_job_per_fr6_stage() -> None:
         "build",
         "scan",
     }
+
+
+def _check_count(job: dict) -> int:
+    """Checks a job reports on GitHub: one per matrix leg, else one."""
+    matrix = job.get("strategy", {}).get("matrix", {})
+    if "include" in matrix:
+        return len(matrix["include"])
+    lists = [v for v in matrix.values() if isinstance(v, list)]
+    return len(lists[0]) if lists else 1
+
+
+def test_number_of_checks_and_local_stages() -> None:
+    """22 reported checks on GitHub (docs/ci.md) and 19 local stages."""
+    jobs = _workflow("ci.yml")["jobs"]
+    assert sum(_check_count(job) for job in jobs.values()) == 22
+    assert len(ci.STAGES) == 19
+
+
+def test_drift_reference_job_runs_the_same_command_as_the_local_stage() -> None:
+    job = _workflow("ci.yml")["jobs"]["drift-reference"]
+    command = " ".join(step.get("run", "") for step in job["steps"]).split()
+    assert command == ci.drift_reference_command()
+    assert (REPO / ci.DRIFT_REQUIREMENTS).is_file()
+    assert (REPO / ci.DRIFT_SCRIPT).is_file()
+    assert "drift-reference" in ci.STAGES
+    assert ci.STAGES.index("drift-reference") == ci.STAGES.index("coverage") + 1
+    requirements = (REPO / ci.DRIFT_REQUIREMENTS).read_text(encoding="utf-8")
+    for pin in ("evidently==0.7.23", "pandas==3.0.6", "numpy==2.5.4"):
+        assert pin in requirements
+    assert "--hash=sha256:" in requirements
 
 
 def test_ci_ok_aggregates_every_other_job() -> None:
