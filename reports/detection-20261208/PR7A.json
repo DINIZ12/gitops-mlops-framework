@@ -1,0 +1,2653 @@
+{
+  "check": "PR7A",
+  "title": "Offline drift detection: S1-S3 in five test months, paired controls, false alarms",
+  "fingerprint": "19ab16bfa39c33b87f5c2f0e6623b4d7a841defa4b55f390ffa5801692f7757c",
+  "created_at": "2026-12-08T18:09:29+00:00",
+  "git_commit": "4d3b287dabd3a8563cadd5555a637e54edc3aae2",
+  "git_dirty": false,
+  "framework_source_sha256": "e22ad74ad2e0d52e59afb78b341230faa32e9422a0ecc89bc7c027dca446ec38",
+  "fit_code_sha256": "54be504206345d2a97760afe44f21132c81aab879394f21760b559a382c677c6",
+  "harness_source_sha256": "930b4b080e2153dc46cb4fe02620095a3b3f51f494ea5300763e9e14cabf2807",
+  "training_config_sha256": "5ca8fd9b17fe0190d66377736a162b3cb5b4f698fa68ea1bde0ef95b69bb7b8c",
+  "contract_sha256": "6084d0c34a11d38ed840bc3acefc1e34cc84da814caebf0da096fe142c20a628",
+  "monitoring_config_sha256": "8931a399d51ed5e621fa5c613d6f31d24d0ace8a985200d9f204831e9af1f56f",
+  "seed": 42,
+  "wall_time_s": 1990.9206259000057,
+  "timing_note": "wall times were taken on a shared 8-core laptop while other jobs (Docker services, other engineers' builds and tests) were running; treat them as indicative only",
+  "parameters": {
+    "test_months": [
+      "2024-01",
+      "2024-07",
+      "2025-01",
+      "2025-07",
+      "2026-01"
+    ],
+    "champion": "variant (a) of batch m-1, seed 42, production training configuration",
+    "scenarios": {
+      "S1": {
+        "trip_distance_factor": 1.2
+      },
+      "S2": {
+        "pickup_borough": "Queens",
+        "weight": 3.0,
+        "seed": 42
+      },
+      "S3": {
+        "pickup_hours": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "weight": 3.0,
+        "seed": 42
+      }
+    },
+    "detection_days": 7,
+    "split_seed": 42,
+    "targets": {
+      "detected_within_7": 14,
+      "false_alarm_share_max": 0.05
+    }
+  },
+  "results": {
+    "method": {
+      "requests": "The requests of a month are the rows of its validated batch (stage validated, canonical schema) whose pick-up time lies in the month; rows with a pick-up time outside the month are not sent and are counted. Each row becomes the JSON body of one trip (the eight request fields, pick-up time as naive ISO 8601) and is checked with the service's request model (model_api.schemas.build_request_models with configs/serving.yaml); refused trips are counted by reason. An accepted trip is logged as the API logs it (trip_record), with the champion's raw and clipped prediction, in one prediction-log object per pick-up date, traffic class live.",
+      "day_of_a_request": "The pick-up date of the trip as sent (date part of pickup_datetime); this is the partition the API writes and the drift window reads.",
+      "S1": "Request level: trip_distance x 1.2 in every request of month m (harness.scenarios.scale_distance); no other field changes. A scaled distance above the service limit is refused by the request model and counted.",
+      "S2": "Request level, resampling: the in-month requests of month m are resampled with replacement to the same count (harness.scenarios.resample_rows, seed 42); a request whose PULocationID lies in borough Queens (features.borough_of) has weight 3, every other request weight 1. Request fields are not changed; a drawn request keeps its own pick-up time, so its day is its original pick-up date.",
+      "S3": "As S2, weight 3 for requests whose pick-up hour (hour of the naive New York pick-up time, the feature pickup_hour) is in [0, 1, 2, 3, 4, 5].",
+      "S4": "Labels only: the durations of the trips of month m's feature table that start in the busiest pick-up zones (smallest set covering >= 50% of the trips of that table, harness.scenarios.busiest_zones) are multiplied by 1.25 (harness.scenarios.concept_shift). Primary variant 'S4': trips whose shifted duration exceeds the record rule's maximum (max_duration_min of the data contract) are dropped, as the feature stage would drop them; variant 'S4_with_over_60' keeps them.",
+      "held_out_split": "For each of the champion's three training months the rows of its validated batch are split at trip level: a permutation from numpy default_rng([split_seed, month index]) puts its first floor(n/2) rows into the first half, the rest into the second; no row is in both. The reference is published (publish_reference) from feature tables that hold the rows of the stored feature table whose source row is in the first half; the requests are the second-half rows with a pick-up time in the month.",
+      "daily_runs": "Run k = 0 has run date = day 1 of m (window = the last window_days days of m-1); run k = 1..K has run date = the day after day k. The window is the window_days days before the run date; days of m-1 carry the real, unshifted requests of m-1's validated batch. Each report is stored before the next run, so the persistence rule reads the previous day's report (compute_drift and store_drift_report)."
+    },
+    "config": {
+      "monitoring": {
+        "drift": {
+          "window_days": 7,
+          "threshold": 0.1,
+          "persistence_days": 2,
+          "min_window_rows": 1000,
+          "features": [
+            {
+              "name": "PULocationID",
+              "kind": "categorical"
+            },
+            {
+              "name": "DOLocationID",
+              "kind": "categorical"
+            },
+            {
+              "name": "RatecodeID",
+              "kind": "categorical"
+            },
+            {
+              "name": "trip_type",
+              "kind": "categorical"
+            },
+            {
+              "name": "VendorID",
+              "kind": "categorical"
+            },
+            {
+              "name": "trip_distance",
+              "kind": "numerical"
+            },
+            {
+              "name": "pickup_hour",
+              "kind": "numerical"
+            },
+            {
+              "name": "passenger_count",
+              "kind": "numerical"
+            }
+          ]
+        },
+        "performance": {
+          "margin": 0.1
+        },
+        "prediction_log": {
+          "prefix": "green"
+        },
+        "tracking": {
+          "experiment_name": "nyc-green-duration-monitoring"
+        },
+        "pushgateway": {
+          "url": null
+        }
+      },
+      "monitoring_sha256": "8931a399d51ed5e621fa5c613d6f31d24d0ace8a985200d9f204831e9af1f56f",
+      "request_limits": {
+        "min_batch_size": 1,
+        "max_batch_size": 100,
+        "zone_id_min": 1,
+        "zone_id_max": 265,
+        "max_trip_distance": 100.0
+      },
+      "clip": {
+        "min_minutes": 1.0,
+        "max_minutes": 60.0
+      },
+      "max_duration_min": 60.0
+    },
+    "versions": {
+      "python": "3.13.15",
+      "mlops-framework": "0.2.0",
+      "model-api": "0.3.1",
+      "lightgbm": "4.7.0",
+      "numpy": "2.5.4",
+      "pandas": "3.1.1",
+      "scipy": "1.18.1",
+      "pydantic": "2.14.3"
+    },
+    "champions": [
+      {
+        "test_month": "2024-01",
+        "batch": "2023-12",
+        "seed": 42,
+        "training_window": [
+          "2023-09",
+          "2023-10",
+          "2023-11"
+        ],
+        "validation_month": "2023-12",
+        "reference_mae": 2.668716115371728,
+        "n_trees": 2996,
+        "fit_dir": "2023-12_seed42_54206cfe81de",
+        "fit_key": "54206cfe81def4b9b31cefa9aecfe63864b6b6d866c0dfcc80f0f5e5af35cd57",
+        "from_cache": true,
+        "fit_wall_s": 371.8773191000073,
+        "training_config_sha256": "5ca8fd9b17fe0190d66377736a162b3cb5b4f698fa68ea1bde0ef95b69bb7b8c",
+        "fit_code_sha256": "54be504206345d2a97760afe44f21132c81aab879394f21760b559a382c677c6",
+        "version_label": "harness-2023-12"
+      },
+      {
+        "test_month": "2024-07",
+        "batch": "2024-06",
+        "seed": 42,
+        "training_window": [
+          "2024-03",
+          "2024-04",
+          "2024-05"
+        ],
+        "validation_month": "2024-06",
+        "reference_mae": 2.6144885415924546,
+        "n_trees": 3000,
+        "fit_dir": "2024-06_seed42_8a4dc2be852d",
+        "fit_key": "8a4dc2be852de139581278cd359b1924e8f1d792afcb20293e960433d74511f5",
+        "from_cache": true,
+        "fit_wall_s": 552.1471046000079,
+        "training_config_sha256": "5ca8fd9b17fe0190d66377736a162b3cb5b4f698fa68ea1bde0ef95b69bb7b8c",
+        "fit_code_sha256": "54be504206345d2a97760afe44f21132c81aab879394f21760b559a382c677c6",
+        "version_label": "harness-2024-06"
+      },
+      {
+        "test_month": "2025-01",
+        "batch": "2024-12",
+        "seed": 42,
+        "training_window": [
+          "2024-09",
+          "2024-10",
+          "2024-11"
+        ],
+        "validation_month": "2024-12",
+        "reference_mae": 2.652356023224381,
+        "n_trees": 2960,
+        "fit_dir": "2024-12_seed42_5f5459872be6",
+        "fit_key": "5f5459872be6400b7c01c4a3ee78961181ed6f4fb8b2b45de2260eaaa1f177a8",
+        "from_cache": true,
+        "fit_wall_s": 214.46339600000647,
+        "training_config_sha256": "5ca8fd9b17fe0190d66377736a162b3cb5b4f698fa68ea1bde0ef95b69bb7b8c",
+        "fit_code_sha256": "54be504206345d2a97760afe44f21132c81aab879394f21760b559a382c677c6",
+        "version_label": "harness-2024-12"
+      },
+      {
+        "test_month": "2025-07",
+        "batch": "2025-06",
+        "seed": 42,
+        "training_window": [
+          "2025-03",
+          "2025-04",
+          "2025-05"
+        ],
+        "validation_month": "2025-06",
+        "reference_mae": 2.930435475171612,
+        "n_trees": 3000,
+        "fit_dir": "2025-06_seed42_5be64c959f0d",
+        "fit_key": "5be64c959f0ddf1c0bc2a8a8f1ab2087102d5e47290abd2fc4dbbb7b67376829",
+        "from_cache": true,
+        "fit_wall_s": 202.02895259999787,
+        "training_config_sha256": "5ca8fd9b17fe0190d66377736a162b3cb5b4f698fa68ea1bde0ef95b69bb7b8c",
+        "fit_code_sha256": "54be504206345d2a97760afe44f21132c81aab879394f21760b559a382c677c6",
+        "version_label": "harness-2025-06"
+      },
+      {
+        "test_month": "2026-01",
+        "batch": "2025-12",
+        "seed": 42,
+        "training_window": [
+          "2025-09",
+          "2025-10",
+          "2025-11"
+        ],
+        "validation_month": "2025-12",
+        "reference_mae": 2.8931648210052803,
+        "n_trees": 2999,
+        "fit_dir": "2025-12_seed42_f98374769f8e",
+        "fit_key": "f98374769f8ef2b695eb0cad408f765d4d9ecc0e6fe343cf2630d8fe413f3f49",
+        "from_cache": true,
+        "fit_wall_s": 153.35572170000523,
+        "training_config_sha256": "5ca8fd9b17fe0190d66377736a162b3cb5b4f698fa68ea1bde0ef95b69bb7b8c",
+        "fit_code_sha256": "54be504206345d2a97760afe44f21132c81aab879394f21760b559a382c677c6",
+        "version_label": "harness-2025-12"
+      }
+    ],
+    "requests": [
+      {
+        "month": "2024-01",
+        "scenario": "control",
+        "scenario_info": {},
+        "requests": {
+          "sent": 56549,
+          "accepted": 53633,
+          "refused": 2916,
+          "refused_reasons": {
+            "trip_distance:greater_than": 2870,
+            "trip_distance:less_than_equal": 46
+          }
+        },
+        "requests_logged_in_month": 53633,
+        "previous_month_tail": {
+          "month": "2023-12",
+          "days": [
+            "2023-12-25",
+            "2023-12-26",
+            "2023-12-27",
+            "2023-12-28",
+            "2023-12-29",
+            "2023-12-30",
+            "2023-12-31"
+          ],
+          "requests_logged": 10072,
+          "requests_of_month": {
+            "sent": 64211,
+            "accepted": 60889,
+            "refused": 3322,
+            "refused_reasons": {
+              "trip_distance:greater_than": 3274,
+              "trip_distance:less_than_equal": 48
+            }
+          }
+        },
+        "reference": {
+          "months": [
+            "2023-09",
+            "2023-10",
+            "2023-11"
+          ],
+          "rows": 180050,
+          "content_sha256": "e84dcc4a55973fda39234e0f25382ba92030c3cb863d6498dc7ecc25c6e01cb2"
+        }
+      },
+      {
+        "month": "2024-01",
+        "scenario": "S1",
+        "scenario_info": {
+          "trip_distance_factor": 1.2
+        },
+        "requests": {
+          "sent": 56549,
+          "accepted": 53633,
+          "refused": 2916,
+          "refused_reasons": {
+            "trip_distance:greater_than": 2870,
+            "trip_distance:less_than_equal": 46
+          }
+        },
+        "requests_logged_in_month": 53633,
+        "previous_month_tail": {
+          "month": "2023-12",
+          "days": [
+            "2023-12-25",
+            "2023-12-26",
+            "2023-12-27",
+            "2023-12-28",
+            "2023-12-29",
+            "2023-12-30",
+            "2023-12-31"
+          ],
+          "requests_logged": 10072,
+          "requests_of_month": {
+            "sent": 64211,
+            "accepted": 60889,
+            "refused": 3322,
+            "refused_reasons": {
+              "trip_distance:greater_than": 3274,
+              "trip_distance:less_than_equal": 48
+            }
+          }
+        },
+        "reference": {
+          "months": [
+            "2023-09",
+            "2023-10",
+            "2023-11"
+          ],
+          "rows": 180050,
+          "content_sha256": "e84dcc4a55973fda39234e0f25382ba92030c3cb863d6498dc7ecc25c6e01cb2"
+        }
+      },
+      {
+        "month": "2024-01",
+        "scenario": "S2",
+        "scenario_info": {
+          "pickup_borough": "Queens",
+          "factor": 3.0,
+          "target_rows_before": 14937,
+          "share_before": 0.2641426019911935,
+          "share_after": 0.5173212612070948,
+          "expected_share_after": 0.5185078046353402,
+          "distinct_source_rows": 32880,
+          "distinct_target_rows_after": 12807
+        },
+        "requests": {
+          "sent": 56549,
+          "accepted": 52946,
+          "refused": 3603,
+          "refused_reasons": {
+            "trip_distance:greater_than": 3547,
+            "trip_distance:less_than_equal": 56
+          }
+        },
+        "requests_logged_in_month": 52946,
+        "previous_month_tail": {
+          "month": "2023-12",
+          "days": [
+            "2023-12-25",
+            "2023-12-26",
+            "2023-12-27",
+            "2023-12-28",
+            "2023-12-29",
+            "2023-12-30",
+            "2023-12-31"
+          ],
+          "requests_logged": 10072,
+          "requests_of_month": {
+            "sent": 64211,
+            "accepted": 60889,
+            "refused": 3322,
+            "refused_reasons": {
+              "trip_distance:greater_than": 3274,
+              "trip_distance:less_than_equal": 48
+            }
+          }
+        },
+        "reference": {
+          "months": [
+            "2023-09",
+            "2023-10",
+            "2023-11"
+          ],
+          "rows": 180050,
+          "content_sha256": "e84dcc4a55973fda39234e0f25382ba92030c3cb863d6498dc7ecc25c6e01cb2"
+        }
+      },
+      {
+        "month": "2024-01",
+        "scenario": "S3",
+        "scenario_info": {
+          "pickup_hours": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "factor": 3.0,
+          "target_rows_before": 3387,
+          "share_before": 0.05989495835470123,
+          "share_after": 0.16219561795964563,
+          "expected_share_after": 0.16046302291426495,
+          "distinct_source_rows": 34542,
+          "distinct_target_rows_after": 3165
+        },
+        "requests": {
+          "sent": 56549,
+          "accepted": 53380,
+          "refused": 3169,
+          "refused_reasons": {
+            "trip_distance:greater_than": 3127,
+            "trip_distance:less_than_equal": 42
+          }
+        },
+        "requests_logged_in_month": 53380,
+        "previous_month_tail": {
+          "month": "2023-12",
+          "days": [
+            "2023-12-25",
+            "2023-12-26",
+            "2023-12-27",
+            "2023-12-28",
+            "2023-12-29",
+            "2023-12-30",
+            "2023-12-31"
+          ],
+          "requests_logged": 10072,
+          "requests_of_month": {
+            "sent": 64211,
+            "accepted": 60889,
+            "refused": 3322,
+            "refused_reasons": {
+              "trip_distance:greater_than": 3274,
+              "trip_distance:less_than_equal": 48
+            }
+          }
+        },
+        "reference": {
+          "months": [
+            "2023-09",
+            "2023-10",
+            "2023-11"
+          ],
+          "rows": 180050,
+          "content_sha256": "e84dcc4a55973fda39234e0f25382ba92030c3cb863d6498dc7ecc25c6e01cb2"
+        }
+      },
+      {
+        "month": "2024-07",
+        "scenario": "control",
+        "scenario_info": {},
+        "requests": {
+          "sent": 51811,
+          "accepted": 48813,
+          "refused": 2998,
+          "refused_reasons": {
+            "trip_distance:greater_than": 2986,
+            "trip_distance:less_than_equal": 12
+          }
+        },
+        "requests_logged_in_month": 48813,
+        "previous_month_tail": {
+          "month": "2024-06",
+          "days": [
+            "2024-06-24",
+            "2024-06-25",
+            "2024-06-26",
+            "2024-06-27",
+            "2024-06-28",
+            "2024-06-29",
+            "2024-06-30"
+          ],
+          "requests_logged": 12011,
+          "requests_of_month": {
+            "sent": 54735,
+            "accepted": 51991,
+            "refused": 2744,
+            "refused_reasons": {
+              "trip_distance:greater_than": 2728,
+              "trip_distance:less_than_equal": 16
+            }
+          }
+        },
+        "reference": {
+          "months": [
+            "2024-03",
+            "2024-04",
+            "2024-05"
+          ],
+          "rows": 161617,
+          "content_sha256": "5d7010406859c44b5147368dd54a7a27f6b68ac48d2f8aeb7efe51654e172c6f"
+        }
+      },
+      {
+        "month": "2024-07",
+        "scenario": "S1",
+        "scenario_info": {
+          "trip_distance_factor": 1.2
+        },
+        "requests": {
+          "sent": 51811,
+          "accepted": 48813,
+          "refused": 2998,
+          "refused_reasons": {
+            "trip_distance:greater_than": 2986,
+            "trip_distance:less_than_equal": 12
+          }
+        },
+        "requests_logged_in_month": 48813,
+        "previous_month_tail": {
+          "month": "2024-06",
+          "days": [
+            "2024-06-24",
+            "2024-06-25",
+            "2024-06-26",
+            "2024-06-27",
+            "2024-06-28",
+            "2024-06-29",
+            "2024-06-30"
+          ],
+          "requests_logged": 12011,
+          "requests_of_month": {
+            "sent": 54735,
+            "accepted": 51991,
+            "refused": 2744,
+            "refused_reasons": {
+              "trip_distance:greater_than": 2728,
+              "trip_distance:less_than_equal": 16
+            }
+          }
+        },
+        "reference": {
+          "months": [
+            "2024-03",
+            "2024-04",
+            "2024-05"
+          ],
+          "rows": 161617,
+          "content_sha256": "5d7010406859c44b5147368dd54a7a27f6b68ac48d2f8aeb7efe51654e172c6f"
+        }
+      },
+      {
+        "month": "2024-07",
+        "scenario": "S2",
+        "scenario_info": {
+          "pickup_borough": "Queens",
+          "factor": 3.0,
+          "target_rows_before": 12475,
+          "share_before": 0.24077898515759202,
+          "share_after": 0.4886607091158248,
+          "expected_share_after": 0.48755227263844925,
+          "distinct_source_rows": 30137,
+          "distinct_target_rows_after": 10826
+        },
+        "requests": {
+          "sent": 51811,
+          "accepted": 48338,
+          "refused": 3473,
+          "refused_reasons": {
+            "trip_distance:greater_than": 3458,
+            "trip_distance:less_than_equal": 15
+          }
+        },
+        "requests_logged_in_month": 48338,
+        "previous_month_tail": {
+          "month": "2024-06",
+          "days": [
+            "2024-06-24",
+            "2024-06-25",
+            "2024-06-26",
+            "2024-06-27",
+            "2024-06-28",
+            "2024-06-29",
+            "2024-06-30"
+          ],
+          "requests_logged": 12011,
+          "requests_of_month": {
+            "sent": 54735,
+            "accepted": 51991,
+            "refused": 2744,
+            "refused_reasons": {
+              "trip_distance:greater_than": 2728,
+              "trip_distance:less_than_equal": 16
+            }
+          }
+        },
+        "reference": {
+          "months": [
+            "2024-03",
+            "2024-04",
+            "2024-05"
+          ],
+          "rows": 161617,
+          "content_sha256": "5d7010406859c44b5147368dd54a7a27f6b68ac48d2f8aeb7efe51654e172c6f"
+        }
+      },
+      {
+        "month": "2024-07",
+        "scenario": "S3",
+        "scenario_info": {
+          "pickup_hours": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "factor": 3.0,
+          "target_rows_before": 2969,
+          "share_before": 0.057304433421474205,
+          "share_after": 0.15392484221497366,
+          "expected_share_after": 0.15423643699458,
+          "distinct_source_rows": 31771,
+          "distinct_target_rows_after": 2763
+        },
+        "requests": {
+          "sent": 51811,
+          "accepted": 48544,
+          "refused": 3267,
+          "refused_reasons": {
+            "trip_distance:greater_than": 3254,
+            "trip_distance:less_than_equal": 13
+          }
+        },
+        "requests_logged_in_month": 48544,
+        "previous_month_tail": {
+          "month": "2024-06",
+          "days": [
+            "2024-06-24",
+            "2024-06-25",
+            "2024-06-26",
+            "2024-06-27",
+            "2024-06-28",
+            "2024-06-29",
+            "2024-06-30"
+          ],
+          "requests_logged": 12011,
+          "requests_of_month": {
+            "sent": 54735,
+            "accepted": 51991,
+            "refused": 2744,
+            "refused_reasons": {
+              "trip_distance:greater_than": 2728,
+              "trip_distance:less_than_equal": 16
+            }
+          }
+        },
+        "reference": {
+          "months": [
+            "2024-03",
+            "2024-04",
+            "2024-05"
+          ],
+          "rows": 161617,
+          "content_sha256": "5d7010406859c44b5147368dd54a7a27f6b68ac48d2f8aeb7efe51654e172c6f"
+        }
+      },
+      {
+        "month": "2025-01",
+        "scenario": "control",
+        "scenario_info": {},
+        "requests": {
+          "sent": 48283,
+          "accepted": 45592,
+          "refused": 2691,
+          "refused_reasons": {
+            "trip_distance:greater_than": 2669,
+            "trip_distance:less_than_equal": 22
+          }
+        },
+        "requests_logged_in_month": 45592,
+        "previous_month_tail": {
+          "month": "2024-12",
+          "days": [
+            "2024-12-25",
+            "2024-12-26",
+            "2024-12-27",
+            "2024-12-28",
+            "2024-12-29",
+            "2024-12-30",
+            "2024-12-31"
+          ],
+          "requests_logged": 8235,
+          "requests_of_month": {
+            "sent": 53976,
+            "accepted": 50960,
+            "refused": 3016,
+            "refused_reasons": {
+              "trip_distance:greater_than": 3002,
+              "trip_distance:less_than_equal": 14
+            }
+          }
+        },
+        "reference": {
+          "months": [
+            "2024-09",
+            "2024-10",
+            "2024-11"
+          ],
+          "rows": 150524,
+          "content_sha256": "80f7ddbe24c6cdba1ee047f6888e1b9f45b30148b71c4d0182e0987ff9d87094"
+        }
+      },
+      {
+        "month": "2025-01",
+        "scenario": "S1",
+        "scenario_info": {
+          "trip_distance_factor": 1.2
+        },
+        "requests": {
+          "sent": 48283,
+          "accepted": 45591,
+          "refused": 2692,
+          "refused_reasons": {
+            "trip_distance:greater_than": 2669,
+            "trip_distance:less_than_equal": 23
+          }
+        },
+        "requests_logged_in_month": 45591,
+        "previous_month_tail": {
+          "month": "2024-12",
+          "days": [
+            "2024-12-25",
+            "2024-12-26",
+            "2024-12-27",
+            "2024-12-28",
+            "2024-12-29",
+            "2024-12-30",
+            "2024-12-31"
+          ],
+          "requests_logged": 8235,
+          "requests_of_month": {
+            "sent": 53976,
+            "accepted": 50960,
+            "refused": 3016,
+            "refused_reasons": {
+              "trip_distance:greater_than": 3002,
+              "trip_distance:less_than_equal": 14
+            }
+          }
+        },
+        "reference": {
+          "months": [
+            "2024-09",
+            "2024-10",
+            "2024-11"
+          ],
+          "rows": 150524,
+          "content_sha256": "80f7ddbe24c6cdba1ee047f6888e1b9f45b30148b71c4d0182e0987ff9d87094"
+        }
+      },
+      {
+        "month": "2025-01",
+        "scenario": "S2",
+        "scenario_info": {
+          "pickup_borough": "Queens",
+          "factor": 3.0,
+          "target_rows_before": 10727,
+          "share_before": 0.22216929354016943,
+          "share_after": 0.4593542240540149,
+          "expected_share_after": 0.4614623514059968,
+          "distinct_source_rows": 28201,
+          "distinct_target_rows_after": 9375
+        },
+        "requests": {
+          "sent": 48283,
+          "accepted": 45216,
+          "refused": 3067,
+          "refused_reasons": {
+            "trip_distance:greater_than": 3035,
+            "trip_distance:less_than_equal": 32
+          }
+        },
+        "requests_logged_in_month": 45216,
+        "previous_month_tail": {
+          "month": "2024-12",
+          "days": [
+            "2024-12-25",
+            "2024-12-26",
+            "2024-12-27",
+            "2024-12-28",
+            "2024-12-29",
+            "2024-12-30",
+            "2024-12-31"
+          ],
+          "requests_logged": 8235,
+          "requests_of_month": {
+            "sent": 53976,
+            "accepted": 50960,
+            "refused": 3016,
+            "refused_reasons": {
+              "trip_distance:greater_than": 3002,
+              "trip_distance:less_than_equal": 14
+            }
+          }
+        },
+        "reference": {
+          "months": [
+            "2024-09",
+            "2024-10",
+            "2024-11"
+          ],
+          "rows": 150524,
+          "content_sha256": "80f7ddbe24c6cdba1ee047f6888e1b9f45b30148b71c4d0182e0987ff9d87094"
+        }
+      },
+      {
+        "month": "2025-01",
+        "scenario": "S3",
+        "scenario_info": {
+          "pickup_hours": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "factor": 3.0,
+          "target_rows_before": 2420,
+          "share_before": 0.050121160656960005,
+          "share_after": 0.13766750201934427,
+          "expected_share_after": 0.1366639685258739,
+          "distinct_source_rows": 29641,
+          "distinct_target_rows_after": 2275
+        },
+        "requests": {
+          "sent": 48283,
+          "accepted": 45271,
+          "refused": 3012,
+          "refused_reasons": {
+            "trip_distance:greater_than": 2998,
+            "trip_distance:less_than_equal": 14
+          }
+        },
+        "requests_logged_in_month": 45271,
+        "previous_month_tail": {
+          "month": "2024-12",
+          "days": [
+            "2024-12-25",
+            "2024-12-26",
+            "2024-12-27",
+            "2024-12-28",
+            "2024-12-29",
+            "2024-12-30",
+            "2024-12-31"
+          ],
+          "requests_logged": 8235,
+          "requests_of_month": {
+            "sent": 53976,
+            "accepted": 50960,
+            "refused": 3016,
+            "refused_reasons": {
+              "trip_distance:greater_than": 3002,
+              "trip_distance:less_than_equal": 14
+            }
+          }
+        },
+        "reference": {
+          "months": [
+            "2024-09",
+            "2024-10",
+            "2024-11"
+          ],
+          "rows": 150524,
+          "content_sha256": "80f7ddbe24c6cdba1ee047f6888e1b9f45b30148b71c4d0182e0987ff9d87094"
+        }
+      },
+      {
+        "month": "2025-07",
+        "scenario": "control",
+        "scenario_info": {},
+        "requests": {
+          "sent": 48192,
+          "accepted": 46664,
+          "refused": 1528,
+          "refused_reasons": {
+            "trip_distance:greater_than": 1513,
+            "trip_distance:less_than_equal": 15
+          }
+        },
+        "requests_logged_in_month": 46664,
+        "previous_month_tail": {
+          "month": "2025-06",
+          "days": [
+            "2025-06-24",
+            "2025-06-25",
+            "2025-06-26",
+            "2025-06-27",
+            "2025-06-28",
+            "2025-06-29",
+            "2025-06-30"
+          ],
+          "requests_logged": 11022,
+          "requests_of_month": {
+            "sent": 49374,
+            "accepted": 47550,
+            "refused": 1824,
+            "refused_reasons": {
+              "trip_distance:greater_than": 1815,
+              "trip_distance:less_than_equal": 9
+            }
+          }
+        },
+        "reference": {
+          "months": [
+            "2025-03",
+            "2025-04",
+            "2025-05"
+          ],
+          "rows": 144241,
+          "content_sha256": "78861a3535fcd908c8416883a57a3900a59c1a9fde7dcf314adb4730f63c0567"
+        }
+      },
+      {
+        "month": "2025-07",
+        "scenario": "S1",
+        "scenario_info": {
+          "trip_distance_factor": 1.2
+        },
+        "requests": {
+          "sent": 48192,
+          "accepted": 46664,
+          "refused": 1528,
+          "refused_reasons": {
+            "trip_distance:greater_than": 1513,
+            "trip_distance:less_than_equal": 15
+          }
+        },
+        "requests_logged_in_month": 46664,
+        "previous_month_tail": {
+          "month": "2025-06",
+          "days": [
+            "2025-06-24",
+            "2025-06-25",
+            "2025-06-26",
+            "2025-06-27",
+            "2025-06-28",
+            "2025-06-29",
+            "2025-06-30"
+          ],
+          "requests_logged": 11022,
+          "requests_of_month": {
+            "sent": 49374,
+            "accepted": 47550,
+            "refused": 1824,
+            "refused_reasons": {
+              "trip_distance:greater_than": 1815,
+              "trip_distance:less_than_equal": 9
+            }
+          }
+        },
+        "reference": {
+          "months": [
+            "2025-03",
+            "2025-04",
+            "2025-05"
+          ],
+          "rows": 144241,
+          "content_sha256": "78861a3535fcd908c8416883a57a3900a59c1a9fde7dcf314adb4730f63c0567"
+        }
+      },
+      {
+        "month": "2025-07",
+        "scenario": "S2",
+        "scenario_info": {
+          "pickup_borough": "Queens",
+          "factor": 3.0,
+          "target_rows_before": 11321,
+          "share_before": 0.2349145086321381,
+          "share_after": 0.4807229415670651,
+          "expected_share_after": 0.4794731343705,
+          "distinct_source_rows": 28027,
+          "distinct_target_rows_after": 9868
+        },
+        "requests": {
+          "sent": 48192,
+          "accepted": 45862,
+          "refused": 2330,
+          "refused_reasons": {
+            "trip_distance:greater_than": 2318,
+            "trip_distance:less_than_equal": 12
+          }
+        },
+        "requests_logged_in_month": 45862,
+        "previous_month_tail": {
+          "month": "2025-06",
+          "days": [
+            "2025-06-24",
+            "2025-06-25",
+            "2025-06-26",
+            "2025-06-27",
+            "2025-06-28",
+            "2025-06-29",
+            "2025-06-30"
+          ],
+          "requests_logged": 11022,
+          "requests_of_month": {
+            "sent": 49374,
+            "accepted": 47550,
+            "refused": 1824,
+            "refused_reasons": {
+              "trip_distance:greater_than": 1815,
+              "trip_distance:less_than_equal": 9
+            }
+          }
+        },
+        "reference": {
+          "months": [
+            "2025-03",
+            "2025-04",
+            "2025-05"
+          ],
+          "rows": 144241,
+          "content_sha256": "78861a3535fcd908c8416883a57a3900a59c1a9fde7dcf314adb4730f63c0567"
+        }
+      },
+      {
+        "month": "2025-07",
+        "scenario": "S3",
+        "scenario_info": {
+          "pickup_hours": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "factor": 3.0,
+          "target_rows_before": 2842,
+          "share_before": 0.05897244355909695,
+          "share_after": 0.1579307768924303,
+          "expected_share_after": 0.15825228302026878,
+          "distinct_source_rows": 29411,
+          "distinct_target_rows_after": 2658
+        },
+        "requests": {
+          "sent": 48192,
+          "accepted": 46294,
+          "refused": 1898,
+          "refused_reasons": {
+            "trip_distance:greater_than": 1875,
+            "trip_distance:less_than_equal": 23
+          }
+        },
+        "requests_logged_in_month": 46294,
+        "previous_month_tail": {
+          "month": "2025-06",
+          "days": [
+            "2025-06-24",
+            "2025-06-25",
+            "2025-06-26",
+            "2025-06-27",
+            "2025-06-28",
+            "2025-06-29",
+            "2025-06-30"
+          ],
+          "requests_logged": 11022,
+          "requests_of_month": {
+            "sent": 49374,
+            "accepted": 47550,
+            "refused": 1824,
+            "refused_reasons": {
+              "trip_distance:greater_than": 1815,
+              "trip_distance:less_than_equal": 9
+            }
+          }
+        },
+        "reference": {
+          "months": [
+            "2025-03",
+            "2025-04",
+            "2025-05"
+          ],
+          "rows": 144241,
+          "content_sha256": "78861a3535fcd908c8416883a57a3900a59c1a9fde7dcf314adb4730f63c0567"
+        }
+      },
+      {
+        "month": "2026-01",
+        "scenario": "control",
+        "scenario_info": {},
+        "requests": {
+          "sent": 40250,
+          "accepted": 38955,
+          "refused": 1295,
+          "refused_reasons": {
+            "trip_distance:greater_than": 1288,
+            "trip_distance:less_than_equal": 7
+          }
+        },
+        "requests_logged_in_month": 38955,
+        "previous_month_tail": {
+          "month": "2025-12",
+          "days": [
+            "2025-12-25",
+            "2025-12-26",
+            "2025-12-27",
+            "2025-12-28",
+            "2025-12-29",
+            "2025-12-30",
+            "2025-12-31"
+          ],
+          "requests_logged": 7429,
+          "requests_of_month": {
+            "sent": 48210,
+            "accepted": 46612,
+            "refused": 1598,
+            "refused_reasons": {
+              "trip_distance:greater_than": 1575,
+              "trip_distance:less_than_equal": 23
+            }
+          }
+        },
+        "reference": {
+          "months": [
+            "2025-09",
+            "2025-10",
+            "2025-11"
+          ],
+          "rows": 135573,
+          "content_sha256": "98507e8dc4c1dfd3bf4c7b68f9bfc3e5e2c01254a3831879e3711a21e050299a"
+        }
+      },
+      {
+        "month": "2026-01",
+        "scenario": "S1",
+        "scenario_info": {
+          "trip_distance_factor": 1.2
+        },
+        "requests": {
+          "sent": 40250,
+          "accepted": 38955,
+          "refused": 1295,
+          "refused_reasons": {
+            "trip_distance:greater_than": 1288,
+            "trip_distance:less_than_equal": 7
+          }
+        },
+        "requests_logged_in_month": 38955,
+        "previous_month_tail": {
+          "month": "2025-12",
+          "days": [
+            "2025-12-25",
+            "2025-12-26",
+            "2025-12-27",
+            "2025-12-28",
+            "2025-12-29",
+            "2025-12-30",
+            "2025-12-31"
+          ],
+          "requests_logged": 7429,
+          "requests_of_month": {
+            "sent": 48210,
+            "accepted": 46612,
+            "refused": 1598,
+            "refused_reasons": {
+              "trip_distance:greater_than": 1575,
+              "trip_distance:less_than_equal": 23
+            }
+          }
+        },
+        "reference": {
+          "months": [
+            "2025-09",
+            "2025-10",
+            "2025-11"
+          ],
+          "rows": 135573,
+          "content_sha256": "98507e8dc4c1dfd3bf4c7b68f9bfc3e5e2c01254a3831879e3711a21e050299a"
+        }
+      },
+      {
+        "month": "2026-01",
+        "scenario": "S2",
+        "scenario_info": {
+          "pickup_borough": "Queens",
+          "factor": 3.0,
+          "target_rows_before": 8897,
+          "share_before": 0.22104347826086956,
+          "share_after": 0.4601987577639752,
+          "expected_share_after": 0.45984081041968156,
+          "distinct_source_rows": 23571,
+          "distinct_target_rows_after": 7800
+        },
+        "requests": {
+          "sent": 40250,
+          "accepted": 38636,
+          "refused": 1614,
+          "refused_reasons": {
+            "trip_distance:greater_than": 1602,
+            "trip_distance:less_than_equal": 12
+          }
+        },
+        "requests_logged_in_month": 38636,
+        "previous_month_tail": {
+          "month": "2025-12",
+          "days": [
+            "2025-12-25",
+            "2025-12-26",
+            "2025-12-27",
+            "2025-12-28",
+            "2025-12-29",
+            "2025-12-30",
+            "2025-12-31"
+          ],
+          "requests_logged": 7429,
+          "requests_of_month": {
+            "sent": 48210,
+            "accepted": 46612,
+            "refused": 1598,
+            "refused_reasons": {
+              "trip_distance:greater_than": 1575,
+              "trip_distance:less_than_equal": 23
+            }
+          }
+        },
+        "reference": {
+          "months": [
+            "2025-09",
+            "2025-10",
+            "2025-11"
+          ],
+          "rows": 135573,
+          "content_sha256": "98507e8dc4c1dfd3bf4c7b68f9bfc3e5e2c01254a3831879e3711a21e050299a"
+        }
+      },
+      {
+        "month": "2026-01",
+        "scenario": "S3",
+        "scenario_info": {
+          "pickup_hours": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "factor": 3.0,
+          "target_rows_before": 2195,
+          "share_before": 0.05453416149068323,
+          "share_after": 0.1462608695652174,
+          "expected_share_after": 0.14751344086021503,
+          "distinct_source_rows": 24695,
+          "distinct_target_rows_after": 2051
+        },
+        "requests": {
+          "sent": 40250,
+          "accepted": 38700,
+          "refused": 1550,
+          "refused_reasons": {
+            "trip_distance:greater_than": 1542,
+            "trip_distance:less_than_equal": 8
+          }
+        },
+        "requests_logged_in_month": 38700,
+        "previous_month_tail": {
+          "month": "2025-12",
+          "days": [
+            "2025-12-25",
+            "2025-12-26",
+            "2025-12-27",
+            "2025-12-28",
+            "2025-12-29",
+            "2025-12-30",
+            "2025-12-31"
+          ],
+          "requests_logged": 7429,
+          "requests_of_month": {
+            "sent": 48210,
+            "accepted": 46612,
+            "refused": 1598,
+            "refused_reasons": {
+              "trip_distance:greater_than": 1575,
+              "trip_distance:less_than_equal": 23
+            }
+          }
+        },
+        "reference": {
+          "months": [
+            "2025-09",
+            "2025-10",
+            "2025-11"
+          ],
+          "rows": 135573,
+          "content_sha256": "98507e8dc4c1dfd3bf4c7b68f9bfc3e5e2c01254a3831879e3711a21e050299a"
+        }
+      }
+    ],
+    "runs": [
+      {
+        "month": "2024-01",
+        "scenario": "control",
+        "k_star": 1,
+        "run_date_at_k_star": "2024-01-02",
+        "features_at_k_star": "PULocationID",
+        "drifted_at_k_star": "PULocationID",
+        "detected_within_7": true,
+        "attributable": null,
+        "significant_runs": 23,
+        "runs_ok": 31,
+        "runs": 31
+      },
+      {
+        "month": "2024-01",
+        "scenario": "S1",
+        "k_star": 1,
+        "run_date_at_k_star": "2024-01-02",
+        "features_at_k_star": "PULocationID",
+        "drifted_at_k_star": "PULocationID",
+        "detected_within_7": true,
+        "attributable": false,
+        "significant_runs": 26,
+        "runs_ok": 31,
+        "runs": 31
+      },
+      {
+        "month": "2024-01",
+        "scenario": "S2",
+        "k_star": 1,
+        "run_date_at_k_star": "2024-01-02",
+        "features_at_k_star": "PULocationID",
+        "drifted_at_k_star": "PULocationID",
+        "detected_within_7": true,
+        "attributable": false,
+        "significant_runs": 31,
+        "runs_ok": 31,
+        "runs": 31
+      },
+      {
+        "month": "2024-01",
+        "scenario": "S3",
+        "k_star": 1,
+        "run_date_at_k_star": "2024-01-02",
+        "features_at_k_star": "PULocationID",
+        "drifted_at_k_star": "PULocationID;DOLocationID;pickup_hour",
+        "detected_within_7": true,
+        "attributable": false,
+        "significant_runs": 31,
+        "runs_ok": 31,
+        "runs": 31
+      },
+      {
+        "month": "2024-07",
+        "scenario": "control",
+        "k_star": 1,
+        "run_date_at_k_star": "2024-07-02",
+        "features_at_k_star": "trip_distance",
+        "drifted_at_k_star": "trip_distance",
+        "detected_within_7": true,
+        "attributable": null,
+        "significant_runs": 23,
+        "runs_ok": 31,
+        "runs": 31
+      },
+      {
+        "month": "2024-07",
+        "scenario": "S1",
+        "k_star": 1,
+        "run_date_at_k_star": "2024-07-02",
+        "features_at_k_star": "trip_distance",
+        "drifted_at_k_star": "trip_distance",
+        "detected_within_7": true,
+        "attributable": false,
+        "significant_runs": 31,
+        "runs_ok": 31,
+        "runs": 31
+      },
+      {
+        "month": "2024-07",
+        "scenario": "S2",
+        "k_star": 1,
+        "run_date_at_k_star": "2024-07-02",
+        "features_at_k_star": "trip_distance",
+        "drifted_at_k_star": "trip_distance",
+        "detected_within_7": true,
+        "attributable": false,
+        "significant_runs": 31,
+        "runs_ok": 31,
+        "runs": 31
+      },
+      {
+        "month": "2024-07",
+        "scenario": "S3",
+        "k_star": 1,
+        "run_date_at_k_star": "2024-07-02",
+        "features_at_k_star": "trip_distance",
+        "drifted_at_k_star": "trip_distance",
+        "detected_within_7": true,
+        "attributable": false,
+        "significant_runs": 31,
+        "runs_ok": 31,
+        "runs": 31
+      },
+      {
+        "month": "2025-01",
+        "scenario": "control",
+        "k_star": 1,
+        "run_date_at_k_star": "2025-01-02",
+        "features_at_k_star": "PULocationID",
+        "drifted_at_k_star": "PULocationID;DOLocationID",
+        "detected_within_7": true,
+        "attributable": null,
+        "significant_runs": 31,
+        "runs_ok": 31,
+        "runs": 31
+      },
+      {
+        "month": "2025-01",
+        "scenario": "S1",
+        "k_star": 1,
+        "run_date_at_k_star": "2025-01-02",
+        "features_at_k_star": "PULocationID",
+        "drifted_at_k_star": "PULocationID;DOLocationID",
+        "detected_within_7": true,
+        "attributable": false,
+        "significant_runs": 31,
+        "runs_ok": 31,
+        "runs": 31
+      },
+      {
+        "month": "2025-01",
+        "scenario": "S2",
+        "k_star": 1,
+        "run_date_at_k_star": "2025-01-02",
+        "features_at_k_star": "PULocationID",
+        "drifted_at_k_star": "PULocationID;DOLocationID",
+        "detected_within_7": true,
+        "attributable": false,
+        "significant_runs": 31,
+        "runs_ok": 31,
+        "runs": 31
+      },
+      {
+        "month": "2025-01",
+        "scenario": "S3",
+        "k_star": 1,
+        "run_date_at_k_star": "2025-01-02",
+        "features_at_k_star": "PULocationID",
+        "drifted_at_k_star": "PULocationID;DOLocationID;pickup_hour",
+        "detected_within_7": true,
+        "attributable": false,
+        "significant_runs": 31,
+        "runs_ok": 31,
+        "runs": 31
+      },
+      {
+        "month": "2025-07",
+        "scenario": "control",
+        "k_star": 1,
+        "run_date_at_k_star": "2025-07-02",
+        "features_at_k_star": "PULocationID;VendorID;trip_distance",
+        "drifted_at_k_star": "PULocationID;VendorID;trip_distance",
+        "detected_within_7": true,
+        "attributable": null,
+        "significant_runs": 31,
+        "runs_ok": 31,
+        "runs": 31
+      },
+      {
+        "month": "2025-07",
+        "scenario": "S1",
+        "k_star": 1,
+        "run_date_at_k_star": "2025-07-02",
+        "features_at_k_star": "PULocationID;VendorID;trip_distance",
+        "drifted_at_k_star": "PULocationID;VendorID;trip_distance",
+        "detected_within_7": true,
+        "attributable": false,
+        "significant_runs": 31,
+        "runs_ok": 31,
+        "runs": 31
+      },
+      {
+        "month": "2025-07",
+        "scenario": "S2",
+        "k_star": 1,
+        "run_date_at_k_star": "2025-07-02",
+        "features_at_k_star": "PULocationID;VendorID;trip_distance",
+        "drifted_at_k_star": "PULocationID;VendorID;trip_distance",
+        "detected_within_7": true,
+        "attributable": false,
+        "significant_runs": 31,
+        "runs_ok": 31,
+        "runs": 31
+      },
+      {
+        "month": "2025-07",
+        "scenario": "S3",
+        "k_star": 1,
+        "run_date_at_k_star": "2025-07-02",
+        "features_at_k_star": "PULocationID;VendorID;trip_distance",
+        "drifted_at_k_star": "PULocationID;VendorID;trip_distance",
+        "detected_within_7": true,
+        "attributable": false,
+        "significant_runs": 31,
+        "runs_ok": 31,
+        "runs": 31
+      },
+      {
+        "month": "2026-01",
+        "scenario": "control",
+        "k_star": 1,
+        "run_date_at_k_star": "2026-01-02",
+        "features_at_k_star": "PULocationID",
+        "drifted_at_k_star": "PULocationID",
+        "detected_within_7": true,
+        "attributable": null,
+        "significant_runs": 24,
+        "runs_ok": 31,
+        "runs": 31
+      },
+      {
+        "month": "2026-01",
+        "scenario": "S1",
+        "k_star": 1,
+        "run_date_at_k_star": "2026-01-02",
+        "features_at_k_star": "PULocationID",
+        "drifted_at_k_star": "PULocationID",
+        "detected_within_7": true,
+        "attributable": false,
+        "significant_runs": 31,
+        "runs_ok": 31,
+        "runs": 31
+      },
+      {
+        "month": "2026-01",
+        "scenario": "S2",
+        "k_star": 1,
+        "run_date_at_k_star": "2026-01-02",
+        "features_at_k_star": "PULocationID",
+        "drifted_at_k_star": "PULocationID;DOLocationID",
+        "detected_within_7": true,
+        "attributable": false,
+        "significant_runs": 31,
+        "runs_ok": 31,
+        "runs": 31
+      },
+      {
+        "month": "2026-01",
+        "scenario": "S3",
+        "k_star": 1,
+        "run_date_at_k_star": "2026-01-02",
+        "features_at_k_star": "PULocationID",
+        "drifted_at_k_star": "PULocationID;DOLocationID;pickup_hour",
+        "detected_within_7": true,
+        "attributable": false,
+        "significant_runs": 31,
+        "runs_ok": 31,
+        "runs": 31
+      }
+    ],
+    "false_alarms": [
+      {
+        "champion_test_month": "2024-01",
+        "batch": "2023-12",
+        "months": [
+          "2023-09",
+          "2023-10",
+          "2023-11"
+        ],
+        "split": [
+          {
+            "month": "2023-09",
+            "batch_rows": 65471,
+            "first_half_rows": 32735,
+            "second_half_rows": 32736,
+            "feature_rows": 60336,
+            "reference_rows": 30171,
+            "second_half_outside_month": 22,
+            "second_half_requests": 32714,
+            "requests": {
+              "sent": 32714,
+              "accepted": 31113,
+              "refused": 1601,
+              "refused_reasons": {
+                "trip_distance:greater_than": 1580,
+                "trip_distance:less_than_equal": 21
+              }
+            }
+          },
+          {
+            "month": "2023-10",
+            "batch_rows": 66177,
+            "first_half_rows": 33088,
+            "second_half_rows": 33089,
+            "feature_rows": 60797,
+            "reference_rows": 30372,
+            "second_half_outside_month": 2,
+            "second_half_requests": 33087,
+            "requests": {
+              "sent": 33087,
+              "accepted": 31258,
+              "refused": 1829,
+              "refused_reasons": {
+                "trip_distance:greater_than": 1801,
+                "trip_distance:less_than_equal": 28
+              }
+            }
+          },
+          {
+            "month": "2023-11",
+            "batch_rows": 64025,
+            "first_half_rows": 32012,
+            "second_half_rows": 32013,
+            "feature_rows": 58917,
+            "reference_rows": 29444,
+            "second_half_outside_month": 9,
+            "second_half_requests": 32004,
+            "requests": {
+              "sent": 32004,
+              "accepted": 30366,
+              "refused": 1638,
+              "refused_reasons": {
+                "trip_distance:greater_than": 1613,
+                "trip_distance:less_than_equal": 25
+              }
+            }
+          }
+        ],
+        "refused_requests": 5068,
+        "reference": {
+          "months": [
+            "2023-09",
+            "2023-10",
+            "2023-11"
+          ],
+          "rows": 89987,
+          "content_sha256": "eb77a7b8661d28d31cf1c08c44ca65b216f29e7084cd5e6d6f82c11aef538ec4"
+        },
+        "first_run_date": "2023-09-08",
+        "last_run_date": "2023-12-01",
+        "runs": 85,
+        "runs_ok": 85,
+        "runs_significant": 21,
+        "false_alarm_share": 0.24705882352941178
+      },
+      {
+        "champion_test_month": "2024-07",
+        "batch": "2024-06",
+        "months": [
+          "2024-03",
+          "2024-04",
+          "2024-05"
+        ],
+        "split": [
+          {
+            "month": "2024-03",
+            "batch_rows": 57457,
+            "first_half_rows": 28728,
+            "second_half_rows": 28729,
+            "feature_rows": 53258,
+            "reference_rows": 26659,
+            "second_half_outside_month": 5,
+            "second_half_requests": 28724,
+            "requests": {
+              "sent": 28724,
+              "accepted": 27188,
+              "refused": 1536,
+              "refused_reasons": {
+                "trip_distance:greater_than": 1529,
+                "trip_distance:less_than_equal": 7
+              }
+            }
+          },
+          {
+            "month": "2024-04",
+            "batch_rows": 56471,
+            "first_half_rows": 28235,
+            "second_half_rows": 28236,
+            "feature_rows": 52033,
+            "reference_rows": 26006,
+            "second_half_outside_month": 2,
+            "second_half_requests": 28234,
+            "requests": {
+              "sent": 28234,
+              "accepted": 26655,
+              "refused": 1579,
+              "refused_reasons": {
+                "trip_distance:greater_than": 1570,
+                "trip_distance:less_than_equal": 9
+              }
+            }
+          },
+          {
+            "month": "2024-05",
+            "batch_rows": 61003,
+            "first_half_rows": 30501,
+            "second_half_rows": 30502,
+            "feature_rows": 56326,
+            "reference_rows": 28138,
+            "second_half_outside_month": 4,
+            "second_half_requests": 30498,
+            "requests": {
+              "sent": 30498,
+              "accepted": 28950,
+              "refused": 1548,
+              "refused_reasons": {
+                "trip_distance:greater_than": 1536,
+                "trip_distance:less_than_equal": 12
+              }
+            }
+          }
+        ],
+        "refused_requests": 4663,
+        "reference": {
+          "months": [
+            "2024-03",
+            "2024-04",
+            "2024-05"
+          ],
+          "rows": 80803,
+          "content_sha256": "1dd93896cf634c1e2db33abb69ccdb4b33523f7db1b7620e69c9626d98fa2f97"
+        },
+        "first_run_date": "2024-03-08",
+        "last_run_date": "2024-06-01",
+        "runs": 86,
+        "runs_ok": 86,
+        "runs_significant": 7,
+        "false_alarm_share": 0.08139534883720931
+      },
+      {
+        "champion_test_month": "2025-01",
+        "batch": "2024-12",
+        "months": [
+          "2024-09",
+          "2024-10",
+          "2024-11"
+        ],
+        "split": [
+          {
+            "month": "2024-09",
+            "batch_rows": 54440,
+            "first_half_rows": 27220,
+            "second_half_rows": 27220,
+            "feature_rows": 50128,
+            "reference_rows": 25039,
+            "second_half_outside_month": 21,
+            "second_half_requests": 27199,
+            "requests": {
+              "sent": 27199,
+              "accepted": 25828,
+              "refused": 1371,
+              "refused_reasons": {
+                "trip_distance:greater_than": 1362,
+                "trip_distance:less_than_equal": 9
+              }
+            }
+          },
+          {
+            "month": "2024-10",
+            "batch_rows": 56147,
+            "first_half_rows": 28073,
+            "second_half_rows": 28074,
+            "feature_rows": 52198,
+            "reference_rows": 26096,
+            "second_half_outside_month": 4,
+            "second_half_requests": 28070,
+            "requests": {
+              "sent": 28070,
+              "accepted": 26780,
+              "refused": 1290,
+              "refused_reasons": {
+                "trip_distance:greater_than": 1282,
+                "trip_distance:less_than_equal": 8
+              }
+            }
+          },
+          {
+            "month": "2024-11",
+            "batch_rows": 52222,
+            "first_half_rows": 26111,
+            "second_half_rows": 26111,
+            "feature_rows": 48198,
+            "reference_rows": 24078,
+            "second_half_outside_month": 12,
+            "second_half_requests": 26099,
+            "requests": {
+              "sent": 26099,
+              "accepted": 24730,
+              "refused": 1369,
+              "refused_reasons": {
+                "trip_distance:greater_than": 1357,
+                "trip_distance:less_than_equal": 12
+              }
+            }
+          }
+        ],
+        "refused_requests": 4030,
+        "reference": {
+          "months": [
+            "2024-09",
+            "2024-10",
+            "2024-11"
+          ],
+          "rows": 75213,
+          "content_sha256": "e4af34d83e3a4ea7c63a4b4c95d3156898f247519641314ad7e4aba099ab5649"
+        },
+        "first_run_date": "2024-09-08",
+        "last_run_date": "2024-12-01",
+        "runs": 85,
+        "runs_ok": 85,
+        "runs_significant": 48,
+        "false_alarm_share": 0.5647058823529412
+      },
+      {
+        "champion_test_month": "2025-07",
+        "batch": "2025-06",
+        "months": [
+          "2025-03",
+          "2025-04",
+          "2025-05"
+        ],
+        "split": [
+          {
+            "month": "2025-03",
+            "batch_rows": 51539,
+            "first_half_rows": 25769,
+            "second_half_rows": 25770,
+            "feature_rows": 46641,
+            "reference_rows": 23254,
+            "second_half_outside_month": 6,
+            "second_half_requests": 25764,
+            "requests": {
+              "sent": 25764,
+              "accepted": 24405,
+              "refused": 1359,
+              "refused_reasons": {
+                "trip_distance:greater_than": 1351,
+                "trip_distance:less_than_equal": 8
+              }
+            }
+          },
+          {
+            "month": "2025-04",
+            "batch_rows": 52132,
+            "first_half_rows": 26066,
+            "second_half_rows": 26066,
+            "feature_rows": 47139,
+            "reference_rows": 23569,
+            "second_half_outside_month": 8,
+            "second_half_requests": 26058,
+            "requests": {
+              "sent": 26058,
+              "accepted": 24624,
+              "refused": 1434,
+              "refused_reasons": {
+                "trip_distance:greater_than": 1425,
+                "trip_distance:less_than_equal": 9
+              }
+            }
+          },
+          {
+            "month": "2025-05",
+            "batch_rows": 55399,
+            "first_half_rows": 27699,
+            "second_half_rows": 27700,
+            "feature_rows": 50461,
+            "reference_rows": 25241,
+            "second_half_outside_month": 5,
+            "second_half_requests": 27695,
+            "requests": {
+              "sent": 27695,
+              "accepted": 26309,
+              "refused": 1386,
+              "refused_reasons": {
+                "trip_distance:greater_than": 1376,
+                "trip_distance:less_than_equal": 10
+              }
+            }
+          }
+        ],
+        "refused_requests": 4179,
+        "reference": {
+          "months": [
+            "2025-03",
+            "2025-04",
+            "2025-05"
+          ],
+          "rows": 72064,
+          "content_sha256": "c5b42a72d3ca0defeb56fc0e715d8ae8be0b9af243b82fd1f53b2625d9eb3b43"
+        },
+        "first_run_date": "2025-03-08",
+        "last_run_date": "2025-06-01",
+        "runs": 86,
+        "runs_ok": 86,
+        "runs_significant": 12,
+        "false_alarm_share": 0.13953488372093023
+      },
+      {
+        "champion_test_month": "2026-01",
+        "batch": "2025-12",
+        "months": [
+          "2025-09",
+          "2025-10",
+          "2025-11"
+        ],
+        "split": [
+          {
+            "month": "2025-09",
+            "batch_rows": 48893,
+            "first_half_rows": 24446,
+            "second_half_rows": 24447,
+            "feature_rows": 45708,
+            "reference_rows": 22911,
+            "second_half_outside_month": 16,
+            "second_half_requests": 24431,
+            "requests": {
+              "sent": 24431,
+              "accepted": 23683,
+              "refused": 748,
+              "refused_reasons": {
+                "trip_distance:greater_than": 744,
+                "trip_distance:less_than_equal": 4
+              }
+            }
+          },
+          {
+            "month": "2025-10",
+            "batch_rows": 49416,
+            "first_half_rows": 24708,
+            "second_half_rows": 24708,
+            "feature_rows": 46184,
+            "reference_rows": 23109,
+            "second_half_outside_month": 9,
+            "second_half_requests": 24699,
+            "requests": {
+              "sent": 24699,
+              "accepted": 23872,
+              "refused": 827,
+              "refused_reasons": {
+                "trip_distance:greater_than": 817,
+                "trip_distance:less_than_equal": 10
+              }
+            }
+          },
+          {
+            "month": "2025-11",
+            "batch_rows": 46912,
+            "first_half_rows": 23456,
+            "second_half_rows": 23456,
+            "feature_rows": 43681,
+            "reference_rows": 21871,
+            "second_half_outside_month": 14,
+            "second_half_requests": 23442,
+            "requests": {
+              "sent": 23442,
+              "accepted": 22683,
+              "refused": 759,
+              "refused_reasons": {
+                "trip_distance:greater_than": 749,
+                "trip_distance:less_than_equal": 10
+              }
+            }
+          }
+        ],
+        "refused_requests": 2334,
+        "reference": {
+          "months": [
+            "2025-09",
+            "2025-10",
+            "2025-11"
+          ],
+          "rows": 67891,
+          "content_sha256": "31c8f96c3202684e0c6e76e4e2ea76fcf09e16e4618f8cb25b6f9f3167c14442"
+        },
+        "first_run_date": "2025-09-08",
+        "last_run_date": "2025-12-01",
+        "runs": 85,
+        "runs_ok": 85,
+        "runs_significant": 42,
+        "false_alarm_share": 0.49411764705882355
+      }
+    ],
+    "summary": [
+      {
+        "champion": "2024-01",
+        "batch": "2023-12",
+        "shifted_runs": 3,
+        "detected_within_7": 3,
+        "detected_at_all": 3,
+        "attributable": 0,
+        "control_k_star": 1,
+        "fa_runs_ok": 85,
+        "fa_runs_significant": 21,
+        "false_alarm_share": 0.24705882352941178
+      },
+      {
+        "champion": "2024-07",
+        "batch": "2024-06",
+        "shifted_runs": 3,
+        "detected_within_7": 3,
+        "detected_at_all": 3,
+        "attributable": 0,
+        "control_k_star": 1,
+        "fa_runs_ok": 86,
+        "fa_runs_significant": 7,
+        "false_alarm_share": 0.08139534883720931
+      },
+      {
+        "champion": "2025-01",
+        "batch": "2024-12",
+        "shifted_runs": 3,
+        "detected_within_7": 3,
+        "detected_at_all": 3,
+        "attributable": 0,
+        "control_k_star": 1,
+        "fa_runs_ok": 85,
+        "fa_runs_significant": 48,
+        "false_alarm_share": 0.5647058823529412
+      },
+      {
+        "champion": "2025-07",
+        "batch": "2025-06",
+        "shifted_runs": 3,
+        "detected_within_7": 3,
+        "detected_at_all": 3,
+        "attributable": 0,
+        "control_k_star": 1,
+        "fa_runs_ok": 86,
+        "fa_runs_significant": 12,
+        "false_alarm_share": 0.13953488372093023
+      },
+      {
+        "champion": "2026-01",
+        "batch": "2025-12",
+        "shifted_runs": 3,
+        "detected_within_7": 3,
+        "detected_at_all": 3,
+        "attributable": 0,
+        "control_k_star": 1,
+        "fa_runs_ok": 85,
+        "fa_runs_significant": 42,
+        "false_alarm_share": 0.49411764705882355
+      },
+      {
+        "champion": "overall",
+        "batch": null,
+        "shifted_runs": 15,
+        "detected_within_7": 15,
+        "detected_at_all": 15,
+        "attributable": 0,
+        "control_k_star": null,
+        "fa_runs_ok": 427,
+        "fa_runs_significant": 130,
+        "false_alarm_share": 0.3044496487119438
+      }
+    ],
+    "targets": {
+      "detected_within_7": {
+        "target": ">= 14 of 15",
+        "value": 15,
+        "met": true
+      },
+      "false_alarm_share": {
+        "target": "<= 0.05",
+        "value": 0.3044496487119438,
+        "met": false
+      }
+    },
+    "sensitivity_after_the_fact": {
+      "label": "analysis after the fact, not the test of record",
+      "decision": "D43 (owner, 2026-12-08): variants fixed before any result was known",
+      "method": "Sensitivity of the PR7A verdicts to the drift limit and to the zone features (D43).\n\nANALYSIS AFTER THE FACT, NOT THE TEST OF RECORD. The test of record is PR7A with the values\nof ``configs/monitoring.yaml``. The variants below were fixed by the owner (decision D43,\n2026-12-08) before any of their results was known; none is added, dropped or reordered.\n\nThe variants are evaluated on the stored daily scores of the same runs (no new drift\ncomputation). The rule applied to the scores is the framework's rule of\n:mod:`mlops_framework.monitoring.drift`: a feature is drifted when the run has status ``ok``\nand its score is at least the limit; it is persistent when it was also drifted in each of the\n``persistence_days - 1`` previous daily reports, which count only when they exist and have\nstatus ``ok``; the input data are significantly drifted when at least one monitored feature\nis persistent. :func:`reproduction_check` proves on every run of the test of record that this\npost-processing gives exactly the framework's verdicts for the configured limit and all\nfeatures.\n",
+      "persistence_days": 2,
+      "window_days": 7,
+      "reproduction_check": {
+        "variant": "limit 0.10, all eight",
+        "rows_compared": 1067,
+        "mismatches": 0,
+        "first_mismatches": [],
+        "reproduces_framework": true
+      },
+      "variants": [
+        {
+          "label": "analysis after the fact, not the test of record",
+          "variant": "limit 0.10, all eight",
+          "limit": 0.1,
+          "features": "all eight",
+          "shifted_runs": 15,
+          "detected_within_7": 15,
+          "attributable": 0,
+          "fa_runs_ok": 427,
+          "fa_runs_significant": 130,
+          "false_alarm_share": 0.3044496487119438,
+          "detected_target_met": true,
+          "false_alarm_target_met": false,
+          "both_pr7a_targets_met": false
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "variant": "limit 0.10, six without PULocationID and DOLocationID",
+          "limit": 0.1,
+          "features": "six without PULocationID and DOLocationID",
+          "shifted_runs": 15,
+          "detected_within_7": 13,
+          "attributable": 7,
+          "fa_runs_ok": 427,
+          "fa_runs_significant": 33,
+          "false_alarm_share": 0.07728337236533958,
+          "detected_target_met": false,
+          "false_alarm_target_met": false,
+          "both_pr7a_targets_met": false
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "variant": "limit 0.15, all eight",
+          "limit": 0.15,
+          "features": "all eight",
+          "shifted_runs": 15,
+          "detected_within_7": 13,
+          "attributable": 10,
+          "fa_runs_ok": 427,
+          "fa_runs_significant": 9,
+          "false_alarm_share": 0.02107728337236534,
+          "detected_target_met": false,
+          "false_alarm_target_met": true,
+          "both_pr7a_targets_met": false
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "variant": "limit 0.15, six without PULocationID and DOLocationID",
+          "limit": 0.15,
+          "features": "six without PULocationID and DOLocationID",
+          "shifted_runs": 15,
+          "detected_within_7": 10,
+          "attributable": 7,
+          "fa_runs_ok": 427,
+          "fa_runs_significant": 9,
+          "false_alarm_share": 0.02107728337236534,
+          "detected_target_met": false,
+          "false_alarm_target_met": true,
+          "both_pr7a_targets_met": false
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "variant": "limit 0.20, all eight",
+          "limit": 0.2,
+          "features": "all eight",
+          "shifted_runs": 15,
+          "detected_within_7": 9,
+          "attributable": 13,
+          "fa_runs_ok": 427,
+          "fa_runs_significant": 6,
+          "false_alarm_share": 0.01405152224824356,
+          "detected_target_met": false,
+          "false_alarm_target_met": true,
+          "both_pr7a_targets_met": false
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "variant": "limit 0.20, six without PULocationID and DOLocationID",
+          "limit": 0.2,
+          "features": "six without PULocationID and DOLocationID",
+          "shifted_runs": 15,
+          "detected_within_7": 9,
+          "attributable": 10,
+          "fa_runs_ok": 427,
+          "fa_runs_significant": 6,
+          "false_alarm_share": 0.01405152224824356,
+          "detected_target_met": false,
+          "false_alarm_target_met": true,
+          "both_pr7a_targets_met": false
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "variant": "limit 0.25, all eight",
+          "limit": 0.25,
+          "features": "all eight",
+          "shifted_runs": 15,
+          "detected_within_7": 5,
+          "attributable": 7,
+          "fa_runs_ok": 427,
+          "fa_runs_significant": 4,
+          "false_alarm_share": 0.00936768149882904,
+          "detected_target_met": false,
+          "false_alarm_target_met": true,
+          "both_pr7a_targets_met": false
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "variant": "limit 0.25, six without PULocationID and DOLocationID",
+          "limit": 0.25,
+          "features": "six without PULocationID and DOLocationID",
+          "shifted_runs": 15,
+          "detected_within_7": 5,
+          "attributable": 7,
+          "fa_runs_ok": 427,
+          "fa_runs_significant": 4,
+          "false_alarm_share": 0.00936768149882904,
+          "detected_target_met": false,
+          "false_alarm_target_met": true,
+          "both_pr7a_targets_met": false
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "variant": "limit 0.30, all eight",
+          "limit": 0.3,
+          "features": "all eight",
+          "shifted_runs": 15,
+          "detected_within_7": 3,
+          "attributable": 4,
+          "fa_runs_ok": 427,
+          "fa_runs_significant": 1,
+          "false_alarm_share": 0.00234192037470726,
+          "detected_target_met": false,
+          "false_alarm_target_met": true,
+          "both_pr7a_targets_met": false
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "variant": "limit 0.30, six without PULocationID and DOLocationID",
+          "limit": 0.3,
+          "features": "six without PULocationID and DOLocationID",
+          "shifted_runs": 15,
+          "detected_within_7": 3,
+          "attributable": 4,
+          "fa_runs_ok": 427,
+          "fa_runs_significant": 1,
+          "false_alarm_share": 0.00234192037470726,
+          "detected_target_met": false,
+          "false_alarm_target_met": true,
+          "both_pr7a_targets_met": false
+        }
+      ],
+      "held_out_score_statistics": [
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2024-01",
+          "feature": "PULocationID",
+          "runs": 85,
+          "median_score": 0.09671359517738276,
+          "max_score": 0.18960451636261397
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2024-01",
+          "feature": "DOLocationID",
+          "runs": 85,
+          "median_score": 0.07700588216283441,
+          "max_score": 0.1049572383356721
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2024-01",
+          "feature": "RatecodeID",
+          "runs": 85,
+          "median_score": 0.016303360626380173,
+          "max_score": 0.07392862074705667
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2024-01",
+          "feature": "trip_type",
+          "runs": 85,
+          "median_score": 0.013106848423192952,
+          "max_score": 0.06741269633511922
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2024-01",
+          "feature": "VendorID",
+          "runs": 85,
+          "median_score": 0.0037030933852169453,
+          "max_score": 0.016191419812823026
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2024-01",
+          "feature": "trip_distance",
+          "runs": 85,
+          "median_score": 0.04221252253801998,
+          "max_score": 0.3306210532216523
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2024-01",
+          "feature": "pickup_hour",
+          "runs": 85,
+          "median_score": 0.02262264483066009,
+          "max_score": 0.09375228103176517
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2024-01",
+          "feature": "passenger_count",
+          "runs": 85,
+          "median_score": 0.01585337759125136,
+          "max_score": 0.04471852489126906
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2024-07",
+          "feature": "PULocationID",
+          "runs": 86,
+          "median_score": 0.08782095510263882,
+          "max_score": 0.1099890449851689
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2024-07",
+          "feature": "DOLocationID",
+          "runs": 86,
+          "median_score": 0.08242340269555712,
+          "max_score": 0.09160793949127272
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2024-07",
+          "feature": "RatecodeID",
+          "runs": 86,
+          "median_score": 0.017223438007439022,
+          "max_score": 0.04869780248418474
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2024-07",
+          "feature": "trip_type",
+          "runs": 86,
+          "median_score": 0.013034450549380117,
+          "max_score": 0.04586349391620281
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2024-07",
+          "feature": "VendorID",
+          "runs": 86,
+          "median_score": 0.004817359472045881,
+          "max_score": 0.013773476107810944
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2024-07",
+          "feature": "trip_distance",
+          "runs": 86,
+          "median_score": 0.04892012312224138,
+          "max_score": 0.12992942133802804
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2024-07",
+          "feature": "pickup_hour",
+          "runs": 86,
+          "median_score": 0.03431675562585289,
+          "max_score": 0.0712074637355165
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2024-07",
+          "feature": "passenger_count",
+          "runs": 86,
+          "median_score": 0.014366460461030937,
+          "max_score": 0.04058084316853536
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2025-01",
+          "feature": "PULocationID",
+          "runs": 85,
+          "median_score": 0.10433697023689491,
+          "max_score": 0.19448092944740794
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2025-01",
+          "feature": "DOLocationID",
+          "runs": 85,
+          "median_score": 0.08293718755227851,
+          "max_score": 0.11654146987525535
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2025-01",
+          "feature": "RatecodeID",
+          "runs": 85,
+          "median_score": 0.017662764236377155,
+          "max_score": 0.08328052748005073
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2025-01",
+          "feature": "trip_type",
+          "runs": 85,
+          "median_score": 0.010743587369861796,
+          "max_score": 0.0783199720752287
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2025-01",
+          "feature": "VendorID",
+          "runs": 85,
+          "median_score": 0.0077945221203917685,
+          "max_score": 0.02076575661276908
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2025-01",
+          "feature": "trip_distance",
+          "runs": 85,
+          "median_score": 0.042041769253743734,
+          "max_score": 0.30161071244583676
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2025-01",
+          "feature": "pickup_hour",
+          "runs": 85,
+          "median_score": 0.024864049940379013,
+          "max_score": 0.0822325270115092
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2025-01",
+          "feature": "passenger_count",
+          "runs": 85,
+          "median_score": 0.016054331548714468,
+          "max_score": 0.0415966787769932
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2025-07",
+          "feature": "PULocationID",
+          "runs": 86,
+          "median_score": 0.08895713690169503,
+          "max_score": 0.10614796835334692
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2025-07",
+          "feature": "DOLocationID",
+          "runs": 86,
+          "median_score": 0.0832411899385227,
+          "max_score": 0.09515891146839252
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2025-07",
+          "feature": "RatecodeID",
+          "runs": 86,
+          "median_score": 0.032122853933781725,
+          "max_score": 0.04334664244583085
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2025-07",
+          "feature": "trip_type",
+          "runs": 86,
+          "median_score": 0.0297130773298376,
+          "max_score": 0.04261109961457541
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2025-07",
+          "feature": "VendorID",
+          "runs": 86,
+          "median_score": 0.05303708001862624,
+          "max_score": 0.06472248388648405
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2025-07",
+          "feature": "trip_distance",
+          "runs": 86,
+          "median_score": 0.05168285783207567,
+          "max_score": 0.12880365552881748
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2025-07",
+          "feature": "pickup_hour",
+          "runs": 86,
+          "median_score": 0.03594822444226403,
+          "max_score": 0.06352951391276253
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2025-07",
+          "feature": "passenger_count",
+          "runs": 86,
+          "median_score": 0.01364403960433776,
+          "max_score": 0.04221732721787011
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2026-01",
+          "feature": "PULocationID",
+          "runs": 85,
+          "median_score": 0.10068463845609159,
+          "max_score": 0.16805257657674394
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2026-01",
+          "feature": "DOLocationID",
+          "runs": 85,
+          "median_score": 0.08535330654584193,
+          "max_score": 0.10328919461986649
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2026-01",
+          "feature": "RatecodeID",
+          "runs": 85,
+          "median_score": 0.028846667064216912,
+          "max_score": 0.07485957737873235
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2026-01",
+          "feature": "trip_type",
+          "runs": 85,
+          "median_score": 0.02407501005390946,
+          "max_score": 0.06754086152330492
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2026-01",
+          "feature": "VendorID",
+          "runs": 85,
+          "median_score": 0.024041863802839437,
+          "max_score": 0.050027832414458275
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2026-01",
+          "feature": "trip_distance",
+          "runs": 85,
+          "median_score": 0.05927488017028613,
+          "max_score": 0.20284447702094013
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2026-01",
+          "feature": "pickup_hour",
+          "runs": 85,
+          "median_score": 0.026333352268985956,
+          "max_score": 0.09363195997102794
+        },
+        {
+          "label": "analysis after the fact, not the test of record",
+          "champion": "2026-01",
+          "feature": "passenger_count",
+          "runs": 85,
+          "median_score": 0.012731427614465078,
+          "max_score": 0.03184996769364196
+        }
+      ]
+    }
+  },
+  "table": [
+    {
+      "champion": "2024-01",
+      "batch": "2023-12",
+      "shifted_runs": 3,
+      "detected_within_7": 3,
+      "detected_at_all": 3,
+      "attributable": 0,
+      "control_k_star": 1,
+      "fa_runs_ok": 85,
+      "fa_runs_significant": 21,
+      "false_alarm_share": 0.24705882352941178
+    },
+    {
+      "champion": "2024-07",
+      "batch": "2024-06",
+      "shifted_runs": 3,
+      "detected_within_7": 3,
+      "detected_at_all": 3,
+      "attributable": 0,
+      "control_k_star": 1,
+      "fa_runs_ok": 86,
+      "fa_runs_significant": 7,
+      "false_alarm_share": 0.08139534883720931
+    },
+    {
+      "champion": "2025-01",
+      "batch": "2024-12",
+      "shifted_runs": 3,
+      "detected_within_7": 3,
+      "detected_at_all": 3,
+      "attributable": 0,
+      "control_k_star": 1,
+      "fa_runs_ok": 85,
+      "fa_runs_significant": 48,
+      "false_alarm_share": 0.5647058823529412
+    },
+    {
+      "champion": "2025-07",
+      "batch": "2025-06",
+      "shifted_runs": 3,
+      "detected_within_7": 3,
+      "detected_at_all": 3,
+      "attributable": 0,
+      "control_k_star": 1,
+      "fa_runs_ok": 86,
+      "fa_runs_significant": 12,
+      "false_alarm_share": 0.13953488372093023
+    },
+    {
+      "champion": "2026-01",
+      "batch": "2025-12",
+      "shifted_runs": 3,
+      "detected_within_7": 3,
+      "detected_at_all": 3,
+      "attributable": 0,
+      "control_k_star": 1,
+      "fa_runs_ok": 85,
+      "fa_runs_significant": 42,
+      "false_alarm_share": 0.49411764705882355
+    },
+    {
+      "champion": "overall",
+      "batch": null,
+      "shifted_runs": 15,
+      "detected_within_7": 15,
+      "detected_at_all": 15,
+      "attributable": 0,
+      "control_k_star": null,
+      "fa_runs_ok": 427,
+      "fa_runs_significant": 130,
+      "false_alarm_share": 0.3044496487119438
+    }
+  ],
+  "notes": [
+    "Request level: trip_distance x 1.2 in every request of month m (harness.scenarios.scale_distance); no other field changes. A scaled distance above the service limit is refused by the request model and counted.",
+    "Request level, resampling: the in-month requests of month m are resampled with replacement to the same count (harness.scenarios.resample_rows, seed 42); a request whose PULocationID lies in borough Queens (features.borough_of) has weight 3, every other request weight 1. Request fields are not changed; a drawn request keeps its own pick-up time, so its day is its original pick-up date.",
+    "As S2, weight 3 for requests whose pick-up hour (hour of the naive New York pick-up time, the feature pickup_hour) is in [0, 1, 2, 3, 4, 5].",
+    "For each of the champion's three training months the rows of its validated batch are split at trip level: a permutation from numpy default_rng([split_seed, month index]) puts its first floor(n/2) rows into the first half, the rest into the second; no row is in both. The reference is published (publish_reference) from feature tables that hold the rows of the stored feature table whose source row is in the first half; the requests are the second-half rows with a pick-up time in the month."
+  ],
+  "csv": "PR7A.csv",
+  "csv_files": [
+    "PR7A_days.csv",
+    "PR7A_false_alarms.csv",
+    "PR7A_summary.csv",
+    "PR7A_sensitivity_after_the_fact_summary.csv",
+    "PR7A_sensitivity_after_the_fact_runs.csv",
+    "PR7A_sensitivity_after_the_fact_false_alarms.csv",
+    "PR7A_sensitivity_after_the_fact_held_out_scores.csv"
+  ]
+}

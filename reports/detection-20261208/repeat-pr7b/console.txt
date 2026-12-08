@@ -1,0 +1,24 @@
+$ uv run python -m harness --reports-dir reports/detection-20261208/repeat-pr7b --data-dir "C:/Users/MSI/Desktop/Special Topics 1/mlops-framework/data" run --only PR7B
+started 2026-12-08T18:14:51Z, commit 4d3b287dabd3a8563cadd5555a637e54edc3aae2
+2026-12-08 21:14:55,059 INFO    harness: check PR7B: Offline performance check: concept shift S4 in five test months, paired controls
+2026-12-08 21:15:19,739 INFO    harness.detection: PR7B 2024-01 control
+2026-12-08 21:15:38,079 INFO    harness.detection: PR7B 2024-01 S4
+2026-12-08 21:15:56,058 INFO    harness.detection: PR7B 2024-01 S4_with_over_60
+2026-12-08 21:16:14,728 INFO    harness.detection: champion of 2024-07: fit of batch 2024-06 (cache or new fit)
+2026-12-08 21:16:26,010 INFO    harness.detection: PR7B 2024-07 control
+2026-12-08 21:16:42,387 INFO    harness.detection: PR7B 2024-07 S4
+2026-12-08 21:17:00,201 INFO    harness.detection: PR7B 2024-07 S4_with_over_60
+2026-12-08 21:17:15,971 INFO    harness.detection: champion of 2025-01: fit of batch 2024-12 (cache or new fit)
+2026-12-08 21:17:25,981 INFO    harness.detection: PR7B 2025-01 control
+2026-12-08 21:17:40,495 INFO    harness.detection: PR7B 2025-01 S4
+2026-12-08 21:17:54,775 INFO    harness.detection: PR7B 2025-01 S4_with_over_60
+2026-12-08 21:18:09,160 INFO    harness.detection: champion of 2025-07: fit of batch 2025-06 (cache or new fit)
+2026-12-08 21:18:20,395 INFO    harness.detection: PR7B 2025-07 control
+2026-12-08 21:18:35,077 INFO    harness.detection: PR7B 2025-07 S4
+2026-12-08 21:18:50,801 INFO    harness.detection: PR7B 2025-07 S4_with_over_60
+2026-12-08 21:19:05,618 INFO    harness.detection: champion of 2026-01: fit of batch 2025-12 (cache or new fit)
+2026-12-08 21:19:15,015 INFO    harness.detection: PR7B 2026-01 control
+2026-12-08 21:19:28,212 INFO    harness.detection: PR7B 2026-01 S4
+2026-12-08 21:19:40,994 INFO    harness.detection: PR7B 2026-01 S4_with_over_60
+PR7B: computed, wall time 298.3 s
+finished 2026-12-08T18:19:54Z, exit code 0

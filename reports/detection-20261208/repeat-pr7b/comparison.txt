@@ -1,0 +1,5 @@
+Comparison of reports/detection-20261208/PR7B.* with repeat-pr7b/PR7B.* (python json comparison and cmp, 2026-12-08T18:20Z):
+fingerprint equal True
+results equal True table equal True
+csv identical
+
