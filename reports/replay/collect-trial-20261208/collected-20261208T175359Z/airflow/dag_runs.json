@@ -1,0 +1,519 @@
+{
+  "since": "2026-12-08T00:00:00+00:00",
+  "airflow": "http://127.0.0.1:18081",
+  "dags": [
+    "ingestion",
+    "training",
+    "monitoring",
+    "promotion"
+  ],
+  "dag_runs": [
+    {
+      "dag_id": "ingestion",
+      "run_id": "p2b__20261208T164618_8400e8",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T16:46:18.931085Z",
+      "queued_at": "2026-12-08T16:46:18.941799Z",
+      "start_date": "2026-12-08T16:46:19.561641Z",
+      "end_date": "2026-12-08T16:46:52.221348Z",
+      "conf": {
+        "month": "2024-01",
+        "source": "http://seaweedfs.mlops-core.svc.cluster.local:8333/tlc-mirror",
+        "pointer": "skip"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "ingestion",
+      "run_id": "p2b__20261208T165027_ff61fa",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T16:50:27.944180Z",
+      "queued_at": "2026-12-08T16:50:27.963561Z",
+      "start_date": "2026-12-08T16:50:28.356564Z",
+      "end_date": "2026-12-08T16:51:01.185953Z",
+      "conf": {
+        "month": "2024-01",
+        "source": "http://seaweedfs.mlops-core.svc.cluster.local:8333/tlc-mirror",
+        "pointer": "publish"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "ingestion",
+      "run_id": "p2b__20261208T165458_d8209c",
+      "run_type": "manual",
+      "state": "failed",
+      "logical_date": null,
+      "run_after": "2026-12-08T16:54:58.234603Z",
+      "queued_at": "2026-12-08T16:54:58.253200Z",
+      "start_date": "2026-12-08T16:54:59.139146Z",
+      "end_date": "2026-12-08T16:55:37.275142Z",
+      "conf": {
+        "month": "2031-01",
+        "source": "http://seaweedfs.mlops-core.svc.cluster.local:8333/tlc-mirror",
+        "pointer": "skip"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "ingestion",
+      "run_id": "replay__ingestion__2024-01-ingest__20261208T174224Z_cf0bf0",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T17:42:24.085140Z",
+      "queued_at": "2026-12-08T17:42:24.092866Z",
+      "start_date": "2026-12-08T17:42:24.201767Z",
+      "end_date": "2026-12-08T17:42:51.030510Z",
+      "conf": {
+        "as_of": "2024-02-01",
+        "month": "2024-01",
+        "source": "http://seaweedfs.mlops-core.svc.cluster.local:8333/tlc-mirror",
+        "pointer": "publish"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "asset_triggered__2026-12-08T16:46:51.585509+00:00_rVTCzgCy",
+      "run_type": "asset_triggered",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T16:46:51.585509Z",
+      "queued_at": "2026-12-08T16:46:52.135115Z",
+      "start_date": "2026-12-08T16:46:52.173649Z",
+      "end_date": "2026-12-08T16:47:10.817782Z",
+      "conf": {},
+      "triggered_by": "asset",
+      "note": null,
+      "asset_events": [
+        {
+          "id": 1,
+          "asset_id": 1,
+          "uri": "validated-batch",
+          "name": "validated-batch",
+          "group": "asset",
+          "extra": {
+            "month": "2024-01",
+            "as_of": null
+          },
+          "source_task_id": "publish_asset",
+          "source_dag_id": "ingestion",
+          "source_run_id": "p2b__20261208T164618_8400e8",
+          "source_map_index": -1,
+          "created_dagruns": [
+            {
+              "run_id": "asset_triggered__2026-12-08T16:46:51.585509+00:00_rVTCzgCy",
+              "dag_id": "training",
+              "logical_date": null,
+              "start_date": "2026-12-08T16:46:52.173649Z",
+              "end_date": "2026-12-08T16:47:10.817782Z",
+              "state": "success",
+              "data_interval_start": null,
+              "data_interval_end": null,
+              "partition_key": null,
+              "triggering": true
+            },
+            {
+              "run_id": "asset_triggered__2026-12-08T16:46:51.585517+00:00_qTgLjspq",
+              "dag_id": "monitoring",
+              "logical_date": null,
+              "start_date": "2026-12-08T16:48:17.380243Z",
+              "end_date": "2026-12-08T16:49:57.128903Z",
+              "state": "success",
+              "data_interval_start": null,
+              "data_interval_end": null,
+              "partition_key": null,
+              "triggering": true
+            }
+          ],
+          "timestamp": "2026-12-08T16:46:51.577044Z",
+          "partition_key": null
+        }
+      ]
+    },
+    {
+      "dag_id": "training",
+      "run_id": "asset_triggered__2026-12-08T16:51:00.334051+00:00_JCqJJFiu",
+      "run_type": "asset_triggered",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T16:51:00.334051Z",
+      "queued_at": "2026-12-08T16:51:01.032844Z",
+      "start_date": "2026-12-08T16:51:01.079944Z",
+      "end_date": "2026-12-08T16:51:38.745957Z",
+      "conf": {},
+      "triggered_by": "asset",
+      "note": null,
+      "asset_events": [
+        {
+          "id": 2,
+          "asset_id": 1,
+          "uri": "validated-batch",
+          "name": "validated-batch",
+          "group": "asset",
+          "extra": {
+            "month": "2024-01",
+            "as_of": null
+          },
+          "source_task_id": "publish_asset",
+          "source_dag_id": "ingestion",
+          "source_run_id": "p2b__20261208T165027_ff61fa",
+          "source_map_index": -1,
+          "created_dagruns": [
+            {
+              "run_id": "asset_triggered__2026-12-08T16:51:00.334066+00:00_XhqAM0Pu",
+              "dag_id": "monitoring",
+              "logical_date": null,
+              "start_date": "2026-12-08T16:51:01.089938Z",
+              "end_date": "2026-12-08T16:51:51.770912Z",
+              "state": "success",
+              "data_interval_start": null,
+              "data_interval_end": null,
+              "partition_key": null,
+              "triggering": true
+            },
+            {
+              "run_id": "asset_triggered__2026-12-08T16:51:00.334051+00:00_JCqJJFiu",
+              "dag_id": "training",
+              "logical_date": null,
+              "start_date": "2026-12-08T16:51:01.079944Z",
+              "end_date": "2026-12-08T16:51:38.745957Z",
+              "state": "success",
+              "data_interval_start": null,
+              "data_interval_end": null,
+              "partition_key": null,
+              "triggering": true
+            }
+          ],
+          "timestamp": "2026-12-08T16:51:00.326578Z",
+          "partition_key": null
+        }
+      ]
+    },
+    {
+      "dag_id": "training",
+      "run_id": "asset_triggered__2026-12-08T17:42:50.676354+00:00_3ZKBpI6F",
+      "run_type": "asset_triggered",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T17:42:50.676354Z",
+      "queued_at": "2026-12-08T17:42:50.945220Z",
+      "start_date": "2026-12-08T17:42:50.982202Z",
+      "end_date": "2026-12-08T17:43:12.118310Z",
+      "conf": {},
+      "triggered_by": "asset",
+      "note": null,
+      "asset_events": [
+        {
+          "id": 3,
+          "asset_id": 1,
+          "uri": "validated-batch",
+          "name": "validated-batch",
+          "group": "asset",
+          "extra": {
+            "month": "2024-01",
+            "as_of": "2024-02-01"
+          },
+          "source_task_id": "publish_asset",
+          "source_dag_id": "ingestion",
+          "source_run_id": "replay__ingestion__2024-01-ingest__20261208T174224Z_cf0bf0",
+          "source_map_index": -1,
+          "created_dagruns": [
+            {
+              "run_id": "asset_triggered__2026-12-08T17:42:50.676361+00:00_W6cdA71I",
+              "dag_id": "monitoring",
+              "logical_date": null,
+              "start_date": "2026-12-08T17:42:50.985347Z",
+              "end_date": "2026-12-08T17:43:17.358254Z",
+              "state": "success",
+              "data_interval_start": null,
+              "data_interval_end": null,
+              "partition_key": null,
+              "triggering": true
+            },
+            {
+              "run_id": "asset_triggered__2026-12-08T17:42:50.676354+00:00_3ZKBpI6F",
+              "dag_id": "training",
+              "logical_date": null,
+              "start_date": "2026-12-08T17:42:50.982202Z",
+              "end_date": "2026-12-08T17:43:12.118310Z",
+              "state": "success",
+              "data_interval_start": null,
+              "data_interval_end": null,
+              "partition_key": null,
+              "triggering": true
+            }
+          ],
+          "timestamp": "2026-12-08T17:42:50.670530Z",
+          "partition_key": null
+        }
+      ]
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "scheduled__2026-12-08T02:00:00+00:00",
+      "run_type": "scheduled",
+      "state": "success",
+      "logical_date": "2026-12-08T02:00:00Z",
+      "run_after": "2026-12-08T02:00:00Z",
+      "queued_at": "2026-12-08T16:46:19.507324Z",
+      "start_date": "2026-12-08T16:46:19.559201Z",
+      "end_date": "2026-12-08T16:48:17.206031Z",
+      "conf": {},
+      "triggered_by": "timetable",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "asset_triggered__2026-12-08T16:46:51.585517+00:00_qTgLjspq",
+      "run_type": "asset_triggered",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T16:46:51.585517Z",
+      "queued_at": "2026-12-08T16:48:17.358556Z",
+      "start_date": "2026-12-08T16:48:17.380243Z",
+      "end_date": "2026-12-08T16:49:57.128903Z",
+      "conf": {},
+      "triggered_by": "asset",
+      "note": null,
+      "asset_events": [
+        {
+          "id": 1,
+          "asset_id": 1,
+          "uri": "validated-batch",
+          "name": "validated-batch",
+          "group": "asset",
+          "extra": {
+            "month": "2024-01",
+            "as_of": null
+          },
+          "source_task_id": "publish_asset",
+          "source_dag_id": "ingestion",
+          "source_run_id": "p2b__20261208T164618_8400e8",
+          "source_map_index": -1,
+          "created_dagruns": [
+            {
+              "run_id": "asset_triggered__2026-12-08T16:46:51.585509+00:00_rVTCzgCy",
+              "dag_id": "training",
+              "logical_date": null,
+              "start_date": "2026-12-08T16:46:52.173649Z",
+              "end_date": "2026-12-08T16:47:10.817782Z",
+              "state": "success",
+              "data_interval_start": null,
+              "data_interval_end": null,
+              "partition_key": null,
+              "triggering": true
+            },
+            {
+              "run_id": "asset_triggered__2026-12-08T16:46:51.585517+00:00_qTgLjspq",
+              "dag_id": "monitoring",
+              "logical_date": null,
+              "start_date": "2026-12-08T16:48:17.380243Z",
+              "end_date": "2026-12-08T16:49:57.128903Z",
+              "state": "success",
+              "data_interval_start": null,
+              "data_interval_end": null,
+              "partition_key": null,
+              "triggering": true
+            }
+          ],
+          "timestamp": "2026-12-08T16:46:51.577044Z",
+          "partition_key": null
+        }
+      ]
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "asset_triggered__2026-12-08T16:51:00.334066+00:00_XhqAM0Pu",
+      "run_type": "asset_triggered",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T16:51:00.334066Z",
+      "queued_at": "2026-12-08T16:51:00.971401Z",
+      "start_date": "2026-12-08T16:51:01.089938Z",
+      "end_date": "2026-12-08T16:51:51.770912Z",
+      "conf": {},
+      "triggered_by": "asset",
+      "note": null,
+      "asset_events": [
+        {
+          "id": 2,
+          "asset_id": 1,
+          "uri": "validated-batch",
+          "name": "validated-batch",
+          "group": "asset",
+          "extra": {
+            "month": "2024-01",
+            "as_of": null
+          },
+          "source_task_id": "publish_asset",
+          "source_dag_id": "ingestion",
+          "source_run_id": "p2b__20261208T165027_ff61fa",
+          "source_map_index": -1,
+          "created_dagruns": [
+            {
+              "run_id": "asset_triggered__2026-12-08T16:51:00.334066+00:00_XhqAM0Pu",
+              "dag_id": "monitoring",
+              "logical_date": null,
+              "start_date": "2026-12-08T16:51:01.089938Z",
+              "end_date": "2026-12-08T16:51:51.770912Z",
+              "state": "success",
+              "data_interval_start": null,
+              "data_interval_end": null,
+              "partition_key": null,
+              "triggering": true
+            },
+            {
+              "run_id": "asset_triggered__2026-12-08T16:51:00.334051+00:00_JCqJJFiu",
+              "dag_id": "training",
+              "logical_date": null,
+              "start_date": "2026-12-08T16:51:01.079944Z",
+              "end_date": "2026-12-08T16:51:38.745957Z",
+              "state": "success",
+              "data_interval_start": null,
+              "data_interval_end": null,
+              "partition_key": null,
+              "triggering": true
+            }
+          ],
+          "timestamp": "2026-12-08T16:51:00.326578Z",
+          "partition_key": null
+        }
+      ]
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "p2b__20261208T165204_ee6192",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T16:52:04.512087Z",
+      "queued_at": "2026-12-08T16:52:04.530772Z",
+      "start_date": "2026-12-08T16:52:04.698119Z",
+      "end_date": "2026-12-08T16:52:39.724970Z",
+      "conf": {
+        "date": "2024-01-08"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__20261208T174042Z_b6c251",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T17:40:42.974157Z",
+      "queued_at": "2026-12-08T17:40:42.983294Z",
+      "start_date": "2026-12-08T17:40:43.097053Z",
+      "end_date": "2026-12-08T17:41:11.559127Z",
+      "conf": {
+        "date": "2024-01-08",
+        "as_of": "2024-01-08"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-01-monitor__20261208T174147Z_e0379c",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T17:41:47.673543Z",
+      "queued_at": "2026-12-08T17:41:47.682520Z",
+      "start_date": "2026-12-08T17:41:47.882653Z",
+      "end_date": "2026-12-08T17:42:15.208154Z",
+      "conf": {
+        "date": "2024-01-02",
+        "as_of": "2024-01-02"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "asset_triggered__2026-12-08T17:42:50.676361+00:00_W6cdA71I",
+      "run_type": "asset_triggered",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T17:42:50.676361Z",
+      "queued_at": "2026-12-08T17:42:50.909492Z",
+      "start_date": "2026-12-08T17:42:50.985347Z",
+      "end_date": "2026-12-08T17:43:17.358254Z",
+      "conf": {},
+      "triggered_by": "asset",
+      "note": null,
+      "asset_events": [
+        {
+          "id": 3,
+          "asset_id": 1,
+          "uri": "validated-batch",
+          "name": "validated-batch",
+          "group": "asset",
+          "extra": {
+            "month": "2024-01",
+            "as_of": "2024-02-01"
+          },
+          "source_task_id": "publish_asset",
+          "source_dag_id": "ingestion",
+          "source_run_id": "replay__ingestion__2024-01-ingest__20261208T174224Z_cf0bf0",
+          "source_map_index": -1,
+          "created_dagruns": [
+            {
+              "run_id": "asset_triggered__2026-12-08T17:42:50.676361+00:00_W6cdA71I",
+              "dag_id": "monitoring",
+              "logical_date": null,
+              "start_date": "2026-12-08T17:42:50.985347Z",
+              "end_date": "2026-12-08T17:43:17.358254Z",
+              "state": "success",
+              "data_interval_start": null,
+              "data_interval_end": null,
+              "partition_key": null,
+              "triggering": true
+            },
+            {
+              "run_id": "asset_triggered__2026-12-08T17:42:50.676354+00:00_3ZKBpI6F",
+              "dag_id": "training",
+              "logical_date": null,
+              "start_date": "2026-12-08T17:42:50.982202Z",
+              "end_date": "2026-12-08T17:43:12.118310Z",
+              "state": "success",
+              "data_interval_start": null,
+              "data_interval_end": null,
+              "partition_key": null,
+              "triggering": true
+            }
+          ],
+          "timestamp": "2026-12-08T17:42:50.670530Z",
+          "partition_key": null
+        }
+      ]
+    },
+    {
+      "dag_id": "promotion",
+      "run_id": "p2b__20261208T170039_285de7",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T17:00:39.954031Z",
+      "queued_at": "2026-12-08T17:00:39.969419Z",
+      "start_date": "2026-12-08T17:00:40.187663Z",
+      "end_date": "2026-12-08T17:00:59.352923Z",
+      "conf": {
+        "version": 1
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    }
+  ]
+}

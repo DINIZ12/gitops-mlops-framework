@@ -1,0 +1,4 @@
+key,size,last_modified,etag
+misc/taxi_zone_lookup.csv,12331,2026-12-08T16:40:25+00:00,c6064b7c144c716450641f769659d178
+misc/taxi_zones.zip,1022574,2026-12-08T16:40:25+00:00,06c63faa34f0bf832c86e37fcde13594
+trip-data/green_tripdata_2024-01.parquet,1362284,2026-12-08T16:40:25+00:00,33f3af0093a4bea95512fbd0df7f1b84

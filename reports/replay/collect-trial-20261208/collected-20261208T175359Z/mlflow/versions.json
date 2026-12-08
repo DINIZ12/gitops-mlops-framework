@@ -1,0 +1,43 @@
+{
+  "tracking_uri": "http://127.0.0.1:15000",
+  "versions": [
+    {
+      "name": "nyc-green-duration",
+      "version": "1",
+      "run_id": "3e6e66183daa41f687c17e2d836d1d22",
+      "creation_time": "2026-12-08T12:10:20.601+00:00",
+      "last_updated_time": "2026-12-08T12:10:20.601+00:00",
+      "status": "READY",
+      "tags": {
+        "git_commit": "1fa7b8c1a8f98e6e8953861c9d8bea8a5cd5a6a9",
+        "git_dirty": "true",
+        "data_hashes": "{\"2023-09\":{\"dvc_md5\":\"303ca21af9718a3f88f1129f56ccefaf\",\"rows\":65471,\"sha256\":\"d5fa110f59c10387fc2e4d3bbc4edd572291392bc209f972ce52387a8dd81c90\",\"version\":\"sha256-d5fa110f59c1\"},\"2023-10\":{\"dvc_md5\":\"9a9a3ae3070db06c6996e47be287e0c8\",\"rows\":66177,\"sha256\":\"2ef902d6c0aa5e17f2feb32e8356db9df7e8cd0110519bcd3bc31f4c35bf6a40\",\"version\":\"sha256-2ef902d6c0aa\"},\"2023-11\":{\"dvc_md5\":\"3d2a531f7466ae30692fc07435f70fb5\",\"rows\":64025,\"sha256\":\"5b117ff8ee0efe0cf532021588cad7d79c477e6fee3d3a6fb42b6140d4675fbf\",\"version\":\"sha256-5b117ff8ee0e\"},\"2023-12\":{\"dvc_md5\":\"d7df327688000f2d098dee038bc3fb67\",\"rows\":64215,\"sha256\":\"1c43ac95b8b416293ab0b2953824ee5321443fc4c47e4236f295424e48e7aea3\",\"version\":\"sha256-1c43ac95b8b4\"}}",
+        "train_window": "2023-09..2023-11",
+        "validation_month": "2023-12",
+        "contract_version": "1.1.0",
+        "lock_hash": "e9280fa3106576d72daa6ee9605aeb828b69754dfc653a95287e4a6b1b61edc6",
+        "variant": "a",
+        "seed": "42",
+        "feature_set_version": "1.0.1",
+        "batch": "2023-12",
+        "training_config_sha256": "41b95b56e20260c74a51e9097233c820befd3430b4ae0ad150eb583409711354",
+        "source_sha256": "79b1335b2048bd976600422844d764e74fd0fd8bace3fe335d1f96415a37ce6c",
+        "run_id": "3e6e66183daa41f687c17e2d836d1d22",
+        "val_mae": "2.668716115371728",
+        "b0_val_mae": "4.113162097943934",
+        "gate_verdict": "pass",
+        "reference_mae": "2.668716115371728",
+        "reference_validation_month": "2023-12",
+        "champion_set_by": "bootstrap-champion",
+        "champion_set_at": "2026-12-08T16:40:09+00:00",
+        "approver": "bootstrap",
+        "promoted_at": "2026-12-08T16:40:10+00:00",
+        "previous_champion_version": "1",
+        "release_result": "promoted"
+      },
+      "aliases": [
+        "champion"
+      ]
+    }
+  ]
+}
