@@ -13,3 +13,17 @@
 - Cause: pandas 3.1.0 removed a private function that Evidently imports at module level (Evidently issue 1974, fix not released).
 - Resolution: the statistics are implemented in `monitoring/stats.py` with NumPy and SciPy; Evidently runs only in a separate, hash-pinned environment (`tests/monitoring/evidently-requirements.txt`) in the CI job `drift-reference` and the local stage of the same name.
 - Verification: `uv run --isolated --no-project --python 3.13 --with-requirements tests/monitoring/evidently-requirements.txt python scripts/check_drift_reference.py` prints `"status":"pass"`; `uv run python scripts/ci_local.py --stages drift-reference` passes.
+
+### The drift rule raises false alarms on unchanged data, mostly on `PULocationID` (PR7A)
+- Stage: experiment / monitoring.drift, harness check PR7A (M4, 2026-12-08)
+- Detected: `reports/detection-20261208/PR7A.json`: on the held-out halves of the champions' own training months the rule (limit 0.1, same feature drifted in two daily runs in a row, 7-day window) reports significant drift in 130 of 427 runs (30.4 %; per champion 8.1 % to 56.5 %), target at most 5 %. `PULocationID` alone is the persistent feature in 97 of the 130. Its median daily Jensen-Shannon distance on held-out data is 0.088 to 0.104 per champion, at the limit; `DOLocationID` is at 0.077 to 0.085. In every test month the unchanged control is significant at k = 1 and on 23 to 31 of 31 daily runs, so none of the 15 shifted runs is attributable (all have k\* = 1).
+- Cause: not confirmed by a separate test. Probable: for a categorical feature with about 260 zones, a 7-day window of about 10,000 to 12,000 requests gives a Jensen-Shannon distance near 0.1 even when the window and the reference come from the same months (sampling noise of many small categories). The configured limit 0.1 sits at that noise level. Not changed: the limit and the rule are design values (report Section 5).
+- Resolution: none in the code. The result is reported as measured (target not met). As decided by the owner (D43), PR7A also reports a sensitivity analysis after the fact (limits 0.10 to 0.30, with and without the two zone features), labelled as not the test of record; no variant meets both PR7a targets.
+- Verification: the post-processing of the sensitivity analysis reproduces the framework's verdicts on all 1,067 daily runs (0 mismatches, `results.sensitivity_after_the_fact.reproduction_check`).
+
+### The 2025-06 champion fails the performance condition on the unchanged July 2025 (PR7B)
+- Stage: experiment / monitoring.performance, harness check PR7B
+- Detected: `reports/detection-20261208/PR7B.json`, row 2025-07 control: champion MAE 4.2466 against reference MAE 2.9304 (ratio 1.449, limit 3.2235), so the paired control meets the condition and the S4 detection of 2025-07 is not attributable to S4. The other four controls have ratios 0.924 to 1.082.
+- Cause: not investigated (outside this work package); the unchanged data of July 2025 are harder for the model of batch 2025-06 than its validation month June 2025.
+- Resolution: none; reported as measured. PR7B still counts 5 of 5 months detected, as the definition (condition at the first check) asks.
+- Verification: the repeat of PR7B (`reports/detection-20261208/repeat-pr7b/`) gives the same row.

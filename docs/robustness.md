@@ -29,7 +29,8 @@ designs or prove an effect.
 | `harness/frames.py` | request fields of a real month, aligned row by row with its feature table |
 | `harness/scenarios.py` | scenario generator (pure, seeded functions) and the scenario store |
 | `harness/corrupt.py` | corrupted copies of a raw batch with the expected contract verdicts |
-| `harness/checks/` | the checks M0, V1, V2, R1-R7 |
+| `harness/checks/` | the checks M0, V1, V2, R1-R7, and the detection tests PR7A/PR7B (`docs/detection.md`) |
+| `harness/detection.py`, `harness/sensitivity.py` | building blocks of PR7A/PR7B and their D43 sensitivity analysis |
 | `harness/results.py` | result files, fingerprints (resumability), CSV output |
 | `harness/summary.py` | `summary.json` and `summary.md` |
 

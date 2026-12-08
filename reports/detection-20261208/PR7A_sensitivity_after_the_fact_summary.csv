@@ -1,0 +1,11 @@
+label,variant,limit,features,shifted_runs,detected_within_7,attributable,fa_runs_ok,fa_runs_significant,false_alarm_share,detected_target_met,false_alarm_target_met,both_pr7a_targets_met
+"analysis after the fact, not the test of record","limit 0.10, all eight",0.1,all eight,15,15,0,427,130,0.3044496487119438,True,False,False
+"analysis after the fact, not the test of record","limit 0.10, six without PULocationID and DOLocationID",0.1,six without PULocationID and DOLocationID,15,13,7,427,33,0.07728337236533958,False,False,False
+"analysis after the fact, not the test of record","limit 0.15, all eight",0.15,all eight,15,13,10,427,9,0.02107728337236534,False,True,False
+"analysis after the fact, not the test of record","limit 0.15, six without PULocationID and DOLocationID",0.15,six without PULocationID and DOLocationID,15,10,7,427,9,0.02107728337236534,False,True,False
+"analysis after the fact, not the test of record","limit 0.20, all eight",0.2,all eight,15,9,13,427,6,0.01405152224824356,False,True,False
+"analysis after the fact, not the test of record","limit 0.20, six without PULocationID and DOLocationID",0.2,six without PULocationID and DOLocationID,15,9,10,427,6,0.01405152224824356,False,True,False
+"analysis after the fact, not the test of record","limit 0.25, all eight",0.25,all eight,15,5,7,427,4,0.00936768149882904,False,True,False
+"analysis after the fact, not the test of record","limit 0.25, six without PULocationID and DOLocationID",0.25,six without PULocationID and DOLocationID,15,5,7,427,4,0.00936768149882904,False,True,False
+"analysis after the fact, not the test of record","limit 0.30, all eight",0.3,all eight,15,3,4,427,1,0.00234192037470726,False,True,False
+"analysis after the fact, not the test of record","limit 0.30, six without PULocationID and DOLocationID",0.3,six without PULocationID and DOLocationID,15,3,4,427,1,0.00234192037470726,False,True,False
