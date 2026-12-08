@@ -617,6 +617,7 @@ MODEL_INDEX_COLUMNS = (
     "logged_booster_sha256",
     "model_uri",
     "kept",
+    "note",
 )
 STAGE_FIT = "stages/fit.json"
 B0_ARTIFACT = "b0/b0_table.parquet"
@@ -641,6 +642,23 @@ def part_models(c: Collector, w: PartWriter) -> None:
     for v in versions:
         version, run_id = str(v["version"]), v.get("run_id")
         base = Path(f"v{version}")
+        if not run_id:
+            rows.append(
+                {
+                    "version": version,
+                    "run_id": None,
+                    "variant": None,
+                    "file": None,
+                    "size": 0,
+                    "sha256": None,
+                    "model_text_sha256": None,
+                    "logged_booster_sha256": None,
+                    "model_uri": v.get("source"),
+                    "kept": False,
+                    "note": "the version has no run id: no stage record and no files",
+                }
+            )
+            continue
         with tempfile.TemporaryDirectory(prefix="collect-models-") as tmp:
             try:
                 record_path = reader.run_file(run_id, STAGE_FIT, Path(tmp) / "record")
@@ -682,6 +700,7 @@ def part_models(c: Collector, w: PartWriter) -> None:
                             "logged_booster_sha256": logged if f.name == "booster.txt" else None,
                             "model_uri": uri,
                             "kept": keep,
+                            "note": None,
                         }
                     )
             except Exception as exc:  # one version failing does not stop the others

@@ -307,6 +307,15 @@ class ReplayRun:
         replayed = [m for m in self.plan_months if f"{m}/ingest" in done]
         return replayed, [m for m in self.plan_months if m not in replayed]
 
+    def month_end(self, month: str) -> datetime | None:
+        """End of the month-end step ``<month>/ingest`` (timeline), the end of a month."""
+        ends = [
+            parse_time(e.get("finished_utc"))
+            for e in self.timeline
+            if e.get("step") == f"{month}/ingest" and e.get("status") == "done"
+        ]
+        return max((t for t in ends if t is not None), default=None)
+
     def run_month(self) -> dict[str, str]:
         """Month of every recorded DAG run (from the step that recorded it)."""
         return {str(r["run_id"]): str(r.get("step", ""))[:7] for r in self.runs if r.get("step")}
@@ -723,6 +732,42 @@ def evaluation_rows(log_frame: Any, labels: Any) -> tuple[Any, dict[str, Any]]:
     return rows, online
 
 
+def repeated_keys(log_frame: Any, labels: Any) -> dict[str, int]:
+    """Live log records whose trip key (``monitoring.performance.JOIN_KEY``) occurs more than
+    once in the month's log, and the label rows with such a key.
+
+    ``online_error`` pairs the n-th log record of a key (log order: ``ts``, ``request_id``,
+    ``trip_index``) with the n-th label row of that key. A trip sent twice therefore pairs once:
+    its second record has no label row left and is counted in ``unmatched_log``, so it does not
+    enter ``E``. ``log_records_beyond_labels`` counts such records (per key, log records
+    minus label rows, when positive).
+    """
+    from mlops_framework.monitoring.performance import label_join_frame, log_join_frame
+
+    log_n = log_join_frame(log_frame)["key"].value_counts()
+    lab_n = label_join_frame(labels)["key"].value_counts()
+    repeated = log_n[log_n > 1]
+    beyond = (log_n - lab_n.reindex(log_n.index, fill_value=0)).clip(lower=0)
+    return {
+        "log_records_repeated_key": int(repeated.sum()),
+        "label_rows_repeated_key": int(lab_n.reindex(repeated.index, fill_value=0).sum()),
+        "log_records_beyond_labels": int(beyond.sum()),
+    }
+
+
+DUPLICATES_NOTE = (
+    "Repeated trips in the prediction log: `log_records_repeated_key` counts the live records "
+    "whose trip key (the join key of `monitoring.performance`) occurs more than once in the "
+    "month's log, `label_rows_repeated_key` the label rows with such a key, and "
+    "`log_records_beyond_labels` the records left over when each label row is paired once. "
+    "`E` is computed exactly as the framework's `online_error`: it pairs the n-th log record of "
+    "a key (log order ts, request_id, trip_index) with the n-th label row of that key, so a "
+    "trip sent twice is paired once (with its first record) and its second record is counted "
+    "in `unmatched_log`; it does not enter `E`. A key served by more than one model version "
+    "with more than one pair is left out of `E` by the framework (`excluded_keys`)."
+)
+
+
 def clipped_mae(pred: Any, y: Any, low: float, high: float) -> float:
     import numpy as np
 
@@ -790,7 +835,10 @@ def classify_run(dag_id: str, state: str | None, tasks: Sequence[Mapping[str, An
 
     ``success``; ``failed_as_designed`` (an ``ingestion`` run whose only failed task is
     ``quarantine_and_alert``: the batch failed the contract; a ``promotion`` run whose
-    ``revert`` succeeded); ``failed``; ``not_final`` (queued or running).
+    ``wait_rollout`` succeeded with result ``aborted`` and whose ``revert`` succeeded: the
+    canary was aborted and reverted); ``failed`` (every other failed run, also a failed or
+    timed-out ``wait_rollout`` followed by ``revert`` and a promotion pull request not merged
+    because its checks failed); ``not_final`` (queued or running).
     """
     if state == "success":
         return "success"
@@ -799,9 +847,26 @@ def classify_run(dag_id: str, state: str | None, tasks: Sequence[Mapping[str, An
     failed = {str(t.get("task_id")) for t in tasks if t.get("state") == "failed"}
     if dag_id == "ingestion" and failed == {QUARANTINE_TASK}:
         return "failed_as_designed"
-    if dag_id == "promotion" and _state(tasks, REVERT_TASK) == "success":
+    rollout = _result(tasks, "wait_rollout")
+    if (
+        dag_id == "promotion"
+        and _state(tasks, "wait_rollout") == "success"
+        and isinstance(rollout, Mapping)
+        and rollout.get("result") == "aborted"
+        and _state(tasks, REVERT_TASK) == "success"
+    ):
         return "failed_as_designed"
     return "failed"
+
+
+def failure_reason(dag_id: str, tasks: Sequence[Mapping[str, Any]]) -> str | None:
+    """A reason recorded by the run itself: the ``wait_merge`` reason of a promotion pull
+    request that was not merged (``checks_failed``: the checks of the pull request failed)."""
+    if dag_id != "promotion" or _state(tasks, "not_merged") != "failed":
+        return None
+    merge = _result(tasks, "wait_merge")
+    reason = merge.get("reason") if isinstance(merge, Mapping) else None
+    return f"not_merged: {reason}"
 
 
 def pr11(collected: Collected, run: ReplayRun, months: Sequence[str]) -> dict[str, Any]:
@@ -828,6 +893,7 @@ def pr11(collected: Collected, run: ReplayRun, months: Sequence[str]) -> dict[st
                 "upstream_failed_tasks": sorted(
                     str(t.get("task_id")) for t in tasks if t.get("state") == "upstream_failed"
                 ),
+                "reason": failure_reason(str(r["dag_id"]), tasks) if cls == "failed" else None,
             }
         )
     final = [r for r in rows if r["class"] != "not_final"]
@@ -918,7 +984,13 @@ def pr4(collected: Collected, months: Sequence[str]) -> dict[str, Any]:
             entry["training_run_id"] = t["run_id"]
             register = next((x for x in t_tasks if x.get("task_id") == "register_challenger"), None)
             gate = next((x for x in t_tasks if x.get("task_id") == "quality_gate"), None)
-            if register is not None and register.get("state") == "success":
+            registered = (register or {}).get("return_value")
+            if (
+                register is not None
+                and register.get("state") == "success"
+                and isinstance(registered, Mapping)
+                and registered.get("registered_version") is not None
+            ):
                 entry.update(end_task="register_challenger", end=_end(register))
             elif gate is not None and gate.get("state") in ("success", "failed"):
                 entry.update(end_task="quality_gate", end=_end(gate))
@@ -1048,12 +1120,18 @@ def abort_to_stable(
     return out
 
 
-def pr5_pr6(collected: Collected) -> tuple[dict[str, Any], dict[str, Any]]:
+def pr5_pr6(
+    collected: Collected, run: ReplayRun, months: Sequence[str]
+) -> tuple[dict[str, Any], dict[str, Any]]:
     prs = {int(p["number"]): p for p in collected.pull_requests if p.get("number") is not None}
+    run_month = run.run_month()
     promotions, rollbacks = [], []
     for r in collected.dag_runs:
         if r.get("dag_id") != "promotion":
             continue
+        month = run_month.get(str(r["run_id"]))
+        if month and month not in months:
+            continue  # a cut-off month is left out of every statistic
         tasks = collected.tasks.get(("promotion", str(r["run_id"])), [])
         merge = _result(tasks, "wait_merge")
         opened = _result(tasks, "open_pull_request")
@@ -1196,7 +1274,7 @@ def _gate_failures(result: Any) -> list[str]:
     for c in report.get("conditions") or []:
         if isinstance(c, Mapping) and c.get("verdict") == "fail":
             out.append(f"{c.get('id')}:{c.get('name')}")
-    if not out:
+    if not report.get("conditions") and report.get("passed") is False:
         out = [str(x) for x in report.get("reasons") or []]
     return out
 
@@ -1258,7 +1336,7 @@ def loop_events(run: ReplayRun, collected: Collected, months: Sequence[str]) -> 
                     {
                         **base,
                         "event": "training",
-                        "value": tags.get("batch"),
+                        "value": tags.get("batch") or dec.get("batch"),
                         "detail": {
                             "mlflow_run_id": mlflow_run.get("run_id"),
                             "state": r.get("state"),
@@ -1267,7 +1345,7 @@ def loop_events(run: ReplayRun, collected: Collected, months: Sequence[str]) -> 
                 )
                 if state("quality_gate") in ("success", "failed"):
                     gate = results.get("quality_gate")
-                    report = gate.get("gate") if isinstance(gate, Mapping) else None
+                    report = gate.get("gate", gate) if isinstance(gate, Mapping) else None
                     verdict = tags.get("gate_verdict") or (
                         report.get("verdict") if isinstance(report, Mapping) else None
                     )
@@ -1359,6 +1437,11 @@ MONTHLY_COLUMNS = (
     "report_online_mae",
     "report_difference",
     "report_status",
+    "log_records_repeated_key",
+    "label_rows_repeated_key",
+    "log_records_beyond_labels",
+    "unmatched_log",
+    "excluded_keys",
     "trainings",
     "promotions",
     "rollbacks",
@@ -1470,6 +1553,21 @@ def render_markdown(result: Mapping[str, Any]) -> str:
         lines += ["", "## Serving fits", "", "| Version | Result |", "|---|---|"]
         for v, info in sorted(result["reproduction"].items()):
             lines.append(f"| {v} | {info.get('error') or 'reproduced exactly'} |")
+    lines += [
+        "",
+        "## Repeated trips in the prediction log",
+        "",
+        DUPLICATES_NOTE,
+        "",
+        "| Month | Repeated-key records | Label rows | Beyond labels | Unmatched log |",
+        "|---|---|---|---|---|",
+    ]
+    for r in result["monthly"]:
+        lines.append(
+            f"| {r['month']} | {_fmt(r.get('log_records_repeated_key'))} | "
+            f"{_fmt(r.get('label_rows_repeated_key'))} | "
+            f"{_fmt(r.get('log_records_beyond_labels'))} | {_fmt(r.get('unmatched_log'))} |"
+        )
     lines += ["", "## Slices", "", result["slices_note"], ""]
     return "\n".join(lines) + "\n"
 
@@ -1544,6 +1642,7 @@ class Analysis:
                 continue
             frame, log_counts = self.log_frame(month)
             rows, online = evaluation_rows(frame, labels)
+            repeats = repeated_keys(frame, labels)
             for v in sorted(set(rows["model_version"])):
                 if v in fits:
                     continue
@@ -1576,6 +1675,9 @@ class Analysis:
                     "month": month,
                     **values,
                     "versions": sorted(values["rows_by_version"]),
+                    **repeats,
+                    "unmatched_log": online["unmatched_log"],
+                    "excluded_keys": online["excluded_keys"],
                     "online": online,
                     "prediction_log": log_counts,
                     "report_online_mae": report_mae,
@@ -1595,7 +1697,9 @@ class Analysis:
         until = parse_time(self.run.state.get("finished_utc")) or parse_time(
             self.collected.manifest.get("started_utc")
         )
-        p5, p6 = pr5_pr6(self.collected)
+        if cut_off:  # runs after the last replayed month belong to a cut-off month
+            until = (self.run.month_end(months[-1]) or until) if months else since
+        p5, p6 = pr5_pr6(self.collected, self.run, months)
         requirements = {
             "PR4": pr4(self.collected, months),
             "PR5": p5,

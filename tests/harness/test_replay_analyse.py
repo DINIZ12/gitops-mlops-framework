@@ -228,6 +228,18 @@ def test_evaluation_rows_and_four_errors_with_two_versions(contract: DataContrac
     )
     rows, online = an.evaluation_rows(log, month.table)
     assert len(rows) == online["matched"] == n
+    assert an.repeated_keys(log, month.table)["log_records_beyond_labels"] == 0
+    # The same 5 trips sent once more (a resumed request): paired once, E unchanged.
+    again = log.iloc[:5].assign(ts="u", request_id=[f"x{i}" for i in range(5)])
+    doubled = pd.concat([log, again], ignore_index=True)
+    _, online2 = an.evaluation_rows(doubled, month.table)
+    assert online2["matched"] == n
+    assert online2["mae"] == online["mae"]
+    assert online2["unmatched_log"] == online["unmatched_log"] + 5
+    repeats = an.repeated_keys(doubled, month.table)
+    assert repeats["log_records_beyond_labels"] == 5
+    assert repeats["log_records_repeated_key"] >= 10
+    assert repeats["label_rows_repeated_key"] >= 5
     y = rows[TARGET].to_numpy()
     fits = {"3": fake_fit("3", b0=5.0, b=70.0), "4": fake_fit("4", b0=0.0, b=30.0)}
     values = an.month_errors(rows, fits, Const(0.5), CLIP)
@@ -254,11 +266,36 @@ def test_cut_off_month_is_left_out(
         tmp_path / "run",
         versions=[{"version": "3", "run_id": "m3", "tags": {}}],
         runs=[
-            {"run_id": "m3", "tags": {"batch": "2024-03", "seed": "1"}, "metrics": {"val_mae": 1.0}}
+            {
+                "run_id": "m3",
+                "tags": {"batch": "2024-03", "seed": "1"},
+                "metrics": {"val_mae": 1.0},
+            },
+            # a training of the cut-off month April (started after the end of March)
+            {
+                "run_id": "m4",
+                "tags": {"role": "challenger"},
+                "metrics": {},
+                "start_time": "2026-12-09T11:00:00+00:00",
+            },
         ],
         dag_runs=[
             {"dag_id": "training", "run_id": "t-mar", "state": "failed"},
             {"dag_id": "training", "run_id": "t-apr", "state": "success"},
+            {"dag_id": "promotion", "run_id": "p-apr", "state": "success"},
+        ],
+        tasks=[
+            {
+                "dag_id": "promotion",
+                "run_id": "p-apr",
+                "tasks": [
+                    task(
+                        "wait_merge", result={"merged": True, "merged_at": "2026-12-09T11:00:00Z"}
+                    ),
+                    task("wait_rollout", end="2026-12-09T11:05:00Z"),
+                    task("finalize"),
+                ],
+            }
         ],
     )
     for month, seed in (("2024-03", 1), ("2024-04", 2)):
@@ -274,6 +311,14 @@ def test_cut_off_month_is_left_out(
         runs=[
             {"dag_id": "training", "run_id": "t-mar", "step": "2024-03/ingest"},
             {"dag_id": "training", "run_id": "t-apr", "step": "2024-04/day-01"},
+            {"dag_id": "promotion", "run_id": "p-apr", "step": "2024-04/day-01"},
+        ],
+        timeline=[
+            {
+                "step": "2024-03/ingest",
+                "status": "done",
+                "finished_utc": "2026-12-09T10:00:00+00:00",
+            }
         ],
     )
     analysis = an.Analysis(
@@ -295,6 +340,10 @@ def test_cut_off_month_is_left_out(
     pr11 = result["requirements"]["PR11"]
     assert [r["run_id"] for r in pr11["runs"]] == ["t-mar"]
     assert pr11["share"] == 0.0
+    # PR5 and PR12 leave the cut-off month out too.
+    assert result["requirements"]["PR5"]["values"] == []
+    assert result["requirements"]["PR12"]["runs"] == 0
+    assert result["requirements"]["PR12"]["runs_outside_replay"] == 1
     out = run / "analysis-x"
     analysis.write(out, result, {"files": {}})
     monthly = (out / "monthly.csv").read_text(encoding="utf-8").splitlines()
@@ -335,8 +384,19 @@ def test_pr11_classification(tmp_path: Path) -> None:
     assert an.classify_run("ingestion", "success", []) == "success"
     quarantined = [task("validate_contract"), task("quarantine_and_alert", "failed")]
     assert an.classify_run("ingestion", "failed", quarantined) == "failed_as_designed"
-    rolled_back = [task("wait_rollout"), task("after_rollout", "failed"), task("revert")]
+    rolled_back = [
+        task("wait_rollout", result={"result": "aborted"}),
+        task("revert"),
+        task("release_failed", "failed"),
+    ]
     assert an.classify_run("promotion", "failed", rolled_back) == "failed_as_designed"
+    timed_out = [task("wait_rollout", "failed"), task("revert"), task("release_failed", "failed")]
+    assert an.classify_run("promotion", "failed", timed_out) == "failed"
+    checks_failed = [
+        task("wait_merge", result={"merged": False, "reason": "checks_failed"}),
+        task("not_merged", "failed"),
+    ]
+    assert an.classify_run("promotion", "failed", checks_failed) == "failed"
     fault = [task("train_lightgbm", "failed"), task("quality_gate", "upstream_failed")]
     assert an.classify_run("training", "failed", fault) == "failed"
     assert an.classify_run("monitoring", "running", []) == "not_final"
@@ -346,12 +406,14 @@ def test_pr11_classification(tmp_path: Path) -> None:
         {"dag_id": "ingestion", "run_id": "i2", "state": "failed"},
         {"dag_id": "promotion", "run_id": "p1", "state": "failed"},
         {"dag_id": "training", "run_id": "t1", "state": "failed"},
+        {"dag_id": "promotion", "run_id": "p2", "state": "failed"},
         {"dag_id": "platform_smoke", "run_id": "s1", "state": "failed"},
     ]
     tasks = [
         {"dag_id": "ingestion", "run_id": "i2", "tasks": quarantined},
         {"dag_id": "promotion", "run_id": "p1", "tasks": rolled_back},
         {"dag_id": "training", "run_id": "t1", "tasks": fault},
+        {"dag_id": "promotion", "run_id": "p2", "tasks": checks_failed},
     ]
     collected = an.Collected.load(collected_folder(tmp_path, dag_runs=runs, tasks=tasks))
     run = an.ReplayRun.load(
@@ -363,12 +425,13 @@ def test_pr11_classification(tmp_path: Path) -> None:
         )
     )
     out = an.pr11(collected, run, ["2024-01"])
-    assert out["final_runs"] == 4
+    assert out["final_runs"] == 5
     assert out["without_manual_help"] == 3
-    assert out["share"] == 0.75
+    assert out["share"] == 0.6
     assert out["met"] is False
-    assert [(r["run_id"], r["failed_tasks"]) for r in out["failed_runs"]] == [
-        ("t1", ["train_lightgbm"])
+    assert [(r["run_id"], r["failed_tasks"], r["reason"]) for r in out["failed_runs"]] == [
+        ("t1", ["train_lightgbm"], None),
+        ("p2", ["not_merged"], "not_merged: checks_failed"),
     ]
     assert out["by_dag_and_state"]["ingestion"] == {"success": 1, "failed": 1}
     assert len(out["manual_interventions"]) == 1
@@ -411,7 +474,13 @@ def test_pr4_pr5_pr6_from_run_records(tmp_path: Path) -> None:
             "run_id": "t1",
             "tasks": [
                 task("resolve_batch", result={"batch": "2024-01"}),
-                task("quality_gate", "failed", end="2026-12-09T10:20:00Z"),
+                # A rejection as in the real DAG: both tasks succeed, no registered version.
+                task("quality_gate", end="2026-12-09T10:20:00Z", result={"verdict": "reject"}),
+                task(
+                    "register_challenger",
+                    end="2026-12-09T10:24:00Z",
+                    result={"registered_version": None},
+                ),
             ],
         },
         {
@@ -420,7 +489,11 @@ def test_pr4_pr5_pr6_from_run_records(tmp_path: Path) -> None:
             "tasks": [
                 task("resolve_batch", result={"batch": "2024-02"}),
                 task("quality_gate", end="2026-12-09T12:30:00Z"),
-                task("register_challenger", end="2026-12-09T12:42:00Z"),
+                task(
+                    "register_challenger",
+                    end="2026-12-09T12:42:00Z",
+                    result={"registered_version": 3},
+                ),
             ],
         },
         {
@@ -532,7 +605,8 @@ def test_pr4_pr5_pr6_from_run_records(tmp_path: Path) -> None:
     ]
     assert p4["met_all"] is False
     assert p4["max_minutes"] == 42.0
-    p5, p6 = an.pr5_pr6(collected)
+    run = an.ReplayRun.load(replay_folder(tmp_path / "replay", ["2024-01"], ["2024-01/ingest"]))
+    p5, p6 = an.pr5_pr6(collected, run, ["2024-01"])
     assert [(v["run_id"], v["minutes"], v["met"]) for v in p5["values"]] == [("p1", 12.5, True)]
     rb = p6["values"][0]
     assert rb["abort_observed_utc"] == "2026-12-09T15:09:30Z"
@@ -835,16 +909,14 @@ def test_end_to_end_command(
 
 
 def test_loop_events_from_driver_records(tmp_path: Path) -> None:
-    gate_fail = {
-        "gate": {
-            "verdict": "reject",
-            "passed": False,
-            "reasons": ["iii"],
-            "conditions": [
-                {"id": "i", "name": "b0", "verdict": "pass"},
-                {"id": "iii", "name": "champion", "verdict": "fail"},
-            ],
-        }
+    gate_fail = {  # the quality_gate result is the gate report itself (real run)
+        "verdict": "reject",
+        "passed": False,
+        "reasons": ["iii"],
+        "conditions": [
+            {"id": "i", "name": "b0", "verdict": "pass"},
+            {"id": "iii", "name": "champion", "verdict": "fail"},
+        ],
     }
 
     def training(run_id: str, step: str, *, registered: str | None, gate: Any) -> dict:
@@ -869,7 +941,7 @@ def test_loop_events_from_driver_records(tmp_path: Path) -> None:
 
     runs = [
         training("t1", "2024-02/day-03", registered=None, gate=gate_fail),
-        training("t22", "2024-02/day-09", registered="3", gate={"gate": {"verdict": "pass"}}),
+        training("t22", "2024-02/day-09", registered="3", gate={"verdict": "pass"}),
         {
             "dag_id": "promotion",
             "run_id": "p1",
@@ -920,3 +992,14 @@ def test_loop_events_from_driver_records(tmp_path: Path) -> None:
     ]
     assert events[2]["detail"]["failing_conditions"] == ["iii:champion"]
     assert events[2]["detail"]["rejection_reasons"] == "iii: champion"
+
+
+def test_gate_failures_of_a_passed_gate_are_empty() -> None:
+    passed = {
+        "verdict": "pass",
+        "passed": True,
+        "reasons": ["(i) passed: ..."],
+        "conditions": [{"id": "i", "name": "margin", "verdict": "pass"}],
+    }
+    assert an._gate_failures(passed) == []
+    assert an._gate_failures({"passed": False, "reasons": ["(i) FAILED"]}) == ["(i) FAILED"]

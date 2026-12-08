@@ -950,3 +950,23 @@ def test_keep_models_stores_the_files(tmp_path: Path, world: SimpleNamespace) ->
     assert (out / "a" / "booster.txt").read_bytes() == BOOSTERS["a"]
     assert (out / "b" / "feature_spec.json").read_text(encoding="utf-8") == '{"v": "b"}'
     assert (out / "b0" / "b0_table.parquet").read_bytes() == b"PAR1-b0-table"
+
+
+class NoRunMlflow(FakeMlflow):
+    def versions(self) -> list[dict[str, Any]]:
+        return [
+            *super().versions(),
+            {"name": "nyc-green-duration", "version": "2", "run_id": None, "aliases": []},
+        ]
+
+
+def test_models_version_without_run_id(tmp_path: Path, world: SimpleNamespace) -> None:
+    world.mlflow = NoRunMlflow()
+    code, manifest = make_collector(tmp_path, world).run()
+    out = tmp_path / "run" / "collected-20261208T200000Z" / "mlflow" / "models"
+    assert code == 0
+    assert manifest["parts"]["models"]["state"] == "ok"
+    index = _csv(out / "index.csv")
+    assert len(index) == 8
+    assert index[-1]["version"] == "2"
+    assert index[-1]["note"] == "the version has no run id: no stage record and no files"

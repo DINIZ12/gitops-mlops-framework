@@ -172,7 +172,7 @@ are never written, printed or put into the manifest.
 | `predictions` | bucket `predictions` | `index.csv` of all objects; `counts.csv` (records per pick-up date of `inputs.pickup_datetime`, model version, traffic class), read from every object; the objects themselves only with `--keep-predictions` |
 | `stores` | buckets `raw`, `validated`, `quarantine`, `features`, `tlc-mirror` | `<bucket>.csv` (key, size, last modified, ETag) |
 | `mlflow` | MLflow search calls (`prepare_mlflow_client_env()` first; no artefact download) | `runs.json` (every run of every experiment, also deleted ones: id, experiment, status, start, end, params, metrics, tags), `versions.json` (every version of every registered model: run id, times, status, tags, aliases) |
-| `models` | MLflow artefacts of the training run of every registered version (download only) | `mlflow/models/index.csv` (version, run id, variant `a`/`b`/`b0`, file, size, sha256, LF-normalised model text hash of a booster, the logged `booster_sha256`, model URI) and `mlflow/models/v<version>/stage_fit.json` (the run's stage record `stages/fit.json`, which names the logged models of both variants and their `booster_sha256`); with `--keep-models` also `v<version>/a/`, `v<version>/b/` (`booster.txt`, `category_state.json`, `feature_spec.json`: variant (a) is the registered model, variant (b) the logged model of the same run) and `v<version>/b0/b0_table.parquet` |
+| `models` | MLflow artefacts of the training run of every registered version (download only) | `mlflow/models/index.csv` (version, run id, variant `a`/`b`/`b0`, file, size, sha256, LF-normalised model text hash of a booster, the logged `booster_sha256`, model URI, note; a version without a run id gets one row with that note) and `mlflow/models/v<version>/stage_fit.json` (the run's stage record `stages/fit.json`, which names the logged models of both variants and their `booster_sha256`); with `--keep-models` also `v<version>/a/`, `v<version>/b/` (`booster.txt`, `category_state.json`, `feature_spec.json`: variant (a) is the registered model, variant (b) the logged model of the same run) and `v<version>/b0/b0_table.parquet` |
 | `airflow` | Airflow REST API, GET only (the driver's client) | `dag_runs.json` (runs of `ingestion`, `training`, `monitoring`, `promotion` with `run_after` since `--since`: run id, run type, state, logical date, start, end, conf, `triggered_by`, upstream asset events of an asset-triggered run), `task_instances.json` (per run: task id, state, start, end, duration, try number, XCom `return_value` of every successful task) |
 | `mail` | Mailpit `/api/v1/messages` and `/api/v1/message/<id>/raw` | `messages.json` (since `--since`, oldest first: id, time, from, to, subject, text body up to 4,000 characters). The raw endpoint does not mark a message as read. |
 | `alerts` | Prometheus `query_range` of `ALERTS`, step 30 s | `query_range.json` (answers as returned, in chunks of at most 10,000 points per series), `alerts.csv` (one row per firing series: name, first and last firing sample, samples, labels) |
@@ -245,7 +245,7 @@ reason is in `manifest.json` and on stderr), 2 for missing or inconsistent input
 
 | Item | Definition in the code |
 |---|---|
-| Replayed months | months of `plan.months` whose step `<month>/ingest` is in `done`; the others are cut off, listed, and left out of every statistic (also of PR4, PR11 and the events) |
+| Replayed months | months of `plan.months` whose step `<month>/ingest` is in `done`; the others are cut off, listed, and left out of every statistic (also of PR4, PR5, PR6, PR11, PR12 and the events; PR12 ends at the end of the step `<last replayed month>/ingest`) |
 | Labels | unchanged month: the stored feature table, used only if `features_meta.json` names the sha256 of the stored raw file and the md5 of that file equals the cluster's ETag in `stores/raw.csv` (a multipart ETag is recorded as not comparable). Scenario month (`plan.scenario_month`): the shifted file in `<run>/files/` (sha256 checked against `records.json`), validated and turned into a feature table with the framework's `validate_month` and `features_month` in a temporary store |
 | Evaluation rows | the label rows that `monitoring.performance.online_error` pairs with a live record of the kept prediction log of the month (`read_prediction_log`, pick-up dates of the month); the pairing is repeated with the same functions to keep row numbers and checked against `online_error` (count and MAE) |
 | `E` | `online_error(...)["mae"]`: MAE of the served (clipped) predictions |
@@ -270,8 +270,9 @@ in `manifest.json` (`serving_fits`). A copy registered by the fault drills (tag
 
 - PR4: per replayed ingestion run, the first `training` run of the same batch (`resolve_batch`
   result, else `conf.batch`, else the month of the upstream asset event) that started after it;
-  minutes from the start of the ingestion run to the end of `register_challenger` when a version
-  was registered, else to the end of `quality_gate`. Target 30 minutes.
+  minutes from the start of the ingestion run to the end of `register_challenger` when its result
+  holds a `registered_version`, else to the end of `quality_gate` (after a gate rejection both
+  tasks succeed and `register_challenger` returns `registered_version: null`). Target 30 minutes.
 - PR5: per `promotion` run whose `finalize` succeeded, minutes from `merged_at` of the
   `wait_merge` result (else the merge time of the pull request in `github/pull_requests.json`)
   to the end of `wait_rollout`. Target 30 minutes.
@@ -290,17 +291,30 @@ in `manifest.json` (`serving_fits`). A copy registered by the fault drills (tag
   drills, not a replay): 11, 10 and 10 s.
 - PR11: collected runs of `ingestion`, `training`, `monitoring`, `promotion` by DAG and state.
   Success, or a designed failure (an `ingestion` run whose only failed task is
-  `quarantine_and_alert`; a `promotion` run whose `revert` succeeded), counts as finished
-  without manual help; every other failed run is listed with its failed tasks; runs not final
-  are listed apart. Manual interventions: `stopped` and `interrupted` entries of the driver's
+  `quarantine_and_alert`; a `promotion` run whose `wait_rollout` succeeded with result `aborted`
+  and whose `revert` succeeded), counts as finished without manual help. Every other failed run
+  is a real fault and is listed with its failed tasks, among them a failed or timed-out
+  `wait_rollout` followed by `revert`, and a promotion pull request not merged because its checks
+  failed (`not_merged` failed; reason `not_merged: checks_failed` from the `wait_merge` result).
+  Runs not final are listed apart. Manual interventions: `stopped` and `interrupted` entries of the driver's
   timeline and every resume. Target at least 95 %.
 - PR12: MLflow runs with tag `role=challenger` (training) or `monitoring` = `drift` or
   `performance`, started between the start and the end of the replay; share with
   `cost_cpu_time_s`, `cost_peak_rss_mb` and `cost_energy_kwh`, sums of CPU time and energy.
   Target 100 %.
 
+**Repeated trips in the log.** A resumed driver can send a request twice. Per month,
+`monthly.csv` gives `log_records_repeated_key` (live records whose trip key, the join key of
+`monitoring.performance`, occurs more than once in the log), `label_rows_repeated_key` (label
+rows with such a key), `log_records_beyond_labels` (records left over when each label row is
+paired once), and the framework's `unmatched_log` and `excluded_keys`. `E` is exactly
+`online_error`: it pairs the n-th log record of a key (log order `ts`, `request_id`,
+`trip_index`) with the n-th label row of that key, so a trip sent twice is paired once (first
+record) and the repeat is counted in `unmatched_log`; it does not enter `E`, so no second MAE
+is needed. `analysis.md` states this.
+
 **Outputs.** `monthly.csv` (rows, versions that served, `E`, `E_B`, `E_b`, `E_0`, report
-value and difference, trainings, promotions, rollbacks), `tests.json`, `events.csv` (decisions,
+value and difference, the repeated-trip counts, trainings, promotions, rollbacks), `tests.json`, `events.csv` (decisions,
 trainings, gate verdicts with the failing conditions, registered challengers, promotions,
 rollbacks, the serving version by date), `requirements.json`, `slices.csv`, `analysis.md`
 (definitions and tables, no interpretation) and `manifest.json` (inputs with sha256, label
