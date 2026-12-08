@@ -49,3 +49,17 @@
 - Cause: S2 and S3 resample rows with replacement. The data contract fails a batch with more than 1 % exact duplicates (`checks.duplicates.fail: 0.01`), and the record rules drop exact duplicates (keep first), which would undo the over-representation even if the batch passed.
 - Resolution: the replay driver refuses a scenario whose shifted file is above the contract's duplicate limit, before anything is sent or uploaded (`trips.check_contract_duplicates`). S1 and S4 work at raw level. Making S2/S3 replayable would need a change of the scenario (for example copies that differ in a field of the duplicate key); this is an open question for the owner.
 - Verification: `tests/harness/test_replay_driver.py::test_resampling_scenario_is_refused`; on the real 2024-02 file a one-off script with `harness.replay.trips` printed the two shares above and refused S2 and S3.
+
+### `search_model_versions` returns versions without their aliases
+- Stage: implementation / harness.replay.collect (M4, evidence collector)
+- Detected: 2026-12-08, first trial of `python -m harness replay collect` against the kind cluster (output discarded, see the next issue; `mlflow/versions.json`): version 1 of `nyc-green-duration` had `"aliases": []`, although `MlflowClient.get_model_version("nyc-green-duration", "1").aliases` gave `['champion']` and `search_registered_models()` gave `{'champion': '1'}`.
+- Cause: with the MLflow 3.18 client against the tracking server, `search_model_versions` fills `ModelVersion.aliases` with an empty list; the aliases come only with `get_model_version` or with the registered model.
+- Resolution: the collector takes the aliases from `search_registered_models()` (alias -> version) and joins them to the versions; no extra call per version.
+- Verification: trial `reports/replay/collect-trial-20261208/collected-20261208T175359Z`: manifest count `aliases: {"champion": "1"}`; `tests/harness/test_replay_collect.py::test_mlflow_reader_pages_and_aliases`.
+
+### Full `kubectl` objects in the collector output fail the secret scan
+- Stage: implementation / harness.replay.collect (M4, evidence collector)
+- Detected: 2026-12-08, by the orchestrator: the repository's secret scan (gitleaks, rule `generic-api-key`) gave 20 findings in `cluster/pods-all.json` of the first two trial folders of `python -m harness replay collect`, in the pod annotations `checksum/extra-secrets`, `checksum/metadata-secret` and `checksum/pgbouncer-config-secret` of the Airflow chart. The commit was local only and never pushed.
+- Cause: the `cluster` part stored the full objects of `kubectl get -o json`. Annotations, env values, volumes and Helm values can carry configuration and secret-like strings that the redactor does not know (it only knows the values of `deploy/.env` and the Airflow token).
+- Resolution: the `cluster` part stores a fixed projection per kind with an explicit list of kept fields (docs/replay.md, "Cluster projections"); annotations, env values (except `MODEL_NAME` and `MODEL_VERSION` of the Rollout), volumes, args, command and Helm `values`/`valuesObject` are dropped. The local commit with the old output was removed from the branch and the trial was repeated into a new folder.
+- Verification: `tests/harness/test_replay_collect.py::test_cluster_projection_drops_annotations_and_env_values`; gitleaks `dir` scan of the new trial folder: `no leaks found`; `scripts/ci_local.py --stages secrets` in the main checkout (result in the hand-back of the work package).

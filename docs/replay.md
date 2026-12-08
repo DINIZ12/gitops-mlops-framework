@@ -143,6 +143,82 @@ uv run python -m harness replay dag-run --dag promotion --conf '{"version": 3}' 
   --mirror "../tlc-mirror"
 ```
 
+## Collecting the evidence
+
+`python -m harness replay collect` saves, read-only, what the cluster holds about a run into the
+run's folder, so that the cluster can be destroyed afterwards and every number of the report can
+still be traced (`harness/replay/collect.py`).
+
+```sh
+uv run python -m harness replay collect --run reports/replay/m3-loop
+uv run python -m harness replay collect --run <folder> --since 2026-12-08T00:00:00Z \
+  [--env-file deploy/.env] [--object-store URL] [--mlflow URL] [--airflow URL] \
+  [--mailpit URL] [--prometheus URL] [--repo OWNER/NAME] [--skip PART ...] [--keep-predictions]
+```
+
+Defaults: the host ports of the kind cluster (`http://127.0.0.1:18333`, `:15000`, `:18081`,
+`:18025`, `:19090`), the repository `DINIZ12/gitops-mlops-framework`, the `kubectl` context
+`kind-mlops`. `--since` defaults to `started_utc` of the run's `state.json` (else
+`summary.json`); a folder without a replay needs `--since`. `--env-file` gives the object-store
+keys and the Airflow login; every value of a key that contains `PASSWORD`, `SECRET`, `KEY`,
+`TOKEN`, `JWT` or `FERNET`, and the Airflow token, is replaced by `***` in every file written
+(after all parts a last pass also cleans files written before the token was known). Credentials
+are never written, printed or put into the manifest.
+
+| Part | Read from | Files in `collected-<UTC stamp>/<part>/` |
+|---|---|---|
+| `monitoring` | bucket `monitoring` (list, get) | `objects/<key>` as stored (drift, performance, decision documents), `index.csv` (key, size, sha256, last modified, redacted) |
+| `reference` | bucket `reference` | `objects/<key>` of every `reference_meta.json` (no parquet), `index.csv` of all keys |
+| `predictions` | bucket `predictions` | `index.csv` of all objects; `counts.csv` (records per pick-up date of `inputs.pickup_datetime`, model version, traffic class), read from every object; the objects themselves only with `--keep-predictions` |
+| `stores` | buckets `raw`, `validated`, `quarantine`, `features`, `tlc-mirror` | `<bucket>.csv` (key, size, last modified, ETag) |
+| `mlflow` | MLflow search calls (`prepare_mlflow_client_env()` first; no artefact download) | `runs.json` (every run of every experiment, also deleted ones: id, experiment, status, start, end, params, metrics, tags), `versions.json` (every version of every registered model: run id, times, status, tags, aliases) |
+| `airflow` | Airflow REST API, GET only (the driver's client) | `dag_runs.json` (runs of `ingestion`, `training`, `monitoring`, `promotion` with `run_after` since `--since`: run id, run type, state, logical date, start, end, conf, `triggered_by`, upstream asset events of an asset-triggered run), `task_instances.json` (per run: task id, state, start, end, duration, try number, XCom `return_value` of every successful task) |
+| `mail` | Mailpit `/api/v1/messages` and `/api/v1/message/<id>/raw` | `messages.json` (since `--since`, oldest first: id, time, from, to, subject, text body up to 4,000 characters). The raw endpoint does not mark a message as read. |
+| `alerts` | Prometheus `query_range` of `ALERTS`, step 30 s | `query_range.json` (answers as returned, in chunks of at most 10,000 points per series), `alerts.csv` (one row per firing series: name, first and last firing sample, samples, labels) |
+| `github` | `gh pr list --state all --json ...` (read only) | `pull_requests.json`: pull requests created since `--since` whose head branch starts with `promote/`, `revert/`, `data/pointer-` or `reset/`, and every pull request whose title starts with `Deploy model-api` (`since_match` tells whether it was created since `--since`): number, title, head branch, author, created, merged, closed, state, merge commit, changed files |
+| `cluster` | `kubectl --context kind-mlops get ... -o json` | `rollout-model-api`, `analysisruns-serving`, `replicasets-serving`, `hpa-serving`, `applications-argocd`, `pods-all`, `events-serving`, `events-mlops-core` (`.json`), each a fixed projection (below). Kubernetes keeps events for about one hour only. |
+
+**Cluster projections.** Full objects are never stored: annotations (the Airflow chart puts
+`checksum/...-secret` hashes there, which the secret scan reports), env values, volumes, args
+and Helm values can carry configuration. Kept: for a pod the namespace, name, phase, node,
+creation and start time, owners, labels and per container name, image, image id, ready,
+restart count, state, requests and limits; for the Rollout the name, labels, generation,
+replicas, selector, canary steps, per container name, image, the names of the env variables
+and the values of `MODEL_NAME` and `MODEL_VERSION` only, and the whole status; for ReplicaSets,
+AnalysisRuns (with their measurements) and the autoscaler the metadata (name, namespace, labels,
+creation time, owners), the spec without any annotations, env values (names kept), pod-template
+volumes, args, command and volume mounts, and the status; for an Application the name, per
+source the repository URL, path, chart, target revision and Helm parameters (name, value), the
+sync and health status, the operation state and the history (never `values` or
+`valuesObject`); for an event the type, reason, message, count, times, involved object and
+source.
+
+`manifest.json`: per part `state` (`ok`, `failed`, `skipped`), `seconds`, `counts`, `files`,
+`redacted_objects` and, for a failed part, the redacted `error`; the start and end time, the
+options (no secrets), the framework version and source hash, the harness source hash and the git
+commit (as the driver records them). The JSON summary also goes to stdout.
+
+Every part is independent: a failed part is recorded and the others still run; files a failed
+part wrote before its error (for example the other buckets of `stores`) are kept. Exit code 0
+when every part that was not skipped succeeded, 1 when a part failed, 2 for bad options or when
+the output folder exists. A new `collected-<stamp>` folder is created for every call; an existing
+one is never written into.
+
+**Read-only.** Only S3 list and get calls, MLflow search calls, Airflow GET requests (plus the
+token login), Mailpit and Prometheus GET requests, `gh pr list` and `kubectl get` are used.
+
+**Trial against the kind cluster (2026-12-08).** `--run reports/replay/collect-trial-20261208
+--since 2026-12-08T00:00:00Z`, while other work used the cluster (release drills, DAG runs);
+folder `collected-20261208T175359Z`. 20.76 s by the manifest (23.7 s wall time with the start
+of Python); every part `ok`: 9 monitoring objects, 2 reference keys (1 meta file), 2,220
+prediction objects with 109,698 records (9.99 s, the longest part), 43 store keys, 21 MLflow
+runs and 1 version (`champion` = 1), 15 DAG runs with 163 task instances and 69 return values,
+30 messages, 23 `ALERTS` series (7 firing), 8 pull requests, 8 cluster snapshots; 1.3 MB in
+all. No value of the secret keys of `deploy/.env` occurs in any file written, and gitleaks
+(`dir` mode, repository configuration) reports no leak in the folder. Two earlier calls were
+discarded and are not kept: the first lacked the aliases (`docs/issues/robustness.md`), and
+both stored full pod objects whose annotations the secret scan reported (see the issue log).
+
 ## `scripts/reset_model_version.py` (D35)
 
 ```sh
