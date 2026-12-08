@@ -1,0 +1,325 @@
+{
+  "cluster": "mlops",
+  "started_utc": "2026-12-08T08:12:00.790523+00:00",
+  "finished_utc": "2026-12-08T08:20:50.057152+00:00",
+  "ok": true,
+  "total_seconds": 529.15,
+  "args": {
+    "destroy": false,
+    "skip_build": false,
+    "skip_train": false,
+    "retrain": false,
+    "skip_deploy": false,
+    "skip_smoke": false,
+    "batch": "2023-12",
+    "revision": "main",
+    "test_helm_parameter": [],
+    "reference": "reports\\e2e-20261208-run2\\host-reference-run_2023-12.json",
+    "tag": null
+  },
+  "git": {
+    "short": "620d3a8",
+    "commit": "620d3a8bd2423336cc7d6934715c48783270c7d3",
+    "dirty": true
+  },
+  "state": {
+    "mlflow_image_tag": "kind-620d3a8",
+    "revision": "main",
+    "test_only_helm_parameters": null,
+    "argocd": {
+      "chart_version": "10.20.2",
+      "app_version": "v3.6.3",
+      "ui": "http://127.0.0.1:18080"
+    },
+    "application": {
+      "target_revision": "main",
+      "head_sha": "620d3a8bd2423336cc7d6934715c48783270c7d3",
+      "sync_status": "Synced",
+      "health_status": "Healthy",
+      "synced_revision": "620d3a8bd2423336cc7d6934715c48783270c7d3",
+      "seconds_applied_to_synced_healthy_ready": 36.12,
+      "pod_images": [
+        "ghcr.io/diniz12/mlops-model-api@sha256:d8d6d62498f8c8a833f4b1e3d0e177d10ed2ce45f73469dfd5b95bd4358fb4bf"
+      ],
+      "model_version": 1,
+      "model_version_source": "values file"
+    }
+  },
+  "steps": [
+    {
+      "name": "preflight",
+      "status": "ok",
+      "seconds": 1.37,
+      "detail": {
+        "tools": {
+          "docker": "29.1.3",
+          "kind": "kind v0.33.0 go1.26.7 windows/amd64",
+          "kubectl": "Client Version: v1.34.1",
+          "helm": "v4.3.1+gc0d08d0",
+          "git": "git version 2.55.0.windows.3"
+        },
+        "env_file_created_from_example": false
+      }
+    },
+    {
+      "name": "cluster",
+      "status": "ok",
+      "seconds": 40.41,
+      "detail": {
+        "kubectl_context_restored": "docker-desktop"
+      }
+    },
+    {
+      "name": "images",
+      "status": "ok",
+      "seconds": 35.72,
+      "detail": {
+        "image": "mlops-mlflow:kind-620d3a8",
+        "built": true,
+        "mlflow_build_s": 3.68,
+        "image_id": "sha256:0103674b2d7d934a3c9feb556fe4b087b91236c8aa7183ddc74e6ce827210bf8",
+        "loaded": true,
+        "kind_load_s": 31.6
+      }
+    },
+    {
+      "name": "secrets",
+      "status": "ok",
+      "seconds": 0.8,
+      "detail": {
+        "secrets": [
+          "postgres-credentials",
+          "s3-credentials"
+        ],
+        "namespace": "mlops-core"
+      }
+    },
+    {
+      "name": "core",
+      "status": "ok",
+      "seconds": 66.33,
+      "detail": {
+        "applied": [
+          "namespace/argocd configured",
+          "namespace/mlops-core configured",
+          "namespace/monitoring configured",
+          "namespace/serving configured",
+          "configmap/postgres-init-h677fddtk2 created",
+          "service/mlflow created",
+          "service/postgres created",
+          "service/seaweedfs created",
+          "service/seaweedfs-headless created",
+          "deployment.apps/mlflow created",
+          "statefulset.apps/postgres created",
+          "statefulset.apps/seaweedfs created",
+          "job.batch/create-buckets created"
+        ],
+        "wait_seconds": {
+          "postgres": 49.35,
+          "seaweedfs": 0.18,
+          "create-buckets": 0.27,
+          "mlflow": 15.62,
+          "mlflow_http_from_host": 0.06
+        }
+      }
+    },
+    {
+      "name": "seed",
+      "status": "ok",
+      "seconds": 292.17,
+      "detail": {
+        "train_seconds": 286.17,
+        "training": {
+          "batch": "2023-12",
+          "seed": 42,
+          "run_id": "3d6852039b9d455aabaa0cea4275ed25",
+          "registered_version": "1",
+          "gate_verdict": "pass",
+          "mae": {
+            "challenger": 2.668716115371728,
+            "variant_b": 3.384195994803117,
+            "b0": 4.113162097943934
+          },
+          "rmse_challenger": 4.312259049044433,
+          "n_trees": {
+            "a": 2996,
+            "b": 2029
+          },
+          "booster_sha256": {
+            "a": "62cfe5cfc22105e3425ef8cab8308c55b2a038e776f9654df63b8513955179af",
+            "b": "b50f1a0e37783a5c2875ec75fd982f993f2d3e97d8e7e47ed8fe05cdbaf9c084"
+          },
+          "cost": {
+            "wall_time_s": 263.27422389999265,
+            "cpu_time_s": 1030.6875,
+            "cpu_utilisation": 3.9148819232357397,
+            "peak_rss_mb": 571.52734375,
+            "process_peak_rss_mb": 663.125,
+            "rss_method": "sampled RSS every 0.1s in a background thread (peak_rss_mb); OS peak counter for the process lifetime (process_peak_rss_mb)",
+            "energy_kwh": 0.006849827908697164,
+            "emissions_kg_co2eq": 0.0031823341487899805,
+            "energy_detail": {
+              "codecarbon_version": "3.3.2",
+              "tracking_mode": "process",
+              "cpu_energy_kwh": 0.0039822016441659995,
+              "ram_energy_kwh": 0.0007300162211111051,
+              "gpu_energy_kwh": 0.0021376100434200573,
+              "cpu_power_w": 53.49191546832957,
+              "ram_power_w": 10.0,
+              "gpu_power_w": 28.699573716651862,
+              "cpu_model": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
+              "gpu_model": "1 x NVIDIA GeForce RTX 3070 Laptop GPU",
+              "cpu_measurement": "windows_emi",
+              "duration_s": 263.3054489999922,
+              "pue": 1.0
+            },
+            "energy_error": null,
+            "country_iso_code": "TUR"
+          }
+        },
+        "output": "train-2023-12-20261208T081200Z.json",
+        "bootstrap_champion": {
+          "name": "nyc-green-duration",
+          "version": "1",
+          "alias": "champion",
+          "previous_champion": null,
+          "reference_mae": 2.668716115371728,
+          "reference_validation_month": "2023-12",
+          "removed_challenger_alias": true
+        },
+        "bootstrap_champion_seconds": 3.32,
+        "reference_comparison": {
+          "reference_run_id": "41944db824b340ac9550fb41f68936ff",
+          "mae": {
+            "cluster": {
+              "challenger": 2.668716115371728,
+              "variant_b": 3.384195994803117,
+              "b0": 4.113162097943934
+            },
+            "reference": {
+              "challenger": 2.668716115371728,
+              "variant_b": 3.384195994803117,
+              "b0": 4.113162097943934
+            }
+          },
+          "n_trees": {
+            "cluster": {
+              "a": 2996,
+              "b": 2029
+            },
+            "reference": {
+              "a": 2996,
+              "b": 2029
+            }
+          },
+          "booster_sha256": {
+            "cluster": {
+              "a": "62cfe5cfc22105e3425ef8cab8308c55b2a038e776f9654df63b8513955179af",
+              "b": "b50f1a0e37783a5c2875ec75fd982f993f2d3e97d8e7e47ed8fe05cdbaf9c084"
+            },
+            "reference": {
+              "a": "62cfe5cfc22105e3425ef8cab8308c55b2a038e776f9654df63b8513955179af",
+              "b": "b50f1a0e37783a5c2875ec75fd982f993f2d3e97d8e7e47ed8fe05cdbaf9c084"
+            }
+          },
+          "identical_mae": true,
+          "identical_booster": true
+        }
+      }
+    },
+    {
+      "name": "argocd",
+      "status": "ok",
+      "seconds": 48.28,
+      "detail": {
+        "chart": "oci://ghcr.io/argoproj/argo-helm/argo-cd",
+        "chart_version": "10.20.2",
+        "release": {
+          "chart": "argo-cd-10.20.2",
+          "app_version": "v3.6.3",
+          "revision": "1",
+          "status": "deployed"
+        },
+        "helm_seconds": 46.78,
+        "workloads": {
+          "deployment/argocd-applicationset-controller": {
+            "replicas": 0,
+            "seconds": 0.19
+          },
+          "deployment/argocd-redis": {
+            "replicas": 1,
+            "seconds": 0.18
+          },
+          "deployment/argocd-repo-server": {
+            "replicas": 1,
+            "seconds": 0.19
+          },
+          "deployment/argocd-server": {
+            "replicas": 1,
+            "seconds": 0.23
+          },
+          "statefulset/argocd-application-controller": {
+            "replicas": 1,
+            "seconds": 0.21
+          }
+        },
+        "ui": "http://127.0.0.1:18080",
+        "ui_healthz_seconds": 0.0
+      }
+    },
+    {
+      "name": "application",
+      "status": "ok",
+      "seconds": 37.59,
+      "detail": {
+        "repo_url": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+        "target_revision": "main",
+        "head_sha": "620d3a8bd2423336cc7d6934715c48783270c7d3",
+        "values_file": "deploy/kind/model-api-values.yaml",
+        "model_version": 1,
+        "model_version_source": "values file",
+        "test_only_helm_parameters": null,
+        "registry": {
+          "version": 1,
+          "exists": true,
+          "champion_version": 1,
+          "is_champion": true,
+          "warning": null
+        },
+        "expected_image": "ghcr.io/diniz12/mlops-model-api@sha256:d8d6d62498f8c8a833f4b1e3d0e177d10ed2ce45f73469dfd5b95bd4358fb4bf",
+        "pod_images": [
+          "ghcr.io/diniz12/mlops-model-api@sha256:d8d6d62498f8c8a833f4b1e3d0e177d10ed2ce45f73469dfd5b95bd4358fb4bf"
+        ],
+        "pod_image_ids": [
+          "ghcr.io/diniz12/mlops-model-api@sha256:d8d6d62498f8c8a833f4b1e3d0e177d10ed2ce45f73469dfd5b95bd4358fb4bf"
+        ],
+        "sync_status": "Synced",
+        "health_status": "Healthy",
+        "synced_revision": "620d3a8bd2423336cc7d6934715c48783270c7d3",
+        "seconds_applied_to_synced_healthy_ready": 36.12
+      }
+    },
+    {
+      "name": "smoke",
+      "status": "ok",
+      "seconds": 6.46,
+      "detail": {
+        "ok": true,
+        "output": "smoke-20261208T081200Z.json",
+        "checks": [
+          "mlflow_health",
+          "s3_buckets",
+          "argocd_application",
+          "registry_version",
+          "api_health_ready",
+          "api_version",
+          "api_predict",
+          "api_pods",
+          "pod_security",
+          "pod_security_argocd"
+        ]
+      }
+    }
+  ],
+  "note": "timings taken on a shared machine while other jobs were running"
+}

@@ -372,6 +372,93 @@ resolution of about 1 s. The GitHub times (merges, pull request, release run) co
 GitHub REST API through `gh` and have a resolution of 1 s. No command was run by hand between
 the merge of #9 and the new pod. See `docs/ci.md`, "Release", for the three release runs.
 
+## Final rebuild from nothing on `main` (2026-12-08; no other project workload)
+
+Raw files (new, in `reports/cluster/`): `bootstrap-20261208T081200Z.json`,
+`train-2023-12-20261208T081200Z.json`, `smoke-20261208T081200Z.json`,
+`footprint-idle-argocd-20261208.json`, `self-heal-r1-argocd-20261208.json`,
+`self-heal-r2-argocd-20261208.json`, `rollout-argocd-20261208.json`,
+`gitops-drift-argocd-20261208-run1.json` to `-run3.json`,
+`smoke-after-drills-argocd-20261208.json`, `control-plane-argocd-20261208.json`.
+
+**Conditions.** Commit `620d3a8`, the head of `main`, with no change to a tracked file. The
+cluster was deleted first (`cluster_bootstrap.py --destroy`) and then built with
+`uv run python scripts/cluster_bootstrap.py --reference reports/e2e-20261208-run2/host-reference-run_2023-12.json`:
+no `--revision` and no `--test-helm-parameter` (`test_only_helm_parameters: null`), so the
+image digest and `model.version` both came from `main` on GitHub. The Compose stack was stopped
+and no other project workload ran on the machine. Two fields of the report need a remark:
+`git.dirty` is `true` only because the script counts untracked files, and the new result files
+under `reports/` were not committed yet (the training run of the same bootstrap records
+`git_dirty` `false`); the `note` field ("shared machine") is a fixed text of the scripts and
+does not apply to this run.
+
+**Rebuild from nothing** (no cluster -> prediction through 127.0.0.1:18000), seconds:
+
+| Step | seconds |
+|---|---:|
+| preflight | 1.37 |
+| cluster (kind create) | 40.41 |
+| images (MLflow image only: build 3.68 from the build cache, `kind load` 31.60) | 35.72 |
+| secrets | 0.80 |
+| core | 66.33 |
+| seed (host training 286.17 s + bootstrap-champion 3.32 s) | 292.17 |
+| argocd (`helm upgrade --install --wait` 46.78, workloads, UI `/healthz`) | 48.28 |
+| application (values check, apply, until Synced/Healthy/rolled out) | 37.59 |
+| smoke | 6.46 |
+| **total** | **529.15** |
+
+The run of 2026-12-07 took 878.77 s; the two large differences are the MLflow image build
+(149.70 s then, 3.68 s now from the build cache) and the host training (429.55 s then,
+286.17 s now). From "Application applied" to "`Synced` and `Healthy` at `620d3a8`, all replicas
+ready, pod on the digest of the values file": 36.12 s, which includes the pull of the API image
+from GHCR by the new node. The pod ran
+`ghcr.io/diniz12/mlops-model-api@sha256:d8d6d62498f8c8a833f4b1e3d0e177d10ed2ce45f73469dfd5b95bd4358fb4bf`
+(image ID equal), the digest that release run 47818352255 wrote into the values file. Model
+version 1 came from the values file (`model_version_source: "values file"`); the registry check
+found version 1 and found it to be `@champion`. No command was run by hand between
+`--destroy` and the passed smoke test.
+
+**Same model.** Batch 2023-12, seed 42, against the in-cluster MLflow: MAE variant (a)
+2.668716115371728 (the reference value, exactly), variant (b) 3.384195994803117, B0
+4.113162097943934, K* a = 2996 / b = 2029, registered as version 1 and set as `@champion`.
+Against the Windows host reference of the same day (`reference_comparison` in the bootstrap
+report): `identical_mae` true and `identical_booster` true (booster sha256 (a) `62cfe5cf...79af`,
+(b) `b50f1a0e...c084` on both sides).
+
+**Smoke** (`smoke-20261208T081200Z.json`, again after the drills in
+`smoke-after-drills-argocd-20261208.json`): all 10 checks passed both times; after the drills the
+Application was `Synced` and `Healthy` at `620d3a8` with no Helm parameter left on it.
+
+**Drills** (one request every 100 ms on a new connection, 2 s timeout). The temporary override
+was removed at the end of every drill that used one (`"removed": true`).
+
+| Drill | result | failed requests |
+|---|---|---|
+| self-heal, 1 replica | Deployment fully ready again 6.41 s after the pod delete | 9 / 167 (9 connection errors, in one window 5.2-6.0 s after the delete) |
+| self-heal, 2 replicas (override applied in 7.61 s) | ready again after 6.38 s | 0 / 167 |
+| rollout, 2 replicas: `logLevel` INFO -> DEBUG by override | rolled out 13.52 s after the patch | 0 / 136 |
+| "rollback": override removed, back to INFO from Git | rolled out 13.58 s after the patch | 0 / 135 |
+| gitops-drift: `kubectl scale` 1 -> 3 (3 runs) | Git's 1 replica back in the spec after 0.82 / 0.83 / 0.82 s; extra pods gone, Application `Synced` and `Healthy` after 8.79 / 7.77 / 7.82 s (limit 180 s) | 0 / 191, 0 / 180, 0 / 181 |
+
+With one replica some requests fail while the replacement pod starts; with two replicas no
+request failed. The 0.5 s polling of the drift drill again never saw `OutOfSync`; each drift
+was reverted by a self-heal sync
+(`successfully synced (all tasks run)`). Request latency during the drills: p50 41.2-42.2 ms,
+p95 46.3-48.4 ms (2026-12-07, with other workload on the machine: p50 44.6-52.8 ms,
+p95 61.5-94.5 ms).
+
+**Footprint at idle** (120 s, 5 s interval; `footprint-idle-argocd-20261208.json`, started 40 s
+after the bootstrap had finished): the Argo CD containers together 183.2 MiB working set and
+0.51 % of one core (controller 103.6 MiB, server 43.6 MiB, repo server 30.5 MiB, Redis 5.4 MiB),
+far below their limits (1536 MiB, 1.4 CPU). Working sets by namespace: `mlops-core` 859.2 MiB,
+`kube-system` 749.4 MiB, `serving` 183.7 MiB, `argocd` 183.2 MiB, `local-path-storage` 9.1 MiB.
+The node container as a whole: 2900.2 MiB on average (peak 2975.7 MiB) and 13.5 % of one core
+(peak 18.9 %); its memory includes the page cache.
+
+**Control plane** (`control-plane-argocd-20261208.json`, 838 s after the creation of the
+cluster, incl. training and all drills): 12 slow etcd requests (p50 0.32 s, max 1.05 s),
+0 restarts in kube-system.
+
 ## Measurements with the scripted deployment (2026-11-12; shared machine, single node)
 
 These numbers were measured before Argo CD, when the bootstrap built the API image, loaded it
@@ -472,9 +559,9 @@ training) and 46 after 34 min (all experiments), 0 restarts.
 
 ## Final state
 
-Cluster `mlops` running (last bootstrap `bootstrap-20261207T115057Z.json`): Argo CD in `argocd`,
-Application `model-api` tracking `main`, `Synced` and `Healthy`, with the test-only parameter
-`model.version=1`; the model API with 1 replica serves `nyc-green-duration` version 1
-(`@champion`) from `ghcr.io/diniz12/mlops-model-api@sha256:1c82574b...`. Once `main` has
-`model.version` in the values file, a bootstrap without `--test-helm-parameter` removes the
-override.
+Cluster `mlops` running (last bootstrap from nothing: `bootstrap-20261208T081200Z.json`): Argo CD
+in `argocd`; the Application `model-api` tracks `main` with no parameter override and is
+`Synced` and `Healthy`; the model API with 1 replica serves `nyc-green-duration` version 1
+(`@champion`) from `ghcr.io/diniz12/mlops-model-api@sha256:d8d6d624...`, the digest in
+`deploy/kind/model-api-values.yaml`. Image digest and model version change only through a commit
+on `main`.

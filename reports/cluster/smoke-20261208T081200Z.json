@@ -1,0 +1,193 @@
+{
+  "command": "smoke",
+  "started_utc": "2026-12-08T08:20:43.796890+00:00",
+  "finished_utc": "2026-12-08T08:20:49.802522+00:00",
+  "note": "timings taken on a shared machine while other jobs were running",
+  "ok": true,
+  "expect_version": 1,
+  "desired": {
+    "repo_url": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+    "target_revision": "main",
+    "head_sha": "620d3a8bd2423336cc7d6934715c48783270c7d3",
+    "values_file": "deploy/kind/model-api-values.yaml",
+    "image": "ghcr.io/diniz12/mlops-model-api@sha256:d8d6d62498f8c8a833f4b1e3d0e177d10ed2ce45f73469dfd5b95bd4358fb4bf",
+    "model_version": 1,
+    "model_version_source": "values file",
+    "helm_parameters": {},
+    "replicas": 1
+  },
+  "checks": [
+    {
+      "name": "mlflow_health",
+      "ok": true,
+      "health": "OK",
+      "server_version": "3.18.0",
+      "seconds": 0.025
+    },
+    {
+      "name": "s3_buckets",
+      "ok": true,
+      "buckets": [
+        "dvc-store",
+        "features",
+        "mlflow-artifacts",
+        "quarantine",
+        "raw",
+        "reference",
+        "validated"
+      ],
+      "mlflow_artifact_objects_listed": 43,
+      "seconds": 0.589
+    },
+    {
+      "name": "argocd_application",
+      "ok": true,
+      "application": {
+        "sync_status": "Synced",
+        "health_status": "Healthy",
+        "synced_revision": "620d3a8bd2423336cc7d6934715c48783270c7d3",
+        "target_revision": "main",
+        "repo_url": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+        "helm_parameters": {},
+        "compared_parameters": {},
+        "operation_phase": "Succeeded",
+        "operation_started": "2026-12-08T08:20:10Z",
+        "operation_message": "successfully synced (all tasks run)",
+        "conditions": []
+      },
+      "desired": {
+        "repo_url": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+        "target_revision": "main",
+        "head_sha": "620d3a8bd2423336cc7d6934715c48783270c7d3",
+        "values_file": "deploy/kind/model-api-values.yaml",
+        "image": "ghcr.io/diniz12/mlops-model-api@sha256:d8d6d62498f8c8a833f4b1e3d0e177d10ed2ce45f73469dfd5b95bd4358fb4bf",
+        "model_version": 1,
+        "model_version_source": "values file",
+        "helm_parameters": {},
+        "replicas": 1
+      },
+      "ui_healthz": "ok",
+      "seconds": 1.701
+    },
+    {
+      "name": "registry_version",
+      "ok": true,
+      "served_version": "1",
+      "run_id": "3d6852039b9d455aabaa0cea4275ed25",
+      "champion_version": "1",
+      "served_is_champion": true,
+      "seconds": 2.17
+    },
+    {
+      "name": "api_health_ready",
+      "ok": true,
+      "health": {
+        "status": "ok"
+      },
+      "ready": {
+        "status": "ready",
+        "model": {
+          "name": "nyc-green-duration",
+          "version": "1"
+        },
+        "detail": null
+      },
+      "seconds": 0.025
+    },
+    {
+      "name": "api_version",
+      "ok": true,
+      "version": {
+        "service": "model-api",
+        "service_version": "0.2.0",
+        "api_version": "v1",
+        "feature_set_version": "1.0.1",
+        "model": {
+          "name": "nyc-green-duration",
+          "version": "1",
+          "source": "mlflow",
+          "uri": "models:/nyc-green-duration/1",
+          "run_id": "3d6852039b9d455aabaa0cea4275ed25",
+          "loaded_at": "2026-12-08T08:20:39.110200+00:00",
+          "state": "ready"
+        },
+        "build": {
+          "git_commit": "4ef048e38dd7c02f4648a510a51091723684183b",
+          "build_date": "2026-12-07T15:16:22+03:00",
+          "image_tag": "4ef048e38dd7c02f4648a510a51091723684183b"
+        },
+        "clip": {
+          "min_minutes": 1.0,
+          "max_minutes": 60.0
+        }
+      },
+      "model_version_source": "values file",
+      "seconds": 0.003
+    },
+    {
+      "name": "api_predict",
+      "ok": true,
+      "request": {
+        "pickup_datetime": "2023-12-14T08:30:00",
+        "PULocationID": 74,
+        "DOLocationID": 236,
+        "trip_distance": 2.1,
+        "VendorID": 2
+      },
+      "response": {
+        "predictions": [
+          {
+            "duration_min": 17.482512134369177,
+            "clipped": false
+          }
+        ],
+        "model": {
+          "name": "nyc-green-duration",
+          "version": "1"
+        },
+        "request_id": "95c346962e68490b9ec016d70b5fbd14"
+      },
+      "latency_ms": 108.55,
+      "seconds": 0.109
+    },
+    {
+      "name": "api_pods",
+      "ok": true,
+      "expected_image": "ghcr.io/diniz12/mlops-model-api@sha256:d8d6d62498f8c8a833f4b1e3d0e177d10ed2ce45f73469dfd5b95bd4358fb4bf",
+      "pods": [
+        {
+          "name": "model-api-7697687789-k6j9c",
+          "created": "2026-12-08T08:20:10Z",
+          "creation_to_ready_s": 31.0,
+          "restarts": 0,
+          "image": "ghcr.io/diniz12/mlops-model-api@sha256:d8d6d62498f8c8a833f4b1e3d0e177d10ed2ce45f73469dfd5b95bd4358fb4bf",
+          "image_id": "ghcr.io/diniz12/mlops-model-api@sha256:d8d6d62498f8c8a833f4b1e3d0e177d10ed2ce45f73469dfd5b95bd4358fb4bf",
+          "model_version_label": "1"
+        }
+      ],
+      "seconds": 0.181
+    },
+    {
+      "name": "pod_security",
+      "ok": true,
+      "namespace": "serving",
+      "enforce": "restricted",
+      "running_pods_admitted": true,
+      "relabel_dry_run_warnings": [],
+      "privileged_pod_rejected": true,
+      "rejection_message": "Error from server (Forbidden): pods \"pss-probe\" is forbidden: violates PodSecurity \"restricted:latest\": privileged (container \"pss-probe\" must not set securityContext.privileged=true), allowPrivilegeEscalation != false (container \"pss-probe\" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container \"pss-probe\" must set securityContext.capabilities.drop=[\"ALL\"])",
+      "seconds": 0.542
+    },
+    {
+      "name": "pod_security_argocd",
+      "ok": true,
+      "namespace": "argocd",
+      "enforce": "restricted",
+      "running_pods_admitted": true,
+      "relabel_dry_run_warnings": [],
+      "privileged_pod_rejected": true,
+      "rejection_message": "Error from server (Forbidden): pods \"pss-probe\" is forbidden: violates PodSecurity \"restricted:latest\": privileged (container \"pss-probe\" must not set securityContext.privileged=true), allowPrivilegeEscalation != false (container \"pss-probe\" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container \"pss-probe\" must set securityContext.capabilities.drop=[\"ALL\"])",
+      "seconds": 0.545
+    }
+  ]
+}
