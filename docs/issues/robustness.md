@@ -84,3 +84,17 @@
 - Cause: the values are the harness fit-cache keys (sha256 of the fit request), not credentials; the rule matches a 64-character hex value after a name that ends in "key".
 - Resolution: the result files of record are not rewritten. `.gitleaks.toml` has one allowlist entry for exactly these three files and the five exact values. `harness/checks/detection.py` names the field `fit_cache_entry` for later runs (test `test_champion_summary_names_the_fit_cache_entry`); no code reads the field from stored results.
 - Verification: `uv run python scripts/ci_local.py --stages secrets --no-report` in the main checkout after the change (result in the hand-back of the integration).
+
+### The replay driver stopped when the replace of its state file was refused (WinError 5)
+- Stage: experiment / harness.replay driver (M3 closed-loop run, `reports/replay/m3-loop-20261208`)
+- Detected: 2026-12-08, the driver stopped with `PermissionError: [WinError 5] Access is denied: '...\\.state.json.tmp' -> '...\\state.json'` in `harness/replay/driver.py::write_atomic` (`os.replace`); the run was resumed at 19:02:13 UTC (`state.json`, `resumed`).
+- Cause: on Windows another program held `state.json` open for a moment, and `os.replace` onto a file that is open fails at once; the driver had no retry.
+- Resolution: one helper `harness/replay/fileops.py::replace_file` for `write_atomic` and the two replaces in `harness/replay/output.py`: on `PermissionError` it tries again every 0.1 s for at most 5 s, then raises the last error; other errors are not retried; one warning names the number of tries. `docs/replay.md` ("Resume") also says that a resume sends again the one request whose progress was not saved.
+- Verification: `tests/harness/test_replay_fileops.py` (succeeds after 3 failures with one warning; raises after 51 tries and 50 waits of 0.1 s; `FileNotFoundError` is not retried); `uv run pytest -q tests/promotion tests/deploy tests/ci tests/harness` -> 436 passed.
+
+### The replay summary marked a rejected training run as registered
+- Stage: experiment / harness.replay output (M3 closed-loop run, `reports/replay/m3-loop-20261208`)
+- Detected: 2026-12-08, `summary.json` of the run gives `"registered": true` for training run `manual__2026-12-08T19:16:21.013396+00:00` (batch 2024-01), whose gate rejected the challenger (condition (i) failed) and whose `register_challenger` result in `records.json` has `registered_version: None`.
+- Cause: `harness/replay/output.py::training_summary` set the flag from the task state of `register_challenger` alone; in the training DAG that task also succeeds after a rejection and then returns no version.
+- Resolution: the flag is true only when `register_challenger` succeeded and its result holds a `registered_version` that is not `None`. The stored `summary.json` of the run of 8 December 2026 is not rewritten and keeps the wrong flag for that run; `records.json` of the same folder holds the correct task result.
+- Verification: `tests/harness/test_replay_fileops.py::test_rejected_run_is_not_registered` and `::test_registered_only_with_a_version`; `tests/harness/test_replay_driver.py::test_waits_for_triggered_runs` (a registered run gives `registered: true`).

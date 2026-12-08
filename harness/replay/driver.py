@@ -26,7 +26,6 @@ from __future__ import annotations
 import calendar
 import json
 import logging
-import os
 import uuid
 from collections import Counter
 from collections.abc import Mapping, Sequence
@@ -46,6 +45,7 @@ from harness.replay.clients import (
     Redactor,
     ReplayError,
 )
+from harness.replay.fileops import replace_file
 from harness.replay.output import write_outputs
 from harness.replay.watch import (
     ROLLOUT_TASK,
@@ -146,7 +146,7 @@ def write_atomic(obj: Any, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(f".{path.name}.tmp")
     tmp.write_text(json.dumps(obj, indent=2, default=str) + "\n", encoding="utf-8")
-    os.replace(tmp, path)
+    replace_file(tmp, path)
 
 
 def drift_window_rows(doc: Any) -> int | None:
