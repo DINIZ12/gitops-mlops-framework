@@ -10,7 +10,12 @@ Environment variables (no prefix, case-insensitive):
 * ``MODEL_LOAD_ATTEMPTS`` -- consecutive load failures after which the state is ``retrying``
   (temporary errors are retried without limit); ``MODEL_LOAD_BACKOFF_S`` /
   ``MODEL_LOAD_BACKOFF_MAX_S`` -- first and maximum backoff between attempts;
-* ``PREDICTION_LOG_SINK`` / ``PREDICTION_LOG_PATH`` -- override ``prediction_log`` of the YAML;
+* ``PREDICTION_LOG_SINK`` (``stdout``, ``file`` or ``s3``) / ``PREDICTION_LOG_PATH`` --
+  override ``prediction_log`` of the YAML;
+* ``PREDICTION_LOG_S3_BUCKET``, ``..._S3_PREFIX``, ``..._S3_ENDPOINT_URL``, ``..._S3_REGION``,
+  ``PREDICTION_LOG_FLUSH_SECONDS``, ``..._FLUSH_RECORDS``, ``..._MAX_PENDING_RECORDS`` and
+  ``PREDICTION_LOG_WRITER_ID`` -- the ``s3`` sink (credentials: ``AWS_ACCESS_KEY_ID`` and
+  ``AWS_SECRET_ACCESS_KEY``, read by boto3 only);
 * ``LOG_LEVEL`` / ``LOG_FORMAT`` (``json`` or ``text``);
 * ``GIT_COMMIT``, ``BUILD_DATE``, ``IMAGE_TAG`` -- build information shown by ``/version``.
 
@@ -20,6 +25,7 @@ The YAML is read from ``$MLOPS_CONFIG_DIR`` (see :mod:`mlops_framework.common.co
 from __future__ import annotations
 
 import re
+import socket
 from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit, urlunsplit
@@ -28,6 +34,7 @@ from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from mlops_framework.common.config import ServingConfig, load_serving_config
+from model_api.prediction_log import S3Settings
 
 
 class ServiceSettings(BaseSettings):
@@ -43,9 +50,17 @@ class ServiceSettings(BaseSettings):
     model_load_backoff_s: float = Field(default=2.0, ge=0)
     model_load_backoff_max_s: float = Field(default=30.0, ge=0)
 
-    prediction_log_sink: Literal["stdout", "file"] | None = None
+    prediction_log_sink: Literal["stdout", "file", "s3"] | None = None
     prediction_log_path: str | None = None
     prediction_log_queue_size: int = Field(default=10_000, ge=1)
+    prediction_log_s3_bucket: str = "predictions"
+    prediction_log_s3_prefix: str = "green"
+    prediction_log_s3_endpoint_url: str | None = None
+    prediction_log_s3_region: str = "us-east-1"
+    prediction_log_flush_seconds: float = Field(default=5.0, gt=0)
+    prediction_log_flush_records: int = Field(default=2000, ge=1)
+    prediction_log_max_pending_records: int = Field(default=50_000, ge=1)
+    prediction_log_writer_id: str | None = None
 
     log_level: str = "INFO"
     log_format: Literal["json", "text"] = "json"
@@ -53,6 +68,20 @@ class ServiceSettings(BaseSettings):
     git_commit: str = "unknown"
     build_date: str = "unknown"
     image_tag: str = "unknown"
+
+    def s3_settings(self) -> S3Settings:
+        """Settings of the ``s3`` prediction-log sink (the writer id defaults to the host name,
+        which is the pod name in the cluster)."""
+        return S3Settings(
+            bucket=self.prediction_log_s3_bucket,
+            prefix=self.prediction_log_s3_prefix,
+            endpoint_url=self.prediction_log_s3_endpoint_url or None,
+            region=self.prediction_log_s3_region,
+            flush_seconds=self.prediction_log_flush_seconds,
+            flush_records=self.prediction_log_flush_records,
+            max_pending_records=self.prediction_log_max_pending_records,
+            writer_id=self.prediction_log_writer_id or socket.gethostname(),
+        )
 
     def serving_config(self, directory: Path | None = None) -> ServingConfig:
         """``serving.yaml`` with the prediction-log overrides of the environment applied."""

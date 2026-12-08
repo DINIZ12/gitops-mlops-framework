@@ -23,10 +23,10 @@ from collections.abc import AsyncIterator, Awaitable, Callable, MutableMapping
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
 import numpy as np
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Header, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, PlainTextResponse, Response
 
@@ -35,7 +35,7 @@ from model_api import __version__
 from model_api.logging_setup import get_logger, setup_logging
 from model_api.metrics import Metrics
 from model_api.model import Loader, ModelHolder, default_loader
-from model_api.prediction_log import PredictionLogger
+from model_api.prediction_log import PredictionLogger, SinkHooks
 from model_api.schemas import (
     BuildInfo,
     ErrorResponse,
@@ -53,6 +53,8 @@ from model_api.settings import ServiceSettings
 
 API_VERSION = "v1"
 REQUEST_ID_HEADER = "X-Request-ID"
+TRAFFIC_CLASS_HEADER = "X-Traffic-Class"
+SHUTDOWN_FLUSH_SECONDS = 12.0  # within uvicorn's --timeout-graceful-shutdown 20
 _REQUEST_ID_CHARS = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._:-")
 _QUIET_PATHS = frozenset({"/health", "/ready", "/metrics"})
 
@@ -151,11 +153,20 @@ def create_app(
     metrics = Metrics()
     holder = ModelHolder(settings, loader or default_loader(cfg.model.name), cfg.model.name)
     holder.on_loaded = lambda m: metrics.set_model(m.name, m.version, m.source)
+    sink = cfg.prediction_log.sink
     prediction_log = PredictionLogger(
-        cfg.prediction_log.sink,
+        sink,
         cfg.prediction_log.path,
         queue_size=settings.prediction_log_queue_size,
-        on_drop=metrics.prediction_log_dropped.inc,
+        hooks=SinkHooks(
+            on_drop=metrics.prediction_log_dropped.inc,
+            on_written=metrics.prediction_log_written.labels(sink=sink).inc,
+            on_object=metrics.prediction_log_objects.inc,
+            on_upload_failure=metrics.prediction_log_upload_failures.inc,
+            on_pending=metrics.prediction_log_pending.set,
+            on_flush=metrics.prediction_log_last_flush.set,
+        ),
+        s3=settings.s3_settings(),
     )
 
     @asynccontextmanager
@@ -175,7 +186,7 @@ def create_app(
             yield
         finally:
             holder.stop()
-            prediction_log.close()
+            prediction_log.close(SHUTDOWN_FLUSH_SECONDS if sink == "s3" else 5.0)
             log.info("model API stopped", extra={"prediction_log_written": prediction_log.written})
 
     app = FastAPI(
@@ -241,9 +252,25 @@ def create_app(
         tags=["prediction"],
         summary="Predict trip durations for 1-100 trips",
     )
-    def predict(body: request_model, request: Request) -> PredictResponse:  # type: ignore[valid-type]
+    def predict(
+        body: request_model,  # type: ignore[valid-type]
+        request: Request,
+        x_traffic_class: Annotated[
+            str | None,
+            Header(
+                alias=TRAFFIC_CLASS_HEADER,
+                pattern=r"(?i)^(live|warmup)$",
+                description=(
+                    "Traffic class of the request, case-insensitive: `live` (default when "
+                    "absent) or `warmup` (synthetic requests of a release check). It is "
+                    "recorded in the prediction log. Any other value is rejected with 422."
+                ),
+            ),
+        ] = None,
+    ) -> PredictResponse:
         """Validate, build features, predict raw minutes, clip, log and respond."""
         request_id: str = request.state.request_id
+        traffic_class = (x_traffic_class or "live").lower()
         if not holder.ready or holder.model is None:
             metrics.errors.labels(stage="not_ready").inc()
             raise ServiceError(503, f"model not ready (state: {holder.state.value})")
@@ -285,6 +312,8 @@ def create_app(
                 "clipped": bool(low[i] or high[i]),
                 "model_name": model.name,
                 "model_version": model.version,
+                "traffic_class": traffic_class,
+                "writer_id": prediction_log.writer_id,
             }
             for i, trip in enumerate(trips)
         )

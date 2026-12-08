@@ -17,5 +17,5 @@ clip:
   max_minutes: 60.0
 
 prediction_log:
-  sink: stdout                # stdout | file (env PREDICTION_LOG_SINK overrides)
+  sink: stdout                # stdout | file (env PREDICTION_LOG_SINK overrides; the env also accepts s3)
   path: logs/predictions.jsonl  # file sink only (env PREDICTION_LOG_PATH overrides)

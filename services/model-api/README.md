@@ -25,9 +25,51 @@ Unknown fields and strings for numbers are rejected with 422. Limits come from
 
 Pipeline: validation -> `mlops_framework.features.build_serving_frame` (the 14 model inputs)
 -> `model.predict` (raw minutes) -> clip to [1, 60] -> response. One JSON line per trip goes
-to the prediction log (stdout or a file), written by a background thread from a bounded queue:
+to the prediction log (stdout, a file or the object store), written by a background thread from a bounded queue:
 logging never blocks or fails a request; lost records are counted in
 `model_api_prediction_log_dropped_total`. Service logs are JSON lines on stderr.
+
+### Traffic class
+
+`POST /v1/predict` accepts the optional header `X-Traffic-Class`: absent or `live` marks the
+trips as live traffic, `warmup` (any letter case) as synthetic warm-up traffic of a release
+check. Any other value is a 422 in the normal error body and counts as a `validation` error.
+The class is written to the prediction log as `traffic_class`; so is `writer_id`, for every
+sink. The header is part of the OpenAPI document.
+
+### Prediction log in the object store
+
+With `PREDICTION_LOG_SINK=s3` the writer thread buffers the records and uploads them as
+gzip-compressed JSON-lines objects (same line format as the other sinks, arrival order) to
+
+```
+<bucket>/<prefix>/dt=<pick-up date>/model_version=<v>/<writer_id>-<UTC yyyymmddThhmmssffffffZ>-<sequence>.jsonl.gz
+```
+
+The pick-up date is the date part of `inputs.pickup_datetime` as the request sent it (no
+time-zone conversion); one flush writes one object per (pick-up date, model version) group.
+The sequence (6 digits) counts the objects of this writer since the process started. A flush
+starts when `PREDICTION_LOG_FLUSH_RECORDS` records are buffered, when
+`PREDICTION_LOG_FLUSH_SECONDS` have passed since the oldest buffered record, and at shutdown
+(the writer gets up to 12 s, inside the 20 s of `--timeout-graceful-shutdown`). The request
+path only puts records on the in-memory queue and never waits for an upload.
+
+An upload is tried 3 times (backoff 0.2 s, 0.5 s). A batch that still fails stays pending and
+is tried again at the next flush (after `PREDICTION_LOG_FLUSH_SECONDS`); a failing store does
+not change `/v1/predict` or `/ready`. When more than `PREDICTION_LOG_MAX_PENDING_RECORDS`
+records are pending, the oldest are dropped and counted in
+`model_api_prediction_log_dropped_total`, as are records still pending when a shutdown flush
+fails. A retry after an unclear failure can leave a duplicate object. **Records that are
+buffered in a pod that is killed (SIGKILL, node loss, out-of-memory) are lost**: only the
+records of the last `PREDICTION_LOG_FLUSH_SECONDS` seconds are at risk.
+
+Metrics: `model_api_prediction_log_written_total{sink}` (records written; for `s3`, uploaded),
+`model_api_prediction_log_objects_total`, `model_api_prediction_log_upload_failures_total`
+(failed attempts), `model_api_prediction_log_pending` (buffered records) and
+`model_api_prediction_log_last_flush_timestamp_seconds`.
+
+The settings come from the environment; `configs/serving.yaml` accepts only the sinks
+`stdout` and `file` (`PREDICTION_LOG_SINK=s3` is an environment override).
 
 ## Configuration (environment)
 
@@ -38,7 +80,13 @@ logging never blocks or fails a request; lost records are counted in
 | `MODEL_VERSION` | - | registered version number; aliases (`champion`, `latest`) are refused |
 | `MLFLOW_TRACKING_URI` | - | tracking/registry server |
 | `MODEL_LOAD_ATTEMPTS`, `MODEL_LOAD_BACKOFF_S`, `MODEL_LOAD_BACKOFF_MAX_S` | 5, 2, 30 | consecutive failures before state `retrying`; first and maximum backoff (s) |
-| `PREDICTION_LOG_SINK`, `PREDICTION_LOG_PATH` | from `serving.yaml` | `stdout` or `file` |
+| `PREDICTION_LOG_SINK`, `PREDICTION_LOG_PATH` | from `serving.yaml` | `stdout`, `file` or `s3` (see "Prediction log in the object store") |
+| `PREDICTION_LOG_S3_BUCKET`, `PREDICTION_LOG_S3_PREFIX` | `predictions`, `green` | `s3` sink: bucket and key prefix |
+| `PREDICTION_LOG_S3_ENDPOINT_URL`, `PREDICTION_LOG_S3_REGION` | none (AWS resolution), `us-east-1` | `s3` sink: endpoint of an S3-compatible store (path-style addressing), region |
+| `PREDICTION_LOG_FLUSH_SECONDS`, `PREDICTION_LOG_FLUSH_RECORDS` | 5.0, 2000 | `s3` sink: flush when this many seconds have passed since the oldest buffered record, or this many records are buffered |
+| `PREDICTION_LOG_MAX_PENDING_RECORDS` | 50000 | `s3` sink: buffered records beyond this are dropped, oldest first |
+| `PREDICTION_LOG_WRITER_ID` | host name | `s3` sink: writer name in the object keys and in every record (the host name is the pod name in the cluster) |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | - | credentials of the `s3` sink (standard boto3 variables; never logged) |
 | `LOG_LEVEL`, `LOG_FORMAT` | `INFO`, `json` | service logs |
 | `GIT_COMMIT`, `BUILD_DATE`, `IMAGE_TAG` | build args | shown by `/version` |
 | `WEB_CONCURRENCY` | 1 | uvicorn worker processes |
