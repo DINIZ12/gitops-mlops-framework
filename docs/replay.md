@@ -122,6 +122,11 @@ after the server had answered, which cannot be told apart. Each DAG run of a ste
 id chosen by the driver and stored before the run is started; a resumed step waits for that
 run instead of starting a second one. When a run failed, the step is not done and a resume
 starts a new run for it. A resume refuses other months, scenario, days or trips per request.
+On Windows another program can hold an output file open for a moment, so a failed rename is
+tried again every 0.1 s for at most 5 s (a warning names the number of tries). When the
+driver stops between an answered request and the saving of its progress, a resume sends that
+one request again (at most `--trips-per-request` trips, 100 by default); this happened once on
+8 December 2026, for a request of 2024-01-22 in `reports/replay/m3-loop-20261208`.
 
 ```sh
 uv run python -m harness replay run --months 2024-01 2024-02 --scenario S4@2024-02 \

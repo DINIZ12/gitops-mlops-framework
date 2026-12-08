@@ -118,3 +118,10 @@
 - Cause: the drills' client and the new pods' model loading raise the CPU reading; the autoscaler then scales down only after its default 5-minute stabilisation window, and the drill checked the minimum once.
 - Resolution: the drill now waits (at most 900 s) until the autoscaler's current replicas and the Rollout's ready pods equal the minimum, and records the wait (`waited_for_minimum_s`).
 - Verification: the next run waited 167.69 s and then passed (`reports/cluster/autoscale-m3p1b-20261208.json`).
+
+### The bootstrap timed out at `platform-apps` because `main` moved while it waited
+- Stage: integration / scripts/cluster_bootstrap.py (rebuild before the M3 loop run, 8 December 2026)
+- Detected: `reports/cluster/bootstrap-20261208T180024Z.json` has `ok: false`; the step `platform-apps` failed after 941.73 s with "timed out after 900 s waiting for Application kube-prometheus-stack to be Synced and Healthy", although the last state it printed was `Synced`, `Healthy`, operation `Succeeded`, synced revision `02a4374`.
+- Cause: the step resolves the head commit of the revision once, when it starts (18:11:25 UTC: `1ed1c7a`), and waits until each Application is synced at exactly that commit. Pull request #34 was merged at 18:13 UTC during the wait, so the Application synced at the new head `02a4374` and the condition could never hold. The cluster itself was healthy.
+- Resolution: no merge to `main` while the bootstrap runs (rule added to the runbook). The script was run again on the existing cluster (re-runnable by design; the seed found `@champion` and did not train again).
+- Verification: second run `reports/cluster/bootstrap-20261208T182805Z.json`: `ok: true`, 700.33 s, step `smoke` ok.

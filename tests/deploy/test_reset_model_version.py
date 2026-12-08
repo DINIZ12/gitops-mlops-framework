@@ -12,8 +12,13 @@ from types import ModuleType
 
 import pytest
 
+from mlops_framework.promotion.values import read_int, replace_int
+
 REPO = Path(__file__).resolve().parents[2]
-VALUES = (REPO / "deploy" / "kind" / "model-api-values.yaml").read_text(encoding="utf-8")
+RAW_VALUES = (REPO / "deploy" / "kind" / "model-api-values.yaml").read_text(encoding="utf-8")
+# The version deployed on disk (any integer >= 1) and the same file normalised to version 1.
+DISK_VERSION = read_int(RAW_VALUES, "model.version")
+VALUES = replace_int(RAW_VALUES, "model.version", 1)
 HEAD = "a" * 40
 
 
@@ -30,8 +35,7 @@ def rmv() -> ModuleType:
 
 
 def _with_version(version: int) -> str:
-    assert "\n  version: 1\n" in VALUES
-    return VALUES.replace("\n  version: 1\n", f"\n  version: {version}\n")
+    return replace_int(VALUES, "model.version", version)
 
 
 class FakeGh:
@@ -143,16 +147,24 @@ def test_check_timeout(rmv: ModuleType) -> None:
 def test_dry_run_prints_commands_and_line(
     rmv: ModuleType, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    assert rmv.main(["--to", "5", "--dry-run"]) == 0
+    assert DISK_VERSION >= 1
+    target = DISK_VERSION + 4  # always differs from the version on disk
+    assert rmv.main(["--to", str(target), "--dry-run"]) == 0
     result = json.loads(capsys.readouterr().out)
     assert result["status"] == "dry_run"
     assert result["changed_lines"] == [
-        {"line": result["changed_lines"][0]["line"], "old": "  version: 1", "new": "  version: 5"}
+        {
+            "line": result["changed_lines"][0]["line"],
+            "old": f"  version: {DISK_VERSION}",
+            "new": f"  version: {target}",
+        }
     ]
     assert all(c[0] == "gh" for c in result["commands"])
 
 
 def test_edit_refuses_a_non_integer(rmv: ModuleType) -> None:
+    broken = VALUES.replace("\n  version: 1\n", "\n  version: champion\n")
+    assert broken != VALUES
     with pytest.raises(ValueError, match=r"not an integer"):
-        rmv.edit(VALUES.replace("  version: 1\n", "  version: champion\n"), 1)
+        rmv.edit(broken, 1)
     assert rmv.check_bucket("not json") is None

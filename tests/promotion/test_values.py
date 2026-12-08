@@ -10,19 +10,21 @@ from mlops_framework.promotion.values import ValuesFileError, read_int, replace_
 
 def test_real_values_file_keeps_every_other_byte(values_bytes: bytes) -> None:
     text = values_bytes.decode("utf-8")
-    assert read_int(text, "model.version") == 1
-    new = replace_int(text, "model.version", 17)
+    current = read_int(text, "model.version")  # the deployed version: any integer >= 1
+    assert current >= 1
+    target = current + 17  # always differs from the deployed version
+    new = replace_int(text, "model.version", target)
     old_lines, new_lines = text.splitlines(keepends=True), new.splitlines(keepends=True)
     assert len(old_lines) == len(new_lines)
     changed = [(a, b) for a, b in zip(old_lines, new_lines, strict=True) if a != b]
-    assert changed == [("  version: 1\n", "  version: 17\n")]
+    assert changed == [(f"  version: {current}\n", f"  version: {target}\n")]
     parsed = yaml.safe_load(new)
-    assert parsed["model"]["version"] == 17
+    assert parsed["model"]["version"] == target
     assert isinstance(parsed["model"]["version"], int)
     original = yaml.safe_load(text)
-    original["model"]["version"] = 17
+    original["model"]["version"] = target
     assert parsed == original
-    assert replace_int(new, "model.version", 1) == text  # round trip
+    assert replace_int(new, "model.version", current) == text  # round trip
 
 
 def test_comment_crlf_and_spacing_are_kept() -> None:

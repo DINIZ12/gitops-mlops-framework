@@ -172,7 +172,14 @@ class FakeAirflow:
                 polls=3,
                 state=state,
                 tasks=tasks,
-                results={"quality_gate": {"passed": True}},
+                results={
+                    "quality_gate": {"passed": True},
+                    **(
+                        {"register_challenger": {"registered_version": "2"}}
+                        if state == "success"
+                        else {}
+                    ),
+                },
                 triggers=[("promotion", {"version": "2"})] if state == "success" else [],
             )
         if dag == "promotion":
@@ -601,6 +608,8 @@ def test_waits_for_triggered_runs(world: World, tmp_path: Path, contract, servin
     )
     assert training["results"]["quality_gate"] == {"passed": True}
     assert training["tasks"]["register_challenger"]["state"] == "success"
+    drift_runs = [t for t in summary["trainings"] if (t["conf"] or {}).get("reason") == "drift"]
+    assert [t["registered"] for t in drift_runs] == [True]
 
 
 def test_failed_training_stops_and_resume_never_resends(

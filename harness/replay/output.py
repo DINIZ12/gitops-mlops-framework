@@ -9,11 +9,12 @@ from __future__ import annotations
 
 import csv
 import json
-import os
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
+
+from harness.replay.fileops import replace_file
 
 
 def _cell(value: Any) -> Any:
@@ -33,17 +34,29 @@ def write_csv(rows: Sequence[Mapping[str, Any]], path: Path) -> None:
         writer.writeheader()
         for row in rows:
             writer.writerow({k: _cell(row.get(k)) for k in columns})
-    os.replace(tmp, path)
+    replace_file(tmp, path)
 
 
 def write_json(obj: Any, path: Path) -> None:
     tmp = path.with_name(f".{path.name}.tmp")
     tmp.write_text(json.dumps(obj, indent=2, default=str) + "\n", encoding="utf-8")
-    os.replace(tmp, path)
+    replace_file(tmp, path)
 
 
 def _state(record: Mapping[str, Any], task: str) -> str | None:
     return (record.get("tasks") or {}).get(task, {}).get("state")
+
+
+def registered(record: Mapping[str, Any]) -> bool:
+    """True when ``register_challenger`` succeeded and its result holds a registered version.
+
+    The task also succeeds after a gate rejection; its result then has
+    ``registered_version: None``.
+    """
+    if _state(record, "register_challenger") != "success":
+        return False
+    result = (record.get("results") or {}).get("register_challenger")
+    return isinstance(result, Mapping) and result.get("registered_version") is not None
 
 
 def training_summary(record: Mapping[str, Any]) -> dict[str, Any]:
@@ -63,7 +76,7 @@ def training_summary(record: Mapping[str, Any]) -> dict[str, Any]:
         "decision_result": results.get("decide_retrain"),
         "gate_state": _state(record, "quality_gate"),
         "gate_result": results.get("quality_gate"),
-        "registered": _state(record, "register_challenger") == "success",
+        "registered": registered(record),
         "promotion_triggered": _state(record, "trigger_promotion") == "success",
         "seconds": record.get("seconds"),
     }
