@@ -1,0 +1,8 @@
+2026-12-09 00:31:30,962 INFO    harness: check L0: Never-retrained first model (M0) on every month 2024-01 .. 2026-08
+2026-12-09 00:31:31,606 INFO    mlops_framework.training.pipeline: batch 2023-12 variant a: search (10 configs)
+2026-12-09 00:34:21,828 INFO    mlops_framework.training.pipeline: batch 2023-12 variant a: theta*={'bagging_fraction': 0.957248448528879, 'bagging_freq': 1, 'cat_smooth': 21.011168876407453, 'feature_fraction': 0.677855483140787, 'lambda_l2': 0.07360105081983725, 'learning_rate': 0.022122477468539417, 'min_data_in_leaf': 33, 'num_leaves': 104} K*=2996 inner MAE 2.7337; refit on 180050 rows
+L0: computed, wall time 472.4 s
+
+real	7m56.375s
+user	0m0.046s
+sys	0m0.140s
