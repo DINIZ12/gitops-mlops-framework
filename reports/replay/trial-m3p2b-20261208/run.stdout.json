@@ -1,0 +1,142 @@
+{
+  "written_utc": "2026-12-08T17:43:26+00:00",
+  "started_utc": "2026-12-08T17:41:33+00:00",
+  "framework_version": "0.2.0",
+  "framework_source_sha256": "1fa26a1b33ab11d6d636d86bdb34499d303637e5d96452d7a28156a028e7db8a",
+  "harness_source_sha256": "b77ae7f1786b211db67fda72253e15395c3e52fd726b9c5704033b778583c711",
+  "git_commit": "48991cedf2e41422f15ade7ca7aaa6b3a0e251e7",
+  "git_dirty": false,
+  "options": {
+    "months": [
+      "2024-01"
+    ],
+    "mirror": "C:/Users/MSI/Desktop/Special Topics 1/tlc-mirror",
+    "out": "reports/replay/trial-m3p2b-20261208",
+    "scenario": null,
+    "scenario_month": null,
+    "api": "http://127.0.0.1:18000",
+    "airflow": "http://127.0.0.1:18081",
+    "object_store": "http://127.0.0.1:18333",
+    "source_in_cluster": "http://seaweedfs.mlops-core.svc.cluster.local:8333/tlc-mirror",
+    "env_file": "C:/Users/MSI/Desktop/Special Topics 1/mlops-framework/.claude/worktrees/m3-dags/deploy/.env",
+    "resume": false,
+    "days": [
+      1,
+      1
+    ],
+    "trips_per_request": 100,
+    "background_month": "2023-12",
+    "background_rate": 5.0,
+    "run_limit_s": 3600.0,
+    "wait_limit_s": 10800.0,
+    "poll_s": 5.0,
+    "settle_s": 12.0,
+    "asset_wait_s": 180.0,
+    "strict_counts": false
+  },
+  "finished": true,
+  "stopped": null,
+  "steps_total": 4,
+  "steps_done": 4,
+  "scenario": null,
+  "files": {
+    "2024-01": {
+      "upload": {
+        "bucket": "tlc-mirror",
+        "key": "trip-data/green_tripdata_2024-01.parquet",
+        "status": "unchanged",
+        "bytes": 1362284,
+        "sha256": "1512a953bed564ac68dcb622827424dfb4f68ad93c2a4572e50ef6ab0b09c1ad",
+        "file": "green_tripdata_2024-01.parquet",
+        "utc": "2026-12-08T17:42:24+00:00"
+      }
+    }
+  },
+  "days_replayed": 1,
+  "trips_sent": 1189,
+  "trips_accepted": 1129,
+  "trips_refused": 60,
+  "requests": 24,
+  "dag_runs": {
+    "monitoring:success": 2,
+    "ingestion:success": 1,
+    "training:success": 1
+  },
+  "monitoring_triggers": {
+    "none": 1
+  },
+  "retraining_decisions": {
+    "skip": 1
+  },
+  "trainings": [
+    {
+      "run_id": "asset_triggered__2026-12-08T17:42:50.676354+00:00_3ZKBpI6F",
+      "state": "success",
+      "conf": {},
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-02-01",
+        "batch": "2024-01",
+        "drift": {
+          "met": false,
+          "reason": "insufficient_data",
+          "report_key": "drift/dt=2024-01-08/report.json",
+          "report_date": "2024-01-08",
+          "report_status": "insufficient_data",
+          "persistent_features": [],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "no_condition"
+        ],
+        "trigger": "asset:validated-batch",
+        "cooldown": {
+          "met": false,
+          "run_id": null
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "a0c75631971847238a1b8cade0ffee36",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T17:42:56+00:00",
+        "record_key": "decisions/2024-01/20261208T174256Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 0.9242604074455371,
+          "reason": "not_degraded",
+          "report_key": "performance/2024-01/report.json",
+          "champion_mae": 2.4665886441499443,
+          "reference_mae": 2.668716115371728,
+          "report_status": "no_predictions",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 21.1
+    }
+  ],
+  "gate_verdicts": {
+    "skipped": 1
+  },
+  "promotions": [],
+  "promotions_done": 0,
+  "rollbacks": 0,
+  "serving_version_by_day": {
+    "2024-01-01": "1"
+  },
+  "count_mismatches": [],
+  "background_load": [],
+  "warnings": [],
+  "seconds_in_steps": 112.7
+}

@@ -95,3 +95,12 @@ def plan(
     except ValueError as exc:
         raise typer.BadParameter(str(exc), param_hint="--date") from exc
     _emit(run_plan(day))
+
+
+@app.command()
+def health() -> None:
+    """Model API /ready and /version against the registry's champion (always exit 0 for a
+    status; gauges to the Pushgateway job mlops_monitoring_health)."""
+    from mlops_framework.monitoring.health import run_health
+
+    _emit(run_health())

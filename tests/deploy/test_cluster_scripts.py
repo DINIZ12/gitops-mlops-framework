@@ -1010,3 +1010,221 @@ def test_port_forward_line(smoke: ModuleType) -> None:
     assert match is not None
     assert match[1] == "53817"
     assert smoke.FORWARD_LINE.search("error: unable to forward port") is None
+
+
+# --------------------------------------------------------------------------- seed step
+SECRETS = {"S3_ACCESS_KEY_ID": "seed-key", "S3_SECRET_ACCESS_KEY": "seed-secret", "S3_REGION": "r1"}
+
+
+def test_seed_env_points_at_the_cluster_stores(boot: ModuleType) -> None:
+    base = {"MLOPS_STORAGE_ROOT": "data", "MLOPS_STORAGE_KIND": "local", "PATH": "p"}
+    env = boot.seed_env(SECRETS, base)
+    assert env["MLOPS_STORAGE_KIND"] == "s3"
+    assert env["MLOPS_S3_ENDPOINT_URL"] == "http://127.0.0.1:18333"
+    assert (
+        env["MLOPS_MLFLOW_TRACKING_URI"] == env["MLFLOW_TRACKING_URI"] == "http://127.0.0.1:15000"
+    )
+    assert (env["MLOPS_S3_ACCESS_KEY_ID"], env["AWS_ACCESS_KEY_ID"]) == ("seed-key", "seed-key")
+    assert env["MLOPS_S3_SECRET_ACCESS_KEY"] == env["AWS_SECRET_ACCESS_KEY"] == "seed-secret"
+    assert env["MLOPS_S3_REGION"] == env["AWS_DEFAULT_REGION"] == "r1"
+    assert env["MLFLOW_ENABLE_PROXY_MULTIPART_DOWNLOAD"] == "false"
+    assert "MLOPS_STORAGE_ROOT" not in env  # never the local data/ folder
+    assert env["PATH"] == "p"
+    with pytest.raises(boot.StepError, match="S3_SECRET_ACCESS_KEY"):
+        boot.seed_env({"S3_ACCESS_KEY_ID": "k"}, {})
+
+
+def test_seed_month_commands_and_mirror(boot: ModuleType, tmp_path: Path) -> None:
+    mirror = tmp_path / "tlc mirror"
+    assert boot.seed_month_commands("2023-09", mirror) == [
+        (
+            "ingest",
+            ["ingestion", "ingest", "--month", "2023-09", "--source", str(mirror), "--json"],
+        ),
+        ("validate", ["validation", "run", "--month", "2023-09", "--json"]),
+        ("features", ["features", "build", "--month", "2023-09"]),
+    ]
+    assert boot.seed_mirror(mirror, {}) == mirror
+    assert boot.seed_mirror(None, {"TLC_MIRROR": str(mirror)}) == mirror
+    assert boot.seed_mirror(None, {"TLC_MIRROR": " "}) is None
+    assert boot.SEED_MONTHS == ("2023-09", "2023-10", "2023-11", "2023-12")
+
+
+def test_seed_data_only_missing_months(
+    boot: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    calls: list[list[str]] = []
+
+    def fake_run_json(cmd: list[str], env: dict[str, str], timeout: float) -> object:
+        calls.append(cmd[cmd.index("ingestion") if "ingestion" in cmd else -6 :])
+        if "validation" in cmd:
+            return {"contract_failed": False, "months": [{"status": "pass"}]}
+        return {"ok": True}
+
+    monkeypatch.setattr(boot, "run_json", fake_run_json)
+    monkeypatch.setattr(boot, "mlops_cli", lambda: ["mlops"])
+    stored = {"features/green/2023-09/features.parquet", "features/green/2023-11/features.parquet"}
+
+    def exists(stage: str, key: str) -> bool:
+        return f"{stage}/{key}" in stored
+
+    detail = boot.seed_data({}, tmp_path, exists)
+    assert detail["already_stored"] == ["2023-09", "2023-11"]
+    assert sorted(detail["seeded"]) == ["2023-10", "2023-12"]
+    assert len(calls) == 6
+    # nothing missing: no command and no mirror needed
+    calls.clear()
+    assert boot.seed_data({}, None, lambda stage, key: True)["seeded"] == {}
+    assert calls == []
+    with pytest.raises(boot.StepError, match="TLC_MIRROR"):
+        boot.seed_data({}, None, exists)
+
+
+def test_seed_data_stops_on_a_failed_contract(
+    boot: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(boot, "mlops_cli", lambda: ["mlops"])
+    monkeypatch.setattr(
+        boot, "run_json", lambda cmd, env, timeout: {"contract_failed": True, "months": []}
+    )
+    with pytest.raises(boot.StepError, match="2023-09 failed the data contract"):
+        boot.seed_data({}, tmp_path, lambda stage, key: False)
+
+
+@pytest.fixture
+def seed_fakes(
+    boot: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> list[list[str]]:
+    commands: list[list[str]] = []
+    monkeypatch.setattr(boot, "read_env_file", lambda path: dict(SECRETS))
+    monkeypatch.setattr(boot, "cluster_store_exists", lambda env: lambda stage, key: True)
+    monkeypatch.setattr(boot, "mlops_cli", lambda: ["mlops"])
+    monkeypatch.setattr(boot, "REPORT_DIR", tmp_path)
+
+    def fake_run_json(cmd: list[str], env: dict[str, str], timeout: float) -> object:
+        assert env["MLOPS_STORAGE_KIND"] == "s3"
+        commands.append(cmd[1:])
+        return {"status": "ok", "written": False}
+
+    def fake_run(cmd: list[str], **kwargs: object) -> object:
+        commands.append(cmd[1:])
+        out = Path(cmd[cmd.index("--output") + 1])
+        out.write_text(
+            json.dumps(
+                {
+                    "batch": "2023-12",
+                    "seed": 42,
+                    "run_id": "r",
+                    "registered_version": "1",
+                    "gate": {"verdict": "pass", "passed": True},
+                    "metrics": {},
+                    "n_trees": 1,
+                    "booster_sha256": "b",
+                    "lineage": {},
+                    "cost": {},
+                }
+            ),
+            encoding="utf-8",
+        )
+        return None
+
+    monkeypatch.setattr(boot, "run_json", fake_run_json)
+    monkeypatch.setattr(boot, "run", fake_run)
+    monkeypatch.setattr(boot, "training_summary", lambda run: {**run, "gate_verdict": "pass"})
+    return commands
+
+
+def test_seed_with_existing_champion_publishes_reference_only(
+    boot: ModuleType, monkeypatch: pytest.MonkeyPatch, seed_fakes: list[list[str]]
+) -> None:
+    monkeypatch.setattr(boot, "champion_version", lambda: 1)
+    detail = boot.step_seed("2023-12", "s", False, None, train=True, mirror=None)
+    assert seed_fakes == [["monitoring", "publish-reference", "--version", "1"]]
+    assert "already has @champion = version 1" in detail["skipped_training"]
+    assert detail["data"]["seeded"] == {}
+
+
+def test_seed_without_champion_trains_and_bootstraps(
+    boot: ModuleType, monkeypatch: pytest.MonkeyPatch, seed_fakes: list[list[str]]
+) -> None:
+    monkeypatch.setattr(boot, "champion_version", lambda: None)
+    detail = boot.step_seed("2023-12", "s", False, None, train=True)
+    assert seed_fakes[0][:3] == ["training", "run", "--batch"]
+    assert seed_fakes[1] == ["registry", "bootstrap-champion", "--version", "1"]
+    assert detail["training"]["registered_version"] == "1"
+    seed_fakes.clear()
+    skipped = boot.step_seed("2023-12", "s", False, None, train=False)
+    assert skipped["skipped_training"] == "--skip-train"
+    assert seed_fakes == []
+
+
+def test_skip_train_still_seeds_the_data(
+    boot: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    seen: dict[str, object] = {}
+
+    def fake_seed(*args: object, **kwargs: object) -> dict[str, object]:
+        seen.update(kwargs)
+        return {}
+
+    report = _fake_bootstrap(boot, monkeypatch, tmp_path, ["--skip-deploy"])
+    assert {name for name, _ in report["calls"]} >= {"seed"}  # type: ignore[union-attr]
+    monkeypatch.setattr(boot, "step_seed", fake_seed)
+    monkeypatch.setattr(boot, "step_argocd", lambda tools: {})
+    for name in ("preflight", "cluster", "images", "secrets", "core"):
+        monkeypatch.setattr(boot, f"step_{name}", lambda *a, **k: {})
+    assert boot.main(["--skip-train", "--skip-deploy", "--mirror", str(tmp_path)]) == 0
+    assert seen == {"train": False, "mirror": tmp_path}
+
+
+# --------------------------------------------------------------------------- dag-run
+def test_pod_cgroup_paths(smoke: ModuleType) -> None:
+    pod = {
+        "metadata": {"uid": "ab-cd"},
+        "status": {
+            "qosClass": "Burstable",
+            "containerStatuses": [
+                {"name": "base", "containerID": "containerd://c1"},
+                {"name": "sidecar", "containerID": "containerd://c2"},
+            ],
+        },
+    }
+    paths = smoke.pod_cgroup_paths(pod)
+    root = smoke.CGROUP_PODS
+    assert paths["pod"] == (
+        f"{root}/kubelet-kubepods-burstable.slice/kubelet-kubepods-burstable-podab_cd.slice"
+    )
+    assert paths["base"] == f"{paths['pod']}/cri-containerd-c1.scope"
+    pod["status"] = {"qosClass": "Guaranteed"}
+    assert smoke.pod_cgroup_paths(pod) == {"pod": f"{root}/kubelet-kubepods-podab_cd.slice"}
+
+
+def test_parse_memory_peaks(smoke: ModuleType) -> None:
+    text = "p1:pod 1048576\np1:base 524288\np2:pod \ngarbage\n"
+    assert smoke.parse_memory_peaks(text) == {"p1:pod": 1048576, "p1:base": 524288}
+
+
+def test_dag_run_arguments(smoke: ModuleType) -> None:
+    args = smoke.parse_args(
+        [
+            "dag-run",
+            "--dag-id",
+            "ingestion",
+            "--conf",
+            '{"month": "2024-01"}',
+            "--follow",
+            "training",
+            "--memory-task",
+            "validate_contract",
+            "--mail-limit",
+            "300",
+        ]
+    )
+    assert (args.dag_id, args.follow, args.memory_task) == (
+        "ingestion",
+        ["training"],
+        ["validate_contract"],
+    )
+    assert args.mail_limit == 300.0
+    with pytest.raises(SystemExit):
+        smoke.parse_args(["dag-run", "--dag-id", "platform_smoke"])

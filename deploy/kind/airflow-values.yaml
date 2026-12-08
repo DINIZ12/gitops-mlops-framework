@@ -63,6 +63,14 @@ config:
     load_examples: "False"
     parallelism: 4 # LocalExecutor worker processes = concurrent tasks
     max_active_tasks_per_dag: 4
+    # Test cluster (decision D44): new DAGs start unpaused, so no manual unpause is needed after
+    # a rebuild. Their time schedules are off (MLOPS_DAG_TIME_SCHEDULES below), so only asset
+    # events and manual runs start them.
+    dags_are_paused_at_creation: "False"
+    # Task logs stay in the scheduler pod (no log volume). The API server fetches them from the
+    # log server of the host recorded with the task (port 8793); a pod name of a Deployment has
+    # no DNS record, the pod IP is reachable (docs/issues/airflow.md).
+    hostname_callable: airflow.utils.net.get_host_ip_address
   dag_processor:
     refresh_interval: 60 # look for new DAG files every 60 s (git-sync period is 60 s too)
   scheduler:
@@ -81,6 +89,10 @@ env:
       {"conn_type": "kubernetes", "extra": {"in_cluster": true, "namespace": "mlops-core",
       "xcom_sidecar_container_image": "alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b",
       "xcom_sidecar_container_resources": "{\"requests\": {\"cpu\": \"5m\", \"memory\": \"8Mi\"}, \"limits\": {\"cpu\": \"50m\", \"memory\": \"32Mi\"}}"}}
+  # Decision D44: no time schedule for the pipeline DAGs in this test cluster (read by the DAG
+  # files when they are parsed; dags/pipeline_constants.py). "on" or unset = as designed.
+  - name: MLOPS_DAG_TIME_SCHEDULES
+    value: "off"
 
 # ---------------------------------------------------------------- DAG files (git-sync)
 dags:
