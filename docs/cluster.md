@@ -304,6 +304,74 @@ difference is not all Argo CD; the pod working sets above are the Argo CD share.
 **Control plane** (`control-plane-argocd-20261207.json`, 26 min after creation, incl. training
 and all drills): 8 slow etcd requests (max 1.07 s), 0 restarts in kube-system.
 
+## One deployment through CI/CD and Argo CD (2026-12-07)
+
+Raw file: `reports/cluster/gitops-deploy-20261207T121600Z.json` (keys `events`, `summary`,
+`watch`). It measures one whole deployment, from the merge of a source pull request to the new
+pod serving, with no manual step in between (`manual_steps_between_merge_and_new_pod` is 0).
+
+**Re-run from `main` after the Argo CD pull request.** After pull request #8 had been merged
+(12:04:30Z, commit `1886a8c`), the bootstrap was run again on the running cluster with no
+override and no `--revision` (`bootstrap-20261207T120446Z.json`, `smoke-20261207T120446Z.json`):
+ok in 72.24 s (training skipped). The Application tracked `main` and was `Synced` and `Healthy`
+at `1886a8c`, 3.13 s after it was applied; the pod ran
+`ghcr.io/diniz12/mlops-model-api@sha256:1c82574b...` (the digest of the values file); the model
+version 1 came from the values file (`model_version_source: "values file"`); all 10 smoke checks
+passed. (The `note` field of these two files says "shared machine"; it is a fixed text of the
+scripts.)
+
+**What was measured.** Pull request #9 ("Pass the build date and image tag to the released
+images, refresh the README") changed an image input. Its merge to `main` started the release
+run 47818352255, which built, pushed and scanned both images and let the GitHub App
+`gitops-mlops-bot` open pull request #10 with the new model-api digest
+(`sha256:d8d6d624...`). Pull request #10 merged itself when `CI result` was green; Argo CD then
+synced the commit and the Deployment rolled the pod.
+
+| Event | UTC time (2026-12-07) | Seconds after the source merge |
+|---|---|---:|
+| source pull request #9 merged (commit `4ef048e`) | 12:16:23 | 0.0 |
+| release run started | 12:16:25 | 2.0 |
+| digest pull request #10 opened by `app/gitops-mlops-bot` | 12:18:46 | 143.0 |
+| release run finished (success) | 12:18:51 | 148.0 |
+| CI on the digest pull request finished (success) | 12:22:18 | 355.0 |
+| digest pull request merged by `app/gitops-mlops-bot` (commit `620d3a8`) | 12:22:22 | 359.0 |
+| new pod created (Kubernetes timestamp) | 12:23:20 | 417.0 |
+| Argo CD saw the digest commit | 12:23:20.772 | 417.8 |
+| Application synced at the digest commit | 12:23:22.140 | 419.1 |
+| new pod ready, Application healthy | 12:23:51.527 | 448.5 |
+| service reports the new build (`/version`) | 12:23:52.915 | 449.9 |
+| old pod gone | 12:23:59.796 | 456.8 |
+
+Summary figures (`summary`): source merge to digest merge 359.0 s; digest merge to Argo CD
+seeing the commit 58.8 s (the polling interval is 60 s); digest merge to the new pod ready
+89.5 s; source merge to the service reporting the new build 449.9 s; source merge to the old pod
+gone 456.8 s. Release jobs: build and push (model-api) 93 s, build and push (training) 122 s,
+pull request with the digest 19 s. Argo CD also synced the source merge commit itself (the time
+line shows the synced revision `4ef048e` at 12:17:21Z, first seen then) without any change to the pod, because
+the values file had not changed yet.
+
+**Client during the deployment.** One prediction every 100 ms on a new connection, 2 s timeout
+(the `Client` of `scripts/cluster_smoke.py`), from 12:16:00.848 to the end of the watch: 4,997
+sent, 4,997 ok, 0 failed (no failure window); only model version `1` was served; latency p50
+33.78 ms, p95 46.89 ms, max 156.86 ms.
+
+**What the service reported.** At the start `/version` showed the earlier build (commit
+`18a7e50`, `build_date` `unknown`, `image_tag` `dev`, the defects described in
+`docs/issues/ci.md`). At the end it showed commit `4ef048e38dd7c02f4648a510a51091723684183b`,
+`build_date` `2026-12-07T15:16:22+03:00` and `image_tag` `4ef048e38dd7c02f4648a510a51091723684183b`
+(`watch.end.version`), so the release build now passes both build arguments.
+
+**How it was recorded.** `scripts/gitops_deploy_watch.py` was started before the merge
+(12:16:00.849) and polled once per second: `kubectl get application model-api -n argocd`,
+`kubectl get pods -n serving -l app.kubernetes.io/name=model-api` and `GET /version` of the
+service through `127.0.0.1:18000`. It changes nothing in the cluster or on GitHub and stopped
+when the new image ran on every pod, all pods were ready, no old pod was left, the Application
+was `Synced` and `Healthy` and `/version` reported another build commit than at the start
+(12:24:20.492). Changes are seen at the next poll, so the Kubernetes and Argo CD times have a
+resolution of about 1 s. The GitHub times (merges, pull request, release run) come from the
+GitHub REST API through `gh` and have a resolution of 1 s. No command was run by hand between
+the merge of #9 and the new pod. See `docs/ci.md`, "Release", for the three release runs.
+
 ## Measurements with the scripted deployment (2026-11-12; shared machine, single node)
 
 These numbers were measured before Argo CD, when the bootstrap built the API image, loaded it
