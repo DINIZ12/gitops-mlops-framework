@@ -46,3 +46,9 @@ mlflow.db
 
 # Claude Code local settings
 .claude/
+
+# Replay evidence kept only in the local run folder (prediction-log objects, model files; docs/replay.md)
+reports/replay/**/collected-*/predictions/objects/
+reports/replay/**/collected-*/mlflow/models/v*/a/
+reports/replay/**/collected-*/mlflow/models/v*/b/
+reports/replay/**/collected-*/mlflow/models/v*/b0/

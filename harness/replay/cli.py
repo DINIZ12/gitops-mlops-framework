@@ -121,6 +121,10 @@ def add_parser(sub: Any) -> None:
 
     add_collect_parser(rsub)
 
+    from harness.replay.analyse import add_analyse_parser
+
+    add_analyse_parser(rsub)
+
 
 def _service_options(p: argparse.ArgumentParser) -> None:
     p.add_argument("--api", default="http://127.0.0.1:18000")
@@ -260,6 +264,10 @@ def main(args: argparse.Namespace) -> int:
         from harness.replay.collect import main as collect_main
 
         return collect_main(args)
+    if args.replay_command == "analyse":
+        from harness.replay.analyse import main as analyse_main
+
+        return analyse_main(args)
     try:
         if args.replay_command == "run":
             try:
