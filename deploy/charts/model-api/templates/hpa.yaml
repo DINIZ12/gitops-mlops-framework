@@ -1,0 +1,26 @@
+{{- if .Values.autoscaling.enabled }}
+# Autoscaling of the Rollout on CPU (FR12, brief D6): the HorizontalPodAutoscaler writes
+# spec.replicas of the Rollout (its /scale subresource); the Rollout then renders no replica
+# count of its own. During a canary the controller splits the wanted replicas between the new
+# and the old ReplicaSet. Default scaling behaviour (scale-down stabilisation 300 s).
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ include "model-api.fullname" . }}
+  labels:
+    {{- include "model-api.labels" . | nindent 4 }}
+spec:
+  scaleTargetRef:
+    apiVersion: argoproj.io/v1alpha1
+    kind: Rollout
+    name: {{ include "model-api.fullname" . }}
+  minReplicas: {{ .Values.autoscaling.minReplicas }}
+  maxReplicas: {{ .Values.autoscaling.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ .Values.autoscaling.targetCPUUtilizationPercentage }}
+{{- end }}

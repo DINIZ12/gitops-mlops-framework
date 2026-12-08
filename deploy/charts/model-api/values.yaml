@@ -5,8 +5,59 @@
 # In the kind cluster Argo CD renders this chart with deploy/kind/model-api-values.yaml (image
 # digest and model.version); nobody runs helm against the "serving" namespace. To check the chart
 # by hand: helm template model-api deploy/charts/model-api --set model.version=<n>
+#
+# The pods are run by an Argo Rollouts "Rollout" (needs the argoproj.io CRDs, i.e. the
+# Application argo-rollouts): a change of the pod template is released as a canary (canary.*)
+# with an automatic analysis at every step. docs/releases.md describes the release.
 
+# Fixed number of pods; used only when autoscaling.enabled is false (otherwise the
+# HorizontalPodAutoscaler owns the replica count and the Rollout renders none).
 replicaCount: 1
+
+# HorizontalPodAutoscaler of the Rollout on CPU (FR12): average CPU of the pods against
+# targetCPUUtilizationPercentage of resources.requests.cpu; default scaling behaviour.
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 70
+
+# Canary release (brief D5, D16, D30 point 1). Basic canary without a traffic router: the share
+# is the ratio of new to old pods behind the one Service. Each weight in "weights" is followed by
+# the analysis: first a Job sends warmup.requests requests with "X-Traffic-Class: warmup" to the
+# NEW pods only (through the Service <fullname>-canary, which selects the label
+# mlops-framework/track=canary that the controller puts on the new ReplicaSet), then Prometheus
+# is read readings.count times (first after readings.initialDelay, then every
+# readings.interval), each over readings.window and only for the pods of the new ReplicaSet
+# (target label rollouts_pod_template_hash). Every reading must pass; a reading without data
+# fails. A failed analysis aborts the release and the stable pods keep serving.
+canary:
+  weights: [25, 50, 100]
+  progressDeadlineSeconds: 300
+  progressDeadlineAbort: true
+  analysis:
+    enabled: true
+    prometheusAddress: http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090
+    warmup:
+      requests: 200
+      # Pause between two requests (one at a time). 200 x 0.2 s spreads the warm-up over about
+      # 40 s, so Prometheus (scrape every 15 s) sees the new pods' counters grow.
+      intervalSeconds: 0.2
+      timeoutSeconds: 10   # per request
+      attempts: 3          # per request, on connection errors only
+      activeDeadlineSeconds: 600
+      resources:
+        requests: { cpu: 20m, memory: 32Mi }
+        limits: { cpu: 200m, memory: 128Mi }
+    readings:
+      count: 3
+      initialDelay: 30s
+      interval: 30s
+      window: 2m
+      maxErrorRate: 0.01             # share of HTTP 5xx answers of /v1/predict: below this
+      maxP95LatencySeconds: 0.1      # 95th percentile of the /v1/predict latency: at most this
+  successfulRunHistoryLimit: 5
+  unsuccessfulRunHistoryLimit: 5
 
 image:
   repository: mlops-model-api
@@ -31,7 +82,16 @@ modelLoad:
   backoffSeconds: 2
 
 logLevel: INFO         # LOG_LEVEL of the service
-predictionLogSink: stdout
+predictionLogSink: stdout   # stdout | file | s3
+
+# Prediction log in the object store (predictionLogSink: s3; brief D12, 3.2). The bucket, the
+# key prefix and the flush settings come from configs/serving.yaml in the image. The writer id
+# is the pod name. credentialsSecret names a Secret of the release namespace with the keys
+# AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and AWS_DEFAULT_REGION (in the kind cluster
+# "predictions-writer": write and list in bucket "predictions" only).
+predictionLogS3:
+  endpointUrl: ""          # e.g. http://seaweedfs.mlops-core.svc.cluster.local:8333
+  credentialsSecret: ""
 
 # Extra environment variables, as a list of EnvVar objects.
 extraEnv: []
@@ -53,11 +113,13 @@ serviceMonitor:
     - rollouts-pod-template-hash
     - mlops-framework/model-version
 
+# Pod counts of the canary (Rollout strategy.canary). maxSurge 1: one extra pod may run, so with
+# 1 replica the 25 % and 50 % steps run 1 new + 1 old pod (brief D6).
 strategy:
   maxUnavailable: 0  # never go below the desired number of ready pods during a release
   maxSurge: 1
 
-revisionHistoryLimit: 5
+revisionHistoryLimit: 3  # old ReplicaSets kept (a fast rollback to them needs no new pods)
 terminationGracePeriodSeconds: 30
 # The pod keeps serving this long after it is marked for deletion, so the Service endpoints
 # and kube-proxy rules drop it before uvicorn stops accepting connections.
