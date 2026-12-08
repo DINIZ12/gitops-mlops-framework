@@ -246,7 +246,9 @@ def test_evaluation_rows_and_four_errors_with_two_versions(contract: DataContrac
     assert partial["E_0"] == values["E_0"]
 
 
-def test_cut_off_month_is_left_out(tmp_path: Path, contract: DataContract) -> None:
+def test_cut_off_month_is_left_out(
+    tmp_path: Path, contract: DataContract, training_config: TrainingConfig
+) -> None:
     tables, versions = {}, []
     collected = collected_folder(
         tmp_path / "run",
@@ -282,6 +284,7 @@ def test_cut_off_month_is_left_out(tmp_path: Path, contract: DataContract) -> No
         models=FakeModels({"3": fake_fit("3", 5.0, 9.0)}),
         clip=CLIP,
         prediction_prefix=PREFIX,
+        config=training_config,
     )
     result = analysis.compute()
     assert result["months"] == ["2024-03"]
@@ -302,6 +305,29 @@ def test_cut_off_month_is_left_out(tmp_path: Path, contract: DataContract) -> No
     ).read_text(encoding="utf-8")
     with pytest.raises(FileExistsError):
         analysis.write(out, result, {})
+    # Online slices of the loop and of L0 with the framework's definitions (training config).
+    slices = pd.read_csv(out / "slices.csv", dtype={"slice_value": str}, keep_default_na=False)
+    assert list(slices.columns) == list(an.SLICE_COLUMNS)
+    assert set(slices["month"]) == {"2024-03"}
+    assert set(slices["series"]) == {"loop", "l0"}
+    assert set(slices["slice_kind"]) == set(training_config.evaluation.slices)
+    table = tables["2024-03"]
+    loop = slices[(slices["series"] == "loop") & (slices["slice_kind"] == "hour_band")]
+    assert loop["rows"].sum() == len(table)
+    for row in loop.itertuples():
+        part = table[table["hour_band"].astype(str) == row.slice_value]
+        assert row.mae == pytest.approx(np.mean(np.abs(12.0 - part[TARGET])))
+        assert row.eligible == (row.rows >= training_config.evaluation.min_slice_size)
+    l0 = slices[slices["series"] == "l0"]
+    assert l0["mae"].tolist() == pytest.approx(
+        [
+            np.mean(np.abs(1.0 - table[table[r.slice_kind].astype(str) == r.slice_value][TARGET]))
+            for r in l0.itertuples()
+        ]
+    )
+    assert "Online slices computed by the analysis" in (out / "analysis.md").read_text(
+        encoding="utf-8"
+    )
 
 
 # --------------------------------------------------------------------------- requirements
@@ -428,7 +454,77 @@ def test_pr4_pr5_pr6_from_run_records(tmp_path: Path) -> None:
             ],
         },
     ]
-    collected = an.Collected.load(collected_folder(tmp_path, dag_runs=runs, tasks=tasks))
+    folder = collected_folder(tmp_path, dag_runs=runs, tasks=tasks)
+    (folder / "cluster").mkdir()
+
+    def event(t: str, kind: str, name: str, reason: str, message: str, count: int = 1) -> dict:
+        return {
+            "reason": reason,
+            "message": message,
+            "count": count,
+            "firstTimestamp": t,
+            "lastTimestamp": t,
+            "eventTime": None,
+            "object": {"kind": kind, "namespace": "serving", "name": name},
+        }
+
+    events = [
+        event(
+            "2026-12-09T15:00:00Z",
+            "Rollout",
+            "model-api",
+            "RolloutAborted",
+            "Rollout aborted update to revision 3: an older abort",
+        ),
+        event(
+            "2026-12-09T15:09:20Z",
+            "Rollout",
+            "model-api",
+            "RolloutAborted",
+            'Rollout aborted update to revision 5: Metric "error-rate" assessed Failed',
+        ),
+        event(
+            "2026-12-09T15:09:25Z",
+            "ReplicaSet",
+            "model-api-new",
+            "SuccessfulDelete",
+            "Deleted pod: model-api-new-a",
+        ),
+        event(
+            "2026-12-09T15:09:31Z",
+            "ReplicaSet",
+            "model-api-new",
+            "SuccessfulDelete",
+            "Deleted pod: model-api-new-b",
+        ),
+        event(
+            "2026-12-09T15:09:40Z",
+            "ReplicaSet",
+            "model-api-old",
+            "SuccessfulDelete",
+            "Deleted pod: model-api-old-c",
+        ),
+    ]
+
+    def rs(name: str, version: str, replicas: int) -> dict:
+        return {
+            "metadata": {
+                "name": name,
+                "labels": {an.VERSION_LABEL: version},
+                "creationTimestamp": "2026-12-09T15:05:00Z",
+                "owners": [{"kind": "Rollout", "name": "model-api"}],
+            },
+            "status": {"replicas": replicas},
+        }
+
+    (folder / "cluster" / "events-serving.json").write_text(
+        json.dumps({"kind": "event", "items": events}), encoding="utf-8"
+    )
+    (folder / "cluster" / "replicasets-serving.json").write_text(
+        json.dumps({"items": [rs("model-api-new", "4", 0), rs("model-api-old", "3", 4)]}),
+        encoding="utf-8",
+    )
+    collected = an.Collected.load(folder)
     p4 = an.pr4(collected, ["2024-01", "2024-02"])
     assert [(v["month"], v["end_task"], v["minutes"]) for v in p4["values"]] == [
         ("2024-01", "quality_gate", 20.0),
@@ -438,10 +534,53 @@ def test_pr4_pr5_pr6_from_run_records(tmp_path: Path) -> None:
     assert p4["max_minutes"] == 42.0
     p5, p6 = an.pr5_pr6(collected)
     assert [(v["run_id"], v["minutes"], v["met"]) for v in p5["values"]] == [("p1", 12.5, True)]
-    assert p6["values"][0]["abort_utc"] == "2026-12-09T15:09:30Z"
-    assert p6["values"][0]["seconds"] == 100.0
-    assert p6["values"][0]["measure"] == "duration of the task revert"
+    rb = p6["values"][0]
+    assert rb["abort_observed_utc"] == "2026-12-09T15:09:30Z"
+    assert rb["git_revert_seconds"] == 100.0
+    assert rb["abort_event_utc"] == "2026-12-09T15:09:20+00:00"
+    assert rb["aborted_revision"] == "5"
+    assert rb["canary_replicaset"] == "model-api-new"
+    assert rb["canary_last_pod_deleted_utc"] == "2026-12-09T15:09:31+00:00"
+    assert rb["abort_to_stable_seconds"] == 11.0
     assert p6["met_all"] is True
+
+
+def test_abort_to_stable_reasons() -> None:
+    t = an.parse_time
+    assert (
+        an.abort_to_stable([], [], "4", None, t("2026-12-09T15:00:00Z"))["abort_to_stable_reason"]
+        == "no collected events of the namespace serving"
+    )
+    abort = {
+        "reason": "RolloutAborted",
+        "firstTimestamp": "2026-12-09T15:00:00Z",
+        "message": "Rollout aborted update to revision 2",
+        "object": {"kind": "Rollout"},
+    }
+    late = an.abort_to_stable([abort], [], "4", None, t("2026-12-09T14:00:00Z"))
+    assert late["abort_to_stable_reason"].startswith("no RolloutAborted event")
+    no_rs = an.abort_to_stable([abort], [], "4", None, t("2026-12-09T15:00:05Z"))
+    assert no_rs["abort_to_stable_reason"] == (
+        "no collected ReplicaSet of the Rollout labelled with version 4"
+    )
+    canary = {
+        "metadata": {
+            "name": "c",
+            "labels": {an.VERSION_LABEL: "4"},
+            "creationTimestamp": "2026-12-09T14:59:00Z",
+            "owners": [{"kind": "Rollout"}],
+        },
+        "status": {"replicas": 0},
+    }
+    combined = {
+        "reason": "SuccessfulDelete",
+        "firstTimestamp": "2026-12-09T15:00:09Z",
+        "count": 2,
+        "object": {"kind": "ReplicaSet", "name": "c"},
+    }
+    out = an.abort_to_stable([abort, combined], [canary], "4", None, t("2026-12-09T15:00:05Z"))
+    assert out["abort_to_stable_seconds"] is None
+    assert "combined by Kubernetes" in out["abort_to_stable_reason"]
 
 
 def test_pr12_cost_records(tmp_path: Path) -> None:

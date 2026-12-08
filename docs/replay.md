@@ -233,7 +233,7 @@ the run folder (`harness/replay/analyse.py`). Nothing is trained and nothing is 
 folder written is a new `analysis-<UTC stamp>/` in the run folder.
 
 ```sh
-uv run python -m harness replay analyse --run reports/replay/m3-loop-20261209 \
+uv run python -m harness replay analyse --run reports/replay/m3-loop-20261208 \
   --data-dir "<main checkout>/data" [--collected <run>/collected-<stamp>]
 ```
 
@@ -275,9 +275,19 @@ in `manifest.json` (`serving_fits`). A copy registered by the fault drills (tag
 - PR5: per `promotion` run whose `finalize` succeeded, minutes from `merged_at` of the
   `wait_merge` result (else the merge time of the pull request in `github/pull_requests.json`)
   to the end of `wait_rollout`. Target 30 minutes.
-- PR6: per `promotion` run whose `revert` succeeded, the abort time (first `aborted` entry of
-  the `wait_rollout` timeline) and the duration of the task `revert`: the collected data give no
-  time at which only stable pods ran, so the remark says so. Target 300 s.
+- PR6: per `promotion` run whose `revert` succeeded, two values. `abort_to_stable_seconds`
+  (compared with the target of 300 s): from the last `RolloutAborted` event of the Rollout
+  (`cluster/events-serving.json`, `firstTimestamp`) between the start of `wait_rollout` and 60 s
+  after the abort it observed, to the last `SuccessfulDelete` event ("Deleted pod") of the
+  canary ReplicaSet after it; the canary is the ReplicaSet of the Rollout in
+  `cluster/replicasets-serving.json` whose label `mlops-framework/model-version` is the promoted
+  version and whose `status.replicas` is 0. Timestamps have one-second resolution; Kubernetes
+  keeps events for about one hour, so the collector must run within that hour; an event that
+  Kubernetes combined (`count` > 1) is not used. When the data do not give both times the field
+  is empty and `abort_to_stable_reason` says why. `git_revert_seconds`: the duration of the task
+  `revert` (revert pull request opened, merged and rolled out); this is not the automatic
+  rollback. Checked on the collector trial of 2026-12-08 (three aborted canaries of the release
+  drills, not a replay): 11, 10 and 10 s.
 - PR11: collected runs of `ingestion`, `training`, `monitoring`, `promotion` by DAG and state.
   Success, or a designed failure (an `ingestion` run whose only failed task is
   `quarantine_and_alert`; a `promotion` run whose `revert` succeeded), counts as finished
@@ -296,9 +306,14 @@ rollbacks, the serving version by date), `requirements.json`, `slices.csv`, `ana
 (definitions and tables, no interpretation) and `manifest.json` (inputs with sha256, label
 checks, model checks, git commit and source hashes).
 
-**Slices.** The stored performance reports of the framework hold no error per pick-up borough
-or hour band, so `slices.csv` is empty and `analysis.md` says so; the analysis does not
-recompute slices (brief 7).
+**Slices.** Per replayed month, on the evaluation rows, the MAE per pick-up borough and per hour
+band of the loop (served predictions, `E`) and of L0 (`E_0`), with the framework's slice
+definitions, minimum count and function (`training.evaluation.evaluate` through
+`training.pipeline.evaluate_predictions`, `configs/training.yaml` `evaluation.slices` and
+`min_slice_size`), the same as the training evaluation and the gate use. `slices.csv`: month,
+series (`loop`, `l0`), slice kind, slice value, rows, MAE, eligible. These are online slices
+computed by the analysis, not values of the stored performance reports (which hold no slices);
+`analysis.md` says so.
 
 ## `scripts/reset_model_version.py` (D35)
 

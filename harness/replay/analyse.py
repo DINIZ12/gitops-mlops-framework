@@ -32,6 +32,7 @@ import io
 import json
 import logging
 import math
+import re
 import tempfile
 from collections import Counter, defaultdict
 from collections.abc import Callable, Mapping, Sequence
@@ -368,6 +369,13 @@ class Collected:
     def performance_report(self, month: str) -> dict[str, Any] | None:
         path = self.folder / "monitoring" / "objects" / "performance" / month / "report.json"
         return read_json(path) if path.is_file() else None
+
+    def cluster_items(self, name: str) -> list[dict[str, Any]]:
+        path = self.folder / "cluster" / name
+        if not path.is_file():
+            return []
+        data = read_json(path)
+        return list((data.get("items") if isinstance(data, Mapping) else data) or [])
 
     def etag(self, bucket: str, key: str) -> str | None:
         path = self.folder / "stores" / f"{bucket}.csv"
@@ -932,6 +940,114 @@ def pr4(collected: Collected, months: Sequence[str]) -> dict[str, Any]:
     }
 
 
+_ABORT_REVISION = re.compile(r"update to revision (\d+)")
+VERSION_LABEL = "mlops-framework/model-version"
+
+
+def _event_time(event: Mapping[str, Any]) -> datetime | None:
+    return parse_time(event.get("eventTime") or event.get("firstTimestamp"))
+
+
+def abort_to_stable(
+    events: Sequence[Mapping[str, Any]],
+    replicasets: Sequence[Mapping[str, Any]],
+    version: Any,
+    since: datetime | None,
+    observed: datetime | None,
+) -> dict[str, Any]:
+    """Seconds from the Rollout's abort to the last pod of the canary ReplicaSet deleted.
+
+    Abort: the last ``RolloutAborted`` event of the Rollout ``model-api`` (``firstTimestamp``)
+    between the start of ``wait_rollout`` and 60 s after the abort that ``wait_rollout``
+    observed. Canary: the ReplicaSet owned by the Rollout whose label
+    ``mlops-framework/model-version`` is the promoted version (the newest created before the
+    abort); it must have ``status.replicas`` 0 in the collected snapshot. Stable: the last
+    ``SuccessfulDelete`` event ("Deleted pod: ...") of that ReplicaSet after the abort.
+    Kubernetes timestamps have a resolution of one second and events are kept for about one
+    hour; an event that Kubernetes combined (``count`` > 1) has no time of its own and is
+    not used.
+    """
+    out: dict[str, Any] = {
+        "abort_to_stable_seconds": None,
+        "abort_event_utc": None,
+        "aborted_revision": None,
+        "canary_replicaset": None,
+        "canary_last_pod_deleted_utc": None,
+        "abort_to_stable_source": "cluster/events-serving.json (Rollout RolloutAborted, "
+        "ReplicaSet SuccessfulDelete: firstTimestamp, count) and cluster/replicasets-serving.json "
+        f"(metadata.labels.{VERSION_LABEL}, metadata.creationTimestamp, metadata.owners, "
+        "status.replicas)",
+        "abort_to_stable_reason": None,
+    }
+    if not events:
+        out["abort_to_stable_reason"] = "no collected events of the namespace serving"
+        return out
+    if observed is None:
+        out["abort_to_stable_reason"] = "wait_rollout gives no time of the abort"
+        return out
+    timed = sorted(
+        ((t, e) for e in events for t in [_event_time(e)] if t is not None),
+        key=lambda pair: pair[0],
+    )
+    aborts = [
+        (t, e)
+        for t, e in timed
+        if e.get("reason") == "RolloutAborted"
+        and (e.get("object") or {}).get("kind") == "Rollout"
+        and (since is None or t >= since)
+        and t.timestamp() <= observed.timestamp() + 60
+    ]
+    if not aborts:
+        out["abort_to_stable_reason"] = (
+            "no RolloutAborted event of this rollout in the collected events (Kubernetes keeps "
+            "events for about one hour; collect within an hour of the rollback)"
+        )
+        return out
+    at, abort = aborts[-1]
+    found = _ABORT_REVISION.search(str(abort.get("message")))
+    out.update(abort_event_utc=iso(at), aborted_revision=found.group(1) if found else None)
+    candidates = []
+    for rs in replicasets:
+        meta = rs.get("metadata") or {}
+        created = parse_time(meta.get("creationTimestamp"))
+        owned = any(o.get("kind") == "Rollout" for o in meta.get("owners") or [])
+        label = str((meta.get("labels") or {}).get(VERSION_LABEL))
+        if owned and version is not None and label == str(version) and created and created <= at:
+            candidates.append((created, rs))
+    if not candidates:
+        out["abort_to_stable_reason"] = (
+            f"no collected ReplicaSet of the Rollout labelled with version {version}"
+        )
+        return out
+    _, canary = max(candidates, key=lambda pair: pair[0])
+    name = str((canary.get("metadata") or {}).get("name"))
+    out["canary_replicaset"] = name
+    if (canary.get("status") or {}).get("replicas") not in (0, None):
+        out["abort_to_stable_reason"] = "the canary ReplicaSet still had pods when collected"
+        return out
+    deletes = [
+        (t, e)
+        for t, e in timed
+        if t >= at
+        and e.get("reason") == "SuccessfulDelete"
+        and (e.get("object") or {}).get("kind") == "ReplicaSet"
+        and (e.get("object") or {}).get("name") == name
+    ]
+    if not deletes:
+        out["abort_to_stable_reason"] = f"no SuccessfulDelete event of {name} after the abort"
+        return out
+    if any(int(e.get("count") or 1) > 1 for _, e in deletes):
+        out["abort_to_stable_reason"] = (
+            f"a SuccessfulDelete event of {name} was combined by Kubernetes (count > 1)"
+        )
+        return out
+    done = deletes[-1][0]
+    out.update(
+        canary_last_pod_deleted_utc=iso(done), abort_to_stable_seconds=(done - at).total_seconds()
+    )
+    return out
+
+
 def pr5_pr6(collected: Collected) -> tuple[dict[str, Any], dict[str, Any]]:
     prs = {int(p["number"]): p for p in collected.pull_requests if p.get("number") is not None}
     promotions, rollbacks = [], []
@@ -969,10 +1085,18 @@ def pr5_pr6(collected: Collected) -> tuple[dict[str, Any], dict[str, Any]]:
                 (e.get("t") for e in timeline or [] if isinstance(e, Mapping) and e.get("aborted")),
                 None,
             )
-            seconds = None
+            git_revert = None
             start, end = parse_time(revert.get("start_date")), parse_time(revert.get("end_date"))
             if start and end:
-                seconds = (end - start).total_seconds()
+                git_revert = (end - start).total_seconds()
+            stable = abort_to_stable(
+                collected.cluster_items("events-serving.json"),
+                collected.cluster_items("replicasets-serving.json"),
+                (r.get("conf") or {}).get("version"),
+                parse_time((rollout_task or {}).get("start_date")),
+                parse_time(abort_t) or parse_time(_end(rollout_task)),
+            )
+            seconds = stable["abort_to_stable_seconds"]
             rollbacks.append(
                 {
                     "run_id": r["run_id"],
@@ -980,11 +1104,11 @@ def pr5_pr6(collected: Collected) -> tuple[dict[str, Any], dict[str, Any]]:
                     "rollout_result": rollout.get("result")
                     if isinstance(rollout, Mapping)
                     else None,
-                    "abort_utc": abort_t,
-                    "seconds": seconds,
-                    "measure": "duration of the task revert",
-                    "remark": "the collected data give no time at which only stable pods ran; "
-                    "the duration of the task revert is reported instead",
+                    "abort_observed_utc": abort_t,
+                    **stable,
+                    "git_revert_seconds": git_revert,
+                    "git_revert_measure": "duration of the task revert: revert pull request "
+                    "opened, merged and rolled out (not the automatic rollback)",
                     "met": None if seconds is None else seconds <= PR6_SECONDS,
                 }
             )
@@ -998,7 +1122,8 @@ def pr5_pr6(collected: Collected) -> tuple[dict[str, Any], dict[str, Any]]:
             else None,
         },
         {
-            "target": f"<= {PR6_SECONDS:g} seconds (automatic rollback)",
+            "target": f"<= {PR6_SECONDS:g} seconds from the abort of the Rollout to only stable "
+            "pods (abort_to_stable_seconds); git_revert_seconds is reported beside it",
             "values": rollbacks,
             "met_all": all(p["met"] for p in rollbacks if p["met"] is not None)
             if any(p["met"] is not None for p in rollbacks)
@@ -1322,7 +1447,8 @@ def render_markdown(result: Mapping[str, Any]) -> str:
     )
     lines.append(
         f"| PR6 | {req['PR6']['target']} | {len(req['PR6']['values'])} rollbacks "
-        f"(duration of revert), all met: {_fmt(req['PR6']['met_all'])} |"
+        "(abort_to_stable_seconds; git_revert_seconds beside it in requirements.json), "
+        f"all met: {_fmt(req['PR6']['met_all'])} |"
     )
     lines.append(
         f"| PR11 | {req['PR11']['target']} | {req['PR11']['without_manual_help']} of "
@@ -1368,6 +1494,7 @@ class Analysis:
     clip: tuple[float, float]
     prediction_prefix: str
     lineage: dict[str, Any] = field(default_factory=dict)
+    config: Any = None  # training configuration: slice definitions of the framework
     now: Callable[[], datetime] = lambda: datetime.now(UTC)
 
     def log_frame(self, month: str) -> Any:
@@ -1397,6 +1524,7 @@ class Analysis:
         monthly: list[dict[str, Any]] = []
         errors: list[str] = []
         events = loop_events(self.run, self.collected, months)
+        slices: list[dict[str, Any]] = []
         for month in months:
             try:
                 labels = self.labels(month)
@@ -1432,6 +1560,13 @@ class Analysis:
                     fits[v] = exc
                     reproduction[v] = {"error": str(exc)}
             values = month_errors(rows, fits, l0, self.clip)
+            if self.config is not None and len(rows):
+                import numpy as np
+
+                l0_pred = np.clip(l0.predict(rows), *self.clip)
+                slices += online_slices(
+                    month, rows, rows["served"].to_numpy(), l0_pred, self.config
+                )
             values["E"] = online["mae"]  # the framework's value (equal to the rows' MAE)
             report = self.collected.performance_report(month)
             report_mae = ((report or {}).get("online") or {}).get("mae")
@@ -1468,7 +1603,7 @@ class Analysis:
             "PR11": pr11(self.collected, self.run, months),
             "PR12": pr12(self.collected, since, until),
         }
-        slices, note = slice_rows(self.collected, months)
+        note = SLICES_NOTE if self.config is not None else "No slices: no training configuration."
         return {
             "run": self.run.folder.as_posix(),
             "collected": self.collected.folder.as_posix(),
@@ -1517,7 +1652,7 @@ class Analysis:
         write_csv(
             out / "slices.csv",
             result["slices"],
-            ("month", "source", "slice", "value", "metric", "number"),
+            SLICE_COLUMNS,
         )
         (out / "analysis.md").write_text(render_markdown(result), encoding="utf-8")
         write_json(
@@ -1538,44 +1673,43 @@ class Analysis:
         )
 
 
-def slice_rows(collected: Collected, months: Sequence[str]) -> tuple[list[dict], str]:
-    """Slice errors as the stored performance reports give them (no recomputation)."""
-    rows = []
-    for month in months:
-        report = collected.performance_report(month) or {}
-        for key, value in report.items():
-            if "slice" not in key or not isinstance(value, Mapping):
-                continue
-            for name, entry in value.items():
-                if isinstance(entry, Mapping):
-                    rows.append(
-                        {
-                            "month": month,
-                            "source": f"performance report: {key}",
-                            "slice": name,
-                            "value": _num(entry.get("mae")),
-                            "metric": "mae",
-                            "number": entry.get("rows") or entry.get("n"),
-                        }
-                    )
-                else:
-                    rows.append(
-                        {
-                            "month": month,
-                            "source": f"performance report: {key}",
-                            "slice": name,
-                            "value": _num(entry),
-                            "metric": "mae",
-                            "number": None,
-                        }
-                    )
-    note = (
-        f"{len(rows)} slice values taken from the stored performance reports."
-        if rows
-        else "The stored performance reports of the replayed months hold no error per pick-up "
-        "borough or hour band; slices.csv is empty (no recomputation, M4 brief 7)."
-    )
-    return rows, note
+SLICE_COLUMNS = ("month", "series", "slice_kind", "slice_value", "rows", "mae", "eligible")
+
+
+def online_slices(month: str, rows: Any, served: Any, l0_pred: Any, config: Any) -> list[dict]:
+    """MAE per slice of the loop and of L0 on the evaluation rows of a month.
+
+    Slices, minimum count and function are the framework's (``training.evaluation`` through
+    ``evaluate_predictions``: ``config.evaluation.slices`` and ``min_slice_size``), as in the
+    training evaluation and the gate.
+    """
+    from mlops_framework.training.pipeline import evaluate_predictions
+
+    out: list[dict[str, Any]] = []
+    if not len(rows):
+        return out
+    for series, pred in (("loop", served), ("l0", l0_pred)):
+        for s in evaluate_predictions(rows, pred, config).slices:
+            out.append(
+                {
+                    "month": month,
+                    "series": series,
+                    "slice_kind": s.column,
+                    "slice_value": s.value,
+                    "rows": s.n,
+                    "mae": s.mae,
+                    "eligible": s.eligible,
+                }
+            )
+    return out
+
+
+SLICES_NOTE = (
+    "Online slices computed by the analysis on the evaluation rows (loop: the served, clipped "
+    "predictions; l0: variant (a) of version 1 with the serving clip), with the framework's "
+    "slice definitions, minimum count and function (training.evaluation). They are not values "
+    "of the stored performance reports, which hold no slices."
+)
 
 
 # --------------------------------------------------------------------------- wiring
@@ -1643,6 +1777,7 @@ def build_analysis(options: AnalyseOptions) -> tuple[Analysis, dict[str, Any], A
         clip=(settings.serving.clip.min_minutes, settings.serving.clip.max_minutes),
         prediction_prefix=settings.monitoring.prediction_log.prefix,
         lineage=default_lineage(),
+        config=settings.training,
     )
     inputs = {"data_dir": options.data.as_posix(), "files": input_hashes(run, collected)}
     return analysis, inputs, work
