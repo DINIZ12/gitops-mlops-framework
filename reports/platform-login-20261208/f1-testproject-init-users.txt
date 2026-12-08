@@ -1,0 +1,10 @@
+# mlflow-init-users on the Compose test project mlops-logintest, 2026-12-08 (shared machine). First line: the run started by `up -d --wait` on fresh volumes; then one `run --rm --no-deps mlflow-init-users` per env file named (logintest.env = the hostile values; rotated.env = the same with a new hostile MLFLOW_SERVICE_PASSWORD).
+{"changed": true, "rights": {"experiment_granted": 1, "experiment_seen": 1}, "service_user": "mlops-service", "user": "created"}
+# --env-file logintest.env
+{"changed": false, "rights": {"experiment_granted": 0, "experiment_seen": 2}, "service_user": "mlops-service", "user": "unchanged"}
+# --env-file rotated.env
+{"changed": true, "rights": {"experiment_granted": 0, "experiment_seen": 2}, "service_user": "mlops-service", "user": "password_updated"}
+# --env-file rotated.env
+{"changed": false, "rights": {"experiment_granted": 0, "experiment_seen": 2}, "service_user": "mlops-service", "user": "unchanged"}
+# --env-file logintest.env
+{"changed": true, "rights": {"experiment_granted": 0, "experiment_seen": 2}, "service_user": "mlops-service", "user": "password_updated"}

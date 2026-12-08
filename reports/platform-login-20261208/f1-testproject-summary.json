@@ -1,0 +1,28 @@
+{
+  "run": "F1 of work package P3a: Compose test project with fresh volumes and hostile passwords",
+  "date": "2026-12-08",
+  "project": "mlops-logintest (own volumes, removed with down -v at the end)",
+  "note": "Timings were taken on a shared machine while other jobs were running.",
+  "hostile_characters": ["@", ":", "/", "%", "#", "?", "$", "&", "'", "\"", "\\", " "],
+  "keys_with_all_hostile_characters": [
+    "POSTGRES_SUPERUSER_PASSWORD",
+    "MLFLOW_DB_PASSWORD",
+    "S3_SECRET_ACCESS_KEY",
+    "MLFLOW_ADMIN_PASSWORD",
+    "MLFLOW_SERVICE_PASSWORD",
+    "MLFLOW_FLASK_SECRET_KEY"
+  ],
+  "keys_without_hostile_characters": {
+    "S3_ACCESS_KEY_ID": "an identifier inside the SigV4 Credential field, not a secret; kept to letters, digits and '-'",
+    "POSTGRES_SUPERUSER, MLFLOW_DB_USER, MLFLOW_DB_NAME, MLFLOW_ADMIN_USER, MLFLOW_SERVICE_USER": "names, not passwords"
+  },
+  "values_compared": "docker compose config (as Compose reads the env file) equals scripts/compose_env.py (as the host scripts read it) for every password and key above",
+  "files": {
+    "f1-testproject-up.txt": "docker compose -p mlops-logintest --env-file <hostile env> up -d --wait (exit 0)",
+    "f1-testproject-smoke.json": "scripts/platform_smoke.py --env-file <hostile env> --json (exit 0; model API not started in this project: skipped)",
+    "f1-testproject-mlflow-processes.txt": "docker top of the MLflow container (command lines of every process)",
+    "f1-testproject-ps-check.json": "no password or key, raw or percent-encoded, on any command line",
+    "f1-testproject-init-users.txt": "init job: created, unchanged, password_updated, unchanged, password_updated",
+    "f1-testproject-check-config-short.txt": "check-config refuses an 8-character service password and names the key only (exit 2)"
+  }
+}

@@ -1,22 +1,32 @@
-"""Host-side smoke test of the Compose platform.
+"""Host-side smoke test of the Compose platform (MLflow with login).
 
-Checks, in order: the MLflow server answers ``/health`` and ``/version``; a tiny run with one
-text artefact is logged and the artefact is read back through the server's artefact proxy;
-the artefact object is visible in the ``mlflow-artifacts`` bucket; the pipeline's
-``DataStore`` does an S3 round trip (write, list, read back, delete) on the gateway.
+Checks, in order: the MLflow server answers ``/health`` without a login and ``/version`` with
+one; requests without a login (API and user interface) and with a wrong password are refused
+(401); the service user logs a tiny run with one text artefact and reads the artefact back
+through the server's artefact proxy; the artefact object is in the ``mlflow-artifacts`` bucket;
+the service user is refused the administration calls ``users/create``, ``users/delete`` and
+``users/update-admin`` (403; ``users/list`` is open to every logged-in user in MLflow 3.18.0,
+so it is not one of them); the admin may create and delete a user and sees the service user
+without admin rights; every platform bucket exists; the pipeline's ``DataStore`` does an S3
+round trip (write, list, read back, delete); the model API (profile ``serving``) has loaded
+its model (``/ready`` 200; skipped when the API is not running, unless ``--require-model-api``).
 
 Usage (from the repository root, core services up)::
 
-    uv run python scripts/platform_smoke.py [--env-file compose/.env] [--json]
+    uv run python scripts/platform_smoke.py [--env-file compose/.env] [--json] [--require-model-api]
 
 S3 credentials come from ``MLOPS_S3_ACCESS_KEY_ID`` / ``MLOPS_S3_SECRET_ACCESS_KEY`` if set,
-else from ``S3_ACCESS_KEY_ID`` / ``S3_SECRET_ACCESS_KEY`` in the env file.
-Exit code 0 only if every check passed.
+else from ``S3_ACCESS_KEY_ID`` / ``S3_SECRET_ACCESS_KEY`` in the env file. The MLflow logins
+come from the env file (``MLFLOW_SERVICE_USER`` / ``MLFLOW_SERVICE_PASSWORD``,
+``MLFLOW_ADMIN_USER`` / ``MLFLOW_ADMIN_PASSWORD``); the service login is handed to the MLflow
+client through ``MLFLOW_TRACKING_USERNAME`` / ``MLFLOW_TRACKING_PASSWORD`` of this process
+unless they are set already. No secret is printed. Exit code 0 only if every check passed.
 """
 
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import os
 import sys
@@ -25,25 +35,49 @@ import time
 import uuid
 from collections.abc import Callable
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT_BUCKET = "mlflow-artifacts"
 EXPERIMENT = "platform-smoke"
+#: Every bucket the Compose job ``create-buckets`` makes (docker-compose.yaml).
+BUCKETS = (
+    "raw",
+    "validated",
+    "quarantine",
+    "features",
+    "reference",
+    "predictions",
+    "monitoring",
+    "mlflow-artifacts",
+    "dvc-store",
+)
+USERS_LIST = "/api/2.0/mlflow/users/list"
+USERS_CREATE = "/api/2.0/mlflow/users/create"
+USERS_GET = "/api/2.0/mlflow/users/get"
+USERS_UPDATE_ADMIN = "/api/2.0/mlflow/users/update-admin"
+USERS_DELETE = "/api/2.0/mlflow/users/delete"
+EXPERIMENTS_SEARCH = "/api/2.0/mlflow/experiments/search"
+
+
+def _load_compose_env() -> ModuleType:
+    path = Path(__file__).resolve().parent / "compose_env.py"
+    spec = importlib.util.spec_from_file_location("_compose_env", path)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+compose_env = _load_compose_env()
 
 
 def read_env_file(path: Path) -> dict[str, str]:
-    """``KEY=VALUE`` lines of a dotenv file (comments and blank lines ignored)."""
-    values: dict[str, str] = {}
-    if not path.is_file():
-        return values
-    for raw in path.read_text(encoding="utf-8").splitlines():
-        line = raw.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, _, value = line.partition("=")
-        values[key.strip()] = value.strip().strip('"').strip("'")
-    return values
+    """Values of a Compose env file (``scripts/compose_env.py`` rules); ``{}`` if missing."""
+    return compose_env.read_env_file(path)
 
 
 def resolve_settings(args: argparse.Namespace, env: dict[str, str]) -> dict[str, str]:
@@ -61,20 +95,147 @@ def resolve_settings(args: argparse.Namespace, env: dict[str, str]) -> dict[str,
         "key": os.environ.get("MLOPS_S3_ACCESS_KEY_ID") or env.get("S3_ACCESS_KEY_ID", ""),
         "secret": os.environ.get("MLOPS_S3_SECRET_ACCESS_KEY")
         or env.get("S3_SECRET_ACCESS_KEY", ""),
+        "api_url": getattr(args, "api_url", None)
+        or f"http://127.0.0.1:{env.get('MODEL_API_HOST_PORT', '8000')}",
+        "service_user": env.get("MLFLOW_SERVICE_USER") or "mlops-service",
+        "service_password": env.get("MLFLOW_SERVICE_PASSWORD", ""),
+        "admin_user": env.get("MLFLOW_ADMIN_USER") or "admin",
+        "admin_password": env.get("MLFLOW_ADMIN_PASSWORD", ""),
     }
 
 
 # --------------------------------------------------------------------------- checks
+def _service(cfg: dict[str, str]) -> tuple[str, str]:
+    return cfg["service_user"], cfg["service_password"]
+
+
+def _admin(cfg: dict[str, str]) -> tuple[str, str]:
+    return cfg["admin_user"], cfg["admin_password"]
+
+
+def expect_status(response: Any, wanted: int, what: str) -> int:
+    """Raise unless ``response`` has status ``wanted``; return it."""
+    if response.status_code != wanted:
+        raise RuntimeError(f"{what}: HTTP {response.status_code}, expected {wanted}")
+    return response.status_code
+
+
 def check_mlflow_http(cfg: dict[str, str]) -> dict[str, Any]:
-    """``/health`` and ``/version`` of the tracking server."""
+    """``/health`` without a login, ``/version`` with the service login."""
     import requests
 
     base = cfg["mlflow_uri"].rstrip("/")
     health = requests.get(f"{base}/health", timeout=10)
-    health.raise_for_status()
-    version = requests.get(f"{base}/version", timeout=10)
-    version.raise_for_status()
+    expect_status(health, 200, "GET /health without login")
+    version = requests.get(f"{base}/version", auth=_service(cfg), timeout=10)
+    expect_status(version, 200, "GET /version as service user")
     return {"uri": base, "health": health.text.strip(), "server_version": version.text.strip()}
+
+
+def check_login_required(cfg: dict[str, str]) -> dict[str, Any]:
+    """No anonymous access to the API or the UI; a wrong password is refused."""
+    import requests
+
+    base = cfg["mlflow_uri"].rstrip("/")
+    params = {"max_results": 1}
+    out = {
+        "api_without_login": expect_status(
+            requests.get(f"{base}{EXPERIMENTS_SEARCH}", params=params, timeout=10),
+            401,
+            "API without login",
+        ),
+        "ui_without_login": expect_status(
+            requests.get(f"{base}/", timeout=10), 401, "user interface without login"
+        ),
+        "api_wrong_password": expect_status(
+            requests.get(
+                f"{base}{EXPERIMENTS_SEARCH}",
+                params=params,
+                auth=(cfg["service_user"], cfg["service_password"] + "-wrong"),
+                timeout=10,
+            ),
+            401,
+            "API with a wrong password",
+        ),
+        "ui_with_login": expect_status(
+            requests.get(f"{base}/", auth=_service(cfg), timeout=10),
+            200,
+            "user interface with the service login",
+        ),
+    }
+    return out
+
+
+def check_service_not_admin(cfg: dict[str, str]) -> dict[str, Any]:
+    """The service user is refused the administration calls (403)."""
+    import uuid as _uuid
+
+    import requests
+
+    base = cfg["mlflow_uri"].rstrip("/")
+    auth = _service(cfg)
+    probe_user = f"smoke-{_uuid.uuid4().hex[:8]}"
+    created = requests.post(
+        f"{base}{USERS_CREATE}",
+        json={"username": probe_user, "password": _uuid.uuid4().hex},
+        auth=auth,
+        timeout=10,
+    )
+    promoted = requests.patch(
+        f"{base}{USERS_UPDATE_ADMIN}",
+        json={"username": cfg["service_user"], "is_admin": True},
+        auth=auth,
+        timeout=10,
+    )
+    deleted = requests.delete(  # a user that does not exist: nothing to lose if it passed
+        f"{base}{USERS_DELETE}", json={"username": probe_user}, auth=auth, timeout=10
+    )
+    if created.status_code == 200:  # never expected; do not leave the user behind
+        requests.delete(
+            f"{base}{USERS_DELETE}", json={"username": probe_user}, auth=_admin(cfg), timeout=10
+        )
+    return {
+        "users_delete": expect_status(deleted, 403, "users/delete as service user"),
+        "users_create": expect_status(created, 403, "users/create as service user"),
+        "users_update_admin": expect_status(promoted, 403, "users/update-admin as service user"),
+    }
+
+
+def check_admin(cfg: dict[str, str]) -> dict[str, Any]:
+    """The admin may create and delete a user; the service user exists and is not an admin."""
+    import uuid as _uuid
+
+    import requests
+
+    base = cfg["mlflow_uri"].rstrip("/")
+    listed = requests.get(f"{base}{USERS_LIST}", auth=_admin(cfg), timeout=10)
+    expect_status(listed, 200, "users/list as admin")
+    got = requests.get(
+        f"{base}{USERS_GET}", params={"username": cfg["service_user"]}, auth=_admin(cfg), timeout=10
+    )
+    expect_status(got, 200, "users/get of the service user as admin")
+    user = got.json()["user"]
+    if user.get("is_admin"):
+        raise RuntimeError("the service user has admin rights")
+    names = sorted(u["username"] for u in listed.json().get("users", []))
+    probe_user = f"smoke-{_uuid.uuid4().hex[:8]}"
+    created = requests.post(
+        f"{base}{USERS_CREATE}",
+        json={"username": probe_user, "password": _uuid.uuid4().hex},
+        auth=_admin(cfg),
+        timeout=10,
+    )
+    expect_status(created, 200, "users/create as admin")
+    deleted = requests.delete(
+        f"{base}{USERS_DELETE}", json={"username": probe_user}, auth=_admin(cfg), timeout=10
+    )
+    expect_status(deleted, 200, "users/delete as admin")
+    return {
+        "users": names,
+        "service_user_is_admin": bool(user.get("is_admin")),
+        "admin_create_user": created.status_code,
+        "admin_delete_user": deleted.status_code,
+    }
 
 
 def check_mlflow_run(cfg: dict[str, str]) -> dict[str, Any]:
@@ -136,6 +297,30 @@ def check_artifact_in_bucket(cfg: dict[str, str], run: dict[str, Any]) -> dict[s
     return {"bucket": ARTIFACT_BUCKET, "key": wanted[0], "bytes": size}
 
 
+def check_buckets(cfg: dict[str, str]) -> dict[str, Any]:
+    """Every platform bucket exists on the gateway."""
+    names = sorted(b["Name"] for b in _s3_client(cfg).list_buckets().get("Buckets", []))
+    missing = sorted(set(BUCKETS) - set(names))
+    if missing:
+        raise RuntimeError(f"missing buckets: {missing}")
+    return {"buckets": names}
+
+
+def check_model_api(cfg: dict[str, str], required: bool) -> dict[str, Any]:
+    """``/ready`` of the model API is 200 (model loaded); skipped when it is not running."""
+    import requests
+
+    base = cfg["api_url"].rstrip("/")
+    try:
+        ready = requests.get(f"{base}/ready", timeout=10)
+    except requests.ConnectionError:
+        if required:
+            raise
+        return {"skipped": f"model API not reachable at {base}"}
+    expect_status(ready, 200, "model API /ready")
+    return {"url": base, "ready": ready.json()}
+
+
 def check_datastore(cfg: dict[str, str]) -> dict[str, Any]:
     """S3 round trip through ``mlops_framework``'s ``DataStore``."""
     from mlops_framework.common.config import STAGES, S3Buckets
@@ -162,7 +347,7 @@ def check_datastore(cfg: dict[str, str]) -> dict[str, Any]:
     return {"store": repr(store), "key": key, "listed": listed, "deleted": gone}
 
 
-def run_checks(cfg: dict[str, str]) -> tuple[bool, dict[str, Any]]:
+def run_checks(cfg: dict[str, str], require_api: bool = False) -> tuple[bool, dict[str, Any]]:
     """Run all checks in order; later checks needing an earlier result are skipped."""
     results: dict[str, Any] = {}
     ok = True
@@ -176,17 +361,23 @@ def run_checks(cfg: dict[str, str]) -> tuple[bool, dict[str, Any]]:
             ok = False
             results[name] = {"status": "fail", "error": f"{type(exc).__name__}: {exc}"}
             return None
-        results[name] = {"status": "pass", "seconds": round(time.perf_counter() - start, 2), **out}
+        status = "skipped" if "skipped" in out else "pass"
+        results[name] = {"status": status, "seconds": round(time.perf_counter() - start, 2), **out}
         return out
 
     step("mlflow_http", lambda: check_mlflow_http(cfg))
+    step("login_required", lambda: check_login_required(cfg))
     run = step("mlflow_run_artifact_proxy", lambda: check_mlflow_run(cfg))
     if run is not None:
         step("artifact_in_bucket", lambda: check_artifact_in_bucket(cfg, run))
     else:
         results["artifact_in_bucket"] = {"status": "skipped"}
         ok = False
+    step("service_user_not_admin", lambda: check_service_not_admin(cfg))
+    step("admin_user", lambda: check_admin(cfg))
+    step("buckets", lambda: check_buckets(cfg))
     step("datastore_s3_roundtrip", lambda: check_datastore(cfg))
+    step("model_api_ready", lambda: check_model_api(cfg, require_api))
     return ok, results
 
 
@@ -196,6 +387,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--env-file", type=Path, default=REPO_ROOT / "compose" / ".env")
     parser.add_argument("--mlflow-uri", default=None)
     parser.add_argument("--s3-endpoint", default=None)
+    parser.add_argument("--api-url", default=None, help="model API (default from the env file)")
+    parser.add_argument(
+        "--require-model-api", action="store_true", help="fail when the model API is not running"
+    )
     parser.add_argument("--json", action="store_true", help="print the JSON result only")
     args = parser.parse_args(argv)
     os.environ.setdefault("MLFLOW_DISABLE_AGENT_HINT", "1")
@@ -203,9 +398,23 @@ def main(argv: list[str] | None = None) -> int:
     # advertises multipart downloads; those URLs name http://seaweedfs:8333, which the host
     # cannot resolve. Force the plain proxied download (see docs/platform.md).
     os.environ.setdefault("MLFLOW_ENABLE_PROXY_MULTIPART_DOWNLOAD", "false")
+    # MLflow prints "View run ..." (with an emoji) on stdout when a run ends on an HTTP server;
+    # with stdout piped on Windows that raised UnicodeEncodeError (docs/issues/platform.md).
+    os.environ.setdefault("MLFLOW_SUPPRESS_PRINTING_URL_TO_STDOUT", "true")
 
     cfg = resolve_settings(args, read_env_file(args.env_file))
-    ok, results = run_checks(cfg)
+    missing = [k for k in ("service_password", "admin_password") if not cfg[k]]
+    if missing:
+        print(
+            "platform smoke: MLFLOW_SERVICE_PASSWORD and MLFLOW_ADMIN_PASSWORD must be set in "
+            f"{args.env_file}",
+            file=sys.stderr,
+        )
+        return 2
+    # The MLflow client reads the login from its own variables; an existing value wins.
+    os.environ.setdefault("MLFLOW_TRACKING_USERNAME", cfg["service_user"])
+    os.environ.setdefault("MLFLOW_TRACKING_PASSWORD", cfg["service_password"])
+    ok, results = run_checks(cfg, args.require_model_api)
     if args.json:
         print(json.dumps({"ok": ok, "checks": results}, indent=2))
     else:

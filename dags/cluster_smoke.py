@@ -10,8 +10,8 @@ No schedule; started through the REST API by ``scripts/cluster_smoke.py airflow`
   through the framework with the object-store keys of the pod;
 * ``mlflow_registry``: ``mlops registry show``, the registered model read from MLflow.
 
-The Compose stack (docs/platform.md) parses this file as well, but its pods need the cluster:
-on Compose use ``platform_smoke``.
+The pods need the cluster. Compose has no Airflow (decision D31); the Compose platform has
+its own check, ``scripts/platform_smoke.py`` (docs/platform.md).
 """
 
 from __future__ import annotations

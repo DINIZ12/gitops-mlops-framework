@@ -8,7 +8,9 @@ Usage (from the repository root, Git Bash or PowerShell)::
 
 Steps (in this order; ``--steps`` / ``--skip`` select, ``--resume`` skips passed ones):
 
-``stack``           compose/.env from the template if missing; core + Airflow profile up, healthy
+``stack``           compose/.env from the template if missing; core up (MLflow with login),
+                    healthy; the one-shot jobs check-config, create-buckets and
+                    mlflow-init-users exit 0
 ``build-trainer``   build ``mlops-training`` at HEAD (``GIT_COMMIT`` = full hash); time, size
 ``pipeline``        ingestion (mirror mounted read-only), validation, features on S3, in the
                     trainer container, for 2023-09 .. 2024-01
@@ -17,7 +19,10 @@ Steps (in this order; ``--steps`` / ``--skip`` select, ``--resume`` skips passed
 ``train-initial``   train batch 2023-12 in the container (seed 42, full config) while the
                     footprint of the whole project is sampled; gate pass without champion,
                     new version as @challenger; comparison with the Windows host reference
-``bootstrap``       ``mlops registry bootstrap-champion --version <initial version>``
+``bootstrap``       ``mlops registry bootstrap-champion --version <initial version>`` (repeated
+                    with ``--force`` when the initial version is already champion, so that its
+                    reference data are published); the reference data are in bucket
+                    ``reference``
 ``train-second``    train batch 2024-01 in the container against the champion; gate report
 ``build-api``       build ``mlops-model-api`` at HEAD; time, size
 ``serve``           start profile ``serving`` with the initial version; time to /ready, load
@@ -29,13 +34,19 @@ Steps (in this order; ``--steps`` / ``--skip`` select, ``--resume`` skips passed
 ``reproducibility`` ``scripts/check_reproducibility.py`` from the host (local ``data/``)
 ``drills``          (a) MLflow down while serving, (b) API restart while MLflow is down,
                     (c) API started with a version that does not exist
-``restore``         core, Airflow and the model API (initial version) running and healthy
+``restore``         core and the model API (initial version) running and healthy
 
 Each step writes its checks and measurements into one JSON report
 ``reports/e2e/e2e-<UTC timestamp>.json`` (rewritten after every step). The exit code is 1
 when any check failed, 0 otherwise. The script never deletes Compose volumes; for a clean
-state, run ``docker compose -f compose/docker-compose.yaml --profile airflow --profile
-serving down -v`` yourself first (see docs/e2e.md).
+state, run ``docker compose -f compose/docker-compose.yaml --profile serving down -v``
+yourself first (see docs/e2e.md).
+
+MLflow runs with a login. The script reads the service login from ``compose/.env``
+(``scripts/compose_env.py`` rules) and hands it only to its own MLflow client and, through
+``MLFLOW_TRACKING_USERNAME`` / ``MLFLOW_TRACKING_PASSWORD`` in the environment, to the host
+processes it starts. The values of ``compose/.env`` are not passed to ``docker compose``,
+which reads the file itself.
 """
 
 from __future__ import annotations
@@ -71,12 +82,8 @@ PARITY_MONTH = "2024-01"
 MODEL_API_CONTAINER = "mlops-model-api-1"
 MLFLOW_CONTAINER = "mlops-mlflow-1"
 CORE_SERVICES = ("postgres", "seaweedfs", "mlflow")
-AIRFLOW_SERVICES = (
-    "airflow-apiserver",
-    "airflow-scheduler",
-    "airflow-dag-processor",
-    "airflow-triggerer",
-)
+ONE_SHOT_SERVICES = ("check-config", "create-buckets", "mlflow-init-users")
+REFERENCE_BUCKET_STAGE = "reference"
 REQUEST_FIELDS = (
     "pickup_datetime",
     "PULocationID",
@@ -120,16 +127,42 @@ def rel(path: Path) -> str:
     return resolved.relative_to(REPO).as_posix() if resolved.is_relative_to(REPO) else str(path)
 
 
+def _load_compose_env() -> ModuleType:
+    path = Path(__file__).resolve().parent / "compose_env.py"
+    spec = importlib.util.spec_from_file_location("_compose_env", path)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+compose_env = _load_compose_env()
+
+
 def parse_env_file(text: str) -> dict[str, str]:
-    """``KEY=VALUE`` lines of a Compose env file (comments and blank lines ignored)."""
-    values: dict[str, str] = {}
-    for line in text.splitlines():
+    """Values of a Compose env file (rules of ``scripts/compose_env.py``)."""
+    return compose_env.parse_env_text(text)
+
+
+def reference_keys(model: str, version: str) -> tuple[str, str]:
+    """Keys of a version's reference data in stage ``reference`` (brief section 3.3)."""
+    prefix = f"{model}/v{version}"
+    return f"{prefix}/reference.parquet", f"{prefix}/reference_meta.json"
+
+
+def one_shot_exit_codes(ps_lines: Iterable[str]) -> dict[str, int | None]:
+    """Exit codes of the one-shot services from ``docker compose ps -a --format json`` lines."""
+    codes: dict[str, int | None] = dict.fromkeys(ONE_SHOT_SERVICES)
+    for line in ps_lines:
         line = line.strip()
-        if not line or line.startswith("#") or "=" not in line:
+        if not line.startswith("{"):
             continue
-        key, _, value = line.partition("=")
-        values[key.strip()] = value.strip().strip('"').strip("'")
-    return values
+        item = json.loads(line)
+        if item.get("Service") in codes:
+            codes[item["Service"]] = item.get("ExitCode")
+    return codes
 
 
 def select_steps(
@@ -282,6 +315,26 @@ def compare_with_reference(
             all(b["identical"] for b in boosters.values()) if boosters else None
         ),
     }
+
+
+#: Lineage keys that differ by design when the initial version was reused from an earlier run
+#: of the chain at another commit: the retrain then shows that the newer code gives the same
+#: numbers (the metric comparison still decides).
+CODE_LINEAGE_KEYS = (
+    "git_commit",
+    "source_sha256",
+    "lock_hash",
+    "training_config_sha256",
+    "git_dirty",
+)
+EXPECTED_MISMATCH_KINDS = ("dvc_md5_only", "reused_version_from_other_commit")
+
+
+def code_mismatch_kind(key: str, reused_existing_version: bool) -> str:
+    """Kind of a non-data lineage mismatch (see :data:`CODE_LINEAGE_KEYS`)."""
+    if reused_existing_version and key in CODE_LINEAGE_KEYS:
+        return "reused_version_from_other_commit"
+    return "unexpected"
 
 
 def data_hash_mismatch_kind(recorded: Mapping[str, Any], current: Mapping[str, Any]) -> str:
@@ -477,6 +530,7 @@ class Context:
     s3_url: str
     env: dict[str, str]
     report: Report
+    compose_env: dict[str, str] = field(default_factory=dict)
     log: Callable[[str], None] = print
 
 
@@ -512,7 +566,9 @@ def compose(ctx: Context, *args: str, profiles: Sequence[str] = (), **kw: Any) -
     cmd = ["docker", "compose", "-f", str(COMPOSE_FILE)]
     for p in profiles:
         cmd += ["--profile", p]
-    env = {**ctx.env, **kw.pop("env", {})}
+    # Only the build/version overrides: Compose reads compose/.env itself, and a value read
+    # differently here must never override what Compose reads.
+    env = {**ctx.compose_env, **kw.pop("env", {})}
     return run([*cmd, *args], env=env, **kw)
 
 
@@ -641,13 +697,12 @@ def sha256_path(path: Path) -> str:
 
 def s3_store(ctx: Context) -> Any:
     """DataStore on the Compose S3 gateway, seen from the host."""
-    from mlops_framework.common.config import load_base_config
+    from mlops_framework.common.config import STAGES, load_base_config
     from mlops_framework.common.storage import DataStore
 
     buckets = load_base_config().storage.s3.buckets
-    stages = ("raw", "validated", "quarantine", "features", "reference")
     return DataStore.s3(
-        {s: buckets.for_stage(s) for s in stages},
+        {s: buckets.for_stage(s) for s in STAGES},
         endpoint_url=ctx.s3_url,
         region=ctx.env.get("S3_REGION", "us-east-1"),
         key=ctx.env["S3_ACCESS_KEY_ID"],
@@ -734,15 +789,23 @@ def step_stack(ctx: Context, r: StepResult) -> None:
         created = True
     r.data["env_file_created_from_template"] = created
     started = time.monotonic()
-    res = compose(ctx, "up", "-d", "--wait", profiles=["airflow"], timeout=900)
+    res = compose(ctx, "up", "-d", "--wait", timeout=900)
     r.data["up_seconds"] = round(time.monotonic() - started, 1)
-    r.check(
-        "compose_up_airflow", res.returncode == 0, res.stderr[-800:] if res.returncode else None
-    )
-    names = [f"{PROJECT}-{s}-1" for s in (*CORE_SERVICES, *AIRFLOW_SERVICES)]
+    r.check("compose_up_core", res.returncode == 0, res.stderr[-800:] if res.returncode else None)
+    names = [f"{PROJECT}-{s}-1" for s in CORE_SERVICES]
     health = wait_healthy(names, 300)
     r.data["health"] = health
     r.check("all_healthy", all(v == "healthy" for v in health.values()), health)
+    # `up --wait` returns once mlflow-init-users has started, not when it has finished.
+    waited = run(["docker", "wait", f"{PROJECT}-mlflow-init-users-1"], timeout=300)
+    r.data["mlflow_init_users_wait"] = waited.stdout.strip() or waited.stderr.strip()[-200:]
+    ps = compose(ctx, "ps", "-a", "--format", "json", *ONE_SHOT_SERVICES, timeout=60)
+    codes = one_shot_exit_codes(ps.stdout.splitlines())
+    r.data["one_shot_exit_codes"] = codes
+    r.check("one_shot_jobs_exit_0", all(c == 0 for c in codes.values()), codes)
+    users = compose(ctx, "logs", "--no-log-prefix", "mlflow-init-users", timeout=60)
+    summaries = [x for x in users.stdout.splitlines() if x.startswith("{")]
+    r.data["mlflow_init_users"] = json.loads(summaries[-1]) if summaries else None
     r.data["versions"] = {
         "docker": run(["docker", "version", "--format", "{{.Server.Version}}"]).stdout.strip(),
         "compose": run(["docker", "compose", "version", "--short"]).stdout.strip(),
@@ -819,7 +882,8 @@ def step_s3_parity(ctx: Context, r: StepResult) -> None:
     from mlops_framework.features.pipeline import features_key
 
     s3 = s3_store(ctx)
-    local = DataStore.local(REPO / "data")
+    # The host's stored data; a git worktree has none and names the main checkout's here.
+    local = DataStore.local(os.environ.get("MLOPS_STORAGE_ROOT") or REPO / "data")
     rows = []
     for month in PIPELINE_MONTHS:
         key = raw_key(month)
@@ -1025,14 +1089,26 @@ def step_bootstrap(ctx: Context, r: StepResult) -> None:
     except Exception:  # alias not set yet
         current = None
     r.data["champion_before"] = current
+    cli = ["registry", "bootstrap-champion", "--version", str(version)]
     if current is not None:
-        r.data["result"] = "champion already set; bootstrap not repeated"
-        r.check("champion_is_initial_version", current == version, current)
-        return
-    res = trainer(ctx, "registry", "bootstrap-champion", "--version", str(version))
+        if not r.check("champion_is_initial_version", current == version, current):
+            return
+        # Same version: the alias does not move; the repeat publishes the reference data.
+        cli.append("--force")
+        r.data["repeated_with_force"] = True
+    res = trainer(ctx, *cli)
     r.check("bootstrap_exit_0", res.returncode == 0, (res.stderr or res.stdout)[-800:])
     if res.returncode == 0:
         r.data["result"] = json_stdout(res)
+    store = s3_store(ctx)
+    found = {}
+    for key in reference_keys(name, version):
+        found[key] = store.exists(REFERENCE_BUCKET_STAGE, key)
+    r.data["reference_bucket"] = load_base_config().storage.s3.buckets.for_stage(
+        REFERENCE_BUCKET_STAGE
+    )
+    r.data["reference_objects"] = found
+    r.check("reference_data_in_bucket", all(found.values()), found)
 
 
 def step_train_second(ctx: Context, r: StepResult) -> None:
@@ -1269,6 +1345,7 @@ def step_reproducibility(ctx: Context, r: StepResult) -> None:
     out = ctx.out_dir / f"repro-v{version}-host.json"
     out.unlink(missing_ok=True)
     env = {
+        **compose_env.mlflow_login_env(ctx.env),
         "MLOPS_MLFLOW_TRACKING_URI": ctx.mlflow_url,
         "MLOPS_STORAGE_KIND": "local",
         "MLFLOW_ENABLE_PROXY_MULTIPART_DOWNLOAD": "false",
@@ -1289,14 +1366,15 @@ def step_reproducibility(ctx: Context, r: StepResult) -> None:
     expected: dict[str, str] = {}
     if res.returncode == 2:
         first = json_stdout(res)
+        reused = bool(ctx.report.step_data("train-initial").get("reused_existing_version"))
         for key in first["lineage_mismatches"]:
             item = first["lineage"][key]
             if key == "data_hashes":
                 expected[key] = data_hash_mismatch_kind(item["recorded"], item["current"])
             else:
-                expected[key] = "unexpected"
+                expected[key] = code_mismatch_kind(key, reused)
         r.data["first_pass_lineage"] = first["lineage"]
-        unexpected = {k: v for k, v in expected.items() if v != "dvc_md5_only"}
+        unexpected = {k: v for k, v in expected.items() if v not in EXPECTED_MISMATCH_KINDS}
         r.data["lineage_mismatches"] = expected
         if not r.check("only_expected_lineage_mismatches", not unexpected, unexpected or None):
             return
@@ -1556,14 +1634,12 @@ def step_restore(ctx: Context, r: StepResult) -> None:
     version = _initial_version(ctx)
     if not r.check("initial_version_known", version is not None):
         return
-    res = compose(ctx, "up", "-d", "--wait", profiles=["airflow"], timeout=900)
-    r.check("core_airflow_up", res.returncode == 0, res.stderr[-800:] if res.returncode else None)
+    res = compose(ctx, "up", "-d", "--wait", timeout=900)
+    r.check("core_up", res.returncode == 0, res.stderr[-800:] if res.returncode else None)
     res, _ = _start_api(ctx, version)
     ready = wait_until(lambda: http_get(f"{ctx.api_url}/ready", 2)[0] == 200, 300, 0.5)
     r.check("model_api_ready", ready is not None, http_get(f"{ctx.api_url}/ready")[1])
-    names = [f"{PROJECT}-{s}-1" for s in (*CORE_SERVICES, *AIRFLOW_SERVICES)] + [
-        MODEL_API_CONTAINER
-    ]
+    names = [f"{PROJECT}-{s}-1" for s in CORE_SERVICES] + [MODEL_API_CONTAINER]
     health = wait_healthy(names, 240)
     r.data["health"] = health
     r.check("all_healthy", all(v == "healthy" for v in health.values()), health)
@@ -1627,7 +1703,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--resume", type=Path, help="continue this report; passed steps are skipped"
     )
-    parser.add_argument("--out-dir", type=Path, default=REPO / "reports" / "e2e")
+    parser.add_argument(
+        "--out-dir",
+        type=Path,
+        help="result folder; default: the folder of --resume, else reports/e2e",
+    )
     parser.add_argument(
         "--reference",
         type=Path,
@@ -1644,14 +1724,24 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def resolve_out_dir(out_dir: Path | None, resume: Path | None) -> Path:
+    """Result folder: as given, else the resumed report's folder, else ``reports/e2e``."""
+    if out_dir is not None:
+        return out_dir
+    if resume is not None:
+        return resume.parent
+    return REPO / "reports" / "e2e"
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    args.out_dir = resolve_out_dir(args.out_dir, args.resume)
     commit, dirty = git_head()
     env_values = parse_env_file(
         (ENV_FILE if ENV_FILE.exists() else ENV_TEMPLATE).read_text(encoding="utf-8")
     )
     version_tag = env_values.get("MLOPS_VERSION", "0.2.0")
-    compose_env = {
+    compose_overrides = {
         "MLOPS_GIT_COMMIT": commit,
         "MLOPS_VERSION": version_tag,
         "MLOPS_BUILD_DATE": utc_now(),
@@ -1690,9 +1780,14 @@ def main(argv: list[str] | None = None) -> int:
         api_url=args.api_url.rstrip("/"),
         mlflow_url=args.mlflow_url.rstrip("/"),
         s3_url=args.s3_url.rstrip("/"),
-        env={**env_values, **compose_env},
+        env=env_values,
         report=report,
+        compose_env=compose_overrides,
     )
+    # The host-side MLflow client of this process logs in as the service user (an existing
+    # MLFLOW_TRACKING_USERNAME / _PASSWORD wins).
+    for key, value in compose_env.mlflow_login_env(env_values).items():
+        os.environ.setdefault(key, value)
     requested = [s for s in (args.steps or "").split(",") if s] or None
     skipped = [s for s in args.skip.split(",") if s]
     # With --resume, passed steps are skipped unless they are named in --steps.

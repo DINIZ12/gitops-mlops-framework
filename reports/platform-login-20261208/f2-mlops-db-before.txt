@@ -1,0 +1,104 @@
+# Project mlops, existing volumes, before the first start with login (2026-12-08). Only postgres running.
+## databases
+airflow
+mlflow
+postgres
+template0
+template1
+## roles
+airflow
+mlflow
+mlops_admin
+## tables of database mlflow
+alembic_version
+assessments
+budget_policies
+datasets
+endpoint_bindings
+endpoint_model_mappings
+endpoint_tags
+endpoints
+entity_associations
+evaluation_dataset_records
+evaluation_dataset_tags
+evaluation_datasets
+experiment_tags
+experiments
+guardrail_configs
+guardrails
+input_tags
+inputs
+issue_categories
+issues
+job_locks
+jobs
+label_schemas
+latest_metrics
+logged_model_metrics
+logged_model_params
+logged_model_tags
+logged_models
+mcp_access_endpoints
+mcp_server_aliases
+mcp_server_tags
+mcp_server_version_tags
+mcp_server_versions
+mcp_servers
+metrics
+model_definitions
+model_version_tags
+model_versions
+online_scoring_configs
+params
+registered_model_aliases
+registered_model_tags
+registered_models
+review_queue_items
+review_queue_label_schemas
+review_queue_users
+review_queues
+runs
+scheduler_leases
+scorer_versions
+scorers
+secrets
+skill_aliases
+skill_tags
+skill_version_tags
+skill_versions
+skills
+span_metrics
+spans
+sql_assessment_daily_rollups
+sql_span_cost_daily_rollups
+sql_trace_metric_daily_rollups
+sql_trace_rollup_rebuild_queue
+tags
+trace_info
+trace_metrics
+trace_request_metadata
+trace_tags
+webhook_events
+webhooks
+workspaces
+## alembic_version
+f4a9b2c7d1e6
+## counts
+experiments|2
+runs|6
+registered_models|1
+model_versions|1
+## experiments (id, name, lifecycle)
+0|Default|active
+1|nyc-green-duration|active
+## runs (run_uuid, experiment_id, status, name)
+b8f8cdffd31845929d992ef640773c9d|1|FINISHED|batch-2023-12-seed42
+b4762fe673b4470b9502b78176a33151|1|FINISHED|batch-2023-12-seed42-variant-b
+26cb96a66b364789ae04fa525e49bcc3|1|FINISHED|batch-2024-01-seed42
+cddf8a0acc34426f90f2395c40d35cb3|1|FINISHED|batch-2024-01-seed42-variant-b
+361baf8f6e914d969d3bf9accd966f07|1|FINISHED|batch-2023-12-seed42
+74c94cf2aaee4698ac2ebc5931bd93d4|1|FINISHED|batch-2023-12-seed42-variant-b
+## model versions (name, version, run_id)
+nyc-green-duration|1|b8f8cdffd31845929d992ef640773c9d
+## aliases
+nyc-green-duration|champion|1

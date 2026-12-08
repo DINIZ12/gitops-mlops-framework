@@ -1,0 +1,4 @@
+# mlflow-init-users on project mlops (existing volumes), 2026-12-08, shared machine. Line 1: the run started by 'up -d --wait' (first start with login); then two runs of 'docker compose run --rm --no-deps mlflow-init-users'.
+{"changed": true, "rights": {"experiment_granted": 2, "experiment_seen": 2, "registered_model_granted": 1, "registered_model_seen": 1}, "service_user": "mlops-service", "user": "created"}
+{"changed": false, "rights": {"experiment_granted": 0, "experiment_seen": 2, "registered_model_granted": 0, "registered_model_seen": 1}, "service_user": "mlops-service", "user": "unchanged"}
+{"changed": false, "rights": {"experiment_granted": 0, "experiment_seen": 2, "registered_model_granted": 0, "registered_model_seen": 1}, "service_user": "mlops-service", "user": "unchanged"}

@@ -1,4 +1,5 @@
-# MLflow tracking server: mlflow + Postgres driver + boto3 (S3 artefact proxy).
+# MLflow tracking server: mlflow with the "auth" extra (basic-auth app) + Postgres driver + boto3
+# (S3 artefact proxy).
 # Build context: this directory. requirements.txt pins every package with hashes (generated from
 # requirements.in; mlflow and the shared packages match uv.lock). Base image pinned by tag and digest.
 FROM python:3.13.18-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
@@ -20,12 +21,15 @@ RUN apt-get update \
     && rm /tmp/requirements.txt \
     && useradd --create-home --uid 10001 mlflow
 
-COPY create_buckets.py /opt/mlops/create_buckets.py
+COPY create_buckets.py start_mlflow.py init_mlflow_users.py /opt/mlops/
 
 USER mlflow
 WORKDIR /home/mlflow
 EXPOSE 5000
 
-# The server command line lives in compose/docker-compose.yaml.
+# Two start paths. Compose: entrypoint `python /opt/mlops/start_mlflow.py server ...`, which builds
+# the backend-store address (and the basic-auth configuration) from separate environment values,
+# so no secret is on a command line. The kind manifests (deploy/core) still use this default
+# entrypoint with `server --backend-store-uri=...` arguments.
 ENTRYPOINT ["mlflow"]
 CMD ["server", "--host", "0.0.0.0", "--port", "5000"]

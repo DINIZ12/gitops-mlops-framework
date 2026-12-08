@@ -1,0 +1,15 @@
+warning: `VIRTUAL_ENV=C:/Users/MSI/Desktop/Special Topics 1/mlops-framework/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+2026/12/08 20:30:17 INFO mlflow.agent.hint: Load the `mlflow-trace-instrumentation` skill at C:\Users\MSI\Desktop\Special Topics 1\mlops-framework\.claude\worktrees\m3-mlflow-login\.venv\Lib\site-packages\mlflow\assistant\skills\mlflow-trace-instrumentation\SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.
+report: reports\e2e-20261208-login\e2e-20261208T170209Z.json
+[2026-12-08T17:30:12.991+00:00] step s3-parity ...
+[2026-12-08T17:30:15.433+00:00] step s3-parity: failed (2.4 s) ['no_exception']
+[2026-12-08T17:30:15.434+00:00] step bootstrap ...
+[2026-12-08T17:30:45.087+00:00] step bootstrap: passed (29.7 s) 
+[2026-12-08T17:30:45.088+00:00] step parity ...
+Downloading artifacts:   0%|          | 0/12 [00:00<?, ?it/s]Downloading artifacts:   8%|8         | 1/12 [00:00<00:00, 10407.70it/s]Downloading artifacts:  17%|#6        | 2/12 [00:01<00:06,  1.62it/s]   Downloading artifacts:  17%|#6        | 2/12 [00:01<00:06,  1.62it/s]Downloading artifacts:  25%|##5       | 3/12 [00:01<00:05,  1.62it/s]Downloading artifacts:  33%|###3      | 4/12 [00:01<00:04,  1.62it/s]Downloading artifacts:  42%|####1     | 5/12 [00:01<00:04,  1.62it/s]Downloading artifacts:  50%|#####     | 6/12 [00:01<00:03,  1.62it/s]Downloading artifacts:  58%|#####8    | 7/12 [00:01<00:03,  1.62it/s]Downloading artifacts:  67%|######6   | 8/12 [00:01<00:02,  1.62it/s]Downloading artifacts:  75%|#######5  | 9/12 [00:01<00:01,  1.62it/s]Downloading artifacts:  83%|########3 | 10/12 [00:01<00:01,  1.62it/s]Downloading artifacts:  92%|#########1| 11/12 [00:01<00:00, 10.78it/s]Downloading artifacts:  92%|#########1| 11/12 [00:01<00:00, 10.78it/s]Downloading artifacts: 100%|##########| 12/12 [00:01<00:00, 10.78it/s]Downloading artifacts: 100%|##########| 12/12 [00:01<00:00,  7.23it/s]
+[2026-12-08T17:31:02.526+00:00] step parity: passed (17.4 s) 
+[2026-12-08T17:31:02.527+00:00] step latency ...
+[2026-12-08T17:31:27.804+00:00] step latency: passed (25.3 s) 
+[2026-12-08T17:31:27.806+00:00] step reproducibility ...
+[2026-12-08T17:41:36.779+00:00] step reproducibility: passed (609.0 s) 
+overall: failed  report: reports\e2e-20261208-login\e2e-20261208T170209Z.json

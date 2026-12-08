@@ -1,20 +1,19 @@
 #!/bin/sh
-# Creates one database + owner role per platform component (MLflow, Airflow).
-# Runs once, on the first start of an empty data volume (docker-entrypoint-initdb.d).
+# Creates the database and owner role of MLflow (the tracking store; the basic-auth tables of
+# MLflow live in the same database). Runs once, on the first start of an empty data volume
+# (docker-entrypoint-initdb.d).
+#
+# Name and password never enter the SQL text or a command line: psql reads them from the
+# environment (\getenv) and quotes them itself (:"var" identifier, :'var' literal), so every
+# character is allowed.
 set -eu
 
-create_db() {
-  db_user="$1"
-  db_password="$2"
-  db_name="$3"
-  echo "init-databases: creating role '${db_user}' and database '${db_name}'"
-  psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres \
-    -v db_user="$db_user" -v db_password="$db_password" -v db_name="$db_name" <<'SQL'
+echo "init-databases: creating role and database for MLflow"
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres <<'SQL'
+\getenv db_user MLFLOW_DB_USER
+\getenv db_password MLFLOW_DB_PASSWORD
+\getenv db_name MLFLOW_DB_NAME
 CREATE ROLE :"db_user" LOGIN PASSWORD :'db_password';
 CREATE DATABASE :"db_name" OWNER :"db_user";
 REVOKE ALL ON DATABASE :"db_name" FROM PUBLIC;
 SQL
-}
-
-create_db "$MLFLOW_DB_USER" "$MLFLOW_DB_PASSWORD" "$MLFLOW_DB_NAME"
-create_db "$AIRFLOW_DB_USER" "$AIRFLOW_DB_PASSWORD" "$AIRFLOW_DB_NAME"
