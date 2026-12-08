@@ -1,0 +1,23 @@
+# Promotion through Git (decisions D17, D22, D23 of the M3 brief): the GitHub App changes the
+# repository only through pull requests on these branches; the release is watched on the
+# Argo Rollouts Rollout. The App's client ID, key file and API URL come only from the
+# environment (MLOPS_GITHUB_APP_CLIENT_ID, MLOPS_GITHUB_APP_PRIVATE_KEY_FILE,
+# MLOPS_GITHUB_API_URL); see docs/promotion.md.
+repository: DINIZ12/gitops-mlops-framework
+base_branch: main
+required_check: CI result        # check run that must succeed before the App merges
+values_file: deploy/kind/model-api-values.yaml
+values_key: model.version        # the only value a promotion or a revert changes
+promotion_branch_prefix: promote/model-v
+revert_branch_prefix: revert/model-v
+pointer_branch_prefix: data/pointer-
+mode: auto                       # auto: the App merges on a green check; manual: the owner merges
+merge_timeout_seconds:
+  auto: 3600
+  manual: 86400
+poll_seconds: 15
+rollout:
+  namespace: serving
+  name: model-api
+  timeout_seconds: 2400
+  poll_seconds: 5

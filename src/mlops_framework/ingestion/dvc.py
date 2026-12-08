@@ -1,4 +1,11 @@
-"""Optional DVC versioning of ingested raw files (local store inside a DVC repository).
+"""Optional DVC versioning of ingested raw files.
+
+Two flows: a local store inside the DVC repository (:func:`track_files`, below), and an S3
+store (:func:`track_object_store`): there the raw objects are ``dvc add``-ed in a temporary
+workspace without Git, pushed to ``s3://dvc-store`` and the pointer files are stored next to
+the raw objects, from where ``mlops ingestion publish-pointer`` brings them into Git.
+
+Local flow:
 
 ``dvc add`` records each raw file in a ``<file>.dvc`` pointer (committed to git) and copies
 it into the DVC cache; ``dvc push`` uploads the cache to the default remote ``seaweedfs``
@@ -21,14 +28,19 @@ import os
 import socket
 import subprocess
 import sys
+import tempfile
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import TYPE_CHECKING
 from urllib.parse import urlparse
 
 import yaml
 
 from mlops_framework.common.logging import get_logger
+
+if TYPE_CHECKING:
+    from mlops_framework.common.storage import DataStore
 
 log = get_logger(__name__)
 
@@ -82,6 +94,19 @@ def read_dvc_md5(pointer: Path) -> str:
     if not outs or "md5" not in outs[0]:
         raise DvcError(f"{pointer}: no output md5")
     return str(outs[0]["md5"])
+
+
+def parse_pointer(data: bytes) -> tuple[str, int | None]:
+    """MD5 and size of the single output of a ``.dvc`` pointer given as bytes."""
+    try:
+        parsed = yaml.safe_load(data.decode("utf-8"))
+    except (UnicodeDecodeError, yaml.YAMLError) as exc:
+        raise DvcError(f"pointer is not valid YAML: {type(exc).__name__}") from None
+    outs = parsed.get("outs") if isinstance(parsed, dict) else None
+    if not outs or not isinstance(outs[0], dict) or "md5" not in outs[0]:
+        raise DvcError("pointer has no output md5")
+    size = outs[0].get("size")
+    return str(outs[0]["md5"]), size if isinstance(size, int) else None
 
 
 def dvc_add(paths: Sequence[Path], repo_root: Path, runner: Runner = run_dvc) -> dict[Path, str]:
@@ -165,4 +190,150 @@ def track_files(
     except DvcError as exc:
         outcome.error = str(exc)
         log.error("dvc push failed; the ingested files are kept: %s", exc)
+    return outcome
+
+
+# --------------------------------------------------------------------------- object store
+#: DVC remote of the object store (bucket ``dvc-store``, M3 brief section 3.1).
+DVC_STORE_URL = "s3://dvc-store"
+
+
+@dataclass(frozen=True)
+class S3Remote:
+    """The DVC remote on the S3 gateway; credentials go to DVC through its environment only."""
+
+    endpoint_url: str | None = None
+    region: str | None = None
+    access_key_id: str | None = field(default=None, repr=False)
+    secret_access_key: str | None = field(default=None, repr=False)
+    url: str = DVC_STORE_URL
+    name: str = DEFAULT_REMOTE
+
+    def config_text(self) -> str:
+        """``.dvc/config`` of the temporary workspace (no credentials in it)."""
+        lines = [
+            "[core]",
+            "    no_scm = True",
+            f"    remote = {self.name}",
+            "    analytics = false",
+            f"['remote \"{self.name}\"']",
+            f"    url = {self.url}",
+        ]
+        if self.endpoint_url:
+            lines.append(f"    endpointurl = {self.endpoint_url}")
+        if self.region:
+            lines.append(f"    region = {self.region}")
+        return "\n".join(lines) + "\n"
+
+    def environment(self) -> dict[str, str]:
+        """Environment of the DVC processes: the S3 credentials, no analytics."""
+        env = {"DVC_NO_ANALYTICS": "1"}
+        if self.access_key_id:
+            env["AWS_ACCESS_KEY_ID"] = self.access_key_id
+        if self.secret_access_key:
+            env["AWS_SECRET_ACCESS_KEY"] = self.secret_access_key
+        return env
+
+
+def dvc_runner_with_env(extra_env: dict[str, str]) -> Runner:
+    """A :data:`Runner` like :func:`run_dvc` whose processes also get ``extra_env``."""
+
+    def run(args: list[str], cwd: Path) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, "-m", "dvc", *args],
+            cwd=cwd,
+            capture_output=True,
+            text=True,
+            check=False,
+            env={**os.environ, **extra_env},
+        )
+
+    return run
+
+
+def normalise_pointer(data: bytes) -> bytes:
+    """Pointer bytes with LF line endings, as Git stores them (``.gitattributes``: eol=lf).
+
+    ``dvc add`` writes the platform's line ending (CRLF on Windows, LF in the Linux image).
+    """
+    return data.replace(b"\r\n", b"\n")
+
+
+def pointer_key(month: str, dataset: str = "green") -> str:
+    """Raw-stage key of a month's DVC pointer, next to the raw object."""
+    from mlops_framework.common.storage import month_key, raw_filename
+
+    return month_key(month, raw_filename(month, dataset) + ".dvc", dataset)
+
+
+@dataclass
+class ObjectStoreOutcome(DvcOutcome):
+    """Result of :func:`track_object_store`; ``md5`` and ``pointers`` are keyed by month."""
+
+    pointers: dict[str, str] = field(default_factory=dict)
+    """``{month: raw-stage key of the stored pointer}``."""
+
+
+def track_object_store(
+    store: DataStore,
+    months: Sequence[str],
+    remote: S3Remote,
+    *,
+    dataset: str = "green",
+    push: bool = True,
+    runner: Runner | None = None,
+    work_dir: str | Path | None = None,
+) -> ObjectStoreOutcome:
+    """DVC-track raw objects of an S3 store in a temporary workspace without Git.
+
+    For each month the raw object is copied into a fresh ``dvc init --no-scm`` workspace and
+    ``dvc add``-ed; the files are pushed to ``remote`` (``s3://dvc-store``); then each pointer
+    (LF line endings) is stored in the raw stage as ``green/<month>/<file>.parquet.dvc``. A
+    pointer is stored only after a successful push (or when the push is disabled), so a
+    pointer never names data that is missing from the remote. A DVC failure is returned in
+    :attr:`DvcOutcome.error`; the ingested objects are left as they are.
+    """
+    from mlops_framework.common.storage import raw_filename, raw_key
+
+    outcome = ObjectStoreOutcome()
+    if not months:
+        outcome.push_skipped = "nothing to push"
+        return outcome
+    run = runner or dvc_runner_with_env(remote.environment())
+    with tempfile.TemporaryDirectory(prefix="mlops-dvc-", dir=work_dir) as tmp:
+        workspace = Path(tmp)
+        try:
+            _call(run, ["init", "--no-scm", "-q"], workspace)
+            (workspace / ".dvc" / "config").write_text(
+                remote.config_text(), encoding="utf-8", newline="\n"
+            )
+            files = {}
+            for month in months:
+                target = workspace / raw_filename(month, dataset)
+                store.get_file("raw", raw_key(month, dataset), target)
+                files[month] = target
+            added = dvc_add(list(files.values()), workspace, run)
+        except (DvcError, OSError, ValueError) as exc:
+            outcome.error = str(exc)
+            log.error("dvc add failed; the ingested files are kept: %s", exc)
+            return outcome
+        outcome.md5 = {month: added[path] for month, path in files.items()}
+        if push:
+            try:
+                _call(
+                    run,
+                    ["push", "-r", remote.name, *(dvc_file(p).name for p in files.values())],
+                    workspace,
+                )
+                outcome.pushed = True
+            except DvcError as exc:
+                outcome.error = str(exc)
+                log.error("dvc push failed; no pointer stored, files kept: %s", exc)
+                return outcome
+        else:
+            outcome.push_skipped = "push disabled"
+        for month, path in files.items():
+            key = pointer_key(month, dataset)
+            store.write_bytes("raw", key, normalise_pointer(dvc_file(path).read_bytes()))
+            outcome.pointers[month] = key
     return outcome

@@ -34,6 +34,8 @@ pipeline = [
     "requests>=2.32",
     "scipy>=1.16",
     "prometheus-client>=0.26",
+    "pyjwt>=2.10",       # GitHub App JWT (promotion)
+    "cryptography>=44",  # RS256 signing for PyJWT
 ]
 
 [project.scripts]

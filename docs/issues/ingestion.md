@@ -41,3 +41,10 @@
 - Cause: the repair branch (stored bytes equal the source, metadata stale) wrote the new `current` with the old `history` and dropped the previous `current`.
 - Resolution: in the repair branch, when metadata exists and its current hash differs from the stored file's hash, the previous current version is appended to the history, with `archived_key` set when the archive object exists.
 - Verification: `tests/ingestion/test_ingest.py::test_interrupted_update_keeps_the_previous_version` fails on the old code and passes now (one history entry with the v1 hash, `ingested_at` and existing `archived_key`).
+
+### `dvc add` writes the pointer with CRLF on Windows, Git and the Linux image hold LF
+- Stage: implementation / ingestion.dvc (object-store flow, decision D17)
+- Detected: a trial of `python -m dvc init --no-scm` and `dvc add` on the TLC file of 2023-12 in an empty folder on the laptop gave a pointer whose lines end in `\r\n` (`cat -A` shows `^M$`). The pointer in the main checkout (`data/raw/green/2023-12/green_tripdata_2023-12.parquet.dvc`, written by the host flow on 12 November) also has CRLF, while `git show HEAD:<that path>` and the same `dvc add` in the image `mlops-training:ci` give LF. `publish-pointer` compares bytes with the file at the head of `main`, so a CRLF pointer would always count as "different" and open a pull request.
+- Cause: DVC writes the `.dvc` file in text mode with the platform line ending. `.gitattributes` sets `*.dvc text eol=lf`, so Git normalises the committed pointers to LF.
+- Resolution: `track_object_store` stores the pointer with LF line endings (`normalise_pointer`), the form Git holds. In the pod (Linux) the bytes are unchanged; on Windows only the line endings change.
+- Verification: `TLC_MIRROR=<mirror> uv run pytest -q -m integration -k pointer` runs the real DVC on the real 2023-12 file and asserts that the stored pointer is byte-identical to the committed pointer (md5 `d7df327688000f2d098dee038bc3fb67`): 1 passed. `tests/ingestion/test_dvc_object_store.py` checks the LF conversion with a fake DVC that writes CRLF.
