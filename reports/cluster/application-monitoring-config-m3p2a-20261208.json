@@ -1,0 +1,25 @@
+{
+  "command": "cluster_bootstrap.step_platform_apps restricted to ('monitoring-config',), --revision m3-airflow-platform",
+  "started_utc": "2026-12-08T13:13:20.013891+00:00",
+  "finished_utc": "2026-12-08T13:13:25.672853+00:00",
+  "note": "timings taken on a shared machine while other jobs were running",
+  "how": "applied by hand on the shared cluster (the bootstrap itself was not run): the bootstrap's step function was called from a Python snippet with PLATFORM_APPS limited to this one Application",
+  "repo_url": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+  "target_revision": "m3-airflow-platform",
+  "head_sha": "d4792b6dc0ae5a2d7e497c5bd27fac6f5167c646",
+  "applications": {
+    "monitoring-config": {
+      "chart_sources": [],
+      "repository_paths": [
+        "monitoring"
+      ],
+      "target_revision": "m3-airflow-platform",
+      "sync_status": "Synced",
+      "health_status": "Healthy",
+      "synced_revisions": [
+        "d4792b6dc0ae5a2d7e497c5bd27fac6f5167c646"
+      ],
+      "seconds_applied_to_synced_healthy": 4.68
+    }
+  }
+}

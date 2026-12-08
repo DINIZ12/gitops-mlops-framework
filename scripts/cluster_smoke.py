@@ -113,6 +113,7 @@ AIRFLOW_APP = "airflow"
 AIRFLOW_URI = "http://127.0.0.1:18081"
 MLFLOW_IN_CLUSTER = f"http://mlflow.{CORE_NS}.svc.cluster.local:5000"
 SMOKE_DAG = "cluster_smoke"
+DAGRUN_SUCCESS_METRIC = "airflow_dagrun_duration_count"
 POD_TASKS = ("mlops_info", "list_raw_months", "mlflow_registry")
 SMOKE_RUN_LIMIT_S = 900.0
 ALERT_DRILL_DAG = "alert_drill_fail"
@@ -1539,6 +1540,12 @@ def info_problems(info: Any) -> list[str]:
     return problems
 
 
+def dagrun_count(dag_id: str, metric: str = DAGRUN_SUCCESS_METRIC) -> float:
+    """Successful runs of ``dag_id`` counted by the StatsD exporter (0 without a series)."""
+    result = prom_query(f'sum({metric}{{dag_id="{dag_id}"}})')
+    return float(result[0]["value"][1]) if result else 0.0
+
+
 def can_i(verb_resource: Sequence[str], namespace: str, service_account: str) -> bool:
     """``kubectl auth can-i`` as a service account (yes/no)."""
     proc = kubectl(
@@ -1778,6 +1785,7 @@ def airflow_checks() -> list[dict[str, Any]]:
         if sha is None:
             sha = remote_head(REPO_URL, own_revision(get_app(AIRFLOW_APP), REPO_URL) or "main")
         image = expected_pipeline_image(REPO_URL, sha)
+        state["dagrun_count_before"] = dagrun_count(SMOKE_DAG)
         result = trigger_and_wait(api, SMOKE_DAG, SMOKE_RUN_LIMIT_S, PodWatcher(SMOKE_DAG))
         state["run"] = result
         if result["state"] != "success":
@@ -1835,8 +1843,8 @@ def airflow_checks() -> list[dict[str, Any]]:
             return found if found and all(t["health"] == "up" for t in found) else None
 
         targets, seconds = poll(target, 240, 5)
-        expr = f'airflow_dagrun_duration_count{{dag_id="{SMOKE_DAG}"}}'
-        series, metric_seconds = poll(lambda: prom_query(expr), 180, 5)
+        before = state.get("dagrun_count_before") or 0.0
+        count, metric_seconds = poll(lambda: (c := dagrun_count(SMOKE_DAG)) > before and c, 180, 2)
         heartbeat = prom_query("sum(rate(airflow_scheduler_heartbeat[3m])) * 60")
         return {
             "targets": [
@@ -1844,9 +1852,10 @@ def airflow_checks() -> list[dict[str, Any]]:
                 for t in targets
             ],
             "seconds_until_target_up": seconds,
-            "dagrun_metric": expr,
-            "dagrun_metric_values": [s["value"][1] for s in series],
-            "seconds_polled_until_metric": metric_seconds,
+            "dagrun_metric": f'sum({DAGRUN_SUCCESS_METRIC}{{dag_id="{SMOKE_DAG}"}})',
+            "dagrun_count_before_run": before,
+            "dagrun_count_after_run": count,
+            "seconds_polled_until_metric_counted_the_run": metric_seconds,
             "run_end_date": (state.get("run") or {}).get("end_date"),
             "metric_seen_utc": datetime.now(UTC).isoformat(),
             "scheduler_heartbeats_per_minute": [s["value"][1] for s in heartbeat],

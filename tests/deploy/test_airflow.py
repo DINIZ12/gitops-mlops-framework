@@ -137,7 +137,7 @@ def test_git_sync_reads_dags_every_minute(values: dict[str, Any], app: dict[str,
 
 def test_statsd_mapping_has_run_states_and_task_failures(values: dict[str, Any]) -> None:
     names = {m["name"] for m in values["statsd"]["extraMappings"]}
-    assert {"airflow_ti_finish", "airflow_ti_failures"} <= names
+    assert names == {"airflow_ti_finish"}
     assert values["config"]["metrics"]["statsd_on"] == "True"
 
 
@@ -349,3 +349,189 @@ def test_pipeline_role_is_exactly_rollout_get_and_replicaset_list() -> None:
 def test_scheduler_may_run_pods_only_in_mlops_core(values: dict[str, Any]) -> None:
     assert values["multiNamespaceMode"] is False
     assert values["rbac"]["create"] is True
+
+
+# --------------------------------------------------------------------------- smoke helpers
+@pytest.fixture(scope="module")
+def smoke() -> ModuleType:
+    return _load("cluster_smoke")
+
+
+IMAGE = "ghcr.io/x/mlops-training@sha256:" + "b" * 64
+
+
+def _pod(task_id: str, image: str = IMAGE, image_id: str | None = None) -> dict[str, Any]:
+    return {
+        "metadata": {
+            "name": f"cluster-smoke-{task_id}-abc",
+            "uid": task_id,
+            "creationTimestamp": "2026-12-08T10:00:00Z",
+            "labels": {"task_id": task_id, "try_number": "1", "dag_id": "cluster_smoke"},
+        },
+        "spec": {
+            "containers": [{"name": "base", "image": image}, {"name": "airflow-xcom-sidecar"}]
+        },
+        "status": {
+            "phase": "Succeeded",
+            "conditions": [{"type": "PodScheduled", "lastTransitionTime": "2026-12-08T10:00:00Z"}],
+            "containerStatuses": [
+                {
+                    "name": "base",
+                    "imageID": image_id or IMAGE,
+                    "state": {
+                        "terminated": {
+                            "startedAt": "2026-12-08T10:00:04Z",
+                            "finishedAt": "2026-12-08T10:00:07Z",
+                            "exitCode": 0,
+                        }
+                    },
+                }
+            ],
+        },
+    }
+
+
+def test_pod_task_timings(smoke: ModuleType) -> None:
+    t = smoke.pod_task_timings(_pod("mlops_info"))
+    assert t["task_id"] == "mlops_info"
+    assert t["created_to_base_started_s"] == 4.0
+    assert t["base_run_s"] == 3.0
+    assert t["exit_code"] == 0
+    assert t["image"] == IMAGE
+    running = _pod("x")
+    running["status"]["containerStatuses"][0]["state"] = {}
+    assert smoke.pod_task_timings(running)["created_to_base_started_s"] is None
+
+
+def test_check_pod_run(smoke: ModuleType) -> None:
+    info = {
+        "mlops_framework": "0.2.0",
+        "storage": {"kind": "s3", "location": f"DataStore(s3:{smoke.S3_IN_CLUSTER})"},
+        "mlflow_tracking_uri": smoke.MLFLOW_IN_CLUSTER,
+    }
+    good = {"pods": [smoke.pod_task_timings(_pod(t)) for t in smoke.POD_TASKS]}
+    assert smoke.check_pod_run(good, IMAGE, info) == []
+    other = "ghcr.io/x/mlops-training@sha256:" + "c" * 64
+    bad = {"pods": [smoke.pod_task_timings(_pod("mlops_info", image=other, image_id=other))]}
+    problems = smoke.check_pod_run(bad, IMAGE, {"storage": {"kind": "file"}})
+    text = "; ".join(problems)
+    assert "no mlops_framework" in text
+    assert "storage" in text
+    assert "pods ran" in text
+    assert "image IDs" in text
+    assert "pods seen" in text
+    assert smoke.info_problems("not json") == ["XCom is not a JSON object: str"]
+
+
+def test_image_digest(smoke: ModuleType) -> None:
+    assert smoke.image_digest(IMAGE) == "sha256:" + "b" * 64
+    assert smoke.image_digest("docker.io/library/x@sha256:" + "d" * 64) == "sha256:" + "d" * 64
+    with pytest.raises(ValueError, match="no digest"):
+        smoke.image_digest("x:latest")
+
+
+def test_revision_helpers(smoke: ModuleType, app: dict[str, Any]) -> None:
+    assert smoke.own_revision(app, smoke.REPO_URL) == "main"
+    assert smoke.chart_parameters(app) == dict.fromkeys(smoke.GIT_SYNC_PARAMETERS, "main")
+    split = json.loads(json.dumps(app))
+    split["spec"]["sources"].append(
+        {"repoURL": smoke.REPO_URL, "targetRevision": "other", "path": "x"}
+    )
+    with pytest.raises(AssertionError, match="different revisions"):
+        smoke.own_revision(split, smoke.REPO_URL)
+    assert (
+        smoke.own_revision({"spec": {"source": {"repoURL": "https://e.org"}}}, smoke.REPO_URL)
+        is None
+    )
+
+
+def test_git_sync_env(smoke: ModuleType) -> None:
+    spec = {
+        "initContainers": [
+            {"name": "git-sync-init", "env": [{"name": "GITSYNC_REF", "value": "b"}]}
+        ],
+        "containers": [
+            {"name": "scheduler", "env": [{"name": "GITSYNC_REF", "value": "ignored"}]},
+            {
+                "name": "git-sync",
+                "env": [
+                    {"name": "GIT_SYNC_BRANCH", "value": "b"},
+                    {"name": "GIT_SYNC_REV", "value": "HEAD"},
+                    {"name": "GITSYNC_PASSWORD", "valueFrom": {}},
+                ],
+            },
+        ],
+    }
+    assert smoke.git_sync_env(spec) == {
+        "git-sync-init.GITSYNC_REF": "b",
+        "git-sync.GIT_SYNC_BRANCH": "b",
+        "git-sync.GIT_SYNC_REV": "HEAD",
+    }
+
+
+def test_task_instance_summary(smoke: ModuleType) -> None:
+    items = [
+        {"task_id": "b", "state": "success", "start_date": "2", "duration": 1.234, "try_number": 1},
+        {"task_id": "a", "state": "failed", "start_date": "1", "duration": None, "try_number": 3},
+    ]
+    out = smoke.task_instance_summary(items)
+    assert list(out) == ["a", "b"]
+    assert out["b"]["duration_s"] == 1.23
+    assert out["a"]["try_number"] == 3
+
+
+def test_airflow_containers_footprint(smoke: ModuleType) -> None:
+    containers = [
+        {
+            "namespace": "mlops-core",
+            "pod": "airflow-scheduler-1",
+            "mem_mib": {"mean": 300.0},
+            "cpu_pct": {"mean": 2.0},
+        },
+        {
+            "namespace": "mlops-core",
+            "pod": "airflow-scheduler-1",
+            "mem_mib": {"mean": 20.0},
+            "cpu_pct": {"mean": 0.5},
+        },
+        {
+            "namespace": "mlops-core",
+            "pod": "mlflow-1",
+            "mem_mib": {"mean": 500.0},
+            "cpu_pct": {"mean": 1.0},
+        },
+        {
+            "namespace": "serving",
+            "pod": "airflow-lookalike",
+            "mem_mib": {"mean": 1.0},
+            "cpu_pct": {"mean": 1.0},
+        },
+    ]
+    out = smoke.airflow_containers(containers)
+    assert list(out["pods"]) == ["airflow-scheduler-1"]
+    assert out["pods"]["airflow-scheduler-1"]["containers"] == 2
+    assert out["mem_mib_mean"] == 320.0
+    assert out["cpu_pct_mean"] == 2.5
+
+
+def test_rbac_expectations_match_the_manifests(smoke: ModuleType) -> None:
+    expected = smoke.RBAC_EXPECTED
+    assert all(len(k.split(" ")) == 4 for k in expected)
+    assert expected["pipeline list secrets mlops-core"] is False
+    assert expected["pipeline create pods mlops-core"] is False
+    assert expected["pipeline get rollouts.argoproj.io/model-api serving"] is True
+    assert expected["pipeline list replicasets.apps serving"] is True
+    assert expected["scheduler create pods serving"] is False
+    assert smoke.SCHEDULER_SA == "airflow-scheduler"
+
+
+def test_airflow_sub_commands_parse(smoke: ModuleType) -> None:
+    assert smoke.parse_args(["airflow"]).command == "airflow"
+    args = smoke.parse_args(["airflow-alert", "--dag-id", "x", "--limit", "5"])
+    assert (args.dag_id, args.limit) == ("x", 5.0)
+    assert smoke.parse_args(["airflow-alert"]).dag_id == smoke.ALERT_DRILL_DAG
+    assert "mlops-airflow" in smoke.DASHBOARD_UIDS
+    boot = _load("cluster_bootstrap")
+    assert smoke.REPO_URL == boot.REPO_URL
+    assert smoke.GIT_SYNC_PARAMETERS == boot.REVISION_PARAMETERS
+    assert smoke.AIRFLOW_URI == boot.AIRFLOW_HOST_URI

@@ -172,8 +172,8 @@
     {
       "id": 5,
       "type": "timeseries",
-      "title": "DAG runs by state (per hour)",
-      "description": "Finished DAG runs per DAG and state in the last hour (StatsD timers dagrun.duration.success / .failed).",
+      "title": "DAG runs by state (since the exporter started)",
+      "description": "Finished DAG runs per DAG and state, counted by the StatsD exporter since its pod started (timers dagrun.duration.success / .failed; increase() would miss the first run of a new DAG).",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -217,7 +217,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (dag_id) (increase(airflow_dagrun_duration_count[1h]))",
+          "expr": "sum by (dag_id) (airflow_dagrun_duration_count)",
           "legendFormat": "{{dag_id}} success"
         },
         {
@@ -226,7 +226,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (dag_id) (increase(airflow_dagrun_failed_count[1h]))",
+          "expr": "sum by (dag_id) (airflow_dagrun_failed_count)",
           "legendFormat": "{{dag_id}} failed"
         }
       ]
@@ -300,8 +300,8 @@
     {
       "id": 8,
       "type": "timeseries",
-      "title": "Task failures (per hour)",
-      "description": "Task instances that ended in state failed in the last hour, per DAG and task (ti.finish), and all task failures (ti_failures).",
+      "title": "Task failures (since the exporter started)",
+      "description": "Task instances that ended in state failed, per DAG and task, counted since the exporter pod started (StatsD ti.finish.<dag_id>.<task_id>.failed).",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -345,7 +345,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (dag_id, task_id) (increase(airflow_ti_finish{state=\"failed\"}[1h]))",
+          "expr": "sum by (dag_id, task_id) (airflow_ti_finish{state=\"failed\", dag_id!=\"\"})",
           "legendFormat": "{{dag_id}}.{{task_id}}"
         },
         {
@@ -354,7 +354,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(increase(airflow_ti_failures[1h]))",
+          "expr": "sum(airflow_ti_finish{state=\"failed\", dag_id!=\"\"})",
           "legendFormat": "all tasks"
         }
       ]
@@ -407,7 +407,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (dag_id, task_id) (airflow_task_duration{quantile=\"0.5\"})",
+          "expr": "max by (dag_id, task_id) (airflow_task_duration{quantile=\"0.5\", dag_id!=\"\"})",
           "legendFormat": "{{dag_id}}.{{task_id}}"
         }
       ]

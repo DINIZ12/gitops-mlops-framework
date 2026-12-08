@@ -143,9 +143,10 @@ statsd:
   resources:
     requests: { cpu: 10m, memory: 32Mi }
     limits: { cpu: 200m, memory: 128Mi }
-  # Usable names next to the chart's defaults (defaults keep priority): task-instance ends by
-  # state; the DAG-run names of the defaults are airflow_dagrun_duration (success) and
-  # airflow_dagrun_failed (failed), both with the label dag_id.
+  # Added to the chart's defaults (defaults keep priority): task-instance ends by state, the
+  # source of task failures (Airflow 3.3 sends "ti.finish.<dag_id>.<task_id>.<state>" and no
+  # "ti_failures" counter any more). The DAG-run names of the defaults are
+  # airflow_dagrun_duration (success) and airflow_dagrun_failed (failed), both with dag_id.
   extraMappings:
     - match: airflow.ti.finish.*.*.*
       name: airflow_ti_finish
@@ -153,10 +154,6 @@ statsd:
         dag_id: "$1"
         task_id: "$2"
         state: "$3"
-    - match: airflow.ti_failures
-      name: airflow_ti_failures
-    - match: airflow.ti_successes
-      name: airflow_ti_successes
 
 # ---------------------------------------------------------------- jobs under Argo CD
 migrateDatabaseJob:

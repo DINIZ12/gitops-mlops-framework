@@ -1,0 +1,287 @@
+{
+  "command": "airflow",
+  "started_utc": "2026-12-08T13:13:37.388673+00:00",
+  "finished_utc": "2026-12-08T13:15:02.479858+00:00",
+  "note": "timings taken on a shared machine while other jobs were running",
+  "ok": true,
+  "checks": [
+    {
+      "name": "airflow_application",
+      "ok": true,
+      "application": {
+        "name": "airflow",
+        "sync_status": "Synced",
+        "health_status": "Healthy",
+        "revisions": [
+          "1.22.0",
+          "d4792b6dc0ae5a2d7e497c5bd27fac6f5167c646"
+        ],
+        "target_revisions": [
+          "1.22.0",
+          "m3-airflow-platform"
+        ],
+        "operation_phase": "Succeeded",
+        "operation_message": "successfully synced (no more tasks)",
+        "conditions": []
+      },
+      "target_revision": "m3-airflow-platform",
+      "head_sha": "d4792b6dc0ae5a2d7e497c5bd27fac6f5167c646",
+      "git_sync_parameters": {
+        "dags.gitSync.ref": "m3-airflow-platform",
+        "dags.gitSync.branch": "m3-airflow-platform"
+      },
+      "git_sync_env": {
+        "airflow-scheduler/git-sync-init.GIT_SYNC_REV": "HEAD",
+        "airflow-scheduler/git-sync-init.GITSYNC_REF": "m3-airflow-platform",
+        "airflow-scheduler/git-sync-init.GIT_SYNC_BRANCH": "m3-airflow-platform",
+        "airflow-scheduler/git-sync.GIT_SYNC_REV": "HEAD",
+        "airflow-scheduler/git-sync.GITSYNC_REF": "m3-airflow-platform",
+        "airflow-scheduler/git-sync.GIT_SYNC_BRANCH": "m3-airflow-platform",
+        "airflow-dag-processor/git-sync-init.GIT_SYNC_REV": "HEAD",
+        "airflow-dag-processor/git-sync-init.GITSYNC_REF": "m3-airflow-platform",
+        "airflow-dag-processor/git-sync-init.GIT_SYNC_BRANCH": "m3-airflow-platform",
+        "airflow-dag-processor/git-sync.GIT_SYNC_REV": "HEAD",
+        "airflow-dag-processor/git-sync.GITSYNC_REF": "m3-airflow-platform",
+        "airflow-dag-processor/git-sync.GIT_SYNC_BRANCH": "m3-airflow-platform"
+      },
+      "seconds": 1.142
+    },
+    {
+      "name": "airflow_login",
+      "ok": true,
+      "unauthenticated_status": 401,
+      "wrong_password_status": 401,
+      "login_status": 201,
+      "version": {
+        "version": "3.3.2",
+        "git_version": ".release:aa19d2dbb9ed187ec01957a92848d9b005e9ba9d"
+      },
+      "health": {
+        "metadatabase": "healthy",
+        "scheduler": "healthy",
+        "triggerer": null,
+        "dag_processor": "healthy"
+      },
+      "seconds": 0.279
+    },
+    {
+      "name": "airflow_dags",
+      "ok": true,
+      "dag_ids": [
+        "cluster_smoke",
+        "platform_smoke"
+      ],
+      "import_errors": 0,
+      "seconds_until_listed": 0.04,
+      "seconds": 0.053
+    },
+    {
+      "name": "airflow_smoke_run",
+      "ok": true,
+      "dag_id": "cluster_smoke",
+      "run_id": "smoke__20261208T131339_24f044",
+      "state": "success",
+      "seconds_trigger_to_final_state": 59.89,
+      "start_date": "2026-12-08T13:13:40.732846Z",
+      "end_date": "2026-12-08T13:14:37.867437Z",
+      "run_duration_s": 57.134591,
+      "tasks": {
+        "list_raw_months": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T13:13:41.030554Z",
+          "end_date": "2026-12-08T13:14:35.170375Z",
+          "duration_s": 54.14,
+          "operator": "KubernetesPodOperator"
+        },
+        "mlops_info": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T13:13:41.030557Z",
+          "end_date": "2026-12-08T13:14:35.281617Z",
+          "duration_s": 54.25,
+          "operator": "KubernetesPodOperator"
+        },
+        "mlflow_registry": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T13:13:41.039674Z",
+          "end_date": "2026-12-08T13:14:35.171640Z",
+          "duration_s": 54.13,
+          "operator": "KubernetesPodOperator"
+        },
+        "check_info": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T13:14:36.138335Z",
+          "end_date": "2026-12-08T13:14:37.102609Z",
+          "duration_s": 0.96,
+          "operator": "_PythonDecoratedOperator"
+        }
+      },
+      "pods": [
+        {
+          "pod": "list-raw-months-avii2cro",
+          "task_id": "list_raw_months",
+          "try_number": "1",
+          "phase": "Succeeded",
+          "image": "ghcr.io/diniz12/mlops-training@sha256:fd7e99f87a86fcadab90d8b5c78e0abb39d72c503533a7ae11fced4ed9c3dc6d",
+          "image_id": "ghcr.io/diniz12/mlops-training@sha256:fd7e99f87a86fcadab90d8b5c78e0abb39d72c503533a7ae11fced4ed9c3dc6d",
+          "created": "2026-12-08T13:13:53Z",
+          "scheduled": "2026-12-08T13:13:53Z",
+          "base_started": "2026-12-08T13:14:26Z",
+          "base_finished": "2026-12-08T13:14:28Z",
+          "exit_code": 0,
+          "created_to_base_started_s": 33.0,
+          "base_run_s": 2.0
+        },
+        {
+          "pod": "mlflow-registry-r6hhvnzg",
+          "task_id": "mlflow_registry",
+          "try_number": "1",
+          "phase": "Running",
+          "image": "ghcr.io/diniz12/mlops-training@sha256:fd7e99f87a86fcadab90d8b5c78e0abb39d72c503533a7ae11fced4ed9c3dc6d",
+          "image_id": "ghcr.io/diniz12/mlops-training@sha256:fd7e99f87a86fcadab90d8b5c78e0abb39d72c503533a7ae11fced4ed9c3dc6d",
+          "created": "2026-12-08T13:13:53Z",
+          "scheduled": "2026-12-08T13:13:53Z",
+          "base_started": "2026-12-08T13:14:26Z",
+          "base_finished": "2026-12-08T13:14:29Z",
+          "exit_code": 0,
+          "created_to_base_started_s": 33.0,
+          "base_run_s": 3.0
+        },
+        {
+          "pod": "mlops-info-xkf1f7xd",
+          "task_id": "mlops_info",
+          "try_number": "1",
+          "phase": "Succeeded",
+          "image": "ghcr.io/diniz12/mlops-training@sha256:fd7e99f87a86fcadab90d8b5c78e0abb39d72c503533a7ae11fced4ed9c3dc6d",
+          "image_id": "ghcr.io/diniz12/mlops-training@sha256:fd7e99f87a86fcadab90d8b5c78e0abb39d72c503533a7ae11fced4ed9c3dc6d",
+          "created": "2026-12-08T13:13:53Z",
+          "scheduled": "2026-12-08T13:13:53Z",
+          "base_started": "2026-12-08T13:14:25Z",
+          "base_finished": "2026-12-08T13:14:27Z",
+          "exit_code": 0,
+          "created_to_base_started_s": 32.0,
+          "base_run_s": 2.0
+        }
+      ],
+      "pod_watch_errors": [],
+      "expected_image": "ghcr.io/diniz12/mlops-training@sha256:fd7e99f87a86fcadab90d8b5c78e0abb39d72c503533a7ae11fced4ed9c3dc6d",
+      "xcom_mlops_info": {
+        "python": "3.13.18",
+        "storage": {
+          "kind": "s3",
+          "location": "DataStore(s3:http://seaweedfs.mlops-core.svc.cluster.local:8333)"
+        },
+        "packages": {
+          "dvc": "3.67.1",
+          "numpy": "2.5.4",
+          "fsspec": "2026.9.0",
+          "mlflow": "3.18.0",
+          "pandas": "3.1.1",
+          "pandera": "0.34.1",
+          "pyarrow": "25.0.1",
+          "lightgbm": "4.7.0",
+          "pydantic": "2.14.3",
+          "scikit-learn": "1.9.1"
+        },
+        "git_dirty": null,
+        "lock_hash": "e9280fa3106576d72daa6ee9605aeb828b69754dfc653a95287e4a6b1b61edc6",
+        "config_dir": "/app/configs",
+        "git_commit": "a1328275b167e1bb01807472cc8ed3d828dd04ff",
+        "subcommands": [
+          "features",
+          "ingestion",
+          "profiling",
+          "registry",
+          "training",
+          "validation"
+        ],
+        "mlops_framework": "0.2.0",
+        "mlflow_tracking_uri": "http://mlflow.mlops-core.svc.cluster.local:5000"
+      },
+      "xcom_check_info": {
+        "storage": {
+          "kind": "s3",
+          "location": "DataStore(s3:http://seaweedfs.mlops-core.svc.cluster.local:8333)"
+        },
+        "git_commit": "a1328275b167e1bb01807472cc8ed3d828dd04ff",
+        "mlops_framework": "0.2.0",
+        "mlflow_tracking_uri": "http://mlflow.mlops-core.svc.cluster.local:5000"
+      },
+      "pod_start_overhead": [
+        {
+          "task_id": "list_raw_months",
+          "task_duration_s": 54.14,
+          "pod_created_to_base_started_s": 33.0,
+          "base_run_s": 2.0
+        },
+        {
+          "task_id": "mlflow_registry",
+          "task_duration_s": 54.13,
+          "pod_created_to_base_started_s": 33.0,
+          "base_run_s": 3.0
+        },
+        {
+          "task_id": "mlops_info",
+          "task_duration_s": 54.25,
+          "pod_created_to_base_started_s": 32.0,
+          "base_run_s": 2.0
+        }
+      ],
+      "seconds": 60.749
+    },
+    {
+      "name": "airflow_pipeline_rbac",
+      "ok": true,
+      "can_i": {
+        "pipeline list secrets mlops-core": false,
+        "pipeline get secrets mlops-core": false,
+        "pipeline create pods mlops-core": false,
+        "pipeline create pods serving": false,
+        "pipeline get rollouts.argoproj.io/model-api serving": true,
+        "pipeline get rollouts.argoproj.io/other serving": false,
+        "pipeline list replicasets.apps serving": true,
+        "pipeline patch deployments.apps serving": false,
+        "scheduler create pods mlops-core": true,
+        "scheduler delete pods mlops-core": true,
+        "scheduler get pods/log mlops-core": true,
+        "scheduler create pods/exec mlops-core": true,
+        "scheduler create pods serving": false,
+        "scheduler list secrets mlops-core": false
+      },
+      "seconds": 2.464
+    },
+    {
+      "name": "airflow_statsd",
+      "ok": true,
+      "targets": [
+        {
+          "job": "statsd",
+          "instance": "10.244.0.55:9102",
+          "health": "up"
+        }
+      ],
+      "seconds_until_target_up": 0.0,
+      "dagrun_metric": "airflow_dagrun_duration_count{dag_id=\"cluster_smoke\"}",
+      "dagrun_metric_values": [
+        "1"
+      ],
+      "seconds_polled_until_metric": 20.07,
+      "run_end_date": "2026-12-08T13:14:37.867437Z",
+      "metric_seen_utc": "2026-12-08T13:15:02.293839+00:00",
+      "scheduler_heartbeats_per_minute": [
+        "5.282876095869862"
+      ],
+      "seconds": 20.075
+    },
+    {
+      "name": "airflow_promotion",
+      "ok": true,
+      "promotion": "promotion disabled",
+      "secret_keys": [],
+      "seconds": 0.186
+    }
+  ]
+}
