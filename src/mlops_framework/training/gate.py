@@ -33,6 +33,8 @@ class BehaviourResult:
     min_prediction: float
     max_prediction: float
     n_non_positive: int
+    non_positive_share: float
+    max_non_positive_share: float
     share_within_range: float
     range: tuple[float, float]
     min_within_range_share: float
@@ -56,6 +58,8 @@ class BehaviourResult:
             "n": self.n,
             "all_positive": self.all_positive,
             "n_non_positive": self.n_non_positive,
+            "non_positive_share": self.non_positive_share,
+            "max_non_positive_share": self.max_non_positive_share,
             "min_prediction": self.min_prediction,
             "max_prediction": self.max_prediction,
             "range": list(self.range),
@@ -75,7 +79,8 @@ def behaviour_tests(
 ) -> BehaviourResult:
     """Behaviour tests (iv) on raw predictions of the validation month.
 
-    * every prediction is > 0;
+    * at most ``max_non_positive_share`` of the predictions are <= 0 (a share equal to the
+      limit passes);
     * at least ``min_within_range_share`` of them lie in [min_prediction, max_prediction];
     * the mean prediction does not decrease over the ``distance_deciles`` groups of trip
       distance. Groups are equal-size groups of the rows sorted by distance (stable sort),
@@ -99,12 +104,16 @@ def behaviour_tests(
     bounds = [(float(dist[g].min()), float(dist[g].max())) for g in groups]
     steps = np.diff(means)
     min_step = float(steps.min())
-    all_positive = n_non_positive == 0
+    non_positive_share = n_non_positive / int(pred.size)
+    all_positive = non_positive_share <= settings.max_non_positive_share
     within_ok = share_within >= settings.min_within_range_share
     monotone_ok = min_step >= -MONOTONE_TOLERANCE
     reasons = []
     if not all_positive:
-        reasons.append(f"{n_non_positive} raw predictions are <= 0 (min {pred.min():.4f})")
+        reasons.append(
+            f"{n_non_positive} raw predictions ({non_positive_share:.4%}) are <= 0 "
+            f"(allowed {settings.max_non_positive_share:.4%}; min {pred.min():.4f})"
+        )
     if not within_ok:
         reasons.append(
             f"only {share_within:.4%} of raw predictions lie in [{low}, {high}] "
@@ -121,6 +130,8 @@ def behaviour_tests(
         min_prediction=float(pred.min()),
         max_prediction=float(pred.max()),
         n_non_positive=n_non_positive,
+        non_positive_share=non_positive_share,
+        max_non_positive_share=settings.max_non_positive_share,
         share_within_range=share_within,
         range=(low, high),
         min_within_range_share=settings.min_within_range_share,

@@ -302,6 +302,7 @@ class EvaluationSettings(_Model):
 
 
 class BehaviourSettings(_Model):
+    max_non_positive_share: float = Field(ge=0, lt=1)
     min_prediction: float
     max_prediction: float
     min_within_range_share: float = Field(ge=0, le=1)

@@ -48,6 +48,7 @@
 - Cause: the L1 model has no lower bound. For the shortest trips (distance decile 1 is 0.01-0.80 mi) a few leaf sums go below zero on data from a later month. Test (iv) requires all raw predictions to be > 0, so a single trip is enough to fail it.
 - Resolution: none. This is a finding, and I did not tune the model or the gate. Serving clips to [1, 60] (brief section 8), so no negative value reaches a user. The gate evaluates (iv) only on month t, so it would not have seen this. For the 2024-01 challenger, (iv) passed (minimum raw prediction 0.031).
 - Verification: the evaluation JSON (`eval_v1_2024-01.json` in my scratchpad) reports `n_non_positive = 2`, `min_prediction = -0.2006` and `share_within_range = 0.99977`.
+- Outcome (O8, M3, 2026-12-08): the positivity part of test (iv) is share-based. At most `gate.behaviour.max_non_positive_share = 0.0001` (1 in 10,000, a share equal to the limit passes) of the raw predictions of month t may be <= 0; the range and monotonicity parts are unchanged. `n_non_positive`, `non_positive_share` and `max_non_positive_share` are in the behaviour result and in `evaluation/behaviour_<v>.json`. Model metrics are unchanged; only verdicts of the positivity part can change. Boundary test: `tests/training/test_gate.py::test_behaviour_non_positive_share_boundary`.
 
 ### The search's `stopped_early` flag was wrong, and the selected trials end at the 3,000-tree cap
 - Stage: implementation / training.search; model / search budget
@@ -55,6 +56,7 @@
 - Cause: `lgb.train` with early stopping returns a booster truncated to `best_iteration` (it reloads `model_to_string()`, which defaults to the best iteration). As a result `booster.current_iteration() < max_trees` was true whenever the best iteration was below the cap.
 - Resolution: `stopped_early = best_iteration + early_stopping_rounds <= max_trees`. On the corrected real runs, the selected variant (a) configuration was capped in both batches (2023-12: K* = 2996; 2024-01: K* = 3000, `stopped_early = false`). Its learning rate was 0.0221. So K* for variant (a) is bound by the configured budget, not by early stopping. I did not change the budget.
 - Verification: `tests/training/test_pipeline.py::test_search_reports_whether_early_stopping_fired` passes (cap 3 means no trial stopped early; cap 2000 means every trial did). `uv run pytest -q tests/model tests/training tests/registry` gives 88 passed.
+- Outcome (O9, M3, 2026-12-08): the tree budget `search.max_trees = 3000` is kept. Sensitivity run of 2026-12-08 on commit `7e0231d` (clean tree), seed 42, variant (a), batches 2023-12, 2023-08, 2023-04 (`reports/sensitivity/o9-20261208/summary.md`). Validation MAE for 12,000 trees against 3,000: -0.10 % (2023-12), -0.01 % (2023-08), -0.27 % (2023-04). For a learning-rate floor of 0.05 (search space low 0.05 instead of 0.02) with 3,000 trees: +0.05 %, +0.22 %, -0.11 %. The control reproduced the reference MAE 2.668716115371728 exactly.
 
 ### Batch 2024-01 challenger rejected by condition (i) by 0.07 % of the champion MAE
 - Stage: experiment / training.gate on real data

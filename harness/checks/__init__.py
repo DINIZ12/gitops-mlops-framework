@@ -63,7 +63,7 @@ CHECKS: tuple[Check, ...] = (
         {
             "month": REFERENCE_BATCH,
             "s1_factor": shift.S1_FACTOR,
-            "s2_factor": shift.S2_FACTOR,
+            "s2": {"pickup_borough": shift.S2_BOROUGH, "factor": shift.S2_FACTOR},
             "s3_factor": shift.S3_FACTOR,
             "s4": {"coverage": shift.S4_COVERAGE, "factor": shift.S4_FACTOR},
             "later_months": shift.LATER_MONTHS,

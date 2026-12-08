@@ -95,7 +95,7 @@ Every result JSON has these fields: `check`, `title`, `fingerprint`, `created_at
 | R2 | `passenger_count`, `RatecodeID`, `trip_type` set to missing: each alone, all three, and all three for a seeded 15.6 % of the trips (the highest share in the real stream, 2025-07..2026-08); MAE on all trips and on the affected trips | What a request without the optional fields costs. In serving, `missing_block` = 1 when passenger_count and RatecodeID are both null, so those cases switch the indicator on, as the serving path would | Missingness that is correlated with the trip (as in the real joint block) |
 | R3 | (i) the 2023-12 trips whose zone pair M0 maps to `rare` (fewer than 30 trips in the window, or unseen) versus the other trips, for M0 and B0; (ii) for 1/5/20 % of trips the pick-up zone is replaced by a real lookup zone that never occurs in the window (if there is none: 264/265); MAE, non-finite share, share outside [1, 60] | How much worse the model is on rare pairs and on unseen zones, and whether unseen ids break prediction | New zone ids outside the shipped lookup; real trips from such zones |
 | R4 | Retrain on a seeded 50/25/10 % of the window rows (each month the same fraction, validation month unchanged, full pipeline including the search); MAE on 2023-12, K*, training time | How the error grows with less data, and the training-time saving | Learning curves with repeats; the rare-pair threshold stays at 30, so less data also means more `rare` pairs |
-| R5 | (i) Synthetic shifts of 2023-12 stored as scenario datasets: S1 covariate (distance × 1.2), S2 categorical (airport pick-ups over-represented by resampling), S3 temporal (night pick-ups over-represented), S4 concept (durations × 1.25 in the busiest pick-up zones, inputs unchanged); MAE of M0 and B0 and the change. (ii) M0 and the never-refitted B0 on 2024-01, 2024-07, 2025-01, 2025-07, 2026-01, 2026-08: MAE, relative improvement, rows, share of rare/unseen pairs, behaviour tests | Which shift types hurt M0 and B0, and a first look at how a never-retrained model ages | Drift detection (later milestone); the synthetic shifts are single, simple changes |
+| R5 | (i) Synthetic shifts of 2023-12 stored as scenario datasets: S1 covariate (distance × 1.2), S2 categorical (pick-ups in borough Queens over-represented by resampling), S3 temporal (night pick-ups over-represented), S4 concept (durations × 1.25 in the busiest pick-up zones, inputs unchanged); MAE of M0 and B0 and the change. (ii) M0 and the never-refitted B0 on 2024-01, 2024-07, 2025-01, 2025-07, 2026-01, 2026-08: MAE, relative improvement, rows, share of rare/unseen pairs, behaviour tests | Which shift types hurt M0 and B0, and a first look at how a never-retrained model ages | Drift detection (later milestone); the synthetic shifts are single, simple changes |
 | R6 | A grid of 4,320 requests through `build_serving_frame` and M0: distance 0.01, 0.1, 1, 10, 50, 100 mi × 5 zone cases (busiest pair 74→75, same zone 74→74, JFK 132 → Times Sq 230, unknown 264→264 and 265→265) × 24 hours × weekday/weekend/holiday × optional fields present/missing; finite?, min/max raw prediction, share outside [1, 60] (clipped by serving), whether the mean prediction rises with distance | Whether extreme but valid requests produce finite, plausible raw predictions, and how often serving would clip | Accuracy (no ground truth for a synthetic request) |
 | R7 | Twelve corrupted copies of the real raw 2023-12 file (plus an untouched control), each validated by `validate_month` in a temporary local store; expected verdict from the contract written down in `harness/corrupt.py` before the first run; actual verdict, checks that fired, routing | Whether the data contract rejects the faults of requirement FR2 and routes them to quarantine | Faults that are not in the list; combinations of faults |
 
@@ -105,11 +105,16 @@ Every result JSON has these fields: `check`, `title`, `fingerprint`, `created_at
   through the feature library. Only `trip_distance` (and the analysis column
   `log_trip_distance`) change.
 - **S2, categorical shift.** Rows of 2023-12 are resampled with replacement to the same row
-  count. Trips picked up in the airport zones 1 (EWR), 132 (JFK) and 138 (LaGuardia) get weight
-  50, all other trips weight 1. The result reports the share before and after and the number
-  of distinct airport trips. Green taxis may not pick up street hails at the airports, so only
-  a handful of real airport pick-ups exist, and each one is repeated many times. The
-  scenario is therefore driven by very few trips.
+  count. Trips picked up in the borough Queens (`pickup_borough == "Queens"`) get weight 3, all
+  other trips weight 1. The result reports the share before and after and the number of
+  distinct Queens trips. The stored dataset is `S2_categorical_queens_pickups`.
+  The first definition (decision D10 replaced it) gave weight 50 to pick-ups in the airport
+  zones 1 (EWR), 132 (JFK) and 138 (LaGuardia). Green taxis may not pick up street hails at
+  the airports, so only 4 airport pick-ups fall in a 7-day window (12 in December 2023), and
+  each one was repeated many times: the scenario was driven by very few trips (issue O11).
+  The recorded R5 results and the stored dataset `S2_categorical_airport_pickups` below and
+  under `data/scenarios/` come from that first definition; a run with the new definition
+  writes a new folder and does not overwrite them.
 - **S3, temporal shift.** The same resampling, with weight 3 for pick-up hours 0-5 (the
   `night` band).
 - **S4, concept shift.** The busiest pick-up zones are the smallest set of zones, in decreasing
