@@ -197,7 +197,7 @@ class Champion:
             "reference_mae": self.reference_mae,
             "n_trees": info.get("n_trees"),
             "fit_dir": None if self.record is None else self.record.directory.name,
-            "fit_key": info.get("key"),
+            "fit_cache_entry": info.get("key"),
             "from_cache": None if self.record is None else self.record.from_cache,
             "fit_wall_s": info.get("fit_wall_s"),
             "training_config_sha256": info.get("training_config_sha256"),

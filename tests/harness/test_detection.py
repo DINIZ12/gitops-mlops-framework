@@ -518,3 +518,11 @@ def test_post_processing_reproduces_the_framework_verdicts(
     tampered = [dict(r) for r in rows]
     tampered[5]["significant_drift"] = not tampered[5]["significant_drift"]
     assert sensitivity.reproduction_check([tampered], names, 0.1, 2)["mismatches"] == 1
+
+
+def test_champion_summary_names_the_fit_cache_entry(
+    detection_context: Callable[..., HarnessContext],
+) -> None:
+    summary = det.champion(detection_context(), TEST_MONTH).summary()
+    assert "fit_cache_entry" in summary
+    assert "fit_key" not in summary  # the secret scan flags "<...>key": "<64 hex>"

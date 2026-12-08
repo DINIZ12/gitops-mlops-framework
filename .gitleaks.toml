@@ -34,3 +34,25 @@ condition = "AND"
 paths = ['''^deploy/\.env\.example$''']
 regexTarget = "match"
 regexes = ['''AIRFLOW_FERNET_KEY=ZGV2LW9ubHktZmVybmV0LWtleS1ub3Qtc2VjcmV0ISE=''']
+
+[[allowlists]]
+description = """reports/detection-20261208/PR7A.json, PR7B.json and repeat-pr7b/PR7B.json: the field
+`fit_key` of the five champions holds the harness fit-cache keys (sha256 of the fit request:
+batch, seed, training configuration and fit-code hash), public by nature and not credentials.
+Rule generic-api-key flags them because a 64-character hex value follows a name ending in
+"key". The result files of record are not rewritten; later runs name the field
+`fit_cache_entry`. Reviewed 2026-12-08; review again 2027-03-08."""
+condition = "AND"
+paths = [
+  '''^reports/detection-20261208/PR7A\.json$''',
+  '''^reports/detection-20261208/PR7B\.json$''',
+  '''^reports/detection-20261208/repeat-pr7b/PR7B\.json$''',
+]
+regexTarget = "match"
+regexes = [
+  '''54206cfe81def4b9b31cefa9aecfe63864b6b6d866c0dfcc80f0f5e5af35cd57''',
+  '''8a4dc2be852de139581278cd359b1924e8f1d792afcb20293e960433d74511f5''',
+  '''5f5459872be6400b7c01c4a3ee78961181ed6f4fb8b2b45de2260eaaa1f177a8''',
+  '''5be64c959f0ddf1c0bc2a8a8f1ab2087102d5e47290abd2fc4dbbb7b67376829''',
+  '''f98374769f8ef2b695eb0cad408f765d4d9ecc0e6fe343cf2630d8fe413f3f49''',
+]
