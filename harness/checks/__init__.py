@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from harness import REFERENCE_BATCH, REFERENCE_SEED
-from harness.checks import contract, detection, inputs, shift, training
+from harness.checks import baseline, contract, detection, inputs, shift, training
 from harness.results import Check
 
 CHECKS: tuple[Check, ...] = (
@@ -97,6 +97,13 @@ CHECKS: tuple[Check, ...] = (
         REFERENCE_SEED,
         detection.PR7B_PARAMETERS,
         detection.run_pr7b,
+    ),
+    Check(
+        "L0",
+        "Never-retrained first model (M0) on every month 2024-01 .. 2026-08",
+        REFERENCE_SEED,
+        {"batch": REFERENCE_BATCH, "variants": ["a"], "months": baseline.L0_MONTHS},
+        baseline.run_l0,
     ),
 )
 
