@@ -1,0 +1,184 @@
+{
+  "date": "2026-12-08",
+  "generated_at": "2026-12-08T16:51:42+00:00",
+  "window": {
+    "start": "2026-12-01",
+    "end": "2026-12-08",
+    "rows": 0,
+    "warmup_rows_excluded": 0,
+    "objects": 0,
+    "unparsed_records": 0,
+    "unreadable_objects": 0,
+    "duplicates_dropped": 0
+  },
+  "champion_version": "1",
+  "reference": {
+    "key": "nyc-green-duration/v1/reference.parquet",
+    "rows": 180050,
+    "months": [
+      "2023-09",
+      "2023-10",
+      "2023-11"
+    ]
+  },
+  "parameters": {
+    "window_days": 7,
+    "threshold": 0.1,
+    "persistence_days": 2,
+    "min_window_rows": 1000
+  },
+  "features": [
+    {
+      "name": "PULocationID",
+      "kind": "categorical",
+      "statistic": "jensen_shannon_distance",
+      "score": null,
+      "threshold": 0.1,
+      "drifted": false,
+      "drifted_previous_days": [],
+      "persistent": false,
+      "n_reference": 180050,
+      "n_current": 0,
+      "error": "the current sample has no usable value"
+    },
+    {
+      "name": "DOLocationID",
+      "kind": "categorical",
+      "statistic": "jensen_shannon_distance",
+      "score": null,
+      "threshold": 0.1,
+      "drifted": false,
+      "drifted_previous_days": [],
+      "persistent": false,
+      "n_reference": 180050,
+      "n_current": 0,
+      "error": "the current sample has no usable value"
+    },
+    {
+      "name": "RatecodeID",
+      "kind": "categorical",
+      "statistic": "jensen_shannon_distance",
+      "score": null,
+      "threshold": 0.1,
+      "drifted": false,
+      "drifted_previous_days": [],
+      "persistent": false,
+      "n_reference": 180050,
+      "n_current": 0,
+      "error": "the current sample has no usable value"
+    },
+    {
+      "name": "trip_type",
+      "kind": "categorical",
+      "statistic": "jensen_shannon_distance",
+      "score": null,
+      "threshold": 0.1,
+      "drifted": false,
+      "drifted_previous_days": [],
+      "persistent": false,
+      "n_reference": 180050,
+      "n_current": 0,
+      "error": "the current sample has no usable value"
+    },
+    {
+      "name": "VendorID",
+      "kind": "categorical",
+      "statistic": "jensen_shannon_distance",
+      "score": null,
+      "threshold": 0.1,
+      "drifted": false,
+      "drifted_previous_days": [],
+      "persistent": false,
+      "n_reference": 180050,
+      "n_current": 0,
+      "error": "the current sample has no usable value"
+    },
+    {
+      "name": "trip_distance",
+      "kind": "numerical",
+      "statistic": "wasserstein_distance_normed",
+      "score": null,
+      "threshold": 0.1,
+      "drifted": false,
+      "drifted_previous_days": [],
+      "persistent": false,
+      "n_reference": 180050,
+      "n_current": 0,
+      "error": "the current sample has no usable value"
+    },
+    {
+      "name": "pickup_hour",
+      "kind": "numerical",
+      "statistic": "wasserstein_distance_normed",
+      "score": null,
+      "threshold": 0.1,
+      "drifted": false,
+      "drifted_previous_days": [],
+      "persistent": false,
+      "n_reference": 180050,
+      "n_current": 0,
+      "error": "the current sample has no usable value"
+    },
+    {
+      "name": "passenger_count",
+      "kind": "numerical",
+      "statistic": "wasserstein_distance_normed",
+      "score": null,
+      "threshold": 0.1,
+      "drifted": false,
+      "drifted_previous_days": [],
+      "persistent": false,
+      "n_reference": 165522,
+      "n_current": 0,
+      "error": "the current sample has no usable value"
+    }
+  ],
+  "drifted_features": [],
+  "persistent_features": [],
+  "significant_drift": false,
+  "status": "insufficient_data",
+  "previous_reports": [
+    {
+      "date": "2026-12-07",
+      "found": false,
+      "counts": false,
+      "reason": "missing"
+    }
+  ],
+  "tracking": {
+    "experiment": "nyc-green-duration-monitoring",
+    "run_id": "abfc2f2ad50b4db6a7fe72ed02f6d353"
+  },
+  "cost": {
+    "wall_time_s": 1.44640685399645,
+    "cpu_time_s": 1.4299999999999997,
+    "cpu_utilisation": 0.9886568195171933,
+    "peak_rss_mb": 353.89453125,
+    "process_peak_rss_mb": 359.83984375,
+    "rss_method": "sampled RSS every 0.1s in a background thread (peak_rss_mb); OS peak counter for the process lifetime (process_peak_rss_mb)",
+    "energy_kwh": 5.173070788799107e-06,
+    "emissions_kg_co2eq": 2.4033362654850217e-06,
+    "energy_detail": {
+      "codecarbon_version": "3.3.2",
+      "tracking_mode": "process",
+      "cpu_energy_kwh": 1.1487918638054338e-06,
+      "ram_energy_kwh": 4.024278924993673e-06,
+      "gpu_energy_kwh": 0.0,
+      "cpu_power_w": 1.427468095038291,
+      "ram_power_w": 10.0,
+      "gpu_power_w": 0.0,
+      "cpu_model": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
+      "gpu_model": "",
+      "cpu_measurement": "cpu_load",
+      "duration_s": 1.457344317001116,
+      "pue": 1.0
+    },
+    "energy_error": null,
+    "country_iso_code": "TUR"
+  },
+  "pushgateway": {
+    "pushed": true,
+    "job": "mlops_monitoring_drift",
+    "reason": null
+  }
+}

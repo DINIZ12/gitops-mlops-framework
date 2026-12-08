@@ -117,6 +117,10 @@ def add_parser(sub: Any) -> None:
     )
     _service_options(one)
 
+    from harness.replay.collect import add_collect_parser
+
+    add_collect_parser(rsub)
+
 
 def _service_options(p: argparse.ArgumentParser) -> None:
     p.add_argument("--api", default="http://127.0.0.1:18000")
@@ -252,6 +256,10 @@ def _background_source(args: argparse.Namespace) -> Any:
 
 def main(args: argparse.Namespace) -> int:
     """Run a ``replay`` sub-command; exit code 0, 1 (stopped), 2 (bad options), 130 (Ctrl-C)."""
+    if args.replay_command == "collect":
+        from harness.replay.collect import main as collect_main
+
+        return collect_main(args)
     try:
         if args.replay_command == "run":
             try:
