@@ -42,3 +42,17 @@
 - Cause: a file that is not mine, and that changed while I was working.
 - Resolution: none from me (not my file). The owner fixed it while I was working.
 - Verification: at the end of my work, `uv run ruff check .` gives `All checks passed!`, `uv run ruff format --check .` gives `171 files already formatted`, and `uv run pytest -q -p no:cacheprovider` gives `669 passed, 11 deselected`.
+
+### A git worktree has no `data/`, so the harness could not reach the stored data and the fit cache
+- Stage: implementation / harness.env (detection checks PR7A, PR7B, M4)
+- Detected: `HarnessContext.default()` built its store, fit cache and scenario store from `<repository>/data`. In the worktree `.claude/worktrees/m4-detection-tests` that folder does not exist (it is git-ignored and lives only in the main checkout), so every check would have read an empty store.
+- Cause: the harness assumed that it runs in the checkout that holds `data/`; the M3/M4 work rules require work in a worktree.
+- Resolution: new global option `--data-dir` of `python -m harness` (and `data_dir` of `HarnessContext.default`); the default stays `<repository>/data`. The real runs used `--data-dir` pointing at the main checkout's `data/`. Nothing under `data/` was moved or rewritten; new fits were added to `data/harness_cache/fits/` by the harness's own cache code.
+- Verification: `uv run python -m harness --data-dir <main>/data list` lists the checks; the PR7A/PR7B results record the fit folders under the main checkout's cache.
+
+### The cached reference fit of batch 2023-12 no longer matched the fit-cache key
+- Stage: experiment / harness.fits (PR7A, PR7B champions)
+- Detected: the cache folder for batch 2023-12, seed 42 under the current code is `2023-12_seed42_54206cfe81de`; it did not exist. The cache held `2023-12_seed42_c3fe765ed894` and `2023-12_seed42_c5ad7aeed6a7` from earlier code states.
+- Cause: the cache key hashes the source of `common`, `features`, `model` and `training`; the M3 merges changed these packages, so every earlier fit is stale by design.
+- Resolution: the five champions (batches 2023-12, 2024-06, 2024-12, 2025-06, 2025-12) were fitted again through `harness.fits.fit`, one at a time, with the repository's 4 threads, after `kubectl --context kind-mlops -n serving get rollout model-api` showed `Healthy` (it showed `Progressing` at 19:52 and 19:58 local time, `Healthy` at 20:02). The 2023-12 refit gave MAE 2.668716115371728, the reference value, so M0's assertion held.
+- Verification: `fit.json` of each new folder records the key, the MAE and `fit_wall_s`; `PR7A.json` lists them under `champions`.
