@@ -1,15 +1,18 @@
 """Faulty model versions for the rollback tests (decision D28).
 
 ``register_faulty_version`` copies a registered version into a NEW version whose ``predict``
-fails (``failing``) or waits first (``slow``). The wrapper code is a plain file
-(``harness/model_code/faulty_duration_model.py``) that MLflow stores with the model
-(code-based logging), so the version loads in the model API without the ``harness`` package.
+fails (``failing``) or waits first (``slow``). The wrapper class lives in a plain file
+(``harness/model_code/faulty_duration_model.py``); an instance of it is logged like the
+framework logs ``DurationModel``, with the file's module pickled by value, so the version loads
+in the model API (also in a Linux pod when registered from Windows) without ``harness``.
 Nothing here is part of the framework or of an image.
 """
 
 from __future__ import annotations
 
+import importlib.util
 import logging
+import sys
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -24,6 +27,20 @@ TAG_REGISTERED_BY = "registered_by"
 EXPERIMENT_SUFFIX = "-harness-faults"
 MODEL_CODE = Path(__file__).resolve().parent / "model_code" / "faulty_duration_model.py"
 ARTEFACT_KEYS = ("booster", "category_state", "feature_spec")
+
+
+def load_model_code() -> Any:
+    """The module of ``MODEL_CODE`` (a plain file, not part of an installed package)."""
+    name = "_mlops_harness_faulty_duration_model"
+    if name in sys.modules:
+        return sys.modules[name]
+    spec = importlib.util.spec_from_file_location(name, MODEL_CODE)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
 
 
 class FaultError(RuntimeError):
@@ -70,6 +87,7 @@ def register_faulty_version(
     if delay_ms < 0:
         raise FaultError("delay-ms must not be negative")
     client = _client()
+    import cloudpickle
     import mlflow
     from mlflow.exceptions import MlflowException
     from mlflow.models import Model
@@ -114,14 +132,19 @@ def register_faulty_version(
             experiment_id=experiment_id, run_name=f"faulty-{kind}-from-v{from_version}"
         ) as run:
             mlflow.set_tags({**tags, "role": "harness-fault"})
-            info = mlflow.pyfunc.log_model(
-                name=MODEL_NAME_IN_RUN,
-                python_model=str(MODEL_CODE),
-                artifacts=artefacts,
-                signature=meta.signature,
-                pip_requirements=requirements,
-                model_config=config,
-            )
+            code = load_model_code()
+            cloudpickle.register_pickle_by_value(code)  # the class goes into python_model.pkl
+            try:
+                info = mlflow.pyfunc.log_model(
+                    name=MODEL_NAME_IN_RUN,
+                    python_model=code.FaultyDurationModel(kind, delay_ms if kind == "slow" else 0),
+                    artifacts=artefacts,
+                    signature=meta.signature,
+                    pip_requirements=requirements,
+                    model_config=config,
+                )
+            finally:
+                cloudpickle.unregister_pickle_by_value(code)
         run_id = run.info.run_id
         version = mlflow.register_model(info.model_uri, name, tags=tags)
     client.update_model_version(

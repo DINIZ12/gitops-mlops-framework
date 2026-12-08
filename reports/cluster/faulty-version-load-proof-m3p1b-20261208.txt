@@ -1,0 +1,14 @@
+# Container proof (2026-12-08): faulty versions registered from the Windows host with the corrected
+# harness/faults.py (pickled instance), loaded with mlflow.pyfunc.load_model inside a running
+# model API pod (Linux, model API image, harness not importable) via kubectl exec; then removed.
+# Timings on a shared machine.
+registered 5 6
+pod model-api-5c44b85444-lcd9w
+{"platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.41", "harness_importable": false}
+{"version": "1", "loaded": true, "prediction": [17.482512134369177], "seconds": 0.059}
+{"version": "5", "loaded": true, "error": "FaultInjectedError: injected fault: this model version fails every prediction"}
+{"version": "6", "loaded": true, "prediction": [17.482512134369177], "seconds": 0.409}
+
+
+{'model': 'nyc-green-duration', 'version': 5, 'removed': True, 'aliases_removed': []}
+{'model': 'nyc-green-duration', 'version': 6, 'removed': True, 'aliases_removed': []}
