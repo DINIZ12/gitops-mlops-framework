@@ -377,3 +377,19 @@ def test_no_push_without_pushgateway(github_env: Any, facts: None, registry_call
         "reason": "no Pushgateway URL configured",
     }
     assert "warnings" not in doc
+
+
+def test_open_check_deployed_first(github_env: Any, facts: None) -> None:
+    # version 1 is what the values file serves; it has no @challenger (fake facts refuse it)
+    code, refused, _ = invoke("promotion", "open", "--version", "1")
+    assert code == 1
+    assert "no version 1" in refused["error"]
+    code, deployed, _ = invoke("promotion", "open", "--version", "1", "--check-deployed-first")
+    assert code == 0
+    assert deployed["status"] == "already_deployed"
+    assert deployed["version"] == deployed["previous_version"] == 1
+    assert deployed["checked_before_registry"] is True
+    # another version: the registry is read as before, and the pull request is opened
+    code, opened, _ = invoke("promotion", "open", "--version", "3", "--check-deployed-first")
+    assert code == 0
+    assert opened["status"] == "opened"

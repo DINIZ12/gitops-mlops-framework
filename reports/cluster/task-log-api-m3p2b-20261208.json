@@ -1,0 +1,72 @@
+{
+  "what": "task log of a finished task read through the REST API after hostname_callable=airflow.utils.net.get_host_ip_address (commit f4dcb18)",
+  "note": "timings taken on a shared machine",
+  "run_id": "smoke__20261208T173810_911f64",
+  "state": "success",
+  "logs": {
+    "list_raw_months": {
+      "hostname": "10.244.0.178",
+      "entries": 142,
+      "could_not_read": false,
+      "first_events": [
+        "::group::Log message source details",
+        "http://10.244.0.178:8793/log/dag_id=cluster_smoke/run_id=smoke__20261208T173810_911f64/task_id=list_raw_months/attempt=1.log",
+        "::endgroup::",
+        "::group::Pre Execute"
+      ],
+      "last_events": [
+        "::group::Post Execute",
+        "Pushing xcom",
+        "::endgroup::"
+      ]
+    },
+    "mlops_info": {
+      "hostname": "10.244.0.178",
+      "entries": 100,
+      "could_not_read": false,
+      "first_events": [
+        "::group::Log message source details",
+        "http://10.244.0.178:8793/log/dag_id=cluster_smoke/run_id=smoke__20261208T173810_911f64/task_id=mlops_info/attempt=1.log",
+        "::endgroup::",
+        "::group::Pre Execute"
+      ],
+      "last_events": [
+        "::group::Post Execute",
+        "Pushing xcom",
+        "::endgroup::"
+      ]
+    },
+    "mlflow_registry": {
+      "hostname": "10.244.0.178",
+      "entries": 72,
+      "could_not_read": false,
+      "first_events": [
+        "::group::Log message source details",
+        "http://10.244.0.178:8793/log/dag_id=cluster_smoke/run_id=smoke__20261208T173810_911f64/task_id=mlflow_registry/attempt=1.log",
+        "::endgroup::",
+        "::group::Pre Execute"
+      ],
+      "last_events": [
+        "::group::Post Execute",
+        "Pushing xcom",
+        "::endgroup::"
+      ]
+    },
+    "check_info": {
+      "hostname": "10.244.0.178",
+      "entries": 13,
+      "could_not_read": false,
+      "first_events": [
+        "::group::Log message source details",
+        "http://10.244.0.178:8793/log/dag_id=cluster_smoke/run_id=smoke__20261208T173810_911f64/task_id=check_info/attempt=1.log",
+        "::endgroup::",
+        "::group::Pre Execute"
+      ],
+      "last_events": [
+        "::group::Post Execute",
+        "Pushing xcom",
+        "::endgroup::"
+      ]
+    }
+  }
+}

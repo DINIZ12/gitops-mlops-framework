@@ -1,0 +1,285 @@
+{
+  "what": "P2b seed of the running cluster by hand with the bootstrap's own functions (seed_env, seed_data, run_json); no training (version 1 exists and is @champion); then 'mlops registry bootstrap-champion --version 1 --force' against the cluster stores; then seed_data again to show idempotence",
+  "started_utc": "2026-12-08T16:39:05.641818+00:00",
+  "finished_utc": "2026-12-08T16:40:11.100896+00:00",
+  "mirror": "C:\\Users\\MSI\\Desktop\\Special Topics 1\\tlc-mirror",
+  "store": "http://127.0.0.1:18333",
+  "mlflow": "http://127.0.0.1:15000",
+  "seed_data": {
+    "months": [
+      "2023-09",
+      "2023-10",
+      "2023-11",
+      "2023-12"
+    ],
+    "already_stored": [],
+    "seeded": {
+      "2023-09": {
+        "ingest": {
+          "source": "C:\\Users\\MSI\\Desktop\\Special Topics 1\\tlc-mirror",
+          "months": [
+            {
+              "month": "2023-09",
+              "status": "new",
+              "version": "sha256-d5fa110f59c1",
+              "rows": 65471,
+              "bytes": 1561554,
+              "path": "raw/green/2023-09/green_tripdata_2023-09.parquet",
+              "dvc_md5": "303ca21af9718a3f88f1129f56ccefaf",
+              "dvc_pointer": "green/2023-09/green_tripdata_2023-09.parquet.dvc"
+            }
+          ],
+          "dvc": {
+            "mode": "object-store",
+            "added": 1,
+            "pointers": 1,
+            "pushed": true,
+            "push_skipped": null,
+            "error": null
+          }
+        },
+        "ingest_seconds": 9.0,
+        "validate": {
+          "months": [
+            {
+              "month": "2023-09",
+              "status": "pass",
+              "contract_failed": false,
+              "routed_to": "validated",
+              "contract_version": "1.1.0",
+              "row_count": 65471,
+              "evaluated": true,
+              "failures": [],
+              "warnings": [],
+              "reasons": [],
+              "schema_problems": [],
+              "source_sha256": "d5fa110f59c10387fc2e4d3bbc4edd572291392bc209f972ce52387a8dd81c90",
+              "output_keys": [
+                "green/2023-09/green_tripdata_2023-09.parquet",
+                "green/2023-09/validation_report.json"
+              ]
+            }
+          ],
+          "contract_failed": false,
+          "error": false,
+          "exit_zero_on_fail": false
+        },
+        "validate_seconds": 3.32,
+        "features": {
+          "month": "2023-09",
+          "rows_in": 65471,
+          "rows_out": 60336,
+          "retained_share": 0.9215683279619984
+        },
+        "features_seconds": 3.83
+      },
+      "2023-10": {
+        "ingest": {
+          "source": "C:\\Users\\MSI\\Desktop\\Special Topics 1\\tlc-mirror",
+          "months": [
+            {
+              "month": "2023-10",
+              "status": "new",
+              "version": "sha256-2ef902d6c0aa",
+              "rows": 66177,
+              "bytes": 1587100,
+              "path": "raw/green/2023-10/green_tripdata_2023-10.parquet",
+              "dvc_md5": "9a9a3ae3070db06c6996e47be287e0c8",
+              "dvc_pointer": "green/2023-10/green_tripdata_2023-10.parquet.dvc"
+            }
+          ],
+          "dvc": {
+            "mode": "object-store",
+            "added": 1,
+            "pointers": 1,
+            "pushed": true,
+            "push_skipped": null,
+            "error": null
+          }
+        },
+        "ingest_seconds": 8.35,
+        "validate": {
+          "months": [
+            {
+              "month": "2023-10",
+              "status": "pass",
+              "contract_failed": false,
+              "routed_to": "validated",
+              "contract_version": "1.1.0",
+              "row_count": 66177,
+              "evaluated": true,
+              "failures": [],
+              "warnings": [],
+              "reasons": [],
+              "schema_problems": [],
+              "source_sha256": "2ef902d6c0aa5e17f2feb32e8356db9df7e8cd0110519bcd3bc31f4c35bf6a40",
+              "output_keys": [
+                "green/2023-10/green_tripdata_2023-10.parquet",
+                "green/2023-10/validation_report.json"
+              ]
+            }
+          ],
+          "contract_failed": false,
+          "error": false,
+          "exit_zero_on_fail": false
+        },
+        "validate_seconds": 2.79,
+        "features": {
+          "month": "2023-10",
+          "rows_in": 66177,
+          "rows_out": 60797,
+          "retained_share": 0.9187028725992414
+        },
+        "features_seconds": 3.15
+      },
+      "2023-11": {
+        "ingest": {
+          "source": "C:\\Users\\MSI\\Desktop\\Special Topics 1\\tlc-mirror",
+          "months": [
+            {
+              "month": "2023-11",
+              "status": "new",
+              "version": "sha256-5b117ff8ee0e",
+              "rows": 64025,
+              "bytes": 1520705,
+              "path": "raw/green/2023-11/green_tripdata_2023-11.parquet",
+              "dvc_md5": "3d2a531f7466ae30692fc07435f70fb5",
+              "dvc_pointer": "green/2023-11/green_tripdata_2023-11.parquet.dvc"
+            }
+          ],
+          "dvc": {
+            "mode": "object-store",
+            "added": 1,
+            "pointers": 1,
+            "pushed": true,
+            "push_skipped": null,
+            "error": null
+          }
+        },
+        "ingest_seconds": 7.68,
+        "validate": {
+          "months": [
+            {
+              "month": "2023-11",
+              "status": "pass",
+              "contract_failed": false,
+              "routed_to": "validated",
+              "contract_version": "1.1.0",
+              "row_count": 64025,
+              "evaluated": true,
+              "failures": [],
+              "warnings": [],
+              "reasons": [],
+              "schema_problems": [],
+              "source_sha256": "5b117ff8ee0efe0cf532021588cad7d79c477e6fee3d3a6fb42b6140d4675fbf",
+              "output_keys": [
+                "green/2023-11/green_tripdata_2023-11.parquet",
+                "green/2023-11/validation_report.json"
+              ]
+            }
+          ],
+          "contract_failed": false,
+          "error": false,
+          "exit_zero_on_fail": false
+        },
+        "validate_seconds": 2.93,
+        "features": {
+          "month": "2023-11",
+          "rows_in": 64025,
+          "rows_out": 58917,
+          "retained_share": 0.9202186645841468
+        },
+        "features_seconds": 3.59
+      },
+      "2023-12": {
+        "ingest": {
+          "source": "C:\\Users\\MSI\\Desktop\\Special Topics 1\\tlc-mirror",
+          "months": [
+            {
+              "month": "2023-12",
+              "status": "new",
+              "version": "sha256-1c43ac95b8b4",
+              "rows": 64215,
+              "bytes": 1522951,
+              "path": "raw/green/2023-12/green_tripdata_2023-12.parquet",
+              "dvc_md5": "d7df327688000f2d098dee038bc3fb67",
+              "dvc_pointer": "green/2023-12/green_tripdata_2023-12.parquet.dvc"
+            }
+          ],
+          "dvc": {
+            "mode": "object-store",
+            "added": 1,
+            "pointers": 1,
+            "pushed": true,
+            "push_skipped": null,
+            "error": null
+          }
+        },
+        "ingest_seconds": 7.48,
+        "validate": {
+          "months": [
+            {
+              "month": "2023-12",
+              "status": "pass",
+              "contract_failed": false,
+              "routed_to": "validated",
+              "contract_version": "1.1.0",
+              "row_count": 64215,
+              "evaluated": true,
+              "failures": [],
+              "warnings": [],
+              "reasons": [],
+              "schema_problems": [],
+              "source_sha256": "1c43ac95b8b416293ab0b2953824ee5321443fc4c47e4236f295424e48e7aea3",
+              "output_keys": [
+                "green/2023-12/green_tripdata_2023-12.parquet",
+                "green/2023-12/validation_report.json"
+              ]
+            }
+          ],
+          "contract_failed": false,
+          "error": false,
+          "exit_zero_on_fail": false
+        },
+        "validate_seconds": 2.74,
+        "features": {
+          "month": "2023-12",
+          "rows_in": 64215,
+          "rows_out": 59061,
+          "retained_share": 0.9197383788834385
+        },
+        "features_seconds": 3.37
+      }
+    }
+  },
+  "seed_data_seconds": 60.17,
+  "bootstrap_champion": {
+    "name": "nyc-green-duration",
+    "version": "1",
+    "alias": "champion",
+    "previous_champion": "1",
+    "reference_mae": 2.668716115371728,
+    "reference_validation_month": "2023-12",
+    "removed_challenger_alias": false,
+    "approver": "bootstrap",
+    "reference_key": "nyc-green-duration/v1/reference.parquet"
+  },
+  "bootstrap_champion_seconds": 5.27,
+  "seed_data_second_call": {
+    "months": [
+      "2023-09",
+      "2023-10",
+      "2023-11",
+      "2023-12"
+    ],
+    "already_stored": [
+      "2023-09",
+      "2023-10",
+      "2023-11",
+      "2023-12"
+    ],
+    "seeded": {}
+  },
+  "seed_data_second_call_seconds": 0.02,
+  "note": "timings taken on a shared machine while other work packages used the same Docker Desktop and cluster"
+}

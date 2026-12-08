@@ -1,8 +1,9 @@
 """Smoke test and resilience checks of the kind cluster "mlops".
 
-The model API is deployed by Argo CD (Application ``argocd/model-api``) from Git. Sub-commands
-(all talk to the cluster through the published loopback ports and
-``kubectl --context kind-mlops``; each writes one JSON file with ``--out``):
+The model API is deployed by Argo CD (Application ``argocd/model-api``) from Git and run by an
+Argo Rollouts ``Rollout`` with a HorizontalPodAutoscaler. Sub-commands (all talk to the cluster
+through the published loopback ports and ``kubectl --context kind-mlops``; each writes one JSON
+file with ``--out``):
 
 ``smoke``      MLflow health, S3 buckets, the served version in the registry, the Argo CD
                Application (``Synced``, ``Healthy``, synced revision = head of the tracked
@@ -13,15 +14,30 @@ The model API is deployed by Argo CD (Application ``argocd/model-api``) from Git
                then the platform: the other Applications, Prometheus (model API target up),
                Alertmanager, Grafana (login required), Pushgateway (a pushed metric reaches
                Prometheus and is deleted again), Mailpit, ``kubectl top``, the predictions-writer
-               key, anonymous reads of ``tlc-mirror`` from a pod, Pod Security of ``monitoring``.
+               key, anonymous reads of ``tlc-mirror`` from a pod, Pod Security of ``monitoring``;
+               then the release machinery: the Rollout is healthy, the autoscaler reads CPU, the
+               prediction-log objects of a live and a warm-up test request are in the bucket
+               (and the API pod's key cannot touch another bucket), the Argo Rollouts controller
+               is a Prometheus target that is up, Pod Security of ``argo-rollouts``.
 ``alert-mail`` post a test alert to Alertmanager, wait for its e-mail (and the "resolved" one)
                in Mailpit, check subject, sender and recipient, delete the test messages.
-``self-heal``  with ``--replicas N``: delete one API pod while a client sends one request
-               every 100 ms; seconds until the Deployment is fully ready again, failed requests.
-``rollout``    with 2 replicas: a harmless change (log level) and back, the same client
-               running throughout.
-``gitops-drift``  scale the Deployment by hand (``kubectl scale``) and measure the seconds until
-               Argo CD has restored the state in Git; the same client running throughout.
+``self-heal``  with ``--replicas N`` (the autoscaler's minimum): delete one API pod while a client
+               sends one request every 100 ms; seconds until the Rollout is fully ready again,
+               failed requests.
+``rollout``    with 2 replicas: a harmless change (log level) and back, each released as a canary
+               with analysis, the same client running throughout.
+``canary-release``  ``--replicas 1|2|4``: a release without a Git change (a pod-template
+               annotation set as an Application parameter) under constant load; timeline, the
+               realised share of new pods per step, every analysis reading, seconds per step,
+               failed requests, and that no old pod got a warm-up request (prediction log).
+``canary-abort``  ``--kind failing|slow``: register a faulty copy of the served version with the
+               harness, release it with the Application parameter ``model.version``; which reading
+               failed, seconds to the abort and from the abort until only stable pods are left,
+               wrong answers; then remove the parameter and the faulty version.
+``autoscale``  raise the request rate until the autoscaler adds replicas, stop, and record the
+               way back to one replica (replicas, CPU, request rate over time).
+``gitops-drift``  change the autoscaler by hand (``kubectl patch``, maxReplicas) and measure the
+               seconds until Argo CD has restored the state in Git; the same client running.
 ``airflow``    only the Airflow checks of ``smoke``: the Application ``airflow`` (Synced and
                Healthy at the head of its revision, git-sync on the same revision), login (an
                unauthenticated call and a wrong password are refused), the DAG list holds
@@ -35,26 +51,28 @@ The model API is deployed by Argo CD (Application ``argocd/model-api``) from Git
 ``control-plane``  etcd "took too long" warnings and kube-system restarts (health of the node).
 ``footprint``  memory and CPU of the node container (``docker stats``) and of every pod
                container (``crictl stats`` inside the node) for ``--duration`` seconds, with
-               totals per namespace.
+               totals per namespace (``argo-rollouts`` listed on its own as well).
 
-With ``selfHeal: true`` Argo CD reverts any change made to the release outside Git, so
-``self-heal`` and ``rollout`` set a TEMPORARY Helm parameter override on the Application
+With ``selfHeal: true`` Argo CD reverts any change made to the release outside Git, so the
+drills set a TEMPORARY Helm parameter override on the Application
 (``spec.source.helm.parameters``), wait until Argo CD has applied it, measure, and remove it
-again at the end (also when the drill fails); the report records both. ``self-heal``,
-``rollout`` and ``gitops-drift`` also sample the footprint while they run. The client opens a
-new connection for every request, so each one is routed by the Service afresh.
+again at the end (also when the drill fails); the report records both. The drills also sample
+the footprint while they run. The client opens a new connection for every request, so each one
+is routed by the Service afresh.
 
 Usage (repository root)::
 
     uv run python scripts/cluster_smoke.py smoke --expect-version 1 --out reports/cluster/smoke.json
     uv run python scripts/cluster_smoke.py self-heal --replicas 2 --out reports/cluster/heal.json
-    uv run python scripts/cluster_smoke.py gitops-drift --out reports/cluster/drift.json
+    uv run python scripts/cluster_smoke.py canary-release --replicas 2 --out reports/cluster/c.json
+    uv run python scripts/cluster_smoke.py canary-abort --kind failing --out reports/cluster/a.json
 """
 
 from __future__ import annotations
 
 import argparse
 import contextlib
+import importlib.util
 import json
 import os
 import posixpath
@@ -66,6 +84,7 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.parse
 import urllib.request
 import uuid
 from collections.abc import Callable, Iterator, Sequence
@@ -82,7 +101,8 @@ SERVING_NS = "serving"
 ARGOCD_NS = "argocd"
 MONITORING_NS = "monitoring"
 CORE_NS = "mlops-core"
-APP_NAME = "model-api"  # Argo CD Application = Helm release = Deployment name
+ARGO_ROLLOUTS_NS = "argo-rollouts"
+APP_NAME = "model-api"  # Argo CD Application = Helm release = Rollout = HPA name
 RELEASE = "model-api"
 API_SELECTOR = "app.kubernetes.io/name=model-api"
 MLFLOW_URI = "http://127.0.0.1:15000"
@@ -105,6 +125,7 @@ PLATFORM_APPS = (
     "airflow",
     "mailpit",
     "monitoring-config",
+    "argo-rollouts",
 )
 DASHBOARD_UIDS = ("mlops-model-api", "mlops-cluster-resources", "mlops-airflow")
 # Airflow (deploy/argocd/apps/airflow.yaml, deploy/kind/airflow-values.yaml, dags/).
@@ -147,6 +168,16 @@ MODEL_NAME = "nyc-green-duration"
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 DRIFT_LIMIT_S = 180.0  # gitops-drift fails if Argo CD has not restored Git's state by then
+RELEASE_TIMEOUT_S = 1500.0  # a canary with three analysed steps takes about 8 minutes
+ABORT_LIMIT_S = 900.0  # canary-abort fails if the release is not aborted by then
+ROLLBACK_LIMIT_S = 300.0  # requirement PR6: from the abort to only stable pods
+# Application parameter that changes only the pod template (an annotation): starts a release.
+RELEASE_PARAMETER = "podAnnotations.mlops-framework/release-drill"
+PREDICTIONS_BUCKET = "predictions"
+PREDICTIONS_PREFIX = "green"  # configs/serving.yaml prediction_log.s3.prefix
+TRACK_LABEL = "mlops-framework/track"
+HASH_LABEL = "rollouts-pod-template-hash"
+CONTROLLER_JOB = "argo-rollouts-metrics"  # Prometheus job of the Argo Rollouts controller
 BUCKETS = (
     "raw",
     "validated",
@@ -427,13 +458,251 @@ def deployment_settled(dep: dict[str, Any]) -> bool:
     )
 
 
-def container_env(dep: dict[str, Any], name: str) -> str | None:
-    """Value of one env variable of the first container of a Deployment."""
-    (c, *_) = dep["spec"]["template"]["spec"]["containers"]
+def rollout_settled(ro: dict[str, Any]) -> bool:
+    """The Rollout's latest spec is fully released: phase ``Healthy``, the current pod template
+    is the stable one, and every wanted replica is updated and ready (no old pod left)."""
+    spec, status = ro.get("spec") or {}, ro.get("status") or {}
+    want = spec.get("replicas", 1)
+    current = status.get("currentPodHash")
+    return (
+        str(status.get("observedGeneration", "")) == str(ro["metadata"].get("generation", ""))
+        and status.get("phase") == "Healthy"
+        and bool(current)
+        and current == status.get("stableRS")
+        and status.get("updatedReplicas", 0) == want
+        and status.get("readyReplicas", 0) == want
+        and status.get("replicas", 0) == want
+    )
+
+
+def container_env(workload: dict[str, Any], name: str) -> str | None:
+    """Value of one env variable of the first container of a Rollout (or any pod template)."""
+    (c, *_) = workload["spec"]["template"]["spec"]["containers"]
     for e in c.get("env", []):
         if e["name"] == name:
             return e.get("value")
     return None
+
+
+def canary_steps(ro: dict[str, Any]) -> list[dict[str, Any]]:
+    """``spec.strategy.canary.steps`` of a Rollout."""
+    return list(
+        (((ro.get("spec") or {}).get("strategy") or {}).get("canary") or {}).get("steps") or []
+    )
+
+
+def step_name(step: dict[str, Any] | None) -> str:
+    """Short name of a canary step: ``setWeight 25``, ``analysis model-api-warmup``, ``done``."""
+    if step is None:
+        return "done"
+    if "setWeight" in step:
+        return f"setWeight {step['setWeight']}"
+    if "analysis" in step:
+        names = [t.get("templateName") for t in step["analysis"].get("templates") or []]
+        return "analysis " + ",".join(str(n) for n in names)
+    return next(iter(step), "?")
+
+
+def step_weight(steps: Sequence[dict[str, Any]], index: int | None) -> int | None:
+    """Canary weight in effect at step ``index``: the last ``setWeight`` up to and including it
+    (0 before the first, 100 once every step is done; None without a step index)."""
+    if index is None:
+        return None
+    if index >= len(steps):
+        return 100
+    weight = 0
+    for step in steps[: index + 1]:
+        if "setWeight" in step:
+            weight = int(step["setWeight"])
+    return weight
+
+
+def rollout_sample(ro: dict[str, Any], pods: Sequence[dict[str, Any]], t: float) -> dict[str, Any]:
+    """One point of a release timeline: step, weight, pods of the new and the old ReplicaSet."""
+    status = ro.get("status") or {}
+    steps = canary_steps(ro)
+    index = status.get("currentStepIndex")
+    current, stable = status.get("currentPodHash"), status.get("stableRS")
+    counts = {"new_pods": 0, "new_ready": 0, "old_pods": 0, "old_ready": 0, "terminating": 0}
+    names: dict[str, list[str]] = {"new": [], "old": []}
+    for pod in pods:
+        if pod["metadata"].get("deletionTimestamp"):
+            counts["terminating"] += 1
+            continue
+        side = "new" if pod["metadata"].get("labels", {}).get(HASH_LABEL) == current else "old"
+        counts[f"{side}_pods"] += 1
+        counts[f"{side}_ready"] += int(is_ready(pod))
+        names[side].append(pod["metadata"]["name"])
+    return {
+        "t": round(t, 2),
+        "phase": status.get("phase"),
+        "abort": bool(status.get("abort")),
+        "step_index": index,
+        "step": step_name(steps[index] if index is not None and index < len(steps) else None),
+        "weight": step_weight(steps, index),
+        "current_hash": current,
+        "stable_hash": stable,
+        "replicas_wanted": (ro.get("spec") or {}).get("replicas"),
+        **counts,
+        "ready": counts["new_ready"] + counts["old_ready"],
+        "new_pod_names": sorted(names["new"]),
+        "old_pod_names": sorted(names["old"]),
+    }
+
+
+_SAMPLE_KEYS = (
+    "phase",
+    "abort",
+    "step_index",
+    "current_hash",
+    "stable_hash",
+    "replicas_wanted",
+    "new_pods",
+    "new_ready",
+    "old_pods",
+    "old_ready",
+    "terminating",
+)
+
+
+def timeline_changes(samples: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The samples at which something other than the time changed (the first one always)."""
+    out: list[dict[str, Any]] = []
+    for s in samples:
+        if not out or any(out[-1][k] != s[k] for k in _SAMPLE_KEYS):
+            out.append(s)
+    return out
+
+
+def step_report(
+    samples: Sequence[dict[str, Any]], steps: Sequence[dict[str, Any]], new_hash: str
+) -> list[dict[str, Any]]:
+    """Per ``setWeight`` step of the release of ``new_hash``: seconds from reaching the step to
+    reaching the next ``setWeight`` (or the end), and the pods seen during its analysis."""
+    own = [s for s in samples if s["current_hash"] == new_hash and s["step_index"] is not None]
+    marks = [i for i, step in enumerate(steps) if "setWeight" in step]
+    out = []
+    for n, index in enumerate(marks):
+        nxt = marks[n + 1] if n + 1 < len(marks) else len(steps)
+        start = next((s["t"] for s in own if s["step_index"] >= index), None)
+        end = next((s["t"] for s in own if s["step_index"] >= nxt), None)
+        during = [s for s in own if index < s["step_index"] < nxt]
+        pods = sorted({(s["new_ready"], s["old_ready"]) for s in during})
+        first = during[0] if during else None
+        out.append(
+            {
+                "weight": int(steps[index]["setWeight"]),
+                "step_index": index,
+                "start_s": start,
+                "end_s": end,
+                "seconds": round(end - start, 2) if start is not None and end is not None else None,
+                "pods_at_analysis_start": (
+                    {"new_ready": first["new_ready"], "old_ready": first["old_ready"]}
+                    if first
+                    else None
+                ),
+                "realised_share_new": (
+                    round(first["new_ready"] / (first["new_ready"] + first["old_ready"]), 4)
+                    if first and first["new_ready"] + first["old_ready"]
+                    else None
+                ),
+                "ready_pod_pairs_seen_new_old": [list(p) for p in pods],
+            }
+        )
+    return out
+
+
+def analysis_summary(run: dict[str, Any]) -> dict[str, Any]:
+    """Phase, step and every measurement of one AnalysisRun object."""
+    status = run.get("status") or {}
+    labels = run["metadata"].get("labels") or {}
+    metrics = []
+    for m in status.get("metricResults") or []:
+        metrics.append(
+            {
+                "name": m.get("name"),
+                "phase": m.get("phase"),
+                "message": m.get("message"),
+                "measurements": [
+                    {
+                        "phase": x.get("phase"),
+                        "value": x.get("value"),
+                        "started": x.get("startedAt"),
+                        "finished": x.get("finishedAt"),
+                        "message": x.get("message"),
+                        "job": (x.get("metadata") or {}).get("job-name"),
+                    }
+                    for x in m.get("measurements") or []
+                ],
+            }
+        )
+    step = labels.get("step-index")
+    return {
+        "name": run["metadata"]["name"],
+        "step_index": int(step) if step is not None and str(step).isdigit() else None,
+        "templates": [t.get("templateName") for t in (run.get("spec") or {}).get("templates") or []]
+        or None,
+        "phase": status.get("phase"),
+        "message": status.get("message"),
+        "started": status.get("startedAt"),
+        "completed": status.get("completedAt"),
+        "metrics": metrics,
+    }
+
+
+def failed_readings(runs: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Every failed measurement in AnalysisRun summaries: run, step, metric, value, time."""
+    out = []
+    for run in runs:
+        for metric in run["metrics"]:
+            for x in metric["measurements"]:
+                if x["phase"] in {"Failed", "Error", "Inconclusive"}:
+                    out.append(
+                        {
+                            "run": run["name"],
+                            "step_index": run["step_index"],
+                            "metric": metric["name"],
+                            "phase": x["phase"],
+                            "value": x["value"],
+                            "started": x["started"],
+                            "message": x["message"],
+                        }
+                    )
+    return out
+
+
+def warmup_isolation(records: Sequence[dict[str, Any]], new_pods: set[str]) -> dict[str, Any]:
+    """Prediction-log records of a release: which pods wrote warm-up and live records.
+
+    ``ok`` when there are warm-up records and every one was written by a pod of the new
+    ReplicaSet (the writer id is the pod name).
+    """
+    warm: dict[str, int] = {}
+    live: dict[str, int] = {}
+    for r in records:
+        target = warm if r.get("traffic_class") == "warmup" else live
+        writer = str(r.get("writer_id"))
+        target[writer] = target.get(writer, 0) + 1
+    outside = sorted(w for w in warm if w not in new_pods)
+    return {
+        "warmup_records": sum(warm.values()),
+        "warmup_records_by_pod": dict(sorted(warm.items())),
+        "live_records_by_pod": dict(sorted(live.items())),
+        "warmup_records_on_other_pods": outside,
+        "ok": bool(warm) and not outside,
+    }
+
+
+PREDICTION_KEY_RE = re.compile(
+    r"^(?P<prefix>[^/]+)/dt=(?P<date>\d{4}-\d{2}-\d{2})/model_version=(?P<version>[^/]+)/"
+    r"(?P<writer>.+)-(?P<ts>\d{8}T\d{12}Z)-(?P<seq>\d{6})\.jsonl\.gz$"
+)
+
+
+def parse_prediction_key(key: str) -> dict[str, str] | None:
+    """Parts of a prediction-log object key (brief 3.2), or None if it does not match."""
+    match = PREDICTION_KEY_RE.fullmatch(key)
+    return match.groupdict() if match else None
 
 
 def app_sources(app: dict[str, Any]) -> list[dict[str, Any]]:
@@ -636,9 +905,23 @@ def get_application() -> dict[str, Any]:
     return json.loads(kubectl("-n", ARGOCD_NS, "get", "application", APP_NAME, "-o", "json").stdout)
 
 
-def get_deployment() -> dict[str, Any]:
-    """The model API Deployment object."""
-    return json.loads(kubectl("-n", SERVING_NS, "get", "deployment", RELEASE, "-o", "json").stdout)
+def get_rollout() -> dict[str, Any]:
+    """The model API Rollout object (Argo Rollouts)."""
+    return json.loads(kubectl("-n", SERVING_NS, "get", "rollout", RELEASE, "-o", "json").stdout)
+
+
+def get_hpa() -> dict[str, Any]:
+    """The HorizontalPodAutoscaler of the model API."""
+    return json.loads(kubectl("-n", SERVING_NS, "get", "hpa", RELEASE, "-o", "json").stdout)
+
+
+def analysis_runs(pod_hash: str) -> list[dict[str, Any]]:
+    """AnalysisRun objects of one pod-template hash of the Rollout, oldest first."""
+    out = kubectl(
+        "-n", SERVING_NS, "get", "analysisrun", "-l", f"{HASH_LABEL}={pod_hash}", "-o", "json"
+    ).stdout
+    items = json.loads(out)["items"]
+    return sorted(items, key=lambda r: r["metadata"].get("creationTimestamp") or "")
 
 
 def remote_head(repo_url: str, revision: str) -> str:
@@ -670,13 +953,7 @@ def desired_state(app: dict[str, Any] | None = None) -> dict[str, Any]:
     values = fetch_values(source["repoURL"], sha, path)
     params = helm_parameters(app)
     version, version_source = effective_model_version(values, params)
-    if "replicaCount" in params:
-        replicas = params["replicaCount"]
-    elif "replicaCount" in values:
-        replicas = values["replicaCount"]
-    else:  # the chart's own default at the same commit
-        chart = fetch_values(source["repoURL"], sha, posixpath.join(source["path"], "values.yaml"))
-        replicas = chart.get("replicaCount", 1)
+    chart = fetch_values(source["repoURL"], sha, posixpath.join(source["path"], "values.yaml"))
     return {
         "repo_url": source["repoURL"],
         "target_revision": source["targetRevision"],
@@ -686,8 +963,37 @@ def desired_state(app: dict[str, Any] | None = None) -> dict[str, Any]:
         "model_version": version,
         "model_version_source": version_source,
         "helm_parameters": params,
-        "replicas": int(replicas),
+        "replicas": effective_replicas(chart, values, params),
     }
+
+
+def effective_replicas(
+    chart: dict[str, Any], values: dict[str, Any], params: dict[str, str]
+) -> dict[str, Any]:
+    """Replica settings Argo CD renders: the autoscaler's bounds, or the fixed replicaCount.
+
+    Precedence as in Helm: parameter override > values file > chart default.
+    """
+
+    def pick(path: str, default: Any) -> Any:
+        if path in params:
+            return params[path]
+        for source in (values, chart):
+            node: Any = source
+            for part in path.split("."):
+                node = node.get(part) if isinstance(node, dict) else None
+            if node is not None:
+                return node
+        return default
+
+    enabled = str(pick("autoscaling.enabled", False)).lower() == "true"
+    if enabled:
+        return {
+            "autoscaling": True,
+            "min": int(pick("autoscaling.minReplicas", 1)),
+            "max": int(pick("autoscaling.maxReplicas", 1)),
+        }
+    return {"autoscaling": False, "fixed": int(pick("replicaCount", 1))}
 
 
 def api_pods(*, include_terminating: bool = False) -> list[dict[str, Any]]:
@@ -1204,6 +1510,229 @@ def check_tlc_mirror_anonymous() -> dict[str, Any]:
     }
 
 
+def check_rollout() -> dict[str, Any]:
+    """The Rollout is fully released (Healthy, current = stable) with every pod ready."""
+    ro = get_rollout()
+    status = ro.get("status") or {}
+    if not rollout_settled(ro):
+        raise AssertionError(
+            f"Rollout not settled: phase {status.get('phase')}, current "
+            f"{status.get('currentPodHash')}, stable {status.get('stableRS')}, "
+            f"{status.get('readyReplicas')}/{ro['spec'].get('replicas')} ready: "
+            f"{status.get('message')}"
+        )
+    steps = canary_steps(ro)
+    templates = json.loads(
+        kubectl("-n", SERVING_NS, "get", "analysistemplate", "-o", "json").stdout
+    )["items"]
+    return {
+        "phase": status.get("phase"),
+        "stable_hash": status.get("stableRS"),
+        "replicas": ro["spec"].get("replicas"),
+        "ready": status.get("readyReplicas"),
+        "steps": [step_name(s) for s in steps],
+        "analysis_templates": sorted(t["metadata"]["name"] for t in templates),
+        "progress_deadline_s": ro["spec"].get("progressDeadlineSeconds"),
+        "progress_deadline_abort": ro["spec"].get("progressDeadlineAbort"),
+    }
+
+
+def check_autoscaler() -> dict[str, Any]:
+    """The HorizontalPodAutoscaler targets the Rollout and reads the pods' CPU."""
+
+    def reading() -> dict[str, Any] | None:
+        hpa = get_hpa()
+        cpu = [
+            m["resource"]["current"]
+            for m in (hpa.get("status") or {}).get("currentMetrics") or []
+            if m.get("type") == "Resource" and m["resource"].get("name") == "cpu"
+        ]
+        conditions = {
+            c["type"]: c["status"] for c in (hpa.get("status") or {}).get("conditions") or []
+        }
+        if cpu and "averageUtilization" in cpu[0] and conditions.get("ScalingActive") == "True":
+            return {"hpa": hpa, "cpu": cpu[0], "conditions": conditions}
+        return None
+
+    found, seconds = poll(reading, 180, 5)
+    hpa = found["hpa"]
+    target = hpa["spec"]["scaleTargetRef"]
+    if (target.get("kind"), target.get("name")) != ("Rollout", RELEASE):
+        raise AssertionError(f"the autoscaler targets {target}, not Rollout/{RELEASE}")
+    return {
+        "target": target,
+        "min_replicas": hpa["spec"].get("minReplicas"),
+        "max_replicas": hpa["spec"].get("maxReplicas"),
+        "target_cpu_utilization": [
+            m["resource"]["target"] for m in hpa["spec"].get("metrics") or []
+        ],
+        "current_cpu": found["cpu"],
+        "current_replicas": hpa["status"].get("currentReplicas"),
+        "desired_replicas": hpa["status"].get("desiredReplicas"),
+        "conditions": found["conditions"],
+        "seconds_until_reading": seconds,
+    }
+
+
+POD_S3_SCRIPT = """
+import json, os, boto3
+from botocore.config import Config
+from botocore.exceptions import ClientError
+s3 = boto3.client("s3", endpoint_url=os.environ["PREDICTION_LOG_S3_ENDPOINT_URL"],
+                  region_name=os.environ.get("PREDICTION_LOG_S3_REGION", "us-east-1"),
+                  config=Config(s3={{"addressing_style": "path"}}, retries={{"max_attempts": 1}}))
+out = {{}}
+for name, call in (
+    ("put predictions", lambda: s3.put_object(Bucket="predictions", Key={key!r}, Body=b"pod")),
+    ("get predictions", lambda: s3.get_object(Bucket="predictions", Key={key!r})),
+    ("put raw", lambda: s3.put_object(Bucket="raw", Key={key!r}, Body=b"x")),
+    ("get raw", lambda: s3.get_object(Bucket="raw", Key="_smoke/none.txt")),
+    ("list raw", lambda: s3.list_objects_v2(Bucket="raw", MaxKeys=1)),
+    ("put monitoring", lambda: s3.put_object(Bucket="monitoring", Key={key!r}, Body=b"x")),
+    ("list features", lambda: s3.list_objects_v2(Bucket="features", MaxKeys=1)),
+):
+    try:
+        call()
+        out[name] = "allowed"
+    except ClientError as exc:
+        out[name] = exc.response["Error"]["Code"]
+print(json.dumps(out))
+"""
+
+
+def read_prediction_log(
+    admin: Any, since: datetime, dates: Sequence[str]
+) -> tuple[list[str], list[dict[str, Any]]]:
+    """Keys and records of the prediction-log objects written since ``since`` for the pick-up
+    ``dates`` (full-access key: the API's own key may not read)."""
+    import gzip
+
+    keys: list[str] = []
+    records: list[dict[str, Any]] = []
+    for date in dates:
+        prefix = f"{PREDICTIONS_PREFIX}/dt={date}/"
+        paginator = admin.get_paginator("list_objects_v2")
+        for page in paginator.paginate(Bucket=PREDICTIONS_BUCKET, Prefix=prefix):
+            for obj in page.get("Contents", []):
+                if obj["LastModified"] < since:
+                    continue
+                keys.append(obj["Key"])
+                body = admin.get_object(Bucket=PREDICTIONS_BUCKET, Key=obj["Key"])["Body"].read()
+                for line in gzip.decompress(body).decode("utf-8").splitlines():
+                    if line.strip():
+                        records.append(json.loads(line))
+    return keys, records
+
+
+def check_prediction_log() -> dict[str, Any]:
+    """A live and a warm-up test request end up as marked records in the bucket "predictions"
+    under the key layout of brief 3.2; the API pod's key cannot touch another bucket."""
+    from datetime import timedelta
+
+    import requests
+
+    env = read_env(ENV_FILE)
+    admin = s3_client(
+        env["S3_ACCESS_KEY_ID"], env["S3_SECRET_ACCESS_KEY"], env.get("S3_REGION", "us-east-1")
+    )
+    since = datetime.now(UTC) - timedelta(seconds=5)
+    tag = uuid.uuid4().hex[:10]
+    sent = {}
+    for traffic in ("live", "warmup"):
+        request_id = f"smoke-{traffic}-{tag}"
+        resp = requests.post(
+            f"{API_URI}/v1/predict",
+            json={"trips": [SAMPLE_TRIP]},
+            headers={"X-Request-ID": request_id, "X-Traffic-Class": traffic},
+            timeout=10,
+        )
+        resp.raise_for_status()
+        sent[request_id] = traffic
+    date = SAMPLE_TRIP["pickup_datetime"][:10]
+
+    def found() -> dict[str, Any] | None:
+        keys, records = read_prediction_log(admin, since, [date])
+        mine = [r for r in records if r.get("request_id") in sent]
+        return {"keys": keys, "records": mine} if len(mine) == len(sent) else None
+
+    result, seconds = poll(found, 120, 2)
+    pods = {p["metadata"]["name"] for p in api_pods()}
+    problems = []
+    record_keys = []
+    for key in result["keys"]:
+        parts = parse_prediction_key(key)
+        if parts is None:
+            problems.append(f"key {key} does not follow the layout of brief 3.2")
+        else:
+            record_keys.append(parts)
+    for r in result["records"]:
+        if r.get("traffic_class") != sent[r["request_id"]]:
+            problems.append(f"{r['request_id']} marked {r.get('traffic_class')}")
+        if r.get("writer_id") not in pods:
+            problems.append(f"{r['request_id']} written by {r.get('writer_id')}, not an API pod")
+    pod = sorted(pods)[0]
+    probe_key = f"_smoke/pod-{tag}.txt"
+    exec_out = kubectl(
+        "-n", SERVING_NS, "exec", pod, "--", "python", "-c", POD_S3_SCRIPT.format(key=probe_key)
+    ).stdout
+    access = json.loads(exec_out.strip().splitlines()[-1])
+    admin.delete_object(Bucket=PREDICTIONS_BUCKET, Key=probe_key)
+    expected_allowed = {"put predictions"}
+    for name, outcome in access.items():
+        if (outcome == "allowed") != (name in expected_allowed):
+            problems.append(f"pod key: {name} -> {outcome}")
+    if problems:
+        raise AssertionError("; ".join(problems))
+    return {
+        "requests": sent,
+        "seconds_until_in_bucket": seconds,
+        "objects": result["keys"],
+        "key_parts": record_keys,
+        "records": [
+            {k: r.get(k) for k in ("request_id", "traffic_class", "writer_id", "model_version")}
+            for r in result["records"]
+        ],
+        "pod_key_access": {"pod": pod, **access},
+        "probe_object_deleted": True,
+    }
+
+
+def check_rollouts_controller() -> dict[str, Any]:
+    """The Argo Rollouts controller runs and Prometheus scrapes it (target up, rollout_info)."""
+    import requests
+
+    pods = json.loads(kubectl("-n", ARGO_ROLLOUTS_NS, "get", "pods", "-o", "json").stdout)["items"]
+    if not pods or not all(is_ready(p) for p in pods):
+        raise AssertionError("not every Argo Rollouts pod is ready")
+
+    def target() -> list[dict[str, Any]] | None:
+        resp = requests.get(f"{PROMETHEUS_URI}/api/v1/targets?state=active", timeout=10)
+        resp.raise_for_status()
+        own = [
+            t
+            for t in resp.json()["data"]["activeTargets"]
+            if t["labels"].get("job") == CONTROLLER_JOB
+            and t["labels"].get("namespace") == ARGO_ROLLOUTS_NS
+        ]
+        return own if own and all(t["health"] == "up" for t in own) else None
+
+    targets, seconds = poll(target, 240, 5)
+    info = prom_query(f'rollout_info{{exported_namespace="{SERVING_NS}", name="{RELEASE}"}}')
+    if not info:
+        raise AssertionError("Prometheus has no rollout_info series of the model API")
+    return {
+        "pods": [
+            {"name": p["metadata"]["name"], "image": p["spec"]["containers"][0]["image"]}
+            for p in pods
+        ],
+        "targets": [
+            {"instance": t["labels"].get("instance"), "health": t["health"]} for t in targets
+        ],
+        "seconds_until_up": seconds,
+        "rollout_info": [r["metric"] for r in info],
+    }
+
+
 def smoke(expect_version: int | None) -> dict[str, Any]:
     """All smoke checks; ``ok`` only if every one passed."""
     import requests
@@ -1424,6 +1953,12 @@ def smoke(expect_version: int | None) -> dict[str, Any]:
         check("predictions_writer", check_predictions_writer),
         check("tlc_mirror_anonymous", check_tlc_mirror_anonymous),
         check("pod_security_monitoring", pod_security(MONITORING_NS, "baseline")),
+        # ---- releases of M3 (Argo Rollouts, autoscaler, prediction log in the object store)
+        check("rollout", check_rollout),
+        check("autoscaler", check_autoscaler),
+        check("prediction_log", check_prediction_log),
+        check("argo_rollouts_controller", check_rollouts_controller),
+        check("pod_security_argo_rollouts", pod_security(ARGO_ROLLOUTS_NS)),
         # ---- Airflow and pipeline pods (work package P2a)
         *airflow_checks(),
     ]
@@ -1987,7 +2522,7 @@ class ParameterOverride:
     were already on the Application (e.g. a test-only ``model.version``) are kept throughout.
     """
 
-    def __init__(self, timeout: float = 900.0) -> None:
+    def __init__(self, timeout: float = RELEASE_TIMEOUT_S) -> None:
         self.timeout = timeout
         app = get_application()
         self.original = helm_parameters(app)
@@ -2001,6 +2536,13 @@ class ParameterOverride:
         seconds = self._patch(parameter_list(merged), check)
         self.events.append({"set": {k: str(v) for k, v in values.items()}, "seconds": seconds})
         return seconds
+
+    def set(self, values: dict[str, Any]) -> None:
+        """Set the original parameters plus ``values`` WITHOUT waiting (a release that is
+        expected to abort never becomes Healthy)."""
+        merged = {**self.original, **{k: str(v) for k, v in values.items()}}
+        self._send(parameter_list(merged))
+        self.events.append({"set": {k: str(v) for k, v in values.items()}, "waited": False})
 
     def restore(self) -> float:
         """Put the Application's parameters back as they were; wait for Synced and Healthy."""
@@ -2026,6 +2568,30 @@ class ParameterOverride:
     ) -> float:
         wanted = {p["name"]: str(p["value"]) for p in params or []}
         started = time.perf_counter()
+        self._send(params)
+
+        def done() -> bool:
+            summary = app_summary(get_application())
+            # Synced must refer to the new parameters (a change that renders the same
+            # manifests needs no sync operation, so the operation is not waited for).
+            if summary["compared_parameters"] != wanted:
+                return False
+            if not synced_and_healthy(summary):
+                return False
+            ro = get_rollout()
+            return rollout_settled(ro) and (check is None or check(ro))
+
+        try:
+            wait_until(done, self.timeout, poll=1.0)
+        except TimeoutError as exc:
+            summary = app_summary(get_application())
+            raise TimeoutError(
+                f"Argo CD did not apply the parameters {params} within {self.timeout} s: {summary}"
+            ) from exc
+        return round(time.perf_counter() - started, 2)
+
+    @staticmethod
+    def _send(params: list[dict[str, str]] | None) -> None:
         patch = {"spec": {"source": {"helm": {"parameters": params}}}}
         kubectl(
             "-n",
@@ -2038,26 +2604,6 @@ class ParameterOverride:
             "-p",
             json.dumps(patch),
         )
-
-        def done() -> bool:
-            summary = app_summary(get_application())
-            # Synced must refer to the new parameters (a change that renders the same
-            # manifests needs no sync operation, so the operation is not waited for).
-            if summary["compared_parameters"] != wanted:
-                return False
-            if not synced_and_healthy(summary):
-                return False
-            dep = get_deployment()
-            return deployment_settled(dep) and (check is None or check(dep))
-
-        try:
-            wait_until(done, self.timeout, poll=1.0)
-        except TimeoutError as exc:
-            summary = app_summary(get_application())
-            raise TimeoutError(
-                f"Argo CD did not apply the parameters {params} within {self.timeout} s: {summary}"
-            ) from exc
-        return round(time.perf_counter() - started, 2)
 
 
 def ready_pods() -> set[str]:
@@ -2077,7 +2623,7 @@ def self_heal(replicas: int, settle: float) -> dict[str, Any]:
 
 def _self_heal(override: ParameterOverride, replicas: int, settle: float) -> dict[str, Any]:
     scale_s = override.apply(
-        {"replicaCount": replicas}, lambda dep: dep["spec"]["replicas"] == replicas
+        {"autoscaling.minReplicas": replicas}, lambda ro: ro["spec"].get("replicas") == replicas
     )
     before = ready_pods()
     if len(before) != replicas:
@@ -2132,8 +2678,9 @@ def rollout(settle: float) -> dict[str, Any]:
 
 
 def _rollout(override: ParameterOverride, settle: float) -> dict[str, Any]:
-    scale_s = override.apply({"replicaCount": 2}, lambda dep: dep["spec"]["replicas"] == 2)
-    level_before = container_env(get_deployment(), "LOG_LEVEL") or "INFO"
+    base = {"autoscaling.minReplicas": 2}
+    scale_s = override.apply(base, lambda ro: ro["spec"].get("replicas") == 2)
+    level_before = container_env(get_rollout(), "LOG_LEVEL") or "INFO"
     new_level = "DEBUG" if level_before != "DEBUG" else "INFO"
     sampler, client = Sampler(), Client()
     sampler.start()
@@ -2142,21 +2689,19 @@ def _rollout(override: ParameterOverride, settle: float) -> dict[str, Any]:
 
     t_up = client.now()
     upgrade_s = override.apply(
-        {"replicaCount": 2, "logLevel": new_level},
-        lambda dep: container_env(dep, "LOG_LEVEL") == new_level,
+        {**base, "logLevel": new_level},
+        lambda ro: container_env(ro, "LOG_LEVEL") == new_level,
     )
     t_up_done = client.now()
     time.sleep(settle)
 
     t_rb = client.now()
-    rollback_s = override.apply(
-        {"replicaCount": 2}, lambda dep: container_env(dep, "LOG_LEVEL") == level_before
-    )
+    rollback_s = override.apply(base, lambda ro: container_env(ro, "LOG_LEVEL") == level_before)
     t_rb_done = client.now()
     time.sleep(settle)
     probes = client.stop()
     footprint = sampler.stop()
-    level_after = container_env(get_deployment(), "LOG_LEVEL")
+    level_after = container_env(get_rollout(), "LOG_LEVEL")
 
     def window(a: float, b: float) -> dict[str, Any]:
         return summarise_probes([p for p in probes if a <= p.t < b])
@@ -2165,7 +2710,8 @@ def _rollout(override: ParameterOverride, settle: float) -> dict[str, Any]:
         "replicas": 2,
         "scale_seconds": scale_s,
         "upgrade": {
-            "change": f"logLevel {level_before} -> {new_level} (parameter override)",
+            "change": f"logLevel {level_before} -> {new_level} (parameter override; canary "
+            "release with analysis)",
             "seconds_until_rolled_out": upgrade_s,
             "start_s": round(t_up, 3),
             "end_s": round(t_up_done, 3),
@@ -2189,30 +2735,49 @@ def _rollout(override: ParameterOverride, settle: float) -> dict[str, Any]:
 
 
 def gitops_drift(delta: int, limit: float, settle: float) -> dict[str, Any]:
-    """Scale the Deployment by hand; seconds until Argo CD has restored the state in Git."""
+    """Change the autoscaler by hand (``maxReplicas`` + ``delta``); seconds until Argo CD has
+    restored the state in Git. (The replica count of the Rollout belongs to the autoscaler, so
+    the manual change is made to the autoscaler's own spec.)"""
     app = get_application()
     before = app_summary(app)
     if not synced_and_healthy(before):
         raise RuntimeError(f"Application is not Synced/Healthy before the drill: {before}")
-    want = desired_state(app)["replicas"]
-    if get_deployment()["spec"]["replicas"] != want:
-        raise RuntimeError(f"Deployment does not have the {want} replicas of Git before the drill")
-    target = max(0, want + delta)
+    replicas = desired_state(app)["replicas"]
+    if not replicas["autoscaling"]:
+        raise RuntimeError("the drill needs autoscaling.enabled in Git")
+    want = int(replicas["max"])
+    hpa0 = get_hpa()
+    if hpa0["spec"]["maxReplicas"] != want:
+        raise RuntimeError(
+            f"the autoscaler does not have maxReplicas {want} of Git before the drill"
+        )
+    target = max(1, want + delta)
+    pods_before = sorted(ready_pods())
     sampler, client = Sampler(), Client()
     sampler.start()
     client.start()
     time.sleep(settle)
     seen: dict[str, Any] = {"out_of_sync": False}
-    gen0 = get_deployment()["metadata"]["generation"]
+    gen0 = hpa0["metadata"]["generation"]
 
     t_scale = client.now()
     started = time.perf_counter()
-    kubectl("-n", SERVING_NS, "scale", "deployment", RELEASE, f"--replicas={target}")
+    kubectl(
+        "-n",
+        SERVING_NS,
+        "patch",
+        "hpa",
+        RELEASE,
+        "--type",
+        "merge",
+        "-p",
+        json.dumps({"spec": {"maxReplicas": target}}),
+    )
 
     def spec_restored() -> bool:
-        # The scale and Argo CD's revert each bump the generation by one.
-        dep = get_deployment()
-        return dep["spec"]["replicas"] == want and dep["metadata"]["generation"] >= gen0 + 2
+        # The manual patch and Argo CD's revert each bump the generation by one.
+        hpa = get_hpa()
+        return hpa["spec"]["maxReplicas"] == want and hpa["metadata"]["generation"] >= gen0 + 2
 
     def settled() -> bool:
         summary = app_summary(get_application())
@@ -2223,16 +2788,13 @@ def gitops_drift(delta: int, limit: float, settle: float) -> dict[str, Any]:
             or summary["operation_started"] == before["operation_started"]
         ):
             return False
-        pods = api_pods(include_terminating=True)
-        return (
-            deployment_settled(get_deployment())
-            and len(pods) == want
-            and all(is_ready(p) for p in pods)
-        )
+        return rollout_settled(get_rollout()) and get_hpa()["spec"]["maxReplicas"] == want
 
     result: dict[str, Any] = {
-        "replicas_in_git": want,
-        "scaled_to": target,
+        "change": "kubectl patch hpa model-api spec.maxReplicas (by hand)",
+        "max_replicas_in_git": want,
+        "patched_to": target,
+        "ready_pods_before": pods_before,
         "limit_s": limit,
         "scale_at_s": round(t_scale, 3),
     }
@@ -2244,7 +2806,7 @@ def gitops_drift(delta: int, limit: float, settle: float) -> dict[str, Any]:
         result["ok"] = True
     except TimeoutError:
         result["ok"] = False
-        result["error"] = f"Argo CD did not restore {want} replicas within {limit} s"
+        result["error"] = f"Argo CD did not restore maxReplicas {want} within {limit} s"
     result["restored_at_s"] = round(client.now(), 3)
     time.sleep(settle)
     probes = client.stop()
@@ -2253,6 +2815,7 @@ def gitops_drift(delta: int, limit: float, settle: float) -> dict[str, Any]:
     result.update(
         {
             "out_of_sync_observed": seen["out_of_sync"],
+            "ready_pods_after": sorted(ready_pods()),
             "self_heal_operation": {
                 "started": after["operation_started"],
                 "phase": after["operation_phase"],
@@ -2274,12 +2837,584 @@ def gitops_drift(delta: int, limit: float, settle: float) -> dict[str, Any]:
     return result
 
 
+class RolloutWatch(threading.Thread):
+    """Samples the Rollout, its pods and AnalysisRuns about once a second during a drill."""
+
+    def __init__(self, clock: Callable[[], float], interval: float = 1.0) -> None:
+        super().__init__(daemon=True, name="rollout-watch")
+        self.clock = clock
+        self.interval = interval
+        self.samples: list[dict[str, Any]] = []
+        self.runs: dict[str, dict[str, Any]] = {}  # name -> last seen AnalysisRun object
+        self.pods_seen: dict[str, set[str]] = {}  # pod-template hash -> pod names
+        self.errors: list[str] = []
+        self._stop_event = threading.Event()
+
+    def run(self) -> None:
+        while not self._stop_event.is_set():
+            try:
+                ro = get_rollout()
+                pods = api_pods(include_terminating=True)
+                self.samples.append(rollout_sample(ro, pods, self.clock()))
+                for p in pods:
+                    labels = p["metadata"].get("labels") or {}
+                    self.pods_seen.setdefault(labels.get(HASH_LABEL, "?"), set()).add(
+                        p["metadata"]["name"]
+                    )
+                out = kubectl("-n", SERVING_NS, "get", "analysisrun", "-o", "json").stdout
+                for item in json.loads(out)["items"]:
+                    self.runs[item["metadata"]["name"]] = item
+            except Exception as exc:  # recorded; the drill goes on
+                self.errors.append(f"{type(exc).__name__}: {exc}"[:200])
+            self._stop_event.wait(self.interval)
+
+    def stop(self) -> None:
+        """Stop sampling."""
+        self._stop_event.set()
+        self.join(30)
+
+    def runs_of(self, pod_hash: str) -> list[dict[str, Any]]:
+        """Summaries of the AnalysisRuns of ``pod_hash`` (latest state seen), in step order."""
+        own = [
+            r
+            for r in self.runs.values()
+            if (r["metadata"].get("labels") or {}).get(HASH_LABEL) == pod_hash
+        ]
+        own.sort(key=lambda r: r["metadata"].get("creationTimestamp") or "")
+        return [analysis_summary(r) for r in own]
+
+
+def warmup_job_logs(runs: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """The JSON summary line of every warm-up Job still present (``kubectl logs``)."""
+    out: dict[str, Any] = {}
+    for run in runs:
+        for metric in run["metrics"]:
+            for x in metric["measurements"]:
+                if not x.get("job"):
+                    continue
+                proc = kubectl("-n", SERVING_NS, "logs", f"job/{x['job']}", check=False)
+                lines = [ln for ln in proc.stdout.splitlines() if ln.strip().startswith("{")]
+                try:
+                    out[run["name"]] = json.loads(lines[-1]) if lines else proc.stderr.strip()[:200]
+                except json.JSONDecodeError:
+                    out[run["name"]] = lines[-1][:300]
+    return out
+
+
+def admin_s3() -> Any:
+    """S3 client with the full-access key of ``deploy/.env`` (host port)."""
+    env = read_env(ENV_FILE)
+    return s3_client(
+        env["S3_ACCESS_KEY_ID"], env["S3_SECRET_ACCESS_KEY"], env.get("S3_REGION", "us-east-1")
+    )
+
+
+def canary_release(replicas: int, settle: float, timeout: float) -> dict[str, Any]:
+    """One canary release without a Git change, under constant load, with its measurements."""
+    override = ParameterOverride(timeout=timeout)
+    try:
+        result = _canary_release(override, replicas, settle)
+    finally:
+        override.restore()
+    return {**result, "override": override.report()}
+
+
+def _canary_release(override: ParameterOverride, replicas: int, settle: float) -> dict[str, Any]:
+    base = {"autoscaling.minReplicas": replicas}
+    scale_s = override.apply(base, lambda ro: ro["spec"].get("replicas") == replicas)
+    before = get_rollout()
+    old_hash = before["status"]["stableRS"]
+    drill_id = uuid.uuid4().hex[:10]
+    since = datetime.now(UTC)
+    sampler, client = Sampler(), Client()
+    sampler.start()
+    client.start()
+    time.sleep(settle)
+    watch = RolloutWatch(client.now)
+    watch.start()
+    t_start = client.now()
+    error = None
+    try:
+        release_s = override.apply(
+            {**base, RELEASE_PARAMETER: drill_id},
+            lambda ro: ro["status"].get("stableRS") != old_hash,
+        )
+    except TimeoutError as exc:
+        release_s, error = None, str(exc)[:500]
+    t_end = client.now()
+    time.sleep(settle)
+    watch.stop()
+    probes = client.stop()
+    footprint = sampler.stop()
+    after = get_rollout()
+    new_hash = after["status"].get("currentPodHash")
+    runs = watch.runs_of(new_hash)
+    time.sleep(8)  # the last prediction-log flush of the old pods (flush every 5 s)
+    keys, records = read_prediction_log(admin_s3(), since, [SAMPLE_TRIP["pickup_datetime"][:10]])
+    new_pods = watch.pods_seen.get(new_hash, set())
+    old_pods = watch.pods_seen.get(old_hash, set())
+    isolation = warmup_isolation(records, new_pods)
+    isolation["old_pods"] = sorted(old_pods)
+    isolation["warmup_records_on_old_pods"] = sum(
+        n for pod, n in isolation["warmup_records_by_pod"].items() if pod in old_pods
+    )
+    isolation["objects_read"] = len(keys)
+    steps = canary_steps(after)
+    during = [p for p in probes if t_start <= p.t <= t_end]
+    readings = [
+        {
+            "run": r["name"],
+            "step_index": r["step_index"],
+            "phase": r["phase"],
+            "metrics": r["metrics"],
+        }
+        for r in runs
+    ]
+    return {
+        "ok": error is None and not summarise_probes(during)["failed"] and isolation["ok"],
+        "error": error,
+        "min_replicas": replicas,
+        "drill_id": drill_id,
+        "change": f"Application parameter {RELEASE_PARAMETER}={drill_id} (pod-template annotation)",
+        "scale_seconds": scale_s,
+        "old_hash": old_hash,
+        "new_hash": new_hash,
+        "release_start_s": round(t_start, 3),
+        "release_end_s": round(t_end, 3),
+        "seconds_total": release_s,
+        "steps": step_report(watch.samples, steps, new_hash),
+        "timeline": [
+            {k: v for k, v in s.items() if k not in ("new_pod_names", "old_pod_names")}
+            for s in timeline_changes(watch.samples)
+        ],
+        "analysis_runs": readings,
+        "warmup_jobs": warmup_job_logs(runs),
+        "warmup_isolation": isolation,
+        "client_during_release": summarise_probes(during),
+        "client_total": {
+            "interval_s": client.interval,
+            "timeout_s": client.timeout,
+            **summarise_probes(probes),
+        },
+        "watch_errors": watch.errors[:5],
+        "footprint": footprint,
+    }
+
+
+def run_harness_faults(args: Sequence[str]) -> dict[str, Any]:
+    """``python -m harness faults ...`` against the cluster's MLflow (NodePort), with the
+    environment of the bootstrap's seed step; its JSON result."""
+    boot_path = REPO_ROOT / "scripts" / "cluster_bootstrap.py"
+    spec = importlib.util.spec_from_file_location("_cluster_bootstrap_env", boot_path)
+    assert spec is not None
+    assert spec.loader is not None
+    boot = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = boot
+    spec.loader.exec_module(boot)
+    proc = subprocess.run(
+        [sys.executable, "-m", "harness", "faults", *args],
+        cwd=REPO_ROOT,
+        env=boot.host_mlflow_env(),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=900,
+        check=False,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"harness faults {' '.join(args)} failed: {proc.stderr.strip()[-1500:]}")
+    return json.loads(proc.stdout)
+
+
+def canary_abort(kind: str, settle: float, limit: float, delay_ms: int) -> dict[str, Any]:
+    """Release a faulty copy of the served version; the analysis must abort it."""
+    want = desired_state()
+    stable_version = want["model_version"]
+    register_args = ["register", "--kind", kind, "--from-version", str(stable_version)]
+    if kind == "slow":
+        register_args += ["--delay-ms", str(delay_ms)]
+    registered = run_harness_faults(register_args)
+    version = int(registered["version"])
+    override = ParameterOverride()
+    result: dict[str, Any] = {}
+    try:
+        result = _canary_abort(override, kind, version, int(stable_version), settle, limit)
+    finally:
+        try:
+            restore_s = override.restore()
+            result["seconds_restore_to_healthy"] = restore_s
+        finally:
+            result["faulty_version_removed"] = run_harness_faults(
+                ["remove", "--version", str(version)]
+            )
+    return {"registered": registered, **result, "override": override.report()}
+
+
+def _canary_abort(
+    override: ParameterOverride,
+    kind: str,
+    version: int,
+    stable_version: int,
+    settle: float,
+    limit: float,
+) -> dict[str, Any]:
+    before = get_rollout()
+    if not rollout_settled(before):
+        raise RuntimeError("the Rollout is not settled before the drill")
+    stable_hash = before["status"]["stableRS"]
+    sampler, client = Sampler(), Client()
+    sampler.start()
+    client.start()
+    time.sleep(settle)
+    watch = RolloutWatch(client.now)
+    watch.start()
+    t_start = client.now()
+    started = time.perf_counter()
+    override.set({"model.version": version})
+    result: dict[str, Any] = {
+        "kind": kind,
+        "faulty_version": version,
+        "stable_version": stable_version,
+        "stable_hash": stable_hash,
+        "change": f"Application parameter model.version={version}",
+        "limit_s": limit,
+    }
+    state: dict[str, Any] = {}
+
+    def aborted() -> bool:
+        ro = get_rollout()
+        status = ro.get("status") or {}
+        state["rollout"] = status
+        return bool(status.get("abort")) or status.get("phase") == "Degraded"
+
+    def only_stable() -> bool:
+        pods = api_pods(include_terminating=True)
+        hashes = {(p["metadata"].get("labels") or {}).get(HASH_LABEL) for p in pods}
+        wanted = get_rollout()["spec"].get("replicas", 1)
+        ready = [p for p in pods if is_ready(p)]
+        return hashes == {stable_hash} and len(ready) == wanted
+
+    try:
+        wait_until(aborted, limit, poll=0.5)
+        t_abort = client.now()
+        result["seconds_start_to_abort"] = round(time.perf_counter() - started, 2)
+        result["new_hash"] = state["rollout"].get("currentPodHash")
+        result["rollout_at_abort"] = {
+            k: state["rollout"].get(k) for k in ("phase", "abort", "message", "currentStepIndex")
+        }
+        abort_clock = time.perf_counter()
+        result["new_pods_at_abort"] = new_pod_state(result["new_hash"])
+        wait_until(only_stable, ROLLBACK_LIMIT_S * 2, poll=0.5)
+        t_stable = client.now()
+        result["seconds_abort_to_only_stable"] = round(time.perf_counter() - abort_clock, 2)
+        result["pr6_limit_s"] = ROLLBACK_LIMIT_S
+        result["pr6_met"] = result["seconds_abort_to_only_stable"] <= ROLLBACK_LIMIT_S
+        result["application_at_abort"] = app_summary(get_application())
+        result["alert"] = wait_alert("ModelReleaseAborted", 240)
+    except TimeoutError as exc:
+        t_abort = t_stable = client.now()
+        result["error"] = str(exc)[:500]
+    time.sleep(settle)
+    watch.stop()
+    probes = client.stop()
+    footprint = sampler.stop()
+    new_hash = result.get("new_hash") or get_rollout()["status"].get("currentPodHash")
+    runs = watch.runs_of(new_hash)
+    failed = failed_readings(runs)
+    canary_phase = [p for p in probes if t_start <= p.t <= t_stable]
+    # ready pods of the stable ReplicaSet (they count as "new" while no other hash is current)
+    stable_ready = [
+        s["new_ready"] if s["current_hash"] == stable_hash else s["old_ready"]
+        for s in watch.samples
+        if s["stable_hash"] == stable_hash and s["t"] >= t_start
+    ]
+    slow = [p for p in canary_phase if p.ok and p.latency_ms > 100]
+    result.update(
+        {
+            "start_s": round(t_start, 3),
+            "abort_s": round(t_abort, 3),
+            "only_stable_s": round(t_stable, 3),
+            "failed_readings": failed,
+            "first_failed_reading": failed[0] if failed else None,
+            "analysis_runs": runs,
+            "warmup_jobs": warmup_job_logs(runs),
+            "timeline": [
+                {k: v for k, v in s.items() if k not in ("new_pod_names", "old_pod_names")}
+                for s in timeline_changes(watch.samples)
+            ],
+            "stable_pods": {
+                "hash_unchanged": all(s["stable_hash"] == stable_hash for s in watch.samples),
+                "min_ready_during_drill": min(stable_ready) if stable_ready else None,
+                "new_pods": sorted(watch.pods_seen.get(new_hash, set())),
+            },
+            "client_canary_phase": {
+                **summarise_probes(canary_phase),
+                "answered_wrongly": sum(1 for p in canary_phase if not p.ok),
+                "answered_slower_than_100ms": len(slow),
+                "served_by_faulty_version": sum(
+                    1 for p in canary_phase if p.model_version == str(version)
+                ),
+                "served_by_stable_version": sum(
+                    1 for p in canary_phase if p.model_version == str(stable_version)
+                ),
+            },
+            "client_total": {
+                "interval_s": client.interval,
+                "timeout_s": client.timeout,
+                **summarise_probes(probes),
+            },
+            "watch_errors": watch.errors[:5],
+            "footprint": footprint,
+        }
+    )
+    result["ok"] = (
+        "error" not in result
+        and bool(failed)
+        and result.get("pr6_met") is True
+        and result["stable_pods"]["hash_unchanged"]
+        and (result["stable_pods"]["min_ready_during_drill"] or 0) >= 1
+    )
+    return result
+
+
+def new_pod_state(pod_hash: str | None) -> list[dict[str, Any]]:
+    """Ready state and the last log lines of the pods of ``pod_hash`` (diagnosis of an abort)."""
+    out = []
+    for p in api_pods(include_terminating=True):
+        if (p["metadata"].get("labels") or {}).get(HASH_LABEL) != pod_hash:
+            continue
+        name = p["metadata"]["name"]
+        logs = kubectl("-n", SERVING_NS, "logs", name, "--tail", "8", check=False).stdout
+        out.append(
+            {
+                "pod": name,
+                "ready": is_ready(p),
+                "restarts": sum(
+                    c.get("restartCount", 0)
+                    for c in (p.get("status") or {}).get("containerStatuses") or []
+                ),
+                "log_tail": [ln[:400] for ln in logs.splitlines()],
+            }
+        )
+    return out
+
+
+def wait_alert(alertname: str, timeout: float) -> dict[str, Any]:
+    """Seconds until Prometheus has ``alertname`` firing (or the time-out, recorded)."""
+
+    def firing() -> list[dict[str, Any]] | None:
+        found = prom_query(f'ALERTS{{alertname="{alertname}", alertstate="firing"}}')
+        return found or None
+
+    try:
+        found, seconds = poll(firing, timeout, 5)
+        return {
+            "alertname": alertname,
+            "firing": True,
+            "seconds": seconds,
+            "labels": [r["metric"] for r in found],
+        }
+    except TimeoutError:
+        return {"alertname": alertname, "firing": False, "seconds": None, "timeout_s": timeout}
+
+
+class LoadGen:
+    """``threads`` workers, each sending one prediction request after the other (a new
+    connection each, ``batch`` trips per request); the count of answers per second."""
+
+    def __init__(self, batch: int, timeout: float = 10.0) -> None:
+        self.batch = batch
+        self.timeout = timeout
+        self.ok = 0
+        self.failed = 0
+        self._lock = threading.Lock()
+        self._stop_event = threading.Event()
+        self._threads: list[threading.Thread] = []
+
+    @property
+    def size(self) -> int:
+        """Number of running workers."""
+        return len(self._threads)
+
+    def add(self, n: int) -> None:
+        """Start ``n`` more workers."""
+        for _ in range(n):
+            thread = threading.Thread(target=self._work, daemon=True)
+            thread.start()
+            self._threads.append(thread)
+
+    def counts(self) -> tuple[int, int]:
+        """(ok, failed) so far."""
+        with self._lock:
+            return self.ok, self.failed
+
+    def stop(self) -> None:
+        """Stop every worker."""
+        self._stop_event.set()
+        for thread in self._threads:
+            thread.join(self.timeout + 5)
+
+    def _work(self) -> None:
+        import requests
+
+        body = {"trips": [SAMPLE_TRIP] * self.batch}
+        while not self._stop_event.is_set():
+            try:
+                resp = requests.post(f"{API_URI}/v1/predict", json=body, timeout=self.timeout)
+                good = resp.status_code == 200
+            except Exception:
+                good = False
+            with self._lock:
+                if good:
+                    self.ok += 1
+                else:
+                    self.failed += 1
+
+
+def autoscale_sample(hpa: dict[str, Any], ro: dict[str, Any]) -> dict[str, Any]:
+    """Replicas and CPU of the autoscaler and the Rollout at one moment."""
+    status = hpa.get("status") or {}
+    cpu = next(
+        (
+            m["resource"]["current"].get("averageUtilization")
+            for m in status.get("currentMetrics") or []
+            if m.get("type") == "Resource" and m["resource"].get("name") == "cpu"
+        ),
+        None,
+    )
+    return {
+        "hpa_current_replicas": status.get("currentReplicas"),
+        "hpa_desired_replicas": status.get("desiredReplicas"),
+        "cpu_utilization_pct": cpu,
+        "rollout_replicas": (ro.get("spec") or {}).get("replicas"),
+        "ready_pods": (ro.get("status") or {}).get("readyReplicas"),
+    }
+
+
+def autoscale(
+    batch: int, step_threads: int, max_threads: int, step_s: float, hold_s: float, limit: float
+) -> dict[str, Any]:
+    """Raise the load until the autoscaler adds replicas, hold, stop, and wait for one replica."""
+
+    # earlier load (drills, releases) may have left the autoscaler above its minimum: wait for
+    # its scale-down (default stabilisation window 300 s) instead of starting from there
+    def at_minimum() -> dict[str, Any] | None:
+        hpa = get_hpa()
+        current = (hpa.get("status") or {}).get("currentReplicas")
+        ready = (get_rollout().get("status") or {}).get("readyReplicas")
+        return hpa if current == hpa["spec"]["minReplicas"] == ready else None
+
+    before, waited_for_minimum_s = poll(at_minimum, 900, 10)
+    min_replicas = before["spec"]["minReplicas"]
+    sampler = Sampler()
+    sampler.start()
+    load = LoadGen(batch)
+    t0 = time.perf_counter()
+    samples: list[dict[str, Any]] = []
+    last = {"t": 0.0, "ok": 0}
+    phase = {"name": "ramp", "scaled_up_at": None, "stopped_at": None, "back_at": None}
+
+    def sample() -> dict[str, Any]:
+        now = time.perf_counter() - t0
+        ok, failed = load.counts()
+        rate = (ok - last["ok"]) / (now - last["t"]) if now > last["t"] else None
+        last.update({"t": now, "ok": ok})
+        s = {
+            "t": round(now, 1),
+            "phase": phase["name"],
+            "threads": load.size if phase["name"] != "cool-down" else 0,
+            "answers_per_s": round(rate, 2) if rate is not None else None,
+            "ok_total": ok,
+            "failed_total": failed,
+            **autoscale_sample(get_hpa(), get_rollout()),
+        }
+        samples.append(s)
+        log(
+            f"{s['t']:7.1f}s {s['phase']:9} threads={s['threads']:2} "
+            f"rps={s['answers_per_s']} cpu={s['cpu_utilization_pct']} "
+            f"hpa={s['hpa_current_replicas']}->{s['hpa_desired_replicas']} ready={s['ready_pods']}"
+        )
+        return s
+
+    error = None
+    try:
+        load.add(step_threads)
+        next_step = step_s
+        while True:
+            s = sample()
+            now = s["t"]
+            if phase["name"] == "ramp":
+                if (s["hpa_desired_replicas"] or 0) > min_replicas:
+                    phase.update(name="hold", scaled_up_at=now)
+                elif now >= next_step:
+                    if load.size >= max_threads:
+                        raise TimeoutError(f"no scale-up with {load.size} threads")
+                    load.add(step_threads)
+                    next_step = now + step_s
+            elif phase["name"] == "hold" and now - phase["scaled_up_at"] >= hold_s:
+                load.stop()
+                phase.update(name="cool-down", stopped_at=now)
+            elif (
+                phase["name"] == "cool-down"
+                and s["hpa_current_replicas"] == min_replicas
+                and s["ready_pods"] == min_replicas
+            ):
+                phase["back_at"] = now
+                break
+            if now > limit:
+                raise TimeoutError(f"drill limit {limit} s reached in phase {phase['name']}")
+            time.sleep(5)
+    except TimeoutError as exc:
+        error = str(exc)
+    finally:
+        load.stop()
+        footprint = sampler.stop()
+    ups = [s for s in samples if s["hpa_desired_replicas"]]
+    prom_rate = prom_query(
+        f'sum(rate(model_api_http_requests_total{{namespace="{SERVING_NS}", '
+        f'endpoint="/v1/predict"}}[1m]))'
+    )
+    return {
+        "ok": error is None,
+        "error": error,
+        "batch_trips_per_request": batch,
+        "threads_per_step": step_threads,
+        "step_s": step_s,
+        "hold_s": hold_s,
+        "waited_for_minimum_s": waited_for_minimum_s,
+        "min_replicas": min_replicas,
+        "max_replicas": before["spec"]["maxReplicas"],
+        "target_cpu": [m["resource"]["target"] for m in before["spec"].get("metrics") or []],
+        "threads_at_scale_up": next(
+            (s["threads"] for s in samples if s["t"] == phase["scaled_up_at"]), None
+        ),
+        "seconds_load_start_to_scale_up_decision": phase["scaled_up_at"],
+        "max_desired_replicas": max((s["hpa_desired_replicas"] for s in ups), default=None),
+        "max_ready_pods": max((s["ready_pods"] or 0 for s in samples), default=None),
+        "load_stopped_at_s": phase["stopped_at"],
+        "back_to_min_at_s": phase["back_at"],
+        "seconds_load_stop_to_min": (
+            round(phase["back_at"] - phase["stopped_at"], 1)
+            if phase["back_at"] is not None and phase["stopped_at"] is not None
+            else None
+        ),
+        "samples": samples,
+        "prometheus_request_rate_at_end": [r["value"][1] for r in prom_rate],
+        "footprint": footprint,
+    }
+
+
 def footprint(duration: float, interval: float) -> dict[str, Any]:
     """Sample the footprint for ``duration`` seconds without load."""
     sampler = Sampler(interval)
     sampler.start()
     time.sleep(duration)
     result = sampler.stop()
+    result["argo_rollouts"] = {
+        "namespace": result["namespaces"].get(ARGO_ROLLOUTS_NS),
+        "containers": [c for c in result["containers"] if c["namespace"] == ARGO_ROLLOUTS_NS],
+    }
     return {"duration_s": duration, **result, "airflow": airflow_containers(result["containers"])}
 
 
@@ -2450,6 +3585,278 @@ def alert_mail_via(alertmanager: str, limit: float) -> dict[str, Any]:
     return result
 
 
+# --------------------------------------------------------------------------- pipeline DAG runs
+#: Pipeline DAGs whose runs ``dag-run`` follows (docs/dags.md).
+PIPELINE_DAGS = ("ingestion", "training", "monitoring", "promotion")
+CGROUP_PODS = "/sys/fs/cgroup/kubelet.slice/kubelet-kubepods.slice"
+FINAL_STATES = ("success", "failed")
+
+
+def pod_cgroup_paths(pod: dict[str, Any], base: str = "base") -> dict[str, str]:
+    """cgroup v2 folders (in the kind node) of a pod and of its base container."""
+    uid = pod["metadata"]["uid"].replace("-", "_")
+    qos = str((pod.get("status") or {}).get("qosClass") or "Burstable").lower()
+    if qos == "guaranteed":
+        pod_dir = f"{CGROUP_PODS}/kubelet-kubepods-pod{uid}.slice"
+    else:
+        pod_dir = (
+            f"{CGROUP_PODS}/kubelet-kubepods-{qos}.slice/kubelet-kubepods-{qos}-pod{uid}.slice"
+        )
+    paths = {"pod": pod_dir}
+    for status in (pod.get("status") or {}).get("containerStatuses") or []:
+        cid = str(status.get("containerID") or "")
+        if status.get("name") == base and cid.startswith("containerd://"):
+            paths["base"] = f"{pod_dir}/cri-containerd-{cid.removeprefix('containerd://')}.scope"
+    return paths
+
+
+def parse_memory_peaks(text: str) -> dict[str, int]:
+    """``<name> <bytes>`` lines (output of the node script of :class:`MemoryWatcher`)."""
+    out: dict[str, int] = {}
+    for line in text.splitlines():
+        name, _, value = line.strip().partition(" ")
+        if value.strip().isdigit():
+            out[name] = int(value)
+    return out
+
+
+class MemoryWatcher(PodWatcher):
+    """:class:`PodWatcher` that also reads ``memory.peak`` of every running pod and its base
+    container in the node's cgroup v2 tree each poll; keeps the highest value seen.
+
+    A pod is deleted a few seconds after success, so the last reading before its container
+    ends is a lower bound of the true peak (polled every ``interval`` s).
+    """
+
+    def __init__(self, selector: str, interval: float = 1.0) -> None:
+        super().__init__("x", interval)
+        self.selector = selector
+        self.peaks: dict[str, dict[str, int]] = {}
+
+    def run(self) -> None:
+        while not self._stop_event.is_set():
+            try:
+                out = kubectl("-n", CORE_NS, "get", "pods", "-l", self.selector, "-o", "json")
+                lines = []
+                for pod in json.loads(out.stdout)["items"]:
+                    self.pods[pod["metadata"]["uid"]] = pod
+                    if (pod.get("status") or {}).get("phase") != "Running":
+                        continue
+                    for kind, path in pod_cgroup_paths(pod).items():
+                        key = f"{pod['metadata']['name']}:{kind}"
+                        lines.append(f'echo "{key} $(cat {path}/memory.peak 2>/dev/null)"')
+                if lines:
+                    proc = subprocess.run(
+                        ["docker", "exec", NODE_CONTAINER, "sh", "-c", "; ".join(lines)],
+                        capture_output=True,
+                        text=True,
+                        timeout=20,
+                        check=False,
+                    )
+                    for key, value in parse_memory_peaks(proc.stdout).items():
+                        pod_name, _, kind = key.partition(":")
+                        entry = self.peaks.setdefault(pod_name, {})
+                        entry[kind] = max(entry.get(kind, 0), value)
+            except Exception as exc:
+                self.errors.append(str(exc)[:200])
+            self._stop_event.wait(self.interval)
+
+
+def xcom_value(api: AirflowApi, dag_id: str, run_id: str, task_id: str, key: str) -> Any:
+    """An XCom value (deserialised), or None when there is none."""
+    path = (
+        f"/api/v2/dags/{dag_id}/dagRuns/{urllib.parse.quote(run_id, safe='')}/taskInstances/"
+        f"{task_id}/xcomEntries/{key}"
+    )
+    try:
+        return api.get(path, params={"deserialize": "true"}).get("value")
+    except Exception:
+        return None
+
+
+def task_log_tail(api: AirflowApi, dag_id: str, run_id: str, task_id: str, tries: int) -> str:
+    """The last lines of a task's log (try ``tries``)."""
+    path = (
+        f"/api/v2/dags/{dag_id}/dagRuns/{urllib.parse.quote(run_id, safe='')}/taskInstances/"
+        f"{task_id}/logs/{max(tries, 1)}"
+    )
+    try:
+        body = api.get(path, params={"full_content": "true"})
+    except Exception as exc:
+        return f"log not readable: {exc}"[:300]
+    content = body.get("content")
+    if isinstance(content, list):
+        content = "\n".join(
+            str(c.get("event", c)) if isinstance(c, dict) else str(c) for c in content
+        )
+    return "\n".join(str(content or "").splitlines()[-15:])
+
+
+def run_record(api: AirflowApi, dag_id: str, run_id: str) -> dict[str, Any]:
+    """State, tasks, XComs (return values and keys pushed by the branch tasks) of one run."""
+    quoted = urllib.parse.quote(run_id, safe="")
+    body = api.get(f"/api/v2/dags/{dag_id}/dagRuns/{quoted}")
+    tis = api.get(f"/api/v2/dags/{dag_id}/dagRuns/{quoted}/taskInstances")["task_instances"]
+    tasks = task_instance_summary(tis)
+    xcoms: dict[str, Any] = {}
+    logs: dict[str, str] = {}
+    for ti in tis:
+        task_id = ti["task_id"]
+        if ti.get("state") == "success":
+            value = xcom_value(api, dag_id, run_id, task_id, "return_value")
+            if value is not None:
+                xcoms[task_id] = value
+        if ti.get("state") == "failed":
+            logs[task_id] = task_log_tail(api, dag_id, run_id, task_id, ti.get("try_number") or 1)
+    return {
+        "dag_id": dag_id,
+        "run_id": run_id,
+        "run_type": body.get("run_type"),
+        "state": body.get("state"),
+        "conf": body.get("conf"),
+        "triggered_by": body.get("triggered_by"),
+        "run_after": body.get("run_after"),
+        "start_date": body.get("start_date"),
+        "end_date": body.get("end_date"),
+        "run_duration_s": body.get("duration"),
+        "tasks": tasks,
+        "xcom_return_values": xcoms,
+        "failed_task_log_tails": logs,
+    }
+
+
+def runs_since(api: AirflowApi, dag_id: str, since: str) -> list[dict[str, Any]]:
+    """Runs of ``dag_id`` whose ``run_after`` is at or after ``since`` (ISO time)."""
+    body = api.get(f"/api/v2/dags/{dag_id}/dagRuns", params={"order_by": "-run_after", "limit": 20})
+    return [r for r in body.get("dag_runs", []) if parse_ts(r["run_after"]) >= parse_ts(since)]
+
+
+def asset_events_of(api: AirflowApi, dag_id: str, run_id: str) -> list[dict[str, Any]]:
+    """Asset events that the run sent (``source_dag_id``/``source_run_id``)."""
+    body = api.get(
+        "/api/v2/assets/events",
+        params={"source_dag_id": dag_id, "source_run_id": run_id, "limit": 50},
+    )
+    return [
+        {k: e.get(k) for k in ("asset_id", "uri", "name", "extra", "timestamp", "created_dagruns")}
+        for e in body.get("asset_events", [])
+    ]
+
+
+def guard_training(api: AirflowApi, run_id: str) -> str | None:
+    """Fail a ``training`` run at once when it chose ``temporal_split`` (no training here)."""
+    quoted = urllib.parse.quote(run_id, safe="")
+    try:
+        ti = api.get(f"/api/v2/dags/training/dagRuns/{quoted}/taskInstances/temporal_split")
+    except Exception:
+        return None
+    if ti.get("state") not in (None, "skipped", "removed"):
+        api.request("PATCH", f"/api/v2/dags/training/dagRuns/{quoted}", json={"state": "failed"})
+        return f"temporal_split was {ti.get('state')}: run marked failed before train_lightgbm"
+    return None
+
+
+def dag_run(
+    dag_id: str,
+    conf: dict[str, Any],
+    follow: Sequence[str],
+    limit: float,
+    *,
+    memory_tasks: Sequence[str] = (),
+    mail_limit: float = 0.0,
+    no_training: bool = True,
+) -> dict[str, Any]:
+    """Start ``dag_id`` through the REST API with ``conf``; wait for it and for the runs of
+    ``follow`` that start after it; record tasks, XComs, pods, memory and the alert e-mail."""
+    api = airflow_session()
+    for name in {dag_id, *follow}:
+        api.request("PATCH", f"/api/v2/dags/{name}", json={"is_paused": False})
+    before_mail = {m["ID"] for m in mailpit_messages()} if mail_limit else set()
+    selector = "kubernetes_pod_operator=True,dag_id in (" + ",".join({dag_id, *follow}) + ")"
+    watcher = MemoryWatcher(selector)
+    watcher.start()
+    run_id = f"p2b__{datetime.now(UTC).strftime('%Y%m%dT%H%M%S')}_{uuid.uuid4().hex[:6]}"
+    triggered_at = datetime.now(UTC).isoformat()
+    started = time.perf_counter()
+    api.request(
+        "POST",
+        f"/api/v2/dags/{dag_id}/dagRuns",
+        json={"dag_run_id": run_id, "logical_date": None, "conf": conf},
+    )
+    guards: list[str] = []
+
+    def final(dag: str, rid: str) -> dict[str, Any] | None:
+        body = api.get(f"/api/v2/dags/{dag}/dagRuns/{urllib.parse.quote(rid, safe='')}")
+        if dag == "training" and no_training and body.get("state") not in FINAL_STATES:
+            note = guard_training(api, rid)
+            if note:
+                guards.append(note)
+        return body if body.get("state") in FINAL_STATES else None
+
+    result: dict[str, Any] = {"dag_id": dag_id, "conf": conf, "triggered_utc": triggered_at}
+    try:
+        poll(lambda: final(dag_id, run_id), limit, 2.0)
+        result["seconds_trigger_to_final_state"] = round(time.perf_counter() - started, 2)
+        followed: dict[str, list[str]] = {}
+        for name in follow:
+            deadline = time.perf_counter() + 120
+            ids: list[str] = []
+            while time.perf_counter() < deadline and not ids:
+                ids = [r["dag_run_id"] for r in runs_since(api, name, triggered_at)]
+                if not ids:
+                    time.sleep(3)
+            for rid in ids:
+                poll(lambda rid=rid, name=name: final(name, rid), limit, 2.0)
+            followed[name] = ids
+    finally:
+        pods = watcher.stop()
+    result["run"] = run_record(api, dag_id, run_id)
+    result["asset_events"] = asset_events_of(api, dag_id, run_id)
+    result["followed_runs"] = {
+        name: [run_record(api, name, rid) for rid in ids] for name, ids in followed.items()
+    }
+    result["guards"] = guards
+    result["pods"] = [
+        {**pod_task_timings(p), "dag_id": (p["metadata"].get("labels") or {}).get("dag_id")}
+        for p in pods
+    ]
+    mib = 1024 * 1024
+    result["memory_peak_mib"] = {
+        p["pod"]: {k: round(v / mib, 1) for k, v in watcher.peaks.get(p["pod"], {}).items()}
+        | {"task_id": p["task_id"], "dag_id": p["dag_id"]}
+        for p in result["pods"]
+        if not memory_tasks or p["task_id"] in memory_tasks
+    }
+    result["pod_watch_errors"] = watcher.errors[:5]
+    if mail_limit and result["run"]["state"] == "failed":
+        end = parse_ts(result["run"]["end_date"])
+
+        def mail() -> dict[str, Any] | None:
+            for m in mailpit_messages():
+                subject = m.get("Subject") or ""
+                if (
+                    m["ID"] not in before_mail
+                    and "AirflowDagRunFailed" in subject
+                    and dag_id in subject
+                ):
+                    return m
+            return None
+
+        try:
+            message, _ = poll(mail, mail_limit, 2)
+            result["email"] = {
+                "subject": message.get("Subject"),
+                "created": message.get("Created"),
+                "seconds_run_end_to_email": round(
+                    (parse_ts(message["Created"]) - end).total_seconds(), 2
+                ),
+                "problems": mail_check(message, "FIRING"),
+            }
+        except TimeoutError as exc:
+            result["email"] = {"error": str(exc)}
+    return result
+
+
 # --------------------------------------------------------------------------- main
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     """Command-line interface."""
@@ -2467,7 +3874,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     r = sub.add_parser("rollout")
     r.add_argument("--settle", type=float, default=5.0)
     d = sub.add_parser("gitops-drift")
-    d.add_argument("--delta", type=int, default=2, help="replicas added by hand (default 2)")
+    d.add_argument("--delta", type=int, default=2, help="added to the autoscaler's maxReplicas")
     d.add_argument("--limit", type=float, default=DRIFT_LIMIT_S, help="fail after this many s")
     d.add_argument("--settle", type=float, default=5.0)
     f = sub.add_parser("footprint")
@@ -2479,11 +3886,53 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     a.add_argument(
         "--limit", type=float, default=ALERT_MAIL_LIMIT_S, help="fail after this many s per mail"
     )
+    cr = sub.add_parser("canary-release")
+    cr.add_argument(
+        "--replicas",
+        type=int,
+        choices=(1, 2, 4),
+        default=1,
+        help="minimum of the autoscaler during the drill",
+    )
+    cr.add_argument("--settle", type=float, default=10.0)
+    cr.add_argument("--timeout", type=float, default=RELEASE_TIMEOUT_S)
+    ca = sub.add_parser("canary-abort")
+    ca.add_argument("--kind", choices=("failing", "slow"), required=True)
+    ca.add_argument("--delay-ms", type=int, default=300, help="wait of a slow version")
+    ca.add_argument("--limit", type=float, default=ABORT_LIMIT_S, help="fail after this many s")
+    ca.add_argument("--settle", type=float, default=10.0)
+    au = sub.add_parser("autoscale")
+    au.add_argument("--batch", type=int, default=20, help="trips per request")
+    au.add_argument("--step-threads", type=int, default=2, help="workers added per step")
+    au.add_argument("--max-threads", type=int, default=24)
+    au.add_argument("--step-s", type=float, default=45.0, help="seconds between two steps")
+    au.add_argument("--hold-s", type=float, default=120.0, help="load kept after the scale-up")
+    au.add_argument("--limit", type=float, default=1800.0, help="fail after this many s")
     af = sub.add_parser("airflow", help="only the Airflow checks of smoke")
     ad = sub.add_parser("airflow-alert", help="failed-run alert of Airflow until its e-mail")
     ad.add_argument("--dag-id", default=ALERT_DRILL_DAG, help="a DAG that always fails")
     ad.add_argument("--limit", type=float, default=600.0, help="fail after this many s per step")
-    for parser in (s, h, r, d, f, c, a, af, ad):
+    dr = sub.add_parser("dag-run", help="start a pipeline DAG through the REST API and record it")
+    dr.add_argument("--dag-id", required=True, choices=PIPELINE_DAGS)
+    dr.add_argument("--conf", default="{}", help="JSON object of DAG parameters")
+    dr.add_argument(
+        "--follow",
+        action="append",
+        default=[],
+        choices=PIPELINE_DAGS,
+        help="also wait for and record the runs of this DAG that start after the trigger",
+    )
+    dr.add_argument("--limit", type=float, default=1800.0, help="seconds per run")
+    dr.add_argument(
+        "--memory-task", action="append", default=[], help="report memory peaks of these tasks"
+    )
+    dr.add_argument(
+        "--mail-limit",
+        type=float,
+        default=0.0,
+        help="when the run fails, wait this many s for its AirflowDagRunFailed e-mail",
+    )
+    for parser in (s, h, r, d, f, c, a, cr, ca, au, af, ad, dr):
         parser.add_argument("--out", type=Path, help="write the JSON result here")
     return p.parse_args(argv)
 
@@ -2504,10 +3953,27 @@ def main(argv: Sequence[str] | None = None) -> int:
         result = control_plane()
     elif args.command == "alert-mail":
         result = alert_mail(args.limit)
+    elif args.command == "canary-release":
+        result = canary_release(args.replicas, args.settle, args.timeout)
+    elif args.command == "canary-abort":
+        result = canary_abort(args.kind, args.settle, args.limit, args.delay_ms)
+    elif args.command == "autoscale":
+        result = autoscale(
+            args.batch, args.step_threads, args.max_threads, args.step_s, args.hold_s, args.limit
+        )
     elif args.command == "airflow":
         result = airflow_smoke()
     elif args.command == "airflow-alert":
         result = airflow_alert(args.dag_id, args.limit)
+    elif args.command == "dag-run":
+        result = dag_run(
+            args.dag_id,
+            json.loads(args.conf),
+            args.follow,
+            args.limit,
+            memory_tasks=args.memory_task,
+            mail_limit=args.mail_limit,
+        )
     else:
         result = {"label": args.label, **footprint(args.duration, args.interval)}
     result = {

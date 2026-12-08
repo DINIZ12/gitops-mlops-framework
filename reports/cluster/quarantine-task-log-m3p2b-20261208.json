@@ -1,0 +1,6 @@
+{
+  "what": "failure message of task quarantine_and_alert of run p2b__20261208T165458_d8209c (ingestion, month 2031-01), read from the task log file in the scheduler pod with kubectl exec, because the REST API could not read served logs (docs/issues/airflow.md)",
+  "log_file": "/opt/airflow/logs/dag_id=ingestion/run_id=p2b__20261208T165458_d8209c/task_id=quarantine_and_alert/attempt=1.log",
+  "grep_output": "\"exc_value\":\"batch 2031-01 failed data contract 1.1.0 and is quarantined: joint_missing (share 0.3 > limit 0.25; null share per column: passenger_count 30.00%, RatecodeID 30.00%, payment_type 30.00%, store_and_fwd_flag 30.00%, congestion_surcharge 30.00%); trip_type_missing (share 0.3 > limit 0.25)\"",
+  "note": "no timings in this file"
+}

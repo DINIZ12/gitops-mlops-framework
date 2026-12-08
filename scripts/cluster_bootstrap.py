@@ -23,25 +23,33 @@ deploy/argocd/apps), not by this script. Steps (each one is timed; the report go
 5. ``core``        -- ``kubectl apply -k`` on a temporary overlay of ``deploy/core`` that sets the
    mlflow image tag and stamps the sha256 of the identity file on the SeaweedFS pod template;
    wait for PostgreSQL, SeaweedFS, the bucket job, the Airflow database job and MLflow.
-6. ``seed``        -- unless the registry already has ``@champion``: on the host,
-   ``mlops training run --batch 2023-12`` against the in-cluster MLflow with the local data/,
-   then ``mlops registry bootstrap-champion --version <registered version>``.
+6. ``seed``        -- on the host, against the cluster's stores through the NodePorts (object
+   store ``127.0.0.1:18333``, MLflow ``127.0.0.1:15000``; the local data/ folder is neither
+   read nor written): every month 2023-09..2023-12 without a feature table in the cluster is
+   ingested from the local TLC mirror (``--mirror`` or ``TLC_MIRROR``; DVC pushes to
+   ``dvc-store``), validated and turned into a feature table. Then, unless the registry already
+   has ``@champion``, ``mlops training run --batch 2023-12`` and ``mlops registry
+   bootstrap-champion --version <registered version>`` (which publishes the reference data to
+   the bucket ``reference``). With an existing champion only ``mlops monitoring
+   publish-reference --version <champion>`` runs (it writes nothing when the data are there).
+   ``--skip-train`` never trains.
 7. ``argocd``      -- ``helm upgrade --install argocd`` (chart ARGOCD_CHART_VERSION, values
    deploy/argocd/values.yaml); wait until every Argo CD workload and the web UI are ready.
 8. ``platform-apps`` -- apply the Applications metrics-server, kube-prometheus-stack,
-   pushgateway, airflow, mailpit and monitoring-config in this order, each with
+   pushgateway, airflow, mailpit, monitoring-config and argo-rollouts in this order, each with
    ``targetRevision: <--revision>`` for every source in this repository (for airflow also the
    git-sync revision); wait until each is ``Synced`` and ``Healthy`` at the head commit of that
-   revision before the next one.
+   revision before the next one (argo-rollouts installs the Rollout CRDs that the model API
+   chart needs).
 9. ``application`` -- read the values file at ``--revision`` from GitHub; its ``model.version``
    must exist in the registry (not being ``@champion`` is a warning); apply the Application
    with ``targetRevision: <--revision>``, request a refresh, wait until it is ``Synced`` and
-   ``Healthy`` at the head commit of that revision and the Deployment is rolled out.
+   ``Healthy`` at the head commit of that revision and the Rollout is fully released.
 10. ``smoke``      -- ``scripts/cluster_smoke.py smoke --expect-version <n>``.
 
 Usage (repository root)::
 
-    uv run python scripts/cluster_bootstrap.py                  # full rebuild, safe to re-run
+    uv run python scripts/cluster_bootstrap.py --mirror ../tlc-mirror  # full rebuild, re-runnable
     uv run python scripts/cluster_bootstrap.py --revision feat/x  # test a pushed branch
     uv run python scripts/cluster_bootstrap.py --skip-train     # never train (registry seeded)
     uv run python scripts/cluster_bootstrap.py --destroy        # delete the cluster
@@ -94,6 +102,12 @@ ARGOCD_NS = "argocd"
 APP_NAME = "model-api"
 MLFLOW_HOST_URI = "http://127.0.0.1:15000"
 ARGOCD_HOST_URI = "http://127.0.0.1:18080"
+OBJECT_STORE_HOST_URI = "http://127.0.0.1:18333"
+# Seed of the cluster stores (brief 3.8): the training window and validation month of the
+# first champion (batch 2023-12). Each month is checked separately; a month with a feature
+# table in the cluster is left alone.
+SEED_MONTHS = ("2023-09", "2023-10", "2023-11", "2023-12")
+MIRROR_ENV = "TLC_MIRROR"
 AIRFLOW_HOST_URI = "http://127.0.0.1:18081"
 MODEL_NAME = "nyc-green-duration"
 CHAMPION_ALIAS = "champion"
@@ -109,7 +123,8 @@ APPLICATION_TIMEOUT_S = 900  # GHCR pull + model download (startup probe allows 
 # This repository: every Application source with this URL follows --revision.
 REPO_URL = "https://github.com/DINIZ12/gitops-mlops-framework.git"
 # Applied in this order before the model API (its ServiceMonitor needs the CRD of
-# kube-prometheus-stack; the rules of monitoring-config need it too). No app-of-apps.
+# kube-prometheus-stack; the rules of monitoring-config need it too; its Rollout and
+# AnalysisTemplates need the CRDs of argo-rollouts). No app-of-apps.
 PLATFORM_APPS = (
     "metrics-server",
     "kube-prometheus-stack",
@@ -117,6 +132,7 @@ PLATFORM_APPS = (
     "airflow",
     "mailpit",
     "monitoring-config",
+    "argo-rollouts",
 )
 # Helm parameters of chart sources that follow --revision too: git-sync of the airflow
 # Application reads the DAG files at the same revision as the Application (v4 takes the
@@ -918,6 +934,120 @@ def host_mlflow_env() -> dict[str, str]:
     return env
 
 
+def seed_env(secrets: dict[str, str], base: dict[str, str] | None = None) -> dict[str, str]:
+    """Environment of the seed commands: in-cluster MLflow and the cluster's object store.
+
+    The storage is ``s3`` at the object store's host port with the full-access key of
+    ``deploy/.env`` (``MLOPS_S3_*`` for the framework, ``AWS_*`` for DVC); ``MLOPS_STORAGE_ROOT``
+    is removed, so nothing points at the local data/ folder.
+    """
+    missing = [k for k in ("S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY") if not secrets.get(k)]
+    if missing:
+        raise StepError(f"{ENV_FILE.name}: missing {', '.join(missing)}")
+    env = host_mlflow_env() if base is None else dict(base)
+    region = secrets.get("S3_REGION") or "us-east-1"
+    env.update(
+        {
+            "MLOPS_MLFLOW_TRACKING_URI": MLFLOW_HOST_URI,
+            "MLFLOW_TRACKING_URI": MLFLOW_HOST_URI,
+            "MLFLOW_ENABLE_PROXY_MULTIPART_DOWNLOAD": "false",
+            "PYTHONIOENCODING": "utf-8",
+            "MLOPS_STORAGE_KIND": "s3",
+            "MLOPS_S3_ENDPOINT_URL": OBJECT_STORE_HOST_URI,
+            "MLOPS_S3_REGION": region,
+            "MLOPS_S3_ACCESS_KEY_ID": secrets["S3_ACCESS_KEY_ID"],
+            "MLOPS_S3_SECRET_ACCESS_KEY": secrets["S3_SECRET_ACCESS_KEY"],
+            "AWS_ACCESS_KEY_ID": secrets["S3_ACCESS_KEY_ID"],
+            "AWS_SECRET_ACCESS_KEY": secrets["S3_SECRET_ACCESS_KEY"],
+            "AWS_DEFAULT_REGION": region,
+        }
+    )
+    for key in ("MLOPS_STORAGE_ROOT", "MLOPS_MLFLOW_ARTIFACT_LOCATION", "MLOPS_CONFIG_DIR"):
+        env.pop(key, None)
+    return env
+
+
+def seed_month_commands(month: str, mirror: Path) -> list[tuple[str, list[str]]]:
+    """``(name, mlops arguments)`` that bring one month from the mirror to a feature table."""
+    return [
+        ("ingest", ["ingestion", "ingest", "--month", month, "--source", str(mirror), "--json"]),
+        ("validate", ["validation", "run", "--month", month, "--json"]),
+        ("features", ["features", "build", "--month", month]),
+    ]
+
+
+def seed_mirror(arg: Path | None, environ: dict[str, str] | None = None) -> Path | None:
+    """The TLC mirror folder: ``--mirror``, else ``TLC_MIRROR``, else ``None``."""
+    if arg is not None:
+        return arg
+    value = (os.environ if environ is None else environ).get(MIRROR_ENV, "").strip()
+    return Path(value) if value else None
+
+
+def months_without_features(exists: Callable[[str, str], bool], months: Sequence[str]) -> list[str]:
+    """The months whose feature table is not in the stage ``features`` (``exists(stage, key)``)."""
+    return [m for m in months if not exists("features", f"green/{m}/features.parquet")]
+
+
+def cluster_store_exists(env: dict[str, str]) -> Callable[[str, str], bool]:
+    """``exists(stage, key)`` of the cluster's object store (framework DataStore, s3 settings)."""
+    from mlops_framework.common.config import (
+        EnvOverrides,
+        apply_env_overrides,
+        load_base_config,
+    )
+    from mlops_framework.common.storage import DataStore
+
+    names = (
+        "MLOPS_STORAGE_KIND",
+        "MLOPS_S3_ENDPOINT_URL",
+        "MLOPS_S3_REGION",
+        "MLOPS_S3_ACCESS_KEY_ID",
+        "MLOPS_S3_SECRET_ACCESS_KEY",
+    )
+    overrides = EnvOverrides(**{n.removeprefix("MLOPS_").lower(): env[n] for n in names})
+    cfg = apply_env_overrides(load_base_config(apply_env=False), overrides)
+    return DataStore.from_settings(cfg.storage).exists
+
+
+def run_json(cmd: Sequence[str], env: dict[str, str], timeout: float) -> Any:
+    """Run a command; its stdout parsed as JSON (one document, or JSON lines as a list)."""
+    out = run(cmd, env=env, timeout=timeout).stdout.strip()
+    try:
+        return json.loads(out)
+    except json.JSONDecodeError:
+        return [json.loads(line) for line in out.splitlines() if line.strip()]
+
+
+def seed_data(
+    env: dict[str, str], mirror: Path | None, exists: Callable[[str, str], bool]
+) -> dict[str, Any]:
+    """Ingest, validate and build features for every seed month missing in the cluster."""
+    todo = months_without_features(exists, SEED_MONTHS)
+    detail: dict[str, Any] = {
+        "months": list(SEED_MONTHS),
+        "already_stored": [m for m in SEED_MONTHS if m not in todo],
+        "seeded": {},
+    }
+    if not todo:
+        return detail
+    if mirror is None or not mirror.is_dir():
+        raise StepError(
+            f"months {', '.join(todo)} are not in the cluster store: give the TLC mirror with "
+            f"--mirror or {MIRROR_ENV} (got {mirror})"
+        )
+    for month in todo:
+        results: dict[str, Any] = {}
+        for name, args in seed_month_commands(month, mirror):
+            started = time.perf_counter()
+            results[name] = run_json([*mlops_cli(), *args], env, timeout=1800)
+            results[f"{name}_seconds"] = round(time.perf_counter() - started, 2)
+        if results["validate"].get("contract_failed"):
+            raise StepError(f"seed month {month} failed the data contract")
+        detail["seeded"][month] = results
+    return detail
+
+
 def use_cluster_mlflow(tracking_uri: str = MLFLOW_HOST_URI) -> None:
     """Point this process's MLflow client at the in-cluster server."""
     os.environ.setdefault("MLFLOW_HTTP_REQUEST_MAX_RETRIES", "2")
@@ -964,11 +1094,35 @@ def mlops_cli() -> list[str]:
     return [found] if found else [find_tool("uv"), "run", "mlops"]
 
 
-def step_seed(batch: str, stamp: str, retrain: bool, reference: Path | None) -> dict[str, Any]:
+def step_seed(
+    batch: str,
+    stamp: str,
+    retrain: bool,
+    reference: Path | None,
+    *,
+    train: bool = True,
+    mirror: Path | None = None,
+) -> dict[str, Any]:
+    """Seed the cluster stores and, if needed, train and bootstrap the first champion."""
+    env = seed_env(read_env_file(ENV_FILE))
+    detail: dict[str, Any] = {
+        "data": seed_data(env, seed_mirror(mirror), cluster_store_exists(env)),
+        "store": OBJECT_STORE_HOST_URI,
+    }
     existing = champion_version()
     if existing is not None and not retrain:
-        return {"skipped": f"registry already has @{CHAMPION_ALIAS} = version {existing}"}
-    env = host_mlflow_env()
+        started = time.perf_counter()
+        detail["skipped_training"] = f"registry already has @{CHAMPION_ALIAS} = version {existing}"
+        detail["publish_reference"] = run_json(
+            [*mlops_cli(), "monitoring", "publish-reference", "--version", str(existing)],
+            env,
+            timeout=600,
+        )
+        detail["publish_reference_seconds"] = round(time.perf_counter() - started, 2)
+        return detail
+    if not train:
+        detail["skipped_training"] = "--skip-train"
+        return detail
     out = REPORT_DIR / f"train-{batch}-{stamp}.json"
     started = time.perf_counter()
     run(
@@ -978,7 +1132,7 @@ def step_seed(batch: str, stamp: str, retrain: bool, reference: Path | None) -> 
     )
     train_s = round(time.perf_counter() - started, 2)
     summary = training_summary(json.loads(out.read_text(encoding="utf-8")))
-    detail: dict[str, Any] = {"train_seconds": train_s, "training": summary, "output": out.name}
+    detail.update({"train_seconds": train_s, "training": summary, "output": out.name})
     version = summary["registered_version"]
     if version is None:
         raise StepError(
@@ -987,12 +1141,11 @@ def step_seed(batch: str, stamp: str, retrain: bool, reference: Path | None) -> 
         )
     if existing is None:
         started = time.perf_counter()
-        boot = run(
+        detail["bootstrap_champion"] = run_json(
             [*mlops_cli(), "registry", "bootstrap-champion", "--version", str(version)],
-            env=env,
+            env,
             timeout=600,
         )
-        detail["bootstrap_champion"] = json.loads(boot.stdout)
         detail["bootstrap_champion_seconds"] = round(time.perf_counter() - started, 2)
     if reference is not None:
         detail["reference_comparison"] = compare_with_reference(
@@ -1162,8 +1315,8 @@ def step_application(
         last["app"] = smoke.app_summary(app)
         if not smoke.synced_and_healthy(last["app"], sha):
             return False
-        dep = tools.kc("-n", SERVING_NS, "get", "deployment", APP_NAME, "-o", "json", check=False)
-        if dep.returncode != 0 or not smoke.deployment_settled(json.loads(dep.stdout)):
+        ro = tools.kc("-n", SERVING_NS, "get", "rollout", APP_NAME, "-o", "json", check=False)
+        if ro.returncode != 0 or not smoke.rollout_settled(json.loads(ro.stdout)):
             return False
         pods = json.loads(
             tools.kc(
@@ -1270,6 +1423,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "(never in Git); recorded in the report",
     )
     p.add_argument("--reference", type=Path, help="host reference run JSON to compare with")
+    p.add_argument(
+        "--mirror",
+        type=Path,
+        help=f"local TLC mirror (TLC layout) for the seed months (default: ${MIRROR_ENV})",
+    )
     p.add_argument("--tag", help="MLflow image tag (default kind-<short sha>)")
     return p.parse_args(argv)
 
@@ -1311,10 +1469,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         rec.run("images", lambda: step_images(tools, tag, build=not args.skip_build))
         rec.run("secrets", lambda: step_secrets(tools))
         rec.run("core", lambda: step_core(tools, tag))
-        if args.skip_train:
-            rec.skip("seed", "--skip-train")
-        else:
-            rec.run("seed", lambda: step_seed(args.batch, stamp, args.retrain, args.reference))
+        rec.run(
+            "seed",
+            lambda: step_seed(
+                args.batch,
+                stamp,
+                args.retrain,
+                args.reference,
+                train=not args.skip_train,
+                mirror=args.mirror,
+            ),
+        )
         if args.skip_deploy:
             for name in ("argocd", "platform-apps", "application", "smoke"):
                 rec.skip(name, "--skip-deploy")

@@ -1,0 +1,1093 @@
+{
+  "timeline": [
+    {
+      "step": "2024-01/01/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-01",
+      "started_utc": "2026-12-08T17:41:33+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1189,
+        "requests": 24,
+        "accepted": 1129,
+        "refused": 60,
+        "versions": {
+          "1": 1129
+        }
+      },
+      "finished_utc": "2026-12-08T17:41:35+00:00",
+      "seconds": 1.86
+    },
+    {
+      "step": "2024-01/01/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-01",
+      "started_utc": "2026-12-08T17:41:35+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-01-monitor__20261208T174147Z_e0379c",
+        "runs": 0,
+        "trigger": "none"
+      },
+      "finished_utc": "2026-12-08T17:42:23+00:00",
+      "seconds": 47.95
+    },
+    {
+      "step": "2024-01/publish",
+      "kind": "publish",
+      "month": "2024-01",
+      "day": null,
+      "started_utc": "2026-12-08T17:42:23+00:00",
+      "status": "done",
+      "detail": {
+        "bucket": "tlc-mirror",
+        "key": "trip-data/green_tripdata_2024-01.parquet",
+        "status": "unchanged",
+        "bytes": 1362284,
+        "sha256": "1512a953bed564ac68dcb622827424dfb4f68ad93c2a4572e50ef6ab0b09c1ad"
+      },
+      "finished_utc": "2026-12-08T17:42:24+00:00",
+      "seconds": 0.57
+    },
+    {
+      "step": "2024-01/ingest",
+      "kind": "ingest",
+      "month": "2024-01",
+      "day": null,
+      "started_utc": "2026-12-08T17:42:24+00:00",
+      "status": "done",
+      "detail": {
+        "ingestion_run_id": "replay__ingestion__2024-01-ingest__20261208T174224Z_cf0bf0",
+        "conf": {
+          "month": "2024-01",
+          "source": "http://seaweedfs.mlops-core.svc.cluster.local:8333/tlc-mirror",
+          "as_of": "2024-02-01",
+          "pointer": "publish"
+        },
+        "state": "success",
+        "asset_runs_missing": [],
+        "runs": [
+          "monitoring/asset_triggered__2026-12-08T17:42:50.676361+00:00_W6cdA71I/success",
+          "training/asset_triggered__2026-12-08T17:42:50.676354+00:00_3ZKBpI6F/success"
+        ]
+      },
+      "finished_utc": "2026-12-08T17:43:26+00:00",
+      "seconds": 62.32
+    }
+  ],
+  "days": {
+    "2024-01-01": {
+      "date": "2024-01-01",
+      "month": "2024-01",
+      "trips": 1189,
+      "requests": 24,
+      "refused_requests": 12,
+      "accepted": 1129,
+      "refused": 60,
+      "refused_reasons": {
+        "trip_distance:greater_than": 58,
+        "trip_distance:less_than_equal": 2
+      },
+      "send_seconds": 1.703,
+      "versions": {
+        "1": 1129
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-02",
+      "monitoring_run_id": "replay__monitoring__2024-01-01-monitor__20261208T174147Z_e0379c",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": false,
+      "drifted_features": [
+        "PULocationID",
+        "DOLocationID",
+        "pickup_hour"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.2342785911099564,
+        "DOLocationID": 0.2117389891543302,
+        "RatecodeID": 0.06258491766860441,
+        "trip_type": 0.06308580730875503,
+        "VendorID": 0.015074667663716151,
+        "trip_distance": 0.06802986726656043,
+        "pickup_hour": 0.48183023199769526,
+        "passenger_count": 0.042404129156254744
+      },
+      "trigger": "none",
+      "window_rows_reported": 1129,
+      "window_rows_expected": 1129,
+      "window_dates_replayed": [
+        "2024-01-01"
+      ],
+      "counts_match": true,
+      "runs_in_period": []
+    }
+  },
+  "runs": {
+    "replay__monitoring__2024-01-01-monitor__20261208T174147Z_e0379c": {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-01-monitor__20261208T174147Z_e0379c",
+      "conf": {
+        "date": "2024-01-02",
+        "as_of": "2024-01-02"
+      },
+      "state": "success",
+      "run_type": "manual",
+      "triggered_by": "rest_api",
+      "run_after": "2026-12-08T17:41:47.673543Z",
+      "start_date": "2026-12-08T17:41:47.882653Z",
+      "end_date": "2026-12-08T17:42:15.208154Z",
+      "seconds": 27.3,
+      "tasks": {
+        "resolve_date": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:41:47.950855Z",
+          "end_date": "2026-12-08T17:41:49.128600Z",
+          "seconds": 1.18
+        },
+        "plan": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:41:50.227820Z",
+          "end_date": "2026-12-08T17:41:59.275637Z",
+          "seconds": 9.05
+        },
+        "read_plan": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:41:59.591774Z",
+          "end_date": "2026-12-08T17:42:00.842249Z",
+          "seconds": 1.25
+        },
+        "performance": {
+          "state": "skipped",
+          "try_number": 0,
+          "start_date": "2026-12-08T17:42:00.834532Z",
+          "end_date": "2026-12-08T17:42:00.834532Z",
+          "seconds": null
+        },
+        "service_health": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:42:01.159653Z",
+          "end_date": "2026-12-08T17:42:08.764295Z",
+          "seconds": 7.6
+        },
+        "drift": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:42:01.160119Z",
+          "end_date": "2026-12-08T17:42:12.723179Z",
+          "seconds": 11.56
+        },
+        "decide_trigger": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:42:12.943007Z",
+          "end_date": "2026-12-08T17:42:13.733264Z",
+          "seconds": 0.79
+        },
+        "trigger_training": {
+          "state": "skipped",
+          "try_number": 0,
+          "start_date": "2026-12-08T17:42:13.726972Z",
+          "end_date": "2026-12-08T17:42:13.726972Z",
+          "seconds": null
+        },
+        "no_trigger": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:42:14.123764Z",
+          "end_date": "2026-12-08T17:42:14.123766Z",
+          "seconds": 0.0
+        }
+      },
+      "results": {
+        "resolve_date": {
+          "date": "2024-01-02",
+          "as_of": "2024-01-02"
+        },
+        "plan": {
+          "date": "2024-01-02",
+          "newest_batch": "2024-01",
+          "champion_version": "1",
+          "performance_month": null,
+          "drift_report_exists": false
+        },
+        "service_health": {
+          "error": null,
+          "ready": true,
+          "status": "ok",
+          "warnings": [],
+          "checked_at": "2026-12-08T17:42:05.243517+00:00",
+          "pushgateway": {
+            "job": "mlops_monitoring_health",
+            "pushed": true,
+            "reason": null
+          },
+          "model_api_url": "http://model-api.serving.svc.cluster.local:8000",
+          "served_version": "1",
+          "champion_version": "1",
+          "ready_http_status": 200,
+          "version_http_status": 200
+        },
+        "drift": {
+          "cost": {
+            "cpu_time_s": 2.0899999999999994,
+            "energy_kwh": 7.613178232919892e-06,
+            "rss_method": "sampled RSS every 0.1s in a background thread (peak_rss_mb); OS peak counter for the process lifetime (process_peak_rss_mb)",
+            "peak_rss_mb": 368.6875,
+            "wall_time_s": 2.0527474570044433,
+            "energy_error": null,
+            "energy_detail": {
+              "pue": 1.0,
+              "cpu_model": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
+              "gpu_model": "",
+              "duration_s": 2.159132988002966,
+              "cpu_power_w": 1.3661576005047111,
+              "gpu_power_w": 0.0,
+              "ram_power_w": 10.0,
+              "tracking_mode": "process",
+              "cpu_energy_kwh": 1.6343265245813162e-06,
+              "gpu_energy_kwh": 0.0,
+              "ram_energy_kwh": 5.978851708338576e-06,
+              "cpu_measurement": "cpu_load",
+              "codecarbon_version": "3.3.2"
+            },
+            "cpu_utilisation": 1.0181476502959201,
+            "country_iso_code": "TUR",
+            "emissions_kg_co2eq": 3.5369760225193212e-06,
+            "process_peak_rss_mb": 368.9921875
+          },
+          "date": "2024-01-02",
+          "status": "ok",
+          "window": {
+            "end": "2024-01-02",
+            "rows": 1129,
+            "start": "2023-12-26",
+            "objects": 1,
+            "unparsed_records": 0,
+            "duplicates_dropped": 0,
+            "unreadable_objects": 0,
+            "warmup_rows_excluded": 0
+          },
+          "features": [
+            {
+              "kind": "categorical",
+              "name": "PULocationID",
+              "error": null,
+              "score": 0.2342785911099564,
+              "drifted": true,
+              "n_current": 1129,
+              "statistic": "jensen_shannon_distance",
+              "threshold": 0.1,
+              "persistent": false,
+              "n_reference": 180050,
+              "drifted_previous_days": []
+            },
+            {
+              "kind": "categorical",
+              "name": "DOLocationID",
+              "error": null,
+              "score": 0.2117389891543302,
+              "drifted": true,
+              "n_current": 1129,
+              "statistic": "jensen_shannon_distance",
+              "threshold": 0.1,
+              "persistent": false,
+              "n_reference": 180050,
+              "drifted_previous_days": []
+            },
+            {
+              "kind": "categorical",
+              "name": "RatecodeID",
+              "error": null,
+              "score": 0.06258491766860441,
+              "drifted": false,
+              "n_current": 1129,
+              "statistic": "jensen_shannon_distance",
+              "threshold": 0.1,
+              "persistent": false,
+              "n_reference": 180050,
+              "drifted_previous_days": []
+            },
+            {
+              "kind": "categorical",
+              "name": "trip_type",
+              "error": null,
+              "score": 0.06308580730875503,
+              "drifted": false,
+              "n_current": 1129,
+              "statistic": "jensen_shannon_distance",
+              "threshold": 0.1,
+              "persistent": false,
+              "n_reference": 180050,
+              "drifted_previous_days": []
+            },
+            {
+              "kind": "categorical",
+              "name": "VendorID",
+              "error": null,
+              "score": 0.015074667663716151,
+              "drifted": false,
+              "n_current": 1129,
+              "statistic": "jensen_shannon_distance",
+              "threshold": 0.1,
+              "persistent": false,
+              "n_reference": 180050,
+              "drifted_previous_days": []
+            },
+            {
+              "kind": "numerical",
+              "name": "trip_distance",
+              "error": null,
+              "score": 0.06802986726656043,
+              "drifted": false,
+              "n_current": 1129,
+              "statistic": "wasserstein_distance_normed",
+              "threshold": 0.1,
+              "persistent": false,
+              "n_reference": 180050,
+              "drifted_previous_days": []
+            },
+            {
+              "kind": "numerical",
+              "name": "pickup_hour",
+              "error": null,
+              "score": 0.48183023199769526,
+              "drifted": true,
+              "n_current": 1129,
+              "statistic": "wasserstein_distance_normed",
+              "threshold": 0.1,
+              "persistent": false,
+              "n_reference": 180050,
+              "drifted_previous_days": []
+            },
+            {
+              "kind": "numerical",
+              "name": "passenger_count",
+              "error": null,
+              "score": 0.042404129156254744,
+              "drifted": false,
+              "n_current": 1046,
+              "statistic": "wasserstein_distance_normed",
+              "threshold": 0.1,
+              "persistent": false,
+              "n_reference": 165522,
+              "drifted_previous_days": []
+            }
+          ],
+          "tracking": {
+            "run_id": "e36be0bbd0384db7874d349ab4ecbf32",
+            "experiment": "nyc-green-duration-monitoring"
+          },
+          "reference": {
+            "key": "nyc-green-duration/v1/reference.parquet",
+            "rows": 180050,
+            "months": [
+              "2023-09",
+              "2023-10",
+              "2023-11"
+            ]
+          },
+          "parameters": {
+            "threshold": 0.1,
+            "window_days": 7,
+            "min_window_rows": 1000,
+            "persistence_days": 2
+          },
+          "pushgateway": {
+            "job": "mlops_monitoring_drift",
+            "pushed": true,
+            "reason": null
+          },
+          "generated_at": "2026-12-08T17:42:07+00:00",
+          "champion_version": "1",
+          "drifted_features": [
+            "PULocationID",
+            "DOLocationID",
+            "pickup_hour"
+          ],
+          "previous_reports": [
+            {
+              "date": "2024-01-01",
+              "found": false,
+              "counts": false,
+              "reason": "missing"
+            }
+          ],
+          "significant_drift": false,
+          "persistent_features": []
+        }
+      },
+      "step": "2024-01/01/monitor"
+    },
+    "replay__ingestion__2024-01-ingest__20261208T174224Z_cf0bf0": {
+      "dag_id": "ingestion",
+      "run_id": "replay__ingestion__2024-01-ingest__20261208T174224Z_cf0bf0",
+      "conf": {
+        "as_of": "2024-02-01",
+        "month": "2024-01",
+        "source": "http://seaweedfs.mlops-core.svc.cluster.local:8333/tlc-mirror",
+        "pointer": "publish"
+      },
+      "state": "success",
+      "run_type": "manual",
+      "triggered_by": "rest_api",
+      "run_after": "2026-12-08T17:42:24.085140Z",
+      "start_date": "2026-12-08T17:42:24.201767Z",
+      "end_date": "2026-12-08T17:42:51.030510Z",
+      "seconds": 26.8,
+      "tasks": {
+        "resolve_month": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:42:24.292334Z",
+          "end_date": "2026-12-08T17:42:25.120011Z",
+          "seconds": 0.83
+        },
+        "check_new_data": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:42:25.409386Z",
+          "end_date": "2026-12-08T17:42:26.115650Z",
+          "seconds": 0.71
+        },
+        "ingest_raw": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:42:26.442817Z",
+          "end_date": "2026-12-08T17:42:33.437368Z",
+          "seconds": 6.99
+        },
+        "pointer_mode": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:42:33.603936Z",
+          "end_date": "2026-12-08T17:42:34.595490Z",
+          "seconds": 0.99
+        },
+        "validate_contract": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:42:33.604313Z",
+          "end_date": "2026-12-08T17:42:40.954410Z",
+          "seconds": 7.35
+        },
+        "publish_pointer": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:42:35.486959Z",
+          "end_date": "2026-12-08T17:42:43.520432Z",
+          "seconds": 8.03
+        },
+        "route_batch": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:42:41.615074Z",
+          "end_date": "2026-12-08T17:42:42.362665Z",
+          "seconds": 0.75
+        },
+        "quarantine_and_alert": {
+          "state": "skipped",
+          "try_number": 0,
+          "start_date": "2026-12-08T17:42:42.354674Z",
+          "end_date": "2026-12-08T17:42:42.354674Z",
+          "seconds": null
+        },
+        "build_features": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:42:42.410635Z",
+          "end_date": "2026-12-08T17:42:49.446661Z",
+          "seconds": 7.04
+        },
+        "publish_asset": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:42:49.818792Z",
+          "end_date": "2026-12-08T17:42:50.637868Z",
+          "seconds": 0.82
+        }
+      },
+      "results": {
+        "resolve_month": {
+          "wait": false,
+          "as_of": "2024-02-01",
+          "month": "2024-01",
+          "source": "http://seaweedfs.mlops-core.svc.cluster.local:8333/tlc-mirror",
+          "pointer": "publish",
+          "run_day": "2026-12-08"
+        },
+        "check_new_data": "http://seaweedfs.mlops-core.svc.cluster.local:8333/tlc-mirror/trip-data/green_tripdata_2024-01.parquet",
+        "ingest_raw": {
+          "dvc": {
+            "mode": "object-store",
+            "added": 0,
+            "error": null,
+            "pushed": false,
+            "pointers": 0,
+            "push_skipped": "nothing to push"
+          },
+          "months": [
+            {
+              "path": "raw/green/2024-01/green_tripdata_2024-01.parquet",
+              "rows": 56551,
+              "bytes": 1362284,
+              "month": "2024-01",
+              "status": "unchanged",
+              "version": "sha256-1512a953bed5"
+            }
+          ],
+          "source": "http://seaweedfs.mlops-core.svc.cluster.local:8333/tlc-mirror"
+        },
+        "pointer_mode": true,
+        "validate_contract": {
+          "error": false,
+          "months": [
+            {
+              "month": "2024-01",
+              "status": "pass",
+              "reasons": [],
+              "failures": [],
+              "warnings": [],
+              "evaluated": true,
+              "routed_to": "validated",
+              "row_count": 56551,
+              "output_keys": [
+                "green/2024-01/green_tripdata_2024-01.parquet",
+                "green/2024-01/validation_report.json"
+              ],
+              "source_sha256": "1512a953bed564ac68dcb622827424dfb4f68ad93c2a4572e50ef6ab0b09c1ad",
+              "contract_failed": false,
+              "schema_problems": [],
+              "contract_version": "1.1.0"
+            }
+          ],
+          "contract_failed": false,
+          "exit_zero_on_fail": true
+        },
+        "publish_pointer": {
+          "md5": "33f3af0093a4bea95512fbd0df7f1b84",
+          "path": "data/raw/green/2024-01/green_tripdata_2024-01.parquet.dvc",
+          "month": "2024-01",
+          "status": "unchanged",
+          "base_sha": "f23ca74b4f08b3c895b7021d9ab74bcf33b2db9f"
+        },
+        "build_features": {
+          "month": "2024-01",
+          "rows_in": 56551,
+          "rows_out": 52527,
+          "retained_share": 0.9288429912822055
+        },
+        "publish_asset": {
+          "as_of": "2024-02-01",
+          "month": "2024-01"
+        }
+      },
+      "step": "2024-01/ingest"
+    },
+    "asset_triggered__2026-12-08T17:42:50.676361+00:00_W6cdA71I": {
+      "dag_id": "monitoring",
+      "run_id": "asset_triggered__2026-12-08T17:42:50.676361+00:00_W6cdA71I",
+      "conf": {},
+      "state": "success",
+      "run_type": "asset_triggered",
+      "triggered_by": "asset",
+      "run_after": "2026-12-08T17:42:50.676361Z",
+      "start_date": "2026-12-08T17:42:50.985347Z",
+      "end_date": "2026-12-08T17:43:17.358254Z",
+      "seconds": 26.4,
+      "tasks": {
+        "resolve_date": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:42:51.068454Z",
+          "end_date": "2026-12-08T17:42:52.262965Z",
+          "seconds": 1.19
+        },
+        "plan": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:42:52.941422Z",
+          "end_date": "2026-12-08T17:43:00.309808Z",
+          "seconds": 7.37
+        },
+        "read_plan": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:43:00.907102Z",
+          "end_date": "2026-12-08T17:43:01.686832Z",
+          "seconds": 0.78
+        },
+        "performance": {
+          "state": "skipped",
+          "try_number": 0,
+          "start_date": "2026-12-08T17:43:01.680628Z",
+          "end_date": "2026-12-08T17:43:01.680628Z",
+          "seconds": null
+        },
+        "service_health": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:43:02.066151Z",
+          "end_date": "2026-12-08T17:43:10.891328Z",
+          "seconds": 8.83
+        },
+        "drift": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:43:02.070530Z",
+          "end_date": "2026-12-08T17:43:15.206330Z",
+          "seconds": 13.14
+        },
+        "decide_trigger": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:43:15.781379Z",
+          "end_date": "2026-12-08T17:43:16.689105Z",
+          "seconds": 0.91
+        },
+        "trigger_training": {
+          "state": "skipped",
+          "try_number": 0,
+          "start_date": "2026-12-08T17:43:16.683344Z",
+          "end_date": "2026-12-08T17:43:16.683344Z",
+          "seconds": null
+        },
+        "no_trigger": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:43:16.901840Z",
+          "end_date": "2026-12-08T17:43:16.901843Z",
+          "seconds": 0.0
+        }
+      },
+      "results": {
+        "resolve_date": {
+          "date": "2024-02-01",
+          "as_of": "2024-02-01"
+        },
+        "plan": {
+          "date": "2024-02-01",
+          "newest_batch": "2024-01",
+          "champion_version": "1",
+          "performance_month": null,
+          "drift_report_exists": false
+        },
+        "service_health": {
+          "error": null,
+          "ready": true,
+          "status": "ok",
+          "warnings": [],
+          "checked_at": "2026-12-08T17:43:07.648870+00:00",
+          "pushgateway": {
+            "job": "mlops_monitoring_health",
+            "pushed": true,
+            "reason": null
+          },
+          "model_api_url": "http://model-api.serving.svc.cluster.local:8000",
+          "served_version": "1",
+          "champion_version": "1",
+          "ready_http_status": 200,
+          "version_http_status": 200
+        },
+        "drift": {
+          "cost": {
+            "cpu_time_s": 1.209999999999999,
+            "energy_kwh": 4.379587227006111e-06,
+            "rss_method": "sampled RSS every 0.1s in a background thread (peak_rss_mb); OS peak counter for the process lifetime (process_peak_rss_mb)",
+            "peak_rss_mb": 361.02734375,
+            "wall_time_s": 1.2235666159976972,
+            "energy_error": null,
+            "energy_detail": {
+              "pue": 1.0,
+              "cpu_model": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
+              "gpu_model": "",
+              "duration_s": 1.2322006120011793,
+              "cpu_power_w": 1.4322061010439588,
+              "gpu_power_w": 0.0,
+              "ram_power_w": 10.0,
+              "tracking_mode": "process",
+              "cpu_energy_kwh": 9.749515964532598e-07,
+              "gpu_energy_kwh": 0.0,
+              "ram_energy_kwh": 3.404635630552851e-06,
+              "cpu_measurement": "cpu_load",
+              "codecarbon_version": "3.3.2"
+            },
+            "cpu_utilisation": 0.9889122375354807,
+            "country_iso_code": "TUR",
+            "emissions_kg_co2eq": 2.0346949114458612e-06,
+            "process_peak_rss_mb": 361.02734375
+          },
+          "date": "2024-02-01",
+          "status": "insufficient_data",
+          "window": {
+            "end": "2024-02-01",
+            "rows": 0,
+            "start": "2024-01-25",
+            "objects": 0,
+            "unparsed_records": 0,
+            "duplicates_dropped": 0,
+            "unreadable_objects": 0,
+            "warmup_rows_excluded": 0
+          },
+          "features": [
+            {
+              "kind": "categorical",
+              "name": "PULocationID",
+              "error": "the current sample has no usable value",
+              "score": null,
+              "drifted": false,
+              "n_current": 0,
+              "statistic": "jensen_shannon_distance",
+              "threshold": 0.1,
+              "persistent": false,
+              "n_reference": 180050,
+              "drifted_previous_days": []
+            },
+            {
+              "kind": "categorical",
+              "name": "DOLocationID",
+              "error": "the current sample has no usable value",
+              "score": null,
+              "drifted": false,
+              "n_current": 0,
+              "statistic": "jensen_shannon_distance",
+              "threshold": 0.1,
+              "persistent": false,
+              "n_reference": 180050,
+              "drifted_previous_days": []
+            },
+            {
+              "kind": "categorical",
+              "name": "RatecodeID",
+              "error": "the current sample has no usable value",
+              "score": null,
+              "drifted": false,
+              "n_current": 0,
+              "statistic": "jensen_shannon_distance",
+              "threshold": 0.1,
+              "persistent": false,
+              "n_reference": 180050,
+              "drifted_previous_days": []
+            },
+            {
+              "kind": "categorical",
+              "name": "trip_type",
+              "error": "the current sample has no usable value",
+              "score": null,
+              "drifted": false,
+              "n_current": 0,
+              "statistic": "jensen_shannon_distance",
+              "threshold": 0.1,
+              "persistent": false,
+              "n_reference": 180050,
+              "drifted_previous_days": []
+            },
+            {
+              "kind": "categorical",
+              "name": "VendorID",
+              "error": "the current sample has no usable value",
+              "score": null,
+              "drifted": false,
+              "n_current": 0,
+              "statistic": "jensen_shannon_distance",
+              "threshold": 0.1,
+              "persistent": false,
+              "n_reference": 180050,
+              "drifted_previous_days": []
+            },
+            {
+              "kind": "numerical",
+              "name": "trip_distance",
+              "error": "the current sample has no usable value",
+              "score": null,
+              "drifted": false,
+              "n_current": 0,
+              "statistic": "wasserstein_distance_normed",
+              "threshold": 0.1,
+              "persistent": false,
+              "n_reference": 180050,
+              "drifted_previous_days": []
+            },
+            {
+              "kind": "numerical",
+              "name": "pickup_hour",
+              "error": "the current sample has no usable value",
+              "score": null,
+              "drifted": false,
+              "n_current": 0,
+              "statistic": "wasserstein_distance_normed",
+              "threshold": 0.1,
+              "persistent": false,
+              "n_reference": 180050,
+              "drifted_previous_days": []
+            },
+            {
+              "kind": "numerical",
+              "name": "passenger_count",
+              "error": "the current sample has no usable value",
+              "score": null,
+              "drifted": false,
+              "n_current": 0,
+              "statistic": "wasserstein_distance_normed",
+              "threshold": 0.1,
+              "persistent": false,
+              "n_reference": 165522,
+              "drifted_previous_days": []
+            }
+          ],
+          "tracking": {
+            "run_id": "d5e17827a5c44dcb9996f5989c8f07f9",
+            "experiment": "nyc-green-duration-monitoring"
+          },
+          "reference": {
+            "key": "nyc-green-duration/v1/reference.parquet",
+            "rows": 180050,
+            "months": [
+              "2023-09",
+              "2023-10",
+              "2023-11"
+            ]
+          },
+          "parameters": {
+            "threshold": 0.1,
+            "window_days": 7,
+            "min_window_rows": 1000,
+            "persistence_days": 2
+          },
+          "pushgateway": {
+            "job": "mlops_monitoring_drift",
+            "pushed": true,
+            "reason": null
+          },
+          "generated_at": "2026-12-08T17:43:10+00:00",
+          "champion_version": "1",
+          "drifted_features": [],
+          "previous_reports": [
+            {
+              "date": "2024-01-31",
+              "found": false,
+              "counts": false,
+              "reason": "missing"
+            }
+          ],
+          "significant_drift": false,
+          "persistent_features": []
+        }
+      },
+      "step": "2024-01/ingest"
+    },
+    "asset_triggered__2026-12-08T17:42:50.676354+00:00_3ZKBpI6F": {
+      "dag_id": "training",
+      "run_id": "asset_triggered__2026-12-08T17:42:50.676354+00:00_3ZKBpI6F",
+      "conf": {},
+      "state": "success",
+      "run_type": "asset_triggered",
+      "triggered_by": "asset",
+      "run_after": "2026-12-08T17:42:50.676354Z",
+      "start_date": "2026-12-08T17:42:50.982202Z",
+      "end_date": "2026-12-08T17:43:12.118310Z",
+      "seconds": 21.1,
+      "tasks": {
+        "resolve_batch": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:42:51.068464Z",
+          "end_date": "2026-12-08T17:42:52.291699Z",
+          "seconds": 1.22
+        },
+        "decide_retrain": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:42:52.942532Z",
+          "end_date": "2026-12-08T17:43:01.204119Z",
+          "seconds": 8.26
+        },
+        "choose_path": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:43:02.065461Z",
+          "end_date": "2026-12-08T17:43:03.703101Z",
+          "seconds": 1.64
+        },
+        "temporal_split": {
+          "state": "skipped",
+          "try_number": 0,
+          "start_date": "2026-12-08T17:43:03.691643Z",
+          "end_date": "2026-12-08T17:43:03.691643Z",
+          "seconds": null
+        },
+        "check_split": {
+          "state": "skipped",
+          "try_number": 0,
+          "start_date": "2026-12-08T17:43:04.476555Z",
+          "end_date": "2026-12-08T17:43:04.476555Z",
+          "seconds": 0.0
+        },
+        "skip_and_log": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:43:04.593005Z",
+          "end_date": "2026-12-08T17:43:06.062299Z",
+          "seconds": 1.47
+        },
+        "train_baseline": {
+          "state": "skipped",
+          "try_number": 0,
+          "start_date": "2026-12-08T17:43:04.657741Z",
+          "end_date": "2026-12-08T17:43:04.657741Z",
+          "seconds": 0.0
+        },
+        "train_lightgbm": {
+          "state": "skipped",
+          "try_number": 0,
+          "start_date": "2026-12-08T17:43:04.660891Z",
+          "end_date": "2026-12-08T17:43:04.660891Z",
+          "seconds": 0.0
+        },
+        "evaluate_vs_champion": {
+          "state": "skipped",
+          "try_number": 0,
+          "start_date": "2026-12-08T17:43:05.777221Z",
+          "end_date": "2026-12-08T17:43:05.777221Z",
+          "seconds": 0.0
+        },
+        "quality_gate": {
+          "state": "skipped",
+          "try_number": 0,
+          "start_date": "2026-12-08T17:43:06.893357Z",
+          "end_date": "2026-12-08T17:43:06.893357Z",
+          "seconds": 0.0
+        },
+        "register_challenger": {
+          "state": "skipped",
+          "try_number": 0,
+          "start_date": "2026-12-08T17:43:07.162081Z",
+          "end_date": "2026-12-08T17:43:07.162081Z",
+          "seconds": 0.0
+        },
+        "choose_promotion": {
+          "state": "skipped",
+          "try_number": 0,
+          "start_date": "2026-12-08T17:43:08.283432Z",
+          "end_date": "2026-12-08T17:43:08.283432Z",
+          "seconds": 0.0
+        },
+        "check_abort": {
+          "state": "skipped",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:43:08.502272Z",
+          "end_date": "2026-12-08T17:43:10.352795Z",
+          "seconds": 1.85
+        },
+        "no_promotion": {
+          "state": "skipped",
+          "try_number": 0,
+          "start_date": "2026-12-08T17:43:08.560382Z",
+          "end_date": "2026-12-08T17:43:08.560382Z",
+          "seconds": 0.0
+        },
+        "trigger_promotion": {
+          "state": "skipped",
+          "try_number": 0,
+          "start_date": "2026-12-08T17:43:08.583308Z",
+          "end_date": "2026-12-08T17:43:08.583308Z",
+          "seconds": 0.0
+        },
+        "abort_run": {
+          "state": "skipped",
+          "try_number": 0,
+          "start_date": "2026-12-08T17:43:10.962296Z",
+          "end_date": "2026-12-08T17:43:10.962296Z",
+          "seconds": 0.0
+        }
+      },
+      "results": {
+        "resolve_batch": {
+          "seed": 42,
+          "as_of": "2024-02-01",
+          "batch": "2024-01",
+          "trigger": "asset:validated-batch"
+        },
+        "decide_retrain": {
+          "as_of": "2024-02-01",
+          "batch": "2024-01",
+          "drift": {
+            "met": false,
+            "reason": "insufficient_data",
+            "report_key": "drift/dt=2024-01-08/report.json",
+            "report_date": "2024-01-08",
+            "report_status": "insufficient_data",
+            "persistent_features": [],
+            "report_champion_version": "1"
+          },
+          "reasons": [
+            "no_condition"
+          ],
+          "trigger": "asset:validated-batch",
+          "cooldown": {
+            "met": false,
+            "run_id": null
+          },
+          "decision": "skip",
+          "tracking": {
+            "run_id": "a0c75631971847238a1b8cade0ffee36",
+            "experiment": "nyc-green-duration-monitoring"
+          },
+          "warnings": [],
+          "decided_at": "2026-12-08T17:42:56+00:00",
+          "record_key": "decisions/2024-01/20261208T174256Z.json",
+          "performance": {
+            "met": false,
+            "ratio": 0.9242604074455371,
+            "reason": "not_degraded",
+            "report_key": "performance/2024-01/report.json",
+            "champion_mae": 2.4665886441499443,
+            "reference_mae": 2.668716115371728,
+            "report_status": "no_predictions",
+            "report_champion_version": "1"
+          },
+          "pushgateway": {
+            "job": "mlops_training_decision",
+            "pushed": true,
+            "reason": null
+          },
+          "champion_version": "1"
+        },
+        "skip_and_log": {
+          "batch": "2024-01",
+          "drift": "insufficient_data",
+          "reasons": [
+            "no_condition"
+          ],
+          "cooldown": false,
+          "decision": "skip",
+          "record_key": "decisions/2024-01/20261208T174256Z.json",
+          "performance": "not_degraded"
+        }
+      },
+      "step": "2024-01/ingest"
+    }
+  },
+  "files": {
+    "2024-01": {
+      "upload": {
+        "bucket": "tlc-mirror",
+        "key": "trip-data/green_tripdata_2024-01.parquet",
+        "status": "unchanged",
+        "bytes": 1362284,
+        "sha256": "1512a953bed564ac68dcb622827424dfb4f68ad93c2a4572e50ef6ab0b09c1ad",
+        "file": "green_tripdata_2024-01.parquet",
+        "utc": "2026-12-08T17:42:24+00:00"
+      }
+    }
+  },
+  "background": [],
+  "warnings": []
+}

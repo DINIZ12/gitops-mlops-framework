@@ -1,0 +1,512 @@
+{
+  "ingestion": {
+    "max_active_runs": 1,
+    "params": {
+      "as_of": {
+        "default": "",
+        "type": "string"
+      },
+      "month": {
+        "default": "",
+        "type": "string"
+      },
+      "pointer": {
+        "default": "publish",
+        "type": "string"
+      },
+      "source": {
+        "default": "https://d37ci6vzurychx.cloudfront.net",
+        "type": "string"
+      }
+    },
+    "schedule": "CronDataIntervalTimetable 0 0 1 * * UTC",
+    "tasks": {
+      "build_features": {
+        "downstream": [
+          "publish_asset"
+        ],
+        "operator": "KubernetesPodOperator",
+        "resource_class": "small",
+        "retries": 2,
+        "trigger_rule": "all_success"
+      },
+      "check_new_data": {
+        "downstream": [
+          "ingest_raw"
+        ],
+        "operator": "DecoratedSensorOperator",
+        "resource_class": null,
+        "retries": 0,
+        "trigger_rule": "all_success"
+      },
+      "ingest_raw": {
+        "downstream": [
+          "pointer_mode",
+          "validate_contract"
+        ],
+        "operator": "KubernetesPodOperator",
+        "resource_class": "small",
+        "retries": 2,
+        "trigger_rule": "all_success"
+      },
+      "pointer_mode": {
+        "downstream": [
+          "publish_pointer"
+        ],
+        "operator": "_ShortCircuitDecoratedOperator",
+        "resource_class": null,
+        "retries": 0,
+        "trigger_rule": "all_success"
+      },
+      "publish_asset": {
+        "downstream": [],
+        "operator": "_PythonDecoratedOperator",
+        "resource_class": null,
+        "retries": 0,
+        "trigger_rule": "all_success"
+      },
+      "publish_pointer": {
+        "downstream": [],
+        "operator": "KubernetesPodOperator",
+        "resource_class": "small",
+        "retries": 2,
+        "trigger_rule": "all_success"
+      },
+      "quarantine_and_alert": {
+        "downstream": [],
+        "operator": "_PythonDecoratedOperator",
+        "resource_class": null,
+        "retries": 0,
+        "trigger_rule": "all_success"
+      },
+      "resolve_month": {
+        "downstream": [
+          "check_new_data",
+          "pointer_mode",
+          "publish_asset",
+          "quarantine_and_alert",
+          "route_batch"
+        ],
+        "operator": "_PythonDecoratedOperator",
+        "resource_class": null,
+        "retries": 0,
+        "trigger_rule": "all_success"
+      },
+      "route_batch": {
+        "downstream": [
+          "build_features",
+          "quarantine_and_alert"
+        ],
+        "operator": "_BranchPythonDecoratedOperator",
+        "resource_class": null,
+        "retries": 0,
+        "trigger_rule": "all_success"
+      },
+      "validate_contract": {
+        "downstream": [
+          "quarantine_and_alert",
+          "route_batch"
+        ],
+        "operator": "KubernetesPodOperator",
+        "resource_class": "small",
+        "retries": 2,
+        "trigger_rule": "all_success"
+      }
+    }
+  },
+  "monitoring": {
+    "max_active_runs": 1,
+    "params": {
+      "as_of": {
+        "default": "",
+        "type": "string"
+      },
+      "date": {
+        "default": "",
+        "type": "string"
+      }
+    },
+    "schedule": "AssetOrTimeSchedule assets=['validated-batch'] timetable=(CronTriggerTimetable 0 2 * * * UTC)",
+    "tasks": {
+      "decide_trigger": {
+        "downstream": [
+          "no_trigger",
+          "trigger_training"
+        ],
+        "operator": "_BranchPythonDecoratedOperator",
+        "resource_class": null,
+        "retries": 0,
+        "trigger_rule": "none_failed"
+      },
+      "drift": {
+        "downstream": [
+          "decide_trigger"
+        ],
+        "operator": "KubernetesPodOperator",
+        "resource_class": "small",
+        "retries": 2,
+        "trigger_rule": "all_success"
+      },
+      "no_trigger": {
+        "downstream": [],
+        "operator": "EmptyOperator",
+        "resource_class": null,
+        "retries": 0,
+        "trigger_rule": "all_success"
+      },
+      "performance": {
+        "downstream": [
+          "decide_trigger"
+        ],
+        "operator": "KubernetesPodOperator",
+        "resource_class": "small",
+        "retries": 2,
+        "trigger_rule": "all_success"
+      },
+      "plan": {
+        "downstream": [
+          "read_plan"
+        ],
+        "operator": "KubernetesPodOperator",
+        "resource_class": "small",
+        "retries": 2,
+        "trigger_rule": "all_success"
+      },
+      "read_plan": {
+        "downstream": [
+          "drift",
+          "performance",
+          "service_health"
+        ],
+        "operator": "_BranchPythonDecoratedOperator",
+        "resource_class": null,
+        "retries": 0,
+        "trigger_rule": "all_success"
+      },
+      "resolve_date": {
+        "downstream": [
+          "decide_trigger",
+          "plan"
+        ],
+        "operator": "_PythonDecoratedOperator",
+        "resource_class": null,
+        "retries": 0,
+        "trigger_rule": "all_success"
+      },
+      "service_health": {
+        "downstream": [
+          "decide_trigger"
+        ],
+        "operator": "KubernetesPodOperator",
+        "resource_class": "small",
+        "retries": 2,
+        "trigger_rule": "all_success"
+      },
+      "trigger_training": {
+        "downstream": [],
+        "operator": "TriggerDagRunOperator",
+        "resource_class": null,
+        "retries": 0,
+        "trigger_rule": "all_success"
+      }
+    }
+  },
+  "promotion": {
+    "max_active_runs": 1,
+    "params": {
+      "mode": {
+        "default": "",
+        "type": "string"
+      },
+      "version": {
+        "default": null,
+        "type": [
+          "null",
+          "integer",
+          "string"
+        ]
+      }
+    },
+    "schedule": "NullTimetable",
+    "tasks": {
+      "after_merge": {
+        "downstream": [
+          "not_merged",
+          "wait_rollout"
+        ],
+        "operator": "_BranchPythonDecoratedOperator",
+        "resource_class": null,
+        "retries": 0,
+        "trigger_rule": "all_success"
+      },
+      "after_open": {
+        "downstream": [
+          "already_deployed",
+          "wait_merge"
+        ],
+        "operator": "_BranchPythonDecoratedOperator",
+        "resource_class": null,
+        "retries": 0,
+        "trigger_rule": "all_success"
+      },
+      "after_rollout": {
+        "downstream": [
+          "finalize",
+          "revert"
+        ],
+        "operator": "_BranchPythonDecoratedOperator",
+        "resource_class": null,
+        "retries": 0,
+        "trigger_rule": "all_done"
+      },
+      "already_deployed": {
+        "downstream": [],
+        "operator": "EmptyOperator",
+        "resource_class": null,
+        "retries": 0,
+        "trigger_rule": "all_success"
+      },
+      "finalize": {
+        "downstream": [],
+        "operator": "KubernetesPodOperator",
+        "resource_class": "small",
+        "retries": 2,
+        "trigger_rule": "all_success"
+      },
+      "not_merged": {
+        "downstream": [],
+        "operator": "_PythonDecoratedOperator",
+        "resource_class": null,
+        "retries": 0,
+        "trigger_rule": "all_success"
+      },
+      "open_pull_request": {
+        "downstream": [
+          "after_open"
+        ],
+        "operator": "KubernetesPodOperator",
+        "resource_class": "small",
+        "retries": 2,
+        "trigger_rule": "all_success"
+      },
+      "release_failed": {
+        "downstream": [],
+        "operator": "_PythonDecoratedOperator",
+        "resource_class": null,
+        "retries": 0,
+        "trigger_rule": "all_done"
+      },
+      "resolve_version": {
+        "downstream": [
+          "after_open",
+          "open_pull_request"
+        ],
+        "operator": "_PythonDecoratedOperator",
+        "resource_class": null,
+        "retries": 0,
+        "trigger_rule": "all_success"
+      },
+      "revert": {
+        "downstream": [
+          "release_failed"
+        ],
+        "operator": "KubernetesPodOperator",
+        "resource_class": "small",
+        "retries": 2,
+        "trigger_rule": "all_success"
+      },
+      "wait_merge": {
+        "downstream": [
+          "after_merge"
+        ],
+        "operator": "KubernetesPodOperator",
+        "resource_class": "small",
+        "retries": 0,
+        "trigger_rule": "all_success"
+      },
+      "wait_rollout": {
+        "downstream": [
+          "after_rollout"
+        ],
+        "operator": "KubernetesPodOperator",
+        "resource_class": "small",
+        "retries": 0,
+        "trigger_rule": "all_success"
+      }
+    }
+  },
+  "training": {
+    "max_active_runs": 1,
+    "params": {
+      "as_of": {
+        "default": "",
+        "type": "string"
+      },
+      "batch": {
+        "default": "",
+        "type": "string"
+      },
+      "reason": {
+        "default": "",
+        "type": "string"
+      },
+      "seed": {
+        "default": null,
+        "type": [
+          "null",
+          "integer",
+          "string"
+        ]
+      }
+    },
+    "schedule": "AssetTriggeredTimetable assets=['validated-batch']",
+    "tasks": {
+      "abort_run": {
+        "downstream": [],
+        "operator": "KubernetesPodOperator",
+        "resource_class": "small",
+        "retries": 2,
+        "trigger_rule": "all_success"
+      },
+      "check_abort": {
+        "downstream": [
+          "abort_run"
+        ],
+        "operator": "_PythonDecoratedOperator",
+        "resource_class": null,
+        "retries": 0,
+        "trigger_rule": "all_done"
+      },
+      "check_split": {
+        "downstream": [
+          "check_abort",
+          "train_baseline",
+          "train_lightgbm"
+        ],
+        "operator": "_PythonDecoratedOperator",
+        "resource_class": null,
+        "retries": 0,
+        "trigger_rule": "all_success"
+      },
+      "choose_path": {
+        "downstream": [
+          "skip_and_log",
+          "temporal_split"
+        ],
+        "operator": "_BranchPythonDecoratedOperator",
+        "resource_class": null,
+        "retries": 0,
+        "trigger_rule": "all_success"
+      },
+      "choose_promotion": {
+        "downstream": [
+          "no_promotion",
+          "trigger_promotion"
+        ],
+        "operator": "_BranchPythonDecoratedOperator",
+        "resource_class": null,
+        "retries": 0,
+        "trigger_rule": "all_success"
+      },
+      "decide_retrain": {
+        "downstream": [
+          "choose_path",
+          "skip_and_log"
+        ],
+        "operator": "KubernetesPodOperator",
+        "resource_class": "small",
+        "retries": 2,
+        "trigger_rule": "all_success"
+      },
+      "evaluate_vs_champion": {
+        "downstream": [
+          "check_abort",
+          "quality_gate"
+        ],
+        "operator": "KubernetesPodOperator",
+        "resource_class": "small",
+        "retries": 2,
+        "trigger_rule": "all_success"
+      },
+      "no_promotion": {
+        "downstream": [],
+        "operator": "EmptyOperator",
+        "resource_class": null,
+        "retries": 0,
+        "trigger_rule": "all_success"
+      },
+      "quality_gate": {
+        "downstream": [
+          "check_abort",
+          "register_challenger"
+        ],
+        "operator": "KubernetesPodOperator",
+        "resource_class": "small",
+        "retries": 2,
+        "trigger_rule": "all_success"
+      },
+      "register_challenger": {
+        "downstream": [
+          "check_abort",
+          "choose_promotion"
+        ],
+        "operator": "KubernetesPodOperator",
+        "resource_class": "small",
+        "retries": 2,
+        "trigger_rule": "all_success"
+      },
+      "resolve_batch": {
+        "downstream": [
+          "decide_retrain"
+        ],
+        "operator": "_PythonDecoratedOperator",
+        "resource_class": null,
+        "retries": 0,
+        "trigger_rule": "all_success"
+      },
+      "skip_and_log": {
+        "downstream": [],
+        "operator": "_PythonDecoratedOperator",
+        "resource_class": null,
+        "retries": 0,
+        "trigger_rule": "all_success"
+      },
+      "temporal_split": {
+        "downstream": [
+          "check_split"
+        ],
+        "operator": "KubernetesPodOperator",
+        "resource_class": "small",
+        "retries": 2,
+        "trigger_rule": "all_success"
+      },
+      "train_baseline": {
+        "downstream": [
+          "check_abort",
+          "evaluate_vs_champion"
+        ],
+        "operator": "KubernetesPodOperator",
+        "resource_class": "small",
+        "retries": 2,
+        "trigger_rule": "all_success"
+      },
+      "train_lightgbm": {
+        "downstream": [
+          "check_abort",
+          "evaluate_vs_champion"
+        ],
+        "operator": "KubernetesPodOperator",
+        "resource_class": "training",
+        "retries": 2,
+        "trigger_rule": "all_success"
+      },
+      "trigger_promotion": {
+        "downstream": [],
+        "operator": "TriggerDagRunOperator",
+        "resource_class": null,
+        "retries": 0,
+        "trigger_rule": "all_success"
+      }
+    }
+  }
+}

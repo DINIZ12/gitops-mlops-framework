@@ -16,3 +16,26 @@ spec:
       {{- if .Values.service.nodePort }}
       nodePort: {{ .Values.service.nodePort }}
       {{- end }}
+{{- if .Values.canary.analysis.enabled }}
+---
+# The pods of the NEW ReplicaSet only, while a release runs (label track=canary, set by the
+# Rollout controller); no endpoints otherwise. The warm-up Job of the analysis sends its requests
+# here, so no stable pod gets a warm-up request. Not published on the host, not scraped.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "model-api.canaryName" . }}
+  labels:
+    {{- include "model-api.labels" . | nindent 4 }}
+    {{ include "model-api.serviceRoleLabel" . }}: canary
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "model-api.selectorLabels" . | nindent 4 }}
+    {{ include "model-api.trackLabel" . }}: canary
+  ports:
+    - name: http
+      port: {{ .Values.service.port }}
+      targetPort: http
+      protocol: TCP
+{{- end }}

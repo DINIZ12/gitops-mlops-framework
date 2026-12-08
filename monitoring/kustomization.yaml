@@ -19,6 +19,7 @@ resources:
   - rules/model-api.yaml
   - rules/platform.yaml
   - rules/airflow.yaml
+  - rules/releases.yaml
   - targets/airflow.yaml
 generatorOptions:
   disableNameSuffixHash: true # stable names; the sidecar reloads a changed ConfigMap itself

@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "plan": {
+    "months": [
+      "2024-01"
+    ],
+    "scenario": null,
+    "scenario_month": null,
+    "days": [
+      1,
+      1
+    ],
+    "trips_per_request": 100
+  },
+  "started_utc": "2026-12-08T17:41:33+00:00",
+  "done": [
+    "2024-01/01/send",
+    "2024-01/01/monitor",
+    "2024-01/publish",
+    "2024-01/ingest"
+  ],
+  "current": null,
+  "pending": null,
+  "final_runs": [
+    "replay__monitoring__2024-01-01-monitor__20261208T174147Z_e0379c",
+    "replay__ingestion__2024-01-ingest__20261208T174224Z_cf0bf0",
+    "asset_triggered__2026-12-08T17:42:50.676361+00:00_W6cdA71I",
+    "asset_triggered__2026-12-08T17:42:50.676354+00:00_3ZKBpI6F"
+  ],
+  "resumed": [],
+  "finished_utc": "2026-12-08T17:43:26+00:00"
+}

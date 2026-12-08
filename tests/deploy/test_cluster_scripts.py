@@ -631,15 +631,71 @@ def test_app_summary_and_sync_state(smoke: ModuleType) -> None:
     assert smoke.parameter_list({"replicaCount": 2}) == [{"name": "replicaCount", "value": "2"}]
 
 
-def test_deployment_settled_and_env(smoke: ModuleType) -> None:
-    dep = {
+def _rollout(**status: object) -> dict[str, object]:
+    base: dict[str, object] = {
+        "observedGeneration": "3",
+        "phase": "Healthy",
+        "currentPodHash": "aaa",
+        "stableRS": "aaa",
+        "replicas": 2,
+        "updatedReplicas": 2,
+        "readyReplicas": 2,
+    }
+    base.update(status)
+    return {
         "metadata": {"generation": 3},
         "spec": {
             "replicas": 2,
+            "strategy": {"canary": {"steps": STEPS}},
             "template": {
                 "spec": {"containers": [{"env": [{"name": "LOG_LEVEL", "value": "INFO"}]}]}
             },
         },
+        "status": base,
+    }
+
+
+STEPS = [
+    {"setWeight": 25},
+    {"analysis": {"templates": [{"templateName": "model-api-warmup"}]}},
+    {"analysis": {"templates": [{"templateName": "model-api-readings"}]}},
+    {"setWeight": 100},
+    {"analysis": {"templates": [{"templateName": "model-api-readings"}]}},
+]
+
+
+def _pod(name: str, pod_hash: str, ready: bool = True, deleting: bool = False) -> dict[str, object]:
+    meta: dict[str, object] = {
+        "name": name,
+        "labels": {"rollouts-pod-template-hash": pod_hash},
+    }
+    if deleting:
+        meta["deletionTimestamp"] = "2026-12-08T10:00:00Z"
+    return {
+        "metadata": meta,
+        "status": {"conditions": [{"type": "Ready", "status": "True" if ready else "False"}]},
+    }
+
+
+def test_rollout_settled_and_env(smoke: ModuleType) -> None:
+    assert smoke.rollout_settled(_rollout())
+    ro = _rollout()
+    assert smoke.container_env(ro, "LOG_LEVEL") == "INFO"
+    assert smoke.container_env(ro, "NOPE") is None
+    assert not smoke.rollout_settled(_rollout(readyReplicas=1))
+    assert not smoke.rollout_settled(_rollout(replicas=3))  # an old pod is still there
+    assert not smoke.rollout_settled(_rollout(currentPodHash="bbb"))  # canary in progress
+    assert not smoke.rollout_settled(_rollout(phase="Progressing"))
+    assert not smoke.rollout_settled(_rollout(observedGeneration="2"))  # spec not yet observed
+    ro = _rollout()
+    del ro["spec"]["replicas"]  # type: ignore[attr-defined]  # autoscaler at 1 not yet applied
+    assert not smoke.rollout_settled(ro)
+
+
+def test_deployment_settled(smoke: ModuleType) -> None:
+    dep = {
+        "metadata": {"generation": 3},
+        "spec": {"replicas": 2},
         "status": {
             "observedGeneration": 3,
             "replicas": 2,
@@ -648,16 +704,203 @@ def test_deployment_settled_and_env(smoke: ModuleType) -> None:
         },
     }
     assert smoke.deployment_settled(dep)
-    assert smoke.container_env(dep, "LOG_LEVEL") == "INFO"
-    assert smoke.container_env(dep, "NOPE") is None
     dep["status"]["readyReplicas"] = 1
     assert not smoke.deployment_settled(dep)
     dep["status"]["readyReplicas"] = 2
-    dep["status"]["replicas"] = 3  # an old pod is still there
-    assert not smoke.deployment_settled(dep)
-    dep["status"]["replicas"] = 2
     dep["metadata"]["generation"] = 4  # a new spec not yet observed
     assert not smoke.deployment_settled(dep)
+
+
+def test_canary_step_names_and_weights(smoke: ModuleType) -> None:
+    ro = _rollout()
+    steps = smoke.canary_steps(ro)
+    assert steps == STEPS
+    assert smoke.canary_steps({"spec": {}}) == []
+    assert smoke.step_name(None) == "done"
+    assert smoke.step_name(STEPS[0]) == "setWeight 25"
+    assert smoke.step_name(STEPS[1]) == "analysis model-api-warmup"
+    assert smoke.step_name({"pause": {}}) == "pause"
+    assert [smoke.step_weight(steps, i) for i in range(6)] == [25, 25, 25, 100, 100, 100]
+    assert smoke.step_weight(steps, None) is None
+    assert smoke.step_weight([{"pause": {}}, *steps], 0) == 0
+
+
+def test_rollout_sample_and_timeline(smoke: ModuleType) -> None:
+    ro = _rollout(currentPodHash="new", stableRS="old", currentStepIndex=1, phase="Progressing")
+    pods = [
+        _pod("api-new-1", "new"),
+        _pod("api-old-1", "old"),
+        _pod("api-old-2", "old", ready=False),
+        _pod("api-old-3", "old", deleting=True),
+    ]
+    s = smoke.rollout_sample(ro, pods, 1.234)
+    assert s["t"] == 1.23
+    assert (s["step_index"], s["step"], s["weight"]) == (1, "analysis model-api-warmup", 25)
+    assert (s["new_pods"], s["new_ready"], s["old_pods"], s["old_ready"]) == (1, 1, 2, 1)
+    assert s["terminating"] == 1
+    assert s["ready"] == 2
+    assert s["new_pod_names"] == ["api-new-1"]
+    done = smoke.rollout_sample(_rollout(currentStepIndex=5), [], 2.0)
+    assert (done["step"], done["weight"]) == ("done", 100)
+    same = {**s, "t": 9.0}
+    changed = {**s, "t": 10.0, "step_index": 2}
+    assert smoke.timeline_changes([s, same, changed]) == [s, changed]
+
+
+def test_step_report_times_each_weight(smoke: ModuleType) -> None:
+    def sample(t: float, index: int, new: int, old: int, cur: str = "new") -> dict[str, object]:
+        return {
+            "t": t,
+            "current_hash": cur,
+            "step_index": index,
+            "new_ready": new,
+            "old_ready": old,
+        }
+
+    samples = [
+        sample(0.0, 0, 0, 2, cur="old"),  # before the release: ignored
+        sample(1.0, 0, 0, 2),
+        sample(2.0, 1, 1, 2),
+        sample(3.0, 2, 1, 1),
+        sample(10.0, 3, 1, 1),
+        sample(11.0, 4, 2, 0),
+        sample(20.0, 5, 2, 0),
+    ]
+    report = smoke.step_report(samples, STEPS, "new")
+    assert [r["weight"] for r in report] == [25, 100]
+    first, last = report
+    assert (first["start_s"], first["end_s"], first["seconds"]) == (1.0, 10.0, 9.0)
+    assert first["pods_at_analysis_start"] == {"new_ready": 1, "old_ready": 2}
+    assert first["realised_share_new"] == round(1 / 3, 4)
+    assert first["ready_pod_pairs_seen_new_old"] == [[1, 1], [1, 2]]
+    assert (last["start_s"], last["end_s"], last["seconds"]) == (10.0, 20.0, 10.0)
+    assert last["realised_share_new"] == 1.0
+    assert smoke.step_report([], STEPS, "new")[0]["seconds"] is None
+
+
+ANALYSIS_RUN = {
+    "metadata": {
+        "name": "model-api-new-2-2",
+        "labels": {"step-index": "2", "rollouts-pod-template-hash": "new"},
+    },
+    "spec": {"templates": [{"templateName": "model-api-readings"}]},
+    "status": {
+        "phase": "Failed",
+        "message": 'Metric "error-rate" assessed Failed',
+        "metricResults": [
+            {
+                "name": "error-rate",
+                "phase": "Failed",
+                "measurements": [
+                    {"phase": "Failed", "value": "[1]", "startedAt": "t1", "finishedAt": "t1"}
+                ],
+            },
+            {
+                "name": "p95-latency",
+                "phase": "Running",
+                "measurements": [{"phase": "Successful", "value": "[0.04]", "startedAt": "t1"}],
+            },
+            {
+                "name": "warmup",
+                "phase": "Successful",
+                "measurements": [{"phase": "Successful", "metadata": {"job-name": "j1"}}],
+            },
+        ],
+    },
+}
+
+
+def test_analysis_summary_and_failed_readings(smoke: ModuleType) -> None:
+    run = smoke.analysis_summary(ANALYSIS_RUN)
+    assert (run["name"], run["step_index"], run["phase"]) == ("model-api-new-2-2", 2, "Failed")
+    assert run["templates"] == ["model-api-readings"]
+    assert run["metrics"][2]["measurements"][0]["job"] == "j1"
+    (failed,) = smoke.failed_readings([run])
+    assert failed == {
+        "run": "model-api-new-2-2",
+        "step_index": 2,
+        "metric": "error-rate",
+        "phase": "Failed",
+        "value": "[1]",
+        "started": "t1",
+        "message": None,
+    }
+    empty = smoke.analysis_summary({"metadata": {"name": "x", "labels": {"step-index": "?"}}})
+    assert (empty["step_index"], empty["templates"], empty["metrics"]) == (None, None, [])
+    assert smoke.failed_readings([empty]) == []
+
+
+def test_warmup_isolation(smoke: ModuleType) -> None:
+    records = [
+        {"traffic_class": "warmup", "writer_id": "new-1"},
+        {"traffic_class": "warmup", "writer_id": "new-1"},
+        {"traffic_class": "live", "writer_id": "old-1"},
+        {"traffic_class": "live", "writer_id": "new-1"},
+    ]
+    result = smoke.warmup_isolation(records, {"new-1"})
+    assert result["ok"]
+    assert result["warmup_records"] == 2
+    assert result["live_records_by_pod"] == {"new-1": 1, "old-1": 1}
+    bad = smoke.warmup_isolation(
+        [*records, {"traffic_class": "warmup", "writer_id": "old-1"}], {"new-1"}
+    )
+    assert not bad["ok"]
+    assert bad["warmup_records_on_other_pods"] == ["old-1"]
+    assert not smoke.warmup_isolation(records[2:], {"new-1"})["ok"]  # no warm-up at all
+
+
+def test_parse_prediction_key(smoke: ModuleType) -> None:
+    key = (
+        "green/dt=2023-12-14/model_version=1/"
+        "model-api-79ddb7c87d-qkvxd-20261208T101500123456Z-000003.jsonl.gz"
+    )
+    parts = smoke.parse_prediction_key(key)
+    assert parts == {
+        "prefix": "green",
+        "date": "2023-12-14",
+        "version": "1",
+        "writer": "model-api-79ddb7c87d-qkvxd",
+        "ts": "20261208T101500123456Z",
+        "seq": "000003",
+    }
+    assert smoke.parse_prediction_key("green/2023-12-14/x.jsonl.gz") is None
+
+
+def test_effective_replicas(smoke: ModuleType) -> None:
+    chart = {
+        "replicaCount": 1,
+        "autoscaling": {"enabled": False, "minReplicas": 1, "maxReplicas": 4},
+    }
+    assert smoke.effective_replicas(chart, {}, {}) == {"autoscaling": False, "fixed": 1}
+    values = {"autoscaling": {"enabled": True}}
+    on = smoke.effective_replicas(chart, values, {})
+    assert on == {"autoscaling": True, "min": 1, "max": 4}
+    raised = smoke.effective_replicas(chart, values, {"autoscaling.minReplicas": "2"})
+    assert raised["min"] == 2
+
+
+def test_autoscale_sample(smoke: ModuleType) -> None:
+    hpa = {
+        "status": {
+            "currentReplicas": 2,
+            "desiredReplicas": 3,
+            "currentMetrics": [
+                {
+                    "type": "Resource",
+                    "resource": {"name": "cpu", "current": {"averageUtilization": 91}},
+                }
+            ],
+        }
+    }
+    ro = {"spec": {"replicas": 3}, "status": {"readyReplicas": 2}}
+    assert smoke.autoscale_sample(hpa, ro) == {
+        "hpa_current_replicas": 2,
+        "hpa_desired_replicas": 3,
+        "cpu_utilization_pct": 91,
+        "rollout_replicas": 3,
+        "ready_pods": 2,
+    }
+    assert smoke.autoscale_sample({}, {})["cpu_utilization_pct"] is None
 
 
 # --------------------------------------------------------------------------- smoke (M3 platform)
@@ -767,3 +1010,221 @@ def test_port_forward_line(smoke: ModuleType) -> None:
     assert match is not None
     assert match[1] == "53817"
     assert smoke.FORWARD_LINE.search("error: unable to forward port") is None
+
+
+# --------------------------------------------------------------------------- seed step
+SECRETS = {"S3_ACCESS_KEY_ID": "seed-key", "S3_SECRET_ACCESS_KEY": "seed-secret", "S3_REGION": "r1"}
+
+
+def test_seed_env_points_at_the_cluster_stores(boot: ModuleType) -> None:
+    base = {"MLOPS_STORAGE_ROOT": "data", "MLOPS_STORAGE_KIND": "local", "PATH": "p"}
+    env = boot.seed_env(SECRETS, base)
+    assert env["MLOPS_STORAGE_KIND"] == "s3"
+    assert env["MLOPS_S3_ENDPOINT_URL"] == "http://127.0.0.1:18333"
+    assert (
+        env["MLOPS_MLFLOW_TRACKING_URI"] == env["MLFLOW_TRACKING_URI"] == "http://127.0.0.1:15000"
+    )
+    assert (env["MLOPS_S3_ACCESS_KEY_ID"], env["AWS_ACCESS_KEY_ID"]) == ("seed-key", "seed-key")
+    assert env["MLOPS_S3_SECRET_ACCESS_KEY"] == env["AWS_SECRET_ACCESS_KEY"] == "seed-secret"
+    assert env["MLOPS_S3_REGION"] == env["AWS_DEFAULT_REGION"] == "r1"
+    assert env["MLFLOW_ENABLE_PROXY_MULTIPART_DOWNLOAD"] == "false"
+    assert "MLOPS_STORAGE_ROOT" not in env  # never the local data/ folder
+    assert env["PATH"] == "p"
+    with pytest.raises(boot.StepError, match="S3_SECRET_ACCESS_KEY"):
+        boot.seed_env({"S3_ACCESS_KEY_ID": "k"}, {})
+
+
+def test_seed_month_commands_and_mirror(boot: ModuleType, tmp_path: Path) -> None:
+    mirror = tmp_path / "tlc mirror"
+    assert boot.seed_month_commands("2023-09", mirror) == [
+        (
+            "ingest",
+            ["ingestion", "ingest", "--month", "2023-09", "--source", str(mirror), "--json"],
+        ),
+        ("validate", ["validation", "run", "--month", "2023-09", "--json"]),
+        ("features", ["features", "build", "--month", "2023-09"]),
+    ]
+    assert boot.seed_mirror(mirror, {}) == mirror
+    assert boot.seed_mirror(None, {"TLC_MIRROR": str(mirror)}) == mirror
+    assert boot.seed_mirror(None, {"TLC_MIRROR": " "}) is None
+    assert boot.SEED_MONTHS == ("2023-09", "2023-10", "2023-11", "2023-12")
+
+
+def test_seed_data_only_missing_months(
+    boot: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    calls: list[list[str]] = []
+
+    def fake_run_json(cmd: list[str], env: dict[str, str], timeout: float) -> object:
+        calls.append(cmd[cmd.index("ingestion") if "ingestion" in cmd else -6 :])
+        if "validation" in cmd:
+            return {"contract_failed": False, "months": [{"status": "pass"}]}
+        return {"ok": True}
+
+    monkeypatch.setattr(boot, "run_json", fake_run_json)
+    monkeypatch.setattr(boot, "mlops_cli", lambda: ["mlops"])
+    stored = {"features/green/2023-09/features.parquet", "features/green/2023-11/features.parquet"}
+
+    def exists(stage: str, key: str) -> bool:
+        return f"{stage}/{key}" in stored
+
+    detail = boot.seed_data({}, tmp_path, exists)
+    assert detail["already_stored"] == ["2023-09", "2023-11"]
+    assert sorted(detail["seeded"]) == ["2023-10", "2023-12"]
+    assert len(calls) == 6
+    # nothing missing: no command and no mirror needed
+    calls.clear()
+    assert boot.seed_data({}, None, lambda stage, key: True)["seeded"] == {}
+    assert calls == []
+    with pytest.raises(boot.StepError, match="TLC_MIRROR"):
+        boot.seed_data({}, None, exists)
+
+
+def test_seed_data_stops_on_a_failed_contract(
+    boot: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(boot, "mlops_cli", lambda: ["mlops"])
+    monkeypatch.setattr(
+        boot, "run_json", lambda cmd, env, timeout: {"contract_failed": True, "months": []}
+    )
+    with pytest.raises(boot.StepError, match="2023-09 failed the data contract"):
+        boot.seed_data({}, tmp_path, lambda stage, key: False)
+
+
+@pytest.fixture
+def seed_fakes(
+    boot: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> list[list[str]]:
+    commands: list[list[str]] = []
+    monkeypatch.setattr(boot, "read_env_file", lambda path: dict(SECRETS))
+    monkeypatch.setattr(boot, "cluster_store_exists", lambda env: lambda stage, key: True)
+    monkeypatch.setattr(boot, "mlops_cli", lambda: ["mlops"])
+    monkeypatch.setattr(boot, "REPORT_DIR", tmp_path)
+
+    def fake_run_json(cmd: list[str], env: dict[str, str], timeout: float) -> object:
+        assert env["MLOPS_STORAGE_KIND"] == "s3"
+        commands.append(cmd[1:])
+        return {"status": "ok", "written": False}
+
+    def fake_run(cmd: list[str], **kwargs: object) -> object:
+        commands.append(cmd[1:])
+        out = Path(cmd[cmd.index("--output") + 1])
+        out.write_text(
+            json.dumps(
+                {
+                    "batch": "2023-12",
+                    "seed": 42,
+                    "run_id": "r",
+                    "registered_version": "1",
+                    "gate": {"verdict": "pass", "passed": True},
+                    "metrics": {},
+                    "n_trees": 1,
+                    "booster_sha256": "b",
+                    "lineage": {},
+                    "cost": {},
+                }
+            ),
+            encoding="utf-8",
+        )
+        return None
+
+    monkeypatch.setattr(boot, "run_json", fake_run_json)
+    monkeypatch.setattr(boot, "run", fake_run)
+    monkeypatch.setattr(boot, "training_summary", lambda run: {**run, "gate_verdict": "pass"})
+    return commands
+
+
+def test_seed_with_existing_champion_publishes_reference_only(
+    boot: ModuleType, monkeypatch: pytest.MonkeyPatch, seed_fakes: list[list[str]]
+) -> None:
+    monkeypatch.setattr(boot, "champion_version", lambda: 1)
+    detail = boot.step_seed("2023-12", "s", False, None, train=True, mirror=None)
+    assert seed_fakes == [["monitoring", "publish-reference", "--version", "1"]]
+    assert "already has @champion = version 1" in detail["skipped_training"]
+    assert detail["data"]["seeded"] == {}
+
+
+def test_seed_without_champion_trains_and_bootstraps(
+    boot: ModuleType, monkeypatch: pytest.MonkeyPatch, seed_fakes: list[list[str]]
+) -> None:
+    monkeypatch.setattr(boot, "champion_version", lambda: None)
+    detail = boot.step_seed("2023-12", "s", False, None, train=True)
+    assert seed_fakes[0][:3] == ["training", "run", "--batch"]
+    assert seed_fakes[1] == ["registry", "bootstrap-champion", "--version", "1"]
+    assert detail["training"]["registered_version"] == "1"
+    seed_fakes.clear()
+    skipped = boot.step_seed("2023-12", "s", False, None, train=False)
+    assert skipped["skipped_training"] == "--skip-train"
+    assert seed_fakes == []
+
+
+def test_skip_train_still_seeds_the_data(
+    boot: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    seen: dict[str, object] = {}
+
+    def fake_seed(*args: object, **kwargs: object) -> dict[str, object]:
+        seen.update(kwargs)
+        return {}
+
+    report = _fake_bootstrap(boot, monkeypatch, tmp_path, ["--skip-deploy"])
+    assert {name for name, _ in report["calls"]} >= {"seed"}  # type: ignore[union-attr]
+    monkeypatch.setattr(boot, "step_seed", fake_seed)
+    monkeypatch.setattr(boot, "step_argocd", lambda tools: {})
+    for name in ("preflight", "cluster", "images", "secrets", "core"):
+        monkeypatch.setattr(boot, f"step_{name}", lambda *a, **k: {})
+    assert boot.main(["--skip-train", "--skip-deploy", "--mirror", str(tmp_path)]) == 0
+    assert seen == {"train": False, "mirror": tmp_path}
+
+
+# --------------------------------------------------------------------------- dag-run
+def test_pod_cgroup_paths(smoke: ModuleType) -> None:
+    pod = {
+        "metadata": {"uid": "ab-cd"},
+        "status": {
+            "qosClass": "Burstable",
+            "containerStatuses": [
+                {"name": "base", "containerID": "containerd://c1"},
+                {"name": "sidecar", "containerID": "containerd://c2"},
+            ],
+        },
+    }
+    paths = smoke.pod_cgroup_paths(pod)
+    root = smoke.CGROUP_PODS
+    assert paths["pod"] == (
+        f"{root}/kubelet-kubepods-burstable.slice/kubelet-kubepods-burstable-podab_cd.slice"
+    )
+    assert paths["base"] == f"{paths['pod']}/cri-containerd-c1.scope"
+    pod["status"] = {"qosClass": "Guaranteed"}
+    assert smoke.pod_cgroup_paths(pod) == {"pod": f"{root}/kubelet-kubepods-podab_cd.slice"}
+
+
+def test_parse_memory_peaks(smoke: ModuleType) -> None:
+    text = "p1:pod 1048576\np1:base 524288\np2:pod \ngarbage\n"
+    assert smoke.parse_memory_peaks(text) == {"p1:pod": 1048576, "p1:base": 524288}
+
+
+def test_dag_run_arguments(smoke: ModuleType) -> None:
+    args = smoke.parse_args(
+        [
+            "dag-run",
+            "--dag-id",
+            "ingestion",
+            "--conf",
+            '{"month": "2024-01"}',
+            "--follow",
+            "training",
+            "--memory-task",
+            "validate_contract",
+            "--mail-limit",
+            "300",
+        ]
+    )
+    assert (args.dag_id, args.follow, args.memory_task) == (
+        "ingestion",
+        ["training"],
+        ["validate_contract"],
+    )
+    assert args.mail_limit == 300.0
+    with pytest.raises(SystemExit):
+        smoke.parse_args(["dag-run", "--dag-id", "platform_smoke"])

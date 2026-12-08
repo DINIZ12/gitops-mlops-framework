@@ -1,0 +1,1 @@
+Timings in this folder come from a shared machine while other work packages used the same Docker Desktop and cluster (work package P2b, 2026-12-08). Pipeline pods ran the branch image mlops-training@sha256:8b967dd9... (temporary commit 48991ce).
