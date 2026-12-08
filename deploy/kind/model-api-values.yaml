@@ -11,7 +11,7 @@ service:
 image:
   pullPolicy: IfNotPresent # a digest reference is immutable: pulled from GHCR once per node
   repository: ghcr.io/diniz12/mlops-model-api
-  digest: sha256:924942af45e0adaddc197c4b4e89b23ce56089551c470be61f01786d1e70e579
+  digest: sha256:bd2dad01413bb0c66eae04d0873b92184112e2ab03a6f47a39f2499c80491a91
 model:
   version: 1
 mlflow:
