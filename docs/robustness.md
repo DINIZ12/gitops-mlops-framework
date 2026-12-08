@@ -18,7 +18,9 @@ designs or prove an effect.
   `common.rules`, `common.schema.enforce_schema`, `validation.pipeline.validate_month` and
   `common.storage.DataStore`. It does not change any of them.
 - It works in-process. It uses no Docker container and no MLflow server.
-- Every number in `reports/robustness/` comes from a run of the commands below.
+- Every number in `reports/robustness/` and `reports/robustness-20261207/` comes from a run of
+  the commands below. `reports/robustness/` is the first run (2026-11-12), on which the report
+  text is based; `reports/robustness-20261207/` is the re-run described at the end of this file.
 
 | Module | Role |
 |---|---|
@@ -149,6 +151,8 @@ by a new run on real data; the recorded results below were produced with contrac
 
 ## Results (first run, 2026-11-12)
 
+These are the results in `reports/robustness/`, the run on which the report text is based.
+
 The main observations of the first run are below. Read them as preliminary: one model, one seed
 per scenario, no repeats.
 
@@ -185,3 +189,27 @@ The full numbers are in `reports/robustness/summary.md` (one table per check) an
 per-check JSON/CSV files next to it. All wall times were measured on a shared laptop while
 other engineers' jobs were running (CPU load near 100 % at times). Treat them as indicative
 only.
+
+## Re-run of 2026-12-07 (after the review fixes)
+
+The whole harness was run again with `uv run python -m harness run --all` into a new folder,
+`reports/robustness-20261207/`, at commit `94fdbf0` with a clean tree
+(`git_commit` and `git_dirty` false in every check of `summary.json`). The first run
+(`reports/robustness/`, commit `fcd185c`) is not changed.
+
+- **Code hashes differ.** `fit_code_sha256`, `framework_source_sha256` and `contract_sha256`
+  are different from those of the first run (`framework_source_sha256` `79b1335b...` against
+  `55bc1bbd...`), while `harness_source_sha256` and `training_config_sha256` are equal. So no
+  fit of the first run could be reused. M0 has `from_cache` false and a fit time of 189.6 s. The
+  first run's M0 row was served from its cache (`from_cache` true).
+- **Comparison with the first run.** The nine CSV files (R1-R7, V1, V2) were compared cell by
+  cell: same header and same number of rows in each file, and 1,007 cells compared, of which
+  0 differ. The columns `fit_wall_s` and `from_cache` (36 cells in `R4.csv`, `V1.csv` and
+  `V2.csv`) were left out, because they hold times and cache states. M0 gives MAE
+  2.668716115371728 in both runs (`equals_reference` true in the new run).
+- **Wall time.** The sum of `wall_time_s` over the ten checks in `summary.json` is 2,898.4 s
+  (M0 200.8, V1 1,629.4, V2 683.9, R1 48.7, R2 49.3, R3 29.4, R4 154.0, R5 100.9, R6 0.7,
+  R7 1.4). The sum is computed here; `summary.json` has no total. The wall times of the first
+  run (sum 922.8 s) are not comparable, because its fits came from the cache.
+- **Result.** The CSV values behind the numbers listed under "Results (first run, 2026-11-12)" are reproduced with the
+  changed code, the contract hash included. The new CSV files carry the same values.

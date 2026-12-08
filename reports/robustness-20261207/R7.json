@@ -1,0 +1,456 @@
+{
+  "check": "R7",
+  "title": "Corrupted batches against the data contract (FR2)",
+  "fingerprint": "cd58eea333cf7664b43bb523b6dfe98b6b1f6c31c574752bde1c2a2a479d42a5",
+  "created_at": "2026-12-07T12:02:01+00:00",
+  "git_commit": "94fdbf037b25c8f4a5e416d9879e5a962b963cd0",
+  "git_dirty": false,
+  "framework_source_sha256": "79b1335b2048bd976600422844d764e74fd0fd8bace3fe335d1f96415a37ce6c",
+  "fit_code_sha256": "c1d7de965bc7a557fef366cc7763725d1aca067d00928a61d53aff8345044082",
+  "harness_source_sha256": "ae12360576bea5c0dac47c51953c461ec5cf0e9dbafb3b9396367c74f268d66b",
+  "training_config_sha256": "41b95b56e20260c74a51e9097233c820befd3430b4ae0ad150eb583409711354",
+  "contract_sha256": "6084d0c34a11d38ed840bc3acefc1e34cc84da814caebf0da096fe142c20a628",
+  "seed": 42,
+  "wall_time_s": 1.4382482000000891,
+  "timing_note": "wall times were taken on a shared 8-core laptop while other jobs (Docker services, other engineers' builds and tests) were running; treat them as indicative only",
+  "parameters": {
+    "month": "2023-12",
+    "faults": [
+      "F01_drop_required",
+      "F02_rename_required",
+      "F03_numeric_as_text",
+      "F04_shift_one_month",
+      "F05_truncated",
+      "F06_duplicates_5pct",
+      "F07_negative_distance_2pct",
+      "F08_trip_type_missing_30pct",
+      "F09_passenger_count_all_missing",
+      "F10_distance_x1000",
+      "F11_empty",
+      "F12_not_parquet"
+    ]
+  },
+  "results": {
+    "source": "green/2023-12/green_tripdata_2023-12.parquet",
+    "rows_source": 64215,
+    "faults": 12,
+    "handled_as_expected": 12,
+    "mismatches": [],
+    "runs": [
+      {
+        "fault": "C0_unchanged",
+        "description": "untouched copy (control)",
+        "rows_written": 64215,
+        "expected_status": "pass",
+        "expected_check": null,
+        "rationale": "real 2023-12 passes",
+        "actual_status": "pass",
+        "failures": [],
+        "warnings": [],
+        "fired": [],
+        "routed_to": "validated",
+        "file_in_validated": true,
+        "file_in_quarantine": false,
+        "evaluated": true,
+        "as_expected": true
+      },
+      {
+        "fault": "F01_drop_required",
+        "description": "required column trip_distance dropped",
+        "rows_written": 64215,
+        "expected_status": "fail",
+        "expected_check": "required_columns",
+        "rationale": "schema_checks.missing_required_column = fail",
+        "actual_status": "fail",
+        "failures": [
+          "required_columns"
+        ],
+        "warnings": [],
+        "fired": [
+          "required_columns"
+        ],
+        "routed_to": "quarantine",
+        "file_in_validated": false,
+        "file_in_quarantine": true,
+        "evaluated": false,
+        "as_expected": true
+      },
+      {
+        "fault": "F02_rename_required",
+        "description": "required column PULocationID renamed to PUlocationID",
+        "rows_written": 64215,
+        "expected_status": "fail",
+        "expected_check": "required_columns",
+        "rationale": "the old name is a missing required column (fail); the new name is an unknown column (warn)",
+        "actual_status": "fail",
+        "failures": [
+          "required_columns"
+        ],
+        "warnings": [
+          "unknown_columns"
+        ],
+        "fired": [
+          "required_columns"
+        ],
+        "routed_to": "quarantine",
+        "file_in_validated": false,
+        "file_in_quarantine": true,
+        "evaluated": false,
+        "as_expected": true
+      },
+      {
+        "fault": "F03_numeric_as_text",
+        "description": "trip_distance stored as text",
+        "rows_written": 64215,
+        "expected_status": "fail",
+        "expected_check": "column_types",
+        "rationale": "schema_checks.incompatible_type = fail (text in a float column)",
+        "actual_status": "fail",
+        "failures": [
+          "column_types"
+        ],
+        "warnings": [],
+        "fired": [
+          "column_types"
+        ],
+        "routed_to": "quarantine",
+        "file_in_validated": false,
+        "file_in_quarantine": true,
+        "evaluated": false,
+        "as_expected": true
+      },
+      {
+        "fault": "F04_shift_one_month",
+        "description": "pick-up and drop-off times shifted one month later",
+        "rows_written": 64215,
+        "expected_status": "fail",
+        "expected_check": "outside_month",
+        "rationale": "outside_month fail > 1 % (all pick-ups fall in the next month)",
+        "actual_status": "fail",
+        "failures": [
+          "outside_month"
+        ],
+        "warnings": [],
+        "fired": [
+          "outside_month"
+        ],
+        "routed_to": "quarantine",
+        "file_in_validated": false,
+        "file_in_quarantine": true,
+        "evaluated": true,
+        "as_expected": true
+      },
+      {
+        "fault": "F05_truncated",
+        "description": "file cut to the first 15,000 rows",
+        "rows_written": 15000,
+        "expected_status": "fail",
+        "expected_check": "row_count",
+        "rationale": "min_rows = 20,000",
+        "actual_status": "fail",
+        "failures": [
+          "row_count"
+        ],
+        "warnings": [],
+        "fired": [
+          "row_count"
+        ],
+        "routed_to": "quarantine",
+        "file_in_validated": false,
+        "file_in_quarantine": true,
+        "evaluated": true,
+        "as_expected": true
+      },
+      {
+        "fault": "F06_duplicates_5pct",
+        "description": "5 % of rows overwritten with exact copies of other rows",
+        "rows_written": 64215,
+        "expected_status": "fail",
+        "expected_check": "duplicates",
+        "rationale": "duplicates fail > 1 %",
+        "actual_status": "fail",
+        "failures": [
+          "duplicates"
+        ],
+        "warnings": [],
+        "fired": [
+          "duplicates"
+        ],
+        "routed_to": "quarantine",
+        "file_in_validated": false,
+        "file_in_quarantine": true,
+        "evaluated": true,
+        "as_expected": true
+      },
+      {
+        "fault": "F07_negative_distance_2pct",
+        "description": "2 % of rows with a negative distance",
+        "rows_written": 64215,
+        "expected_status": "fail",
+        "expected_check": "negative_distance_or_null_timestamp",
+        "rationale": "negative_distance_or_null_timestamp fail > 0.1 %",
+        "actual_status": "fail",
+        "failures": [
+          "negative_distance_or_null_timestamp"
+        ],
+        "warnings": [],
+        "fired": [
+          "negative_distance_or_null_timestamp"
+        ],
+        "routed_to": "quarantine",
+        "file_in_validated": false,
+        "file_in_quarantine": true,
+        "evaluated": true,
+        "as_expected": true
+      },
+      {
+        "fault": "F08_trip_type_missing_30pct",
+        "description": "trip_type missing in 30 % of the rows",
+        "rows_written": 64215,
+        "expected_status": "fail",
+        "expected_check": "trip_type_missing",
+        "rationale": "trip_type_missing fail > 25 %",
+        "actual_status": "fail",
+        "failures": [
+          "trip_type_missing"
+        ],
+        "warnings": [],
+        "fired": [
+          "trip_type_missing"
+        ],
+        "routed_to": "quarantine",
+        "file_in_validated": false,
+        "file_in_quarantine": true,
+        "evaluated": true,
+        "as_expected": true
+      },
+      {
+        "fault": "F09_passenger_count_all_missing",
+        "description": "passenger_count null in every row (column kept)",
+        "rows_written": 64215,
+        "expected_status": "pass",
+        "expected_check": null,
+        "rationale": "no contract check covers one column of the joint block on its own: joint_missing needs all five block columns null, passenger_count is nullable and the contract allows an all-null column; only the null_counts report shows it",
+        "actual_status": "pass",
+        "failures": [],
+        "warnings": [],
+        "fired": [],
+        "routed_to": "validated",
+        "file_in_validated": true,
+        "file_in_quarantine": false,
+        "evaluated": true,
+        "as_expected": true
+      },
+      {
+        "fault": "F10_distance_x1000",
+        "description": "trip_distance multiplied by 1,000 (unit error)",
+        "rows_written": 64215,
+        "expected_status": "fail",
+        "expected_check": "distance_over_100",
+        "rationale": "distance_over_100 fail > 1 %",
+        "actual_status": "fail",
+        "failures": [
+          "distance_over_100"
+        ],
+        "warnings": [],
+        "fired": [
+          "distance_over_100"
+        ],
+        "routed_to": "quarantine",
+        "file_in_validated": false,
+        "file_in_quarantine": true,
+        "evaluated": true,
+        "as_expected": true
+      },
+      {
+        "fault": "F11_empty",
+        "description": "empty file with the right columns",
+        "rows_written": 0,
+        "expected_status": "fail",
+        "expected_check": "row_count",
+        "rationale": "min_rows = 20,000 (0 rows)",
+        "actual_status": "fail",
+        "failures": [
+          "row_count"
+        ],
+        "warnings": [],
+        "fired": [
+          "row_count"
+        ],
+        "routed_to": "quarantine",
+        "file_in_validated": false,
+        "file_in_quarantine": true,
+        "evaluated": true,
+        "as_expected": true
+      },
+      {
+        "fault": "F12_not_parquet",
+        "description": "file that is not valid Parquet",
+        "rows_written": null,
+        "expected_status": "fail",
+        "expected_check": "readable",
+        "rationale": "the validation pipeline quarantines an unreadable file (check 'readable')",
+        "actual_status": "fail",
+        "failures": [
+          "readable"
+        ],
+        "warnings": [],
+        "fired": [
+          "readable"
+        ],
+        "routed_to": "quarantine",
+        "file_in_validated": false,
+        "file_in_quarantine": true,
+        "evaluated": false,
+        "as_expected": true
+      }
+    ]
+  },
+  "table": [
+    {
+      "fault": "C0_unchanged",
+      "expected_status": "pass",
+      "expected_check": null,
+      "actual_status": "pass",
+      "fired": [],
+      "routed_to": "validated",
+      "as_expected": true
+    },
+    {
+      "fault": "F01_drop_required",
+      "expected_status": "fail",
+      "expected_check": "required_columns",
+      "actual_status": "fail",
+      "fired": [
+        "required_columns"
+      ],
+      "routed_to": "quarantine",
+      "as_expected": true
+    },
+    {
+      "fault": "F02_rename_required",
+      "expected_status": "fail",
+      "expected_check": "required_columns",
+      "actual_status": "fail",
+      "fired": [
+        "required_columns"
+      ],
+      "routed_to": "quarantine",
+      "as_expected": true
+    },
+    {
+      "fault": "F03_numeric_as_text",
+      "expected_status": "fail",
+      "expected_check": "column_types",
+      "actual_status": "fail",
+      "fired": [
+        "column_types"
+      ],
+      "routed_to": "quarantine",
+      "as_expected": true
+    },
+    {
+      "fault": "F04_shift_one_month",
+      "expected_status": "fail",
+      "expected_check": "outside_month",
+      "actual_status": "fail",
+      "fired": [
+        "outside_month"
+      ],
+      "routed_to": "quarantine",
+      "as_expected": true
+    },
+    {
+      "fault": "F05_truncated",
+      "expected_status": "fail",
+      "expected_check": "row_count",
+      "actual_status": "fail",
+      "fired": [
+        "row_count"
+      ],
+      "routed_to": "quarantine",
+      "as_expected": true
+    },
+    {
+      "fault": "F06_duplicates_5pct",
+      "expected_status": "fail",
+      "expected_check": "duplicates",
+      "actual_status": "fail",
+      "fired": [
+        "duplicates"
+      ],
+      "routed_to": "quarantine",
+      "as_expected": true
+    },
+    {
+      "fault": "F07_negative_distance_2pct",
+      "expected_status": "fail",
+      "expected_check": "negative_distance_or_null_timestamp",
+      "actual_status": "fail",
+      "fired": [
+        "negative_distance_or_null_timestamp"
+      ],
+      "routed_to": "quarantine",
+      "as_expected": true
+    },
+    {
+      "fault": "F08_trip_type_missing_30pct",
+      "expected_status": "fail",
+      "expected_check": "trip_type_missing",
+      "actual_status": "fail",
+      "fired": [
+        "trip_type_missing"
+      ],
+      "routed_to": "quarantine",
+      "as_expected": true
+    },
+    {
+      "fault": "F09_passenger_count_all_missing",
+      "expected_status": "pass",
+      "expected_check": null,
+      "actual_status": "pass",
+      "fired": [],
+      "routed_to": "validated",
+      "as_expected": true
+    },
+    {
+      "fault": "F10_distance_x1000",
+      "expected_status": "fail",
+      "expected_check": "distance_over_100",
+      "actual_status": "fail",
+      "fired": [
+        "distance_over_100"
+      ],
+      "routed_to": "quarantine",
+      "as_expected": true
+    },
+    {
+      "fault": "F11_empty",
+      "expected_status": "fail",
+      "expected_check": "row_count",
+      "actual_status": "fail",
+      "fired": [
+        "row_count"
+      ],
+      "routed_to": "quarantine",
+      "as_expected": true
+    },
+    {
+      "fault": "F12_not_parquet",
+      "expected_status": "fail",
+      "expected_check": "readable",
+      "actual_status": "fail",
+      "fired": [
+        "readable"
+      ],
+      "routed_to": "quarantine",
+      "as_expected": true
+    }
+  ],
+  "notes": [
+    "Expected verdicts were written down from configs/data_contract.yaml (contract 1.1.0) in harness/corrupt.py before the first run.",
+    "As expected = same overall status and, for warn/fail, the expected check among the checks at that status.",
+    "12 of 12 faults handled as expected."
+  ],
+  "csv": "R7.csv"
+}

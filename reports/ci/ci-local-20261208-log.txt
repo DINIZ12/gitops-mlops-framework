@@ -1,0 +1,164 @@
+start 2026-12-08T08:26:45Z commit 620d3a8bd2423336cc7d6934715c48783270c7d3 tracked changes 0
+ci-local: 18 stages on C:\Users\MSI\Desktop\Special Topics 1\mlops-framework (commit 620d3a8bd242)
+PASS lint                       0.3s  ruff check: 0 findings, format: 0 files to reformat
+PASS secrets                    3.3s  gitleaks (git mode): 0 findings
+PASS unit:data-contract        10.8s  68 passed, 0 failed, 0 errors, 1 deselected, coverage 37.98%
+PASS unit:features-common      14.3s  234 passed, 0 failed, 0 errors, 8 deselected, coverage 59.68%
+PASS unit:model-behaviour      75.0s  105 passed, 0 failed, 0 errors, 0 deselected, coverage 75.95%
+PASS unit:api                  18.9s  97 passed, 0 failed, 0 errors, 0 deselected, coverage 24.22%
+PASS unit:other                23.3s  287 passed, 0 failed, 0 errors, 2 deselected, coverage 70.98%
+PASS coverage                   1.0s  combined coverage 95.45% over 5 groups (minimum 85.0%)
+PASS dag-integrity              5.5s  1 files, 1 DAGs, 3 tasks, 0 problems
+PASS workflow-lint              0.7s  actionlint: 0 findings in 2 workflows
+PASS dockerfile-lint           22.8s  hadolint {'training': {'info': 1}, 'model-api': {}, 'mlflow': {'info': 1}}; trivy config HIGH/CRITICAL failures {'training': {}, 'model-api': {}, 'mlflow': {}}
+PASS helm-lint                  0.3s  1 charts (model-api) linted; 0 ci values files templated
+PASS build:training             2.5s  mlops-training:ci content 383.7 MB, on disk 1.66GB
+PASS build:model-api            2.6s  mlops-model-api:ci content 251.6 MB, on disk 1.08GB
+PASS build:mlflow               1.3s  mlops-mlflow:ci content 315.6 MB, on disk 1.36GB
+PASS scan:training             41.8s  mlops-training:ci: fixable CRITICAL/HIGH 0; with fix {'CRITICAL': 0, 'HIGH': 0, 'MEDIUM': 11, 'LOW': 29, 'UNKNOWN': 0}; without fix {'CRITICAL': 0, 'HIGH': 47, 'MEDIUM': 71, 'LOW': 73, 'UNKNOWN': 12}
+PASS scan:model-api            10.0s  mlops-model-api:ci: fixable CRITICAL/HIGH 0; with fix {'CRITICAL': 0, 'HIGH': 0, 'MEDIUM': 0, 'LOW': 0, 'UNKNOWN': 0}; without fix {'CRITICAL': 0, 'HIGH': 47, 'MEDIUM': 70, 'LOW': 73, 'UNKNOWN': 12}
+PASS scan:mlflow               11.9s  mlops-mlflow:ci: fixable CRITICAL/HIGH 0; with fix {'CRITICAL': 0, 'HIGH': 0, 'MEDIUM': 0, 'LOW': 0, 'UNKNOWN': 0}; without fix {'CRITICAL': 0, 'HIGH': 47, 'MEDIUM': 64, 'LOW': 72, 'UNKNOWN': 12}
+report: C:\Users\MSI\Desktop\Special Topics 1\mlops-framework\reports\ci\ci-local-20261208T082646Z.json
+ci-local: PASS in 246.4 s
+ci_local exit 0
+ci end 2026-12-08T08:30:52Z
+selftest: copying HEAD of C:\Users\MSI\Desktop\Special Topics 1\mlops-framework to C:\Users\MSI\AppData\Local\Temp\claude\s\018024906409\scratchpad\ci-selftest-20261208\tree
+selftest: control run on the unmodified copy (10 stages)
+ci-local: 10 stages on C:\Users\MSI\AppData\Local\Temp\claude\s\018024906409\scratchpad\ci-selftest-20261208\tree (commit 998fe6e05934)
+PASS lint                       0.6s  ruff check: 0 findings, format: 0 files to reformat
+PASS unit:data-contract        25.2s  68 passed, 0 failed, 0 errors, 1 deselected, coverage 37.98%
+PASS unit:features-common      31.2s  234 passed, 0 failed, 0 errors, 8 deselected, coverage 59.68%
+PASS unit:model-behaviour      93.7s  105 passed, 0 failed, 0 errors, 0 deselected, coverage 75.95%
+PASS unit:api                  20.3s  97 passed, 0 failed, 0 errors, 0 deselected, coverage 24.22%
+PASS unit:other                30.7s  276 passed, 0 failed, 0 errors, 2 deselected, coverage 70.98%
+PASS dag-integrity              5.6s  1 files, 1 DAGs, 3 tasks, 0 problems
+PASS dockerfile-lint           17.4s  hadolint {'training': {'info': 1}, 'model-api': {}, 'mlflow': {'info': 1}}; trivy config HIGH/CRITICAL failures {'training': {}, 'model-api': {}, 'mlflow': {}}
+PASS build:model-api           39.2s  mlops-model-api:ci content 251.6 MB, on disk 1.08GB
+PASS scan:model-api            10.4s  mlops-model-api:ci: fixable CRITICAL/HIGH 0; with fix {'CRITICAL': 0, 'HIGH': 0, 'MEDIUM': 0, 'LOW': 0, 'UNKNOWN': 0}; without fix {'CRITICAL': 0, 'HIGH': 47, 'MEDIUM': 70, 'LOW': 73, 'UNKNOWN': 12}
+report: C:\Users\MSI\AppData\Local\Temp\claude\s\018024906409\scratchpad\ci-selftest-20261208\reports\ci-local-20261208T083110Z.json
+ci-local: PASS in 274.4 s
+selftest: fault 1-lint: lint error: unused import added to common/months.py
+ci-local: 7 stages on C:\Users\MSI\AppData\Local\Temp\claude\s\018024906409\scratchpad\ci-selftest-20261208\tree (commit 998fe6e05934)
+FAIL lint                       0.3s  ruff check: 1 findings, format: 0 files to reformat
+PASS unit:data-contract         9.9s  68 passed, 0 failed, 0 errors, 1 deselected, coverage 37.99%
+PASS unit:features-common      14.0s  234 passed, 0 failed, 0 errors, 8 deselected, coverage 59.69%
+PASS unit:model-behaviour      76.8s  105 passed, 0 failed, 0 errors, 0 deselected, coverage 75.96%
+PASS unit:api                  20.2s  97 passed, 0 failed, 0 errors, 0 deselected, coverage 24.23%
+PASS unit:other                22.5s  276 passed, 0 failed, 0 errors, 2 deselected, coverage 70.98%
+PASS dag-integrity              6.3s  1 files, 1 DAGs, 3 tasks, 0 problems
+report: C:\Users\MSI\AppData\Local\Temp\claude\s\018024906409\scratchpad\ci-selftest-20261208\reports\ci-local-20261208T083545Z.json
+ci-local: FAIL in 149.9 s
+  expected lint, new failures ['lint'], caught=True
+selftest: fault 2a-record-rule-config: record rule: max_duration_min 60 -> 90 in configs/data_contract.yaml
+ci-local: 7 stages on C:\Users\MSI\AppData\Local\Temp\claude\s\018024906409\scratchpad\ci-selftest-20261208\tree (commit 998fe6e05934)
+PASS lint                       0.3s  ruff check: 0 findings, format: 0 files to reformat
+FAIL unit:data-contract        10.2s  66 passed, 2 failed, 0 errors, 1 deselected, coverage 37.98%
+FAIL unit:features-common      14.2s  225 passed, 9 failed, 0 errors, 8 deselected, coverage 59.68%
+PASS unit:model-behaviour      80.9s  105 passed, 0 failed, 0 errors, 0 deselected, coverage 75.95%
+PASS unit:api                  27.2s  97 passed, 0 failed, 0 errors, 0 deselected, coverage 24.22%
+PASS unit:other                26.3s  276 passed, 0 failed, 0 errors, 2 deselected, coverage 70.98%
+PASS dag-integrity              5.2s  1 files, 1 DAGs, 3 tasks, 0 problems
+report: C:\Users\MSI\AppData\Local\Temp\claude\s\018024906409\scratchpad\ci-selftest-20261208\reports\ci-local-20261208T083815Z.json
+ci-local: FAIL in 164.2 s
+  expected unit:data-contract, new failures ['unit:data-contract', 'unit:features-common'], caught=True
+selftest: fault 2b-record-rule-default: record rule: RecordRules.max_duration_min default 60 -> 90 in common/config.py
+ci-local: 7 stages on C:\Users\MSI\AppData\Local\Temp\claude\s\018024906409\scratchpad\ci-selftest-20261208\tree (commit 998fe6e05934)
+PASS lint                       0.4s  ruff check: 0 findings, format: 0 files to reformat
+PASS unit:data-contract         9.8s  68 passed, 0 failed, 0 errors, 1 deselected, coverage 37.98%
+FAIL unit:features-common      14.6s  225 passed, 9 failed, 0 errors, 8 deselected, coverage 59.68%
+PASS unit:model-behaviour      75.5s  105 passed, 0 failed, 0 errors, 0 deselected, coverage 75.95%
+PASS unit:api                  19.5s  97 passed, 0 failed, 0 errors, 0 deselected, coverage 24.22%
+PASS unit:other                21.9s  276 passed, 0 failed, 0 errors, 2 deselected, coverage 70.98%
+PASS dag-integrity              5.1s  1 files, 1 DAGs, 3 tasks, 0 problems
+report: C:\Users\MSI\AppData\Local\Temp\claude\s\018024906409\scratchpad\ci-selftest-20261208\reports\ci-local-20261208T084100Z.json
+ci-local: FAIL in 146.8 s
+  expected unit:features-common, new failures ['unit:features-common'], caught=True
+selftest: fault 3a-tolerance-fail: contract tolerance: non_positive_duration fail 0.01 -> 0.10
+ci-local: 7 stages on C:\Users\MSI\AppData\Local\Temp\claude\s\018024906409\scratchpad\ci-selftest-20261208\tree (commit 998fe6e05934)
+PASS lint                       0.3s  ruff check: 0 findings, format: 0 files to reformat
+FAIL unit:data-contract         9.9s  66 passed, 2 failed, 0 errors, 1 deselected, coverage 37.98%
+FAIL unit:features-common      14.0s  231 passed, 3 failed, 0 errors, 8 deselected, coverage 59.17%
+FAIL unit:model-behaviour      74.2s  104 passed, 1 failed, 0 errors, 0 deselected, coverage 75.9%
+PASS unit:api                  18.2s  97 passed, 0 failed, 0 errors, 0 deselected, coverage 24.22%
+PASS unit:other                22.1s  276 passed, 0 failed, 0 errors, 2 deselected, coverage 70.98%
+PASS dag-integrity              5.2s  1 files, 1 DAGs, 3 tasks, 0 problems
+report: C:\Users\MSI\AppData\Local\Temp\claude\s\018024906409\scratchpad\ci-selftest-20261208\reports\ci-local-20261208T084327Z.json
+ci-local: FAIL in 143.9 s
+  expected unit:data-contract, new failures ['unit:data-contract', 'unit:features-common', 'unit:model-behaviour'], caught=True
+selftest: fault 3b-tolerance-warn: contract tolerance: duration_over_60min warn 0.03 -> 0.05
+ci-local: 7 stages on C:\Users\MSI\AppData\Local\Temp\claude\s\018024906409\scratchpad\ci-selftest-20261208\tree (commit 998fe6e05934)
+PASS lint                       0.3s  ruff check: 0 findings, format: 0 files to reformat
+FAIL unit:data-contract         9.9s  67 passed, 1 failed, 0 errors, 1 deselected, coverage 37.98%
+FAIL unit:features-common      14.2s  233 passed, 1 failed, 0 errors, 8 deselected, coverage 59.68%
+PASS unit:model-behaviour      73.1s  105 passed, 0 failed, 0 errors, 0 deselected, coverage 75.95%
+PASS unit:api                  19.7s  97 passed, 0 failed, 0 errors, 0 deselected, coverage 24.22%
+PASS unit:other                22.0s  276 passed, 0 failed, 0 errors, 2 deselected, coverage 70.98%
+PASS dag-integrity              5.5s  1 files, 1 DAGs, 3 tasks, 0 problems
+report: C:\Users\MSI\AppData\Local\Temp\claude\s\018024906409\scratchpad\ci-selftest-20261208\reports\ci-local-20261208T084551Z.json
+ci-local: FAIL in 144.7 s
+  expected unit:data-contract, new failures ['unit:data-contract', 'unit:features-common'], caught=True
+selftest: fault 4a-api-distance: API validation removed: trip_distance gt=0
+ci-local: 7 stages on C:\Users\MSI\AppData\Local\Temp\claude\s\018024906409\scratchpad\ci-selftest-20261208\tree (commit 998fe6e05934)
+PASS lint                       0.3s  ruff check: 0 findings, format: 0 files to reformat
+PASS unit:data-contract         9.7s  68 passed, 0 failed, 0 errors, 1 deselected, coverage 37.98%
+PASS unit:features-common      13.8s  234 passed, 0 failed, 0 errors, 8 deselected, coverage 59.68%
+PASS unit:model-behaviour      74.2s  105 passed, 0 failed, 0 errors, 0 deselected, coverage 75.95%
+FAIL unit:api                  19.8s  94 passed, 3 failed, 0 errors, 0 deselected, coverage 24.22%
+PASS unit:other                22.2s  276 passed, 0 failed, 0 errors, 2 deselected, coverage 70.98%
+PASS dag-integrity              5.4s  1 files, 1 DAGs, 3 tasks, 0 problems
+report: C:\Users\MSI\AppData\Local\Temp\claude\s\018024906409\scratchpad\ci-selftest-20261208\reports\ci-local-20261208T084816Z.json
+ci-local: FAIL in 145.3 s
+  expected unit:api, new failures ['unit:api'], caught=True
+selftest: fault 4b-api-batch-size: API validation removed: max trips per request
+ci-local: 7 stages on C:\Users\MSI\AppData\Local\Temp\claude\s\018024906409\scratchpad\ci-selftest-20261208\tree (commit 998fe6e05934)
+PASS lint                       0.3s  ruff check: 0 findings, format: 0 files to reformat
+PASS unit:data-contract         9.7s  68 passed, 0 failed, 0 errors, 1 deselected, coverage 37.98%
+PASS unit:features-common      13.9s  234 passed, 0 failed, 0 errors, 8 deselected, coverage 59.68%
+PASS unit:model-behaviour      73.1s  105 passed, 0 failed, 0 errors, 0 deselected, coverage 75.95%
+FAIL unit:api                  19.9s  95 passed, 2 failed, 0 errors, 0 deselected, coverage 24.22%
+PASS unit:other                21.9s  276 passed, 0 failed, 0 errors, 2 deselected, coverage 70.98%
+PASS dag-integrity              5.1s  1 files, 1 DAGs, 3 tasks, 0 problems
+report: C:\Users\MSI\AppData\Local\Temp\claude\s\018024906409\scratchpad\ci-selftest-20261208\reports\ci-local-20261208T085042Z.json
+ci-local: FAIL in 143.8 s
+  expected unit:api, new failures ['unit:api'], caught=True
+selftest: fault 5-dag-import-error: DAG file with an import error (dags/selftest_broken.py)
+ci-local: 7 stages on C:\Users\MSI\AppData\Local\Temp\claude\s\018024906409\scratchpad\ci-selftest-20261208\tree (commit 998fe6e05934)
+FAIL lint                       0.3s  ruff check: 1 findings, format: 0 files to reformat
+PASS unit:data-contract         9.9s  68 passed, 0 failed, 0 errors, 1 deselected, coverage 37.98%
+PASS unit:features-common      13.7s  234 passed, 0 failed, 0 errors, 8 deselected, coverage 59.68%
+PASS unit:model-behaviour      72.8s  105 passed, 0 failed, 0 errors, 0 deselected, coverage 75.95%
+PASS unit:api                  19.3s  97 passed, 0 failed, 0 errors, 0 deselected, coverage 24.22%
+PASS unit:other                22.0s  277 passed, 0 failed, 0 errors, 2 deselected, coverage 70.98%
+FAIL dag-integrity              5.5s  2 files, 1 DAGs, 3 tasks, 1 problems
+report: C:\Users\MSI\AppData\Local\Temp\claude\s\018024906409\scratchpad\ci-selftest-20261208\reports\ci-local-20261208T085306Z.json
+ci-local: FAIL in 143.5 s
+  expected dag-integrity, new failures ['lint', 'dag-integrity'], caught=True
+selftest: fault 6-gate-operator: gate condition (i): <= flipped to >=
+ci-local: 7 stages on C:\Users\MSI\AppData\Local\Temp\claude\s\018024906409\scratchpad\ci-selftest-20261208\tree (commit 998fe6e05934)
+PASS lint                       0.3s  ruff check: 0 findings, format: 0 files to reformat
+PASS unit:data-contract         9.7s  68 passed, 0 failed, 0 errors, 1 deselected, coverage 37.98%
+PASS unit:features-common      13.6s  234 passed, 0 failed, 0 errors, 8 deselected, coverage 59.68%
+FAIL unit:model-behaviour      78.3s  83 passed, 22 failed, 0 errors, 0 deselected, coverage 75.98%
+PASS unit:api                  18.9s  97 passed, 0 failed, 0 errors, 0 deselected, coverage 24.22%
+PASS unit:other                22.0s  276 passed, 0 failed, 0 errors, 2 deselected, coverage 70.98%
+PASS dag-integrity              5.3s  1 files, 1 DAGs, 3 tasks, 0 problems
+report: C:\Users\MSI\AppData\Local\Temp\claude\s\018024906409\scratchpad\ci-selftest-20261208\reports\ci-local-20261208T085530Z.json
+ci-local: FAIL in 148.1 s
+  expected unit:model-behaviour, new failures ['unit:model-behaviour'], caught=True
+selftest: fault 7a-dockerfile-root: model-api Dockerfile runs as root (USER line removed)
+ci-local: 1 stages on C:\Users\MSI\AppData\Local\Temp\claude\s\018024906409\scratchpad\ci-selftest-20261208\tree (commit 998fe6e05934)
+FAIL dockerfile-lint           20.5s  hadolint {'training': {'info': 1}, 'model-api': {}, 'mlflow': {'info': 1}}; trivy config HIGH/CRITICAL failures {'training': {}, 'model-api': {'HIGH': 1}, 'mlflow': {}}
+report: C:\Users\MSI\AppData\Local\Temp\claude\s\018024906409\scratchpad\ci-selftest-20261208\reports\ci-local-20261208T085758Z.json
+ci-local: FAIL in 20.5 s
+  expected dockerfile-lint, new failures ['dockerfile-lint'], caught=True
+selftest: fault 7b-vulnerable-package: model-api image gets a known-vulnerable package (urllib3 1.26.4, CVE-2021-33503)
+ci-local: 3 stages on C:\Users\MSI\AppData\Local\Temp\claude\s\018024906409\scratchpad\ci-selftest-20261208\tree (commit 998fe6e05934)
+PASS dockerfile-lint           16.9s  hadolint {'training': {'info': 1}, 'model-api': {}, 'mlflow': {'info': 1}}; trivy config HIGH/CRITICAL failures {'training': {}, 'model-api': {}, 'mlflow': {}}
+FAIL build:model-api            3.3s  mlops-model-api:ci content ? MB, on disk ?
+PASS scan:model-api             0.9s  mlops-model-api:ci: fixable CRITICAL/HIGH 0; with fix {'CRITICAL': 0, 'HIGH': 0, 'MEDIUM': 0, 'LOW': 0, 'UNKNOWN': 0}; without fix {'CRITICAL': 0, 'HIGH': 47, 'MEDIUM': 70, 'LOW': 73, 'UNKNOWN': 12}
+report: C:\Users\MSI\AppData\Local\Temp\claude\s\018024906409\scratchpad\ci-selftest-20261208\reports\ci-local-20261208T085819Z.json
+ci-local: FAIL in 21.1 s
+  expected scan:model-api, new failures ['build:model-api'], caught=True
+report: C:\Users\MSI\Desktop\Special Topics 1\mlops-framework\reports\ci\faulty-change-selftest-20261208T083054Z.json
+selftest exit 0
+end 2026-12-08T08:58:48Z

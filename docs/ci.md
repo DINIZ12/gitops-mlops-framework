@@ -16,7 +16,7 @@ as the workflow. What is and is not exercised is listed at the end.
 |---|---|
 | `.github/workflows/ci.yml` | CI on every pull request, every push to `main`, and by hand |
 | `.github/workflows/release.yml` | Release: push and scan the two images, open a self-merging digest PR (see "Release") |
-| `.github/dependabot.yml` | Weekly updates of actions, `uv.lock` and base images (7-day cool-down) |
+| `.github/dependabot.yml` | Weekly updates of actions, `uv.lock` and base images (7-day cool-down); paused, see "What has run on GitHub" |
 | `scripts/ci_local.py` | The same stages on this machine; JSON report; faulty-change self-test |
 | `tests/dags/check_dags.py` | DAG integrity checker, runs inside the pinned Airflow image |
 | `tests/dags/test_check_dags.py` | Unit tests of the checker + static checks of `dags/` (no Airflow needed) |
@@ -118,16 +118,50 @@ It starts on a push to `main` that changes an image input, or by hand (`workflow
 
 One-time setup: a GitHub App installed on the repository with Contents: write and Pull
 requests: write; the repository variable `RELEASE_APP_CLIENT_ID` and the secret
-`RELEASE_APP_PRIVATE_KEY`; auto-merge enabled; `CI result` required on `main`. GHCR creates the
-packages private: make each public once in the web UI so that a cluster can pull them.
+`RELEASE_APP_PRIVATE_KEY`; auto-merge enabled; `CI result` required on `main`. Note on GHCR:
+packages of a private repository are private and would have to be made public once in the web UI
+(or given a pull secret) before a cluster can pull them. This was not needed here: the kind node
+pulled the released image from GHCR without credentials in every bootstrap since 2026-12-07 (for
+example `reports/cluster/bootstrap-20261207T112416Z.json`).
 
 Deployment: the kind cluster runs the released image from GHCR by digest. Argo CD (Application
 `deploy/argocd/model-api-application.yaml`) polls `main` every 60 s and syncs the chart with
 `deploy/kind/model-api-values.yaml`, so the merged digest pull request is the deployment; the
 bootstrap neither builds nor loads the API image (`docs/cluster.md`, "GitOps with Argo CD").
 
-First run on GitHub: to be recorded here after it has happened (run, images, digests, scan
-result, pull request, merge).
+### The three release runs of 2026-12-07
+
+Raw files: `reports/ci/github/release-run-<id>.json` (jobs with start and end times),
+`reports/ci/github/pr-<n>.json` (pull requests) and the git history of
+`deploy/kind/model-api-values.yaml` (digests). The run duration is `updatedAt` minus `createdAt`
+of the run; the job durations are `completedAt` minus `startedAt`; the last time is the
+`mergedAt` of the digest pull request minus the `mergedAt` of the source pull request. All
+times are UTC; GitHub gives them with a resolution of 1 s.
+
+| | Run 1 | Run 2 | Run 3 |
+|---|---|---|---|
+| Run id | 47804279519 | 47806257501 | 47818352255 |
+| Source pull request, commit | #4, `2a175d1` | #6, `18a7e50` | #9, `4ef048e` |
+| Start (run created) | 10:51:29 | 11:03:38 | 12:16:25 |
+| Run duration | 128 s | 124 s | 146 s |
+| Job build and push (model-api) | 95 s | 100 s | 93 s |
+| Job build and push (training) | 102 s | 82 s | 122 s |
+| Job pull request with the model-api digest | 21 s | 18 s | 19 s |
+| Digest pull request | #5 | #7 | #10 |
+| Source merge to digest merge | 351 s | 346 s | 359 s |
+| model-api digest | `sha256:2efb991b6b2a53047598051d22017b4c5e7660f2ab91b1b4e6b4960344b6f99d` | `sha256:1c82574bf39edcfe14f972a7599bd838ab0944d11f54556bb9c455ecc01dd9d2` | `sha256:d8d6d62498f8c8a833f4b1e3d0e177d10ed2ce45f73469dfd5b95bd4358fb4bf` |
+
+All three runs and all their jobs concluded `success`. The step "Scan the pushed image by digest
+(fail on CRITICAL or HIGH that has a fix)" succeeded in every build job of every run (6 of 6),
+so no released image had a fixable CRITICAL or HIGH finding. Each digest pull request was
+opened and merged by `app/gitops-mlops-bot` with 21 of 21 checks passing, `CI result` included.
+
+One deployment was measured from the merge of #9 to the new pod serving: the digest pull
+request merged 359.0 s after the source merge, Argo CD saw the commit 58.8 s later, the new pod
+was ready 448.5 s and the service reported the new build 449.9 s after the source merge, the
+old pod was gone after 456.8 s, and 4,997 requests during it had 0 failures. The event table
+and the method are in `docs/cluster.md`, "One deployment through CI/CD and Argo CD
+(2026-12-07)"; the source is `reports/cluster/gitops-deploy-20261207T121600Z.json`.
 
 ## Faulty-change self-test
 
@@ -144,11 +178,88 @@ reverts the fault, and records which stages went red **compared with the control
 a scan stage that is already red: which new fixable CRITICAL/HIGH findings appeared). Report:
 `reports/ci/faulty-change-selftest-<UTC>.json`.
 
-SELFTEST_RESULTS
+### Run of 2026-12-08
+
+Raw files: `reports/ci/faulty-change-selftest-20261208T083054Z.json` (all 11 faults, source
+commit `620d3a8`), `reports/ci/faulty-change-selftest-20261208T090107Z.json` (fault 7b again
+after its repair, source commit `1bf3eb6`), console logs `reports/ci/ci-local-20261208-log.txt`
+and `reports/ci/faulty-change-selftest-7b-20261208-log.txt`.
+
+The control run on the unmodified copy passed all 10 relevant stages. Every planted fault turned
+the pipeline red (11 of 11); 10 of 11 were caught by the stage that is meant to catch them:
+
+| Fault | Planted change | Expected stage | Stages that went red | Expected stage red | seconds |
+|---|---|---|---|---|---:|
+| 1-lint | lint error: unused import added to common/months.py | `lint` | `lint` | yes | 150.3 |
+| 2a-record-rule-config | record rule: max_duration_min 60 -> 90 in configs/data_contract.yaml | `unit:data-contract` | `unit:data-contract`, `unit:features-common` | yes | 164.5 |
+| 2b-record-rule-default | record rule: RecordRules.max_duration_min default 60 -> 90 in common/config.py | `unit:features-common` | `unit:features-common` | yes | 147.2 |
+| 3a-tolerance-fail | contract tolerance: non_positive_duration fail 0.01 -> 0.10 | `unit:data-contract` | `unit:data-contract`, `unit:features-common`, `unit:model-behaviour` | yes | 144.3 |
+| 3b-tolerance-warn | contract tolerance: duration_over_60min warn 0.03 -> 0.05 | `unit:data-contract` | `unit:data-contract`, `unit:features-common` | yes | 145.0 |
+| 4a-api-distance | API validation removed: trip_distance gt=0 | `unit:api` | `unit:api` | yes | 145.6 |
+| 4b-api-batch-size | API validation removed: max trips per request | `unit:api` | `unit:api` | yes | 144.2 |
+| 5-dag-import-error | DAG file with an import error (dags/selftest_broken.py) | `dag-integrity` | `lint`, `dag-integrity` | yes | 143.8 |
+| 6-gate-operator | gate condition (i): <= flipped to >= | `unit:model-behaviour` | `unit:model-behaviour` | yes | 148.5 |
+| 7a-dockerfile-root | model-api Dockerfile runs as root (USER line removed) | `dockerfile-lint` | `dockerfile-lint` | yes | 20.8 |
+| 7b-vulnerable-package | model-api image gets a known-vulnerable package (urllib3 1.26.4, CVE-2021-33503) | `scan:model-api` | `build:model-api` | **no** | 21.5 |
+
+The times are the whole run for one fault (all relevant stages), 1375.7 s in total; the
+complete self-test with the control run took 27 min 54 s (08:30:54Z to 08:58:48Z, console log).
+Inside the self-test `unit:other` counts 276 passed tests against 287 in the repository,
+because the guard test of the 11 fault definitions is skipped while a fault is planted.
+
+**Fault 7b did not reach the scan.** The fault added `RUN pip install urllib3==1.26.4` to the
+runtime stage of the model-api Dockerfile. Since the image hardening that stage has no pip, so
+the build failed (`pip: not found`) and `scan:model-api` had nothing to scan. The change was
+still stopped, but not by the vulnerability gate. The fault now installs the package with
+`uv pip install` in the builder stage (`docs/issues/ci.md`). Run again on its own at commit
+`1bf3eb6`: control run passed (3 stages); with the fault `dockerfile-lint` and `build:model-api`
+passed and `scan:model-api` failed with 8 fixable HIGH findings, all in urllib3 1.26.4
+(CVE-2021-33503, CVE-2023-43804, CVE-2025-66418, CVE-2025-66471, CVE-2026-21441, CVE-2026-44431, CVE-2026-97687, CVE-2026-97689); 67.3 s. With this, each of the 11 faults is caught by its expected stage.
+
+The run of 2026-11-12 (`faulty-change-selftest-20261112T185810Z.json`, source commit `210c5df`)
+caught 11 of 11 by the expected stage; its control run already had `scan:model-api` red, so
+fault 7b was judged there by the new findings it added.
 
 ## Measured results (this machine)
 
-MEASURED_RESULTS
+Raw files: `reports/ci/ci-local-20261208T082646Z.json` and the console log
+`reports/ci/ci-local-20261208-log.txt`. `uv run python scripts/ci_local.py` ran all 18 stages on
+2026-12-08 at commit `620d3a8` (the head of `main`): status `pass`, 246.4 s, 791 unit tests
+passed. The kind cluster was running idle, the Compose stack was stopped and nothing else of the
+project ran. Two fields of the report need a remark: `git.dirty` is `true` only because the
+script counts untracked files and the new result files under `reports/` were not committed yet
+(no tracked file was changed); the `note` field ("shared machine") is a fixed text of the script.
+
+| Stage | Result | seconds | Detail |
+|---|---|---:|---|
+| `lint` | pass | 0.3 | ruff check 0 findings; format 0 files to reformat |
+| `secrets` | pass | 3.3 | gitleaks (git mode) 0 findings |
+| `unit:data-contract` | pass | 10.8 | 68 passed |
+| `unit:features-common` | pass | 14.3 | 234 passed |
+| `unit:model-behaviour` | pass | 75.0 | 105 passed |
+| `unit:api` | pass | 18.9 | 97 passed |
+| `unit:other` | pass | 23.3 | 287 passed |
+| `coverage` | pass | 1.0 | combined branch coverage 95.45 % over 5 groups (minimum 85 %) |
+| `dag-integrity` | pass | 5.5 | 1 file, 1 DAG, 3 tasks, 0 problems |
+| `workflow-lint` | pass | 0.7 | actionlint 0 findings in 2 workflows |
+| `dockerfile-lint` | pass | 22.8 | hadolint: 1 info for training, 1 info for mlflow, none for model-api; trivy config: 0 HIGH/CRITICAL failures in the three Dockerfiles |
+| `helm-lint` | pass | 0.3 | 1 chart (model-api) linted |
+| `build:training` | pass | 2.5 | content 383.7 MB, 1.66 GB on disk |
+| `build:model-api` | pass | 2.6 | content 251.6 MB, 1.08 GB on disk |
+| `build:mlflow` | pass | 1.3 | content 315.6 MB, 1.36 GB on disk |
+| `scan:training` | pass | 41.8 | fixable CRITICAL/HIGH 0; with a fix: 11 MEDIUM, 29 LOW; without a fix: 47 HIGH, 71 MEDIUM, 73 LOW, 12 UNKNOWN |
+| `scan:model-api` | pass | 10.0 | fixable CRITICAL/HIGH 0; with a fix: none; without a fix: 47 HIGH, 70 MEDIUM, 73 LOW, 12 UNKNOWN |
+| `scan:mlflow` | pass | 11.9 | fixable CRITICAL/HIGH 0; with a fix: none; without a fix: 47 HIGH, 64 MEDIUM, 72 LOW, 12 UNKNOWN |
+
+The stages run one after the other, so their times add up (246.3 s). The build stages are not
+cold build times: the same Dockerfiles had been built on this machine earlier that day. On
+GitHub the jobs run in parallel on fresh runners: the 20 successful `ci` runs up to pull request
+#10 took 193 to 314 s (median 239.5 s), see "What has run on GitHub, and what has not".
+
+The last local run before the image hardening (`ci-local-20261112T193656Z.json`, 2026-11-12,
+commit `210c5df`, 16 stages, 162.3 s) had the status `fail`: `scan:training` and
+`scan:model-api` each reported 7 fixable HIGH findings (see "Vulnerability findings and fix").
+All other stages passed then as well.
 
 ## Vulnerability findings and fix
 
@@ -215,23 +326,31 @@ runner and pre-commit. Several of these releases are less than two weeks old
 (`azure/setup-helm` v5.1.0, `peter-evans/create-pull-request` v8.1.3, `docker/login-action`
 v4.8.0, Trivy 0.76.2); Dependabot's 7-day cool-down applies to later updates only.
 
-## Not yet exercised on GitHub, and why
+## What has run on GitHub, and what has not
 
-- **Only the first run (2026-12-07) has run on GitHub Actions**: `actionlint` (with
-  shellcheck) passes on both workflows and every stage's commands were run locally with the
-  same tools. `CI result` has not run on GitHub yet. GitHub-only parts that were not
-  checked here are untested: `setup-uv` caching, the BuildKit GHA cache between
-  `build` and `scan`, artefact upload/download and coverage combination across jobs, job
-  summaries, Ubuntu-runner paths, and the time each job takes there.
-- **`release.yml` has not run on GitHub yet** (see "Release"). Only `actionlint`, the guard
-  tests in `tests/ci/test_release_workflow.py` and a dry run of the `yq` expression have
-  checked it. Not checked: the GHCR push, the Trivy scan of a pushed image by digest, the
-  GitHub App token, the pull request and its auto-merge.
-- **Dependabot** only runs on GitHub.
+Source: `reports/ci/github/runs-until-pr10.json` (every workflow run up to the merge of pull
+request #10, 2026-12-07 09:31:36Z to 12:25:38Z) and `reports/ci/github/pr-1.json` to
+`pr-10.json`. Run durations are `updatedAt` minus `createdAt` of the run (queueing included).
+
+- **`ci`**: 23 runs (12 for pull requests, 11 for pushes), of which 20 succeeded and 3 failed. The three failures, all on 2026-12-07: a push run on commit `f33bef3`
+  (09:31:36Z, run 47790853475, the first run on GitHub: both `vulnerability scan` jobs failed on
+  fixable HIGH findings in the base image, see `docs/issues/ci.md`), a pull request run on commit
+  `8fbd6d6` (09:54:25Z, 3 s after #1 was opened) and a pull request run on commit `8b5cb5d`
+  (10:17:19Z, 2 s after #3 was opened). For the two pull request runs the stored files hold no job
+  data. Durations of the 20 successful runs: minimum 193 s, median 239.5 s, maximum 314 s.
+- **`CI result`** (job `ci-ok`) is the required status check of the ruleset `main`. It was
+  reported on all ten pull requests, each with 21 of 21 checks `SUCCESS`.
+- **`release`**: three runs, all successful (see "Release").
 - **Branch protection** has been on since 2026-12-07: repository ruleset `main` (id 28925948),
   enforcement active, no bypass actors. Rules: pull request required (0 approvals, squash merge
   only), required status check `CI result` reported by GitHub Actions, no force push, no branch
-  deletion; branches need not be up to date before merging. Pull requests #1, #2 and #3 were
-  merged under or just before it with 21 of 21 checks passing.
-- On GitHub the Trivy database is downloaded on every scan job (no cache step yet); GHCR rate
-  limits on that download are a known source of flaky scans.
+  deletion; branches need not be up to date before merging. Pull requests #1 to #10 were
+  merged under or just before it with 21 of 21 checks passing (#5, #7 and #10 are the digest
+  pull requests of the three release runs; they merged themselves).
+- **Not exercised: Dependabot.** `.github/dependabot.yml` sets `open-pull-requests-limit: 0`
+  for all three ecosystems, so version updates are paused on purpose (the tested versions stay
+  fixed until the experiments are finished). No Dependabot pull request exists in
+  `runs-until-pr10.json`.
+- **Not exercised: a cache for the Trivy database.** On GitHub the Trivy database is downloaded
+  on every scan job (no cache step yet); GHCR rate limits on that download are a known source of
+  flaky scans.

@@ -1,0 +1,116 @@
+2026/12/08 10:58:01 INFO mlflow.agent.hint: Load the `mlflow-trace-instrumentation` skill at c:\Users\MSI\Desktop\Special Topics 1\mlops-framework\.venv\Lib\site-packages\mlflow\assistant\skills\mlflow-trace-instrumentation\SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.
+
+Downloading artifacts:   0%|          | 0/12 [00:00<?, ?it/s]
+Downloading artifacts:   8%|▊         | 1/12 [00:00<00:00, 3744.91it/s]
+Downloading artifacts:  17%|█▋        | 2/12 [00:00<00:01,  6.07it/s]  
+Downloading artifacts:  17%|█▋        | 2/12 [00:00<00:01,  6.07it/s]
+Downloading artifacts:  25%|██▌       | 3/12 [00:00<00:01,  6.07it/s]
+Downloading artifacts:  33%|███▎      | 4/12 [00:00<00:01,  6.07it/s]
+Downloading artifacts:  42%|████▏     | 5/12 [00:00<00:01,  6.07it/s]
+Downloading artifacts:  50%|█████     | 6/12 [00:00<00:00,  6.07it/s]
+Downloading artifacts:  58%|█████▊    | 7/12 [00:00<00:00,  6.07it/s]
+Downloading artifacts:  67%|██████▋   | 8/12 [00:00<00:00,  6.07it/s]
+Downloading artifacts:  75%|███████▌  | 9/12 [00:00<00:00,  6.07it/s]
+Downloading artifacts:  83%|████████▎ | 10/12 [00:00<00:00,  6.07it/s]
+Downloading artifacts:  92%|█████████▏| 11/12 [00:00<00:00,  6.07it/s]2026-12-08 10:58:02,468 WARNING urllib3.connectionpool: Connection pool is full, discarding connection: 127.0.0.1. Connection pool size: 10
+
+Downloading artifacts: 100%|██████████| 12/12 [00:00<00:00, 30.07it/s]
+Downloading artifacts: 100%|██████████| 12/12 [00:00<00:00, 30.07it/s]
+Downloading artifacts: 100%|██████████| 12/12 [00:00<00:00, 25.09it/s]
+2026-12-08 10:58:07,754 INFO    mlops_framework.training.pipeline: batch 2023-12 variant a: search (10 configs)
+2026-12-08 11:00:14,966 INFO    mlops_framework.training.pipeline: batch 2023-12 variant a: theta*={'bagging_fraction': 0.957248448528879, 'bagging_freq': 1, 'cat_smooth': 21.011168876407453, 'feature_fraction': 0.677855483140787, 'lambda_l2': 0.07360105081983725, 'learning_rate': 0.022122477468539417, 'min_data_in_leaf': 33, 'num_leaves': 104} K*=2996 inner MAE 2.7337; refit on 180050 rows
+2026-12-08 11:00:45,877 INFO    mlops_framework.training.pipeline: batch 2023-12 variant b: search (10 configs)
+2026-12-08 11:02:08,030 INFO    mlops_framework.training.pipeline: batch 2023-12 variant b: theta*={'bagging_fraction': 0.957248448528879, 'bagging_freq': 1, 'cat_smooth': 21.011168876407453, 'feature_fraction': 0.677855483140787, 'lambda_l2': 0.07360105081983725, 'learning_rate': 0.022122477468539417, 'min_data_in_leaf': 33, 'num_leaves': 104} K*=2029 inner MAE 3.4723; refit on 180050 rows
+2026-12-08 11:03:00,018 INFO    mlops_framework.training.pipeline: batch 2023-12: gate reject
+2026/12/08 11:03:08 INFO mlflow.utils.uv_utils: Detected uv project: found uv.lock and pyproject.toml in C:\Users\MSI\Desktop\Special Topics 1\mlops-framework
+2026/12/08 11:03:08 WARNING mlflow.pyfunc: Passing a Python object as `python_model` causes it to be serialized using CloudPickle, it requires exercising caution as Python object serialization mechanisms may execute arbitrary code during deserialization.Consider using a file path (str or Path) instead. See https://mlflow.org/docs/latest/ml/model/models-from-code/ for details.
+2026/12/08 11:03:08 INFO mlflow.pyfunc: Validating input example against model signature
+
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 92.37it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 91.21it/s]
+
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 887.50it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 824.51it/s]
+
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 979.52it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 921.42it/s]
+2026/12/08 11:03:08 WARNING mlflow.utils.environment: Failed to resolve installed pip version. ``pip`` will be added to conda.yaml environment spec without a version specifier.
+2026/12/08 11:03:08 INFO mlflow.utils.uv_utils: Detected uv project: found uv.lock and pyproject.toml in C:\Users\MSI\Desktop\Special Topics 1\mlops-framework
+2026/12/08 11:03:08 INFO mlflow.utils.uv_utils: Copied uv.lock to model artifacts
+2026/12/08 11:03:08 INFO mlflow.utils.uv_utils: Copied pyproject.toml to model artifacts
+2026/12/08 11:03:08 INFO mlflow.utils.uv_utils: Copied .python-version to model artifacts
+
+Downloading artifacts:   0%|          | 0/13 [00:00<?, ?it/s]
+Downloading artifacts:   8%|▊         | 1/13 [00:00<00:00, 21959.71it/s]
+Downloading artifacts:  15%|█▌        | 2/13 [00:00<00:00, 17439.93it/s]
+Downloading artifacts:  23%|██▎       | 3/13 [00:00<00:00, 19122.97it/s]
+Downloading artifacts:  31%|███       | 4/13 [00:00<00:00, 20560.31it/s]
+Downloading artifacts:  38%|███▊      | 5/13 [00:00<00:00, 21709.65it/s]
+Downloading artifacts:  46%|████▌     | 6/13 [00:00<00:00, 22509.68it/s]
+Downloading artifacts:  54%|█████▍    | 7/13 [00:00<00:00, 23191.25it/s]
+Downloading artifacts:  62%|██████▏   | 8/13 [00:00<00:00, 23797.47it/s]
+Downloading artifacts:  69%|██████▉   | 9/13 [00:00<00:00, 24244.53it/s]
+Downloading artifacts:  77%|███████▋  | 10/13 [00:00<00:00, 24701.44it/s]
+Downloading artifacts:  85%|████████▍ | 11/13 [00:00<00:00, 8137.10it/s] 
+Downloading artifacts:  92%|█████████▏| 12/13 [00:00<00:00, 5706.54it/s]
+Downloading artifacts: 100%|██████████| 13/13 [00:00<00:00, 4907.83it/s]
+Downloading artifacts: 100%|██████████| 13/13 [00:00<00:00, 4733.98it/s]
+2026/12/08 11:03:11 INFO mlflow.utils.uv_utils: Detected uv project: found uv.lock and pyproject.toml in C:\Users\MSI\Desktop\Special Topics 1\mlops-framework
+2026/12/08 11:03:11 WARNING mlflow.pyfunc: Passing a Python object as `python_model` causes it to be serialized using CloudPickle, it requires exercising caution as Python object serialization mechanisms may execute arbitrary code during deserialization.Consider using a file path (str or Path) instead. See https://mlflow.org/docs/latest/ml/model/models-from-code/ for details.
+2026/12/08 11:03:11 INFO mlflow.pyfunc: Validating input example against model signature
+
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 135.05it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 132.66it/s]
+
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 880.79it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 800.44it/s]
+
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 1056.50it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 982.73it/s] 
+2026/12/08 11:03:11 WARNING mlflow.utils.environment: Failed to resolve installed pip version. ``pip`` will be added to conda.yaml environment spec without a version specifier.
+2026/12/08 11:03:11 INFO mlflow.utils.uv_utils: Detected uv project: found uv.lock and pyproject.toml in C:\Users\MSI\Desktop\Special Topics 1\mlops-framework
+2026/12/08 11:03:11 INFO mlflow.utils.uv_utils: Copied uv.lock to model artifacts
+2026/12/08 11:03:11 INFO mlflow.utils.uv_utils: Copied pyproject.toml to model artifacts
+2026/12/08 11:03:11 INFO mlflow.utils.uv_utils: Copied .python-version to model artifacts
+
+Downloading artifacts:   0%|          | 0/13 [00:00<?, ?it/s]
+Downloading artifacts:   8%|▊         | 1/13 [00:00<00:00, 23967.45it/s]
+Downloading artifacts:  15%|█▌        | 2/13 [00:00<00:00, 17050.02it/s]
+Downloading artifacts:  23%|██▎       | 3/13 [00:00<00:00, 18531.53it/s]
+Downloading artifacts:  31%|███       | 4/13 [00:00<00:00, 20044.46it/s]
+Downloading artifacts:  38%|███▊      | 5/13 [00:00<00:00, 21204.77it/s]
+Downloading artifacts:  46%|████▌     | 6/13 [00:00<00:00, 22094.67it/s]
+Downloading artifacts:  54%|█████▍    | 7/13 [00:00<00:00, 22901.82it/s]
+Downloading artifacts:  62%|██████▏   | 8/13 [00:00<00:00, 23464.64it/s]
+Downloading artifacts:  69%|██████▉   | 9/13 [00:00<00:00, 22658.30it/s]
+Downloading artifacts:  77%|███████▋  | 10/13 [00:00<00:00, 22857.24it/s]
+Downloading artifacts:  85%|████████▍ | 11/13 [00:00<00:00, 23254.71it/s]
+Downloading artifacts:  92%|█████████▏| 12/13 [00:00<00:00, 10280.16it/s]
+Downloading artifacts: 100%|██████████| 13/13 [00:00<00:00, 7265.28it/s] 
+Downloading artifacts: 100%|██████████| 13/13 [00:00<00:00, 6929.21it/s]
+2026-12-08 11:03:12,997 INFO    mlops_framework.training.pipeline: challenger rejected: ['(i) FAILED: challenger MAE <= (1 - delta) * champion MAE -- 2.6687 vs limit 2.6420', '(ii) passed: challenger MAE < B0 MAE -- 2.6687 vs B0 4.1132', '(iii) passed: challenger slice MAE <= (1 + epsilon) * champion slice MAE -- 9 eligible slices within tolerance', '(iv) passed: behaviour tests on raw predictions -- all behaviour tests pass']
+2026-12-08 11:03:13,017 INFO    mlops_framework.training.pipeline: MLflow run: http://127.0.0.1:5000/#/experiments/1/runs/361baf8f6e914d969d3bf9accd966f07
+
+Downloading artifacts:   0%|          | 0/12 [00:00<?, ?it/s]
+Downloading artifacts:   8%|▊         | 1/12 [00:00<00:00, 348.13it/s]
+Downloading artifacts:  17%|█▋        | 2/12 [00:00<00:00, 73.64it/s] 
+Downloading artifacts:  25%|██▌       | 3/12 [00:00<00:00, 30.46it/s]
+Downloading artifacts:  33%|███▎      | 4/12 [00:00<00:00, 40.46it/s]
+Downloading artifacts:  42%|████▏     | 5/12 [00:00<00:00, 28.31it/s]
+Downloading artifacts:  42%|████▏     | 5/12 [00:00<00:00, 28.31it/s]
+Downloading artifacts:  50%|█████     | 6/12 [00:00<00:00, 28.31it/s]
+Downloading artifacts:  58%|█████▊    | 7/12 [00:00<00:00, 28.31it/s]
+Downloading artifacts:  67%|██████▋   | 8/12 [00:00<00:00, 25.81it/s]
+Downloading artifacts:  67%|██████▋   | 8/12 [00:00<00:00, 25.81it/s]
+Downloading artifacts:  75%|███████▌  | 9/12 [00:00<00:00, 25.81it/s]
+Downloading artifacts:  83%|████████▎ | 10/12 [00:00<00:00, 25.81it/s]
+Downloading artifacts:  92%|█████████▏| 11/12 [00:00<00:00, 25.81it/s]
+Downloading artifacts: 100%|██████████| 12/12 [00:00<00:00, 23.51it/s]
+Downloading artifacts: 100%|██████████| 12/12 [00:00<00:00, 23.51it/s]
+Downloading artifacts: 100%|██████████| 12/12 [00:00<00:00, 24.36it/s]

@@ -48,9 +48,10 @@ Buckets (created by the one-shot `create-buckets` job, idempotent): `raw`, `vali
 ## Client settings
 
 - **MLflow clients**: set `MLFLOW_TRACKING_URI=http://localhost:5000` **and
-  `MLFLOW_ENABLE_PROXY_MULTIPART_DOWNLOAD=false`**. MLflow 3.17 clients otherwise download
-  artefacts via presigned S3 URLs that name `seaweedfs:8333`, which only resolves inside the
-  Compose network (from the host the download hangs in retries). No S3 credentials are needed
+  `MLFLOW_ENABLE_PROXY_MULTIPART_DOWNLOAD=false`**. MLflow clients (observed with 3.17; the
+  project now uses 3.18.0) otherwise download artefacts via presigned S3 URLs that name
+  `seaweedfs:8333`, which only resolves inside the Compose network (from the host the download
+  hangs in retries). No S3 credentials are needed
   by MLflow clients. All Compose clients (Airflow, trainer, model-api) already set it.
 - **Pipeline on S3** (`mlops ...` from the host):
   `MLOPS_STORAGE_KIND=s3`, `MLOPS_S3_ENDPOINT_URL=http://localhost:8333`,
@@ -89,6 +90,17 @@ Long-running + trainer limits: shared 2.5 GiB (of 4), sub-system 1 5.0 GiB (of 5
 sub-system 2 1 GiB (of 3; 2 GiB left for monitoring later) — 8.5 GiB of 12. One-shot jobs run
 before the services they gate and are not counted. Measured usage: `reports/footprint/`
 (`uv run python scripts/measure_footprint.py --duration 180 --label idle`).
+
+Idle footprint of the whole stack (core, Airflow and the model API, 180 s, 37 sample rounds,
+2026-12-08, after the end-to-end run 2): memory mean 1,953.6 MiB, peak 2,061.3 MiB (sum of the
+limits 7,168 MiB); CPU mean 14.74 % of one core, peak 101.33 %. Source:
+`reports/footprint/footprint-idle-core-airflow-serving-20261208T080836Z.json`. Per container the
+mean memory is mlflow 422.9 MiB, airflow-scheduler 315.0 MiB, airflow-triggerer 310.7 MiB,
+airflow-apiserver 256.1 MiB, airflow-dag-processor 224.5 MiB, seaweedfs 180.1 MiB, model-api
+172.3 MiB and postgres 72.1 MiB. The earlier measurement of 2026-11-12 (core and Airflow only,
+no model API; `footprint-idle-core-airflow-20261112T164539Z.json`) gave memory mean 1,777.6 MiB,
+peak 1,880.4 MiB and CPU mean 20.69 %, peak 108.1 %; it was taken before the
+review fixes and covers a different set of containers.
 
 ## Pinned images
 

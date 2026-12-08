@@ -1,0 +1,27 @@
+start 2026-12-08T08:11:54Z commit 620d3a8bd2423336cc7d6934715c48783270c7d3 tracked changes 0
+[08:11:59] cluster deleted
+destroy exit 0
+0
+[08:12:00] == preflight
+[08:12:02]    preflight: ok in 1.37 s
+[08:12:02] == cluster
+[08:12:42]    cluster: ok in 40.41 s
+[08:12:42] == images
+[08:13:18]    images: ok in 35.72 s
+[08:13:18] == secrets
+[08:13:19]    secrets: ok in 0.8 s
+[08:13:19] == core
+[08:14:25]    core: ok in 66.33 s
+[08:14:25] == seed
+2026/12/08 11:14:27 INFO mlflow.agent.hint: Load the `mlflow-trace-instrumentation` skill at c:\Users\MSI\Desktop\Special Topics 1\mlops-framework\.venv\Lib\site-packages\mlflow\assistant\skills\mlflow-trace-instrumentation\SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.
+[08:19:17]    seed: ok in 292.17 s
+[08:19:17] == argocd
+[08:20:05]    Argo CD UI: http://127.0.0.1:18080 (user admin); password: kubectl --context kind-mlops -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}"   (base64; decode it, user "admin")
+[08:20:06]    argocd: ok in 48.28 s
+[08:20:06] == application
+[08:20:43]    application: ok in 37.59 s
+[08:20:43] == smoke
+[08:20:50]    smoke: ok in 6.46 s
+[08:20:50] report: reports/cluster/bootstrap-20261208T081200Z.json (ok=True, total 529.15 s)
+bootstrap exit 0
+end 2026-12-08T08:20:50Z

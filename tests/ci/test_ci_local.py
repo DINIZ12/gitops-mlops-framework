@@ -222,6 +222,25 @@ def test_planted_faults_still_apply_to_the_tree(fault) -> None:
     assert set(fault.stages) <= set(ci.STAGES)
 
 
+def test_vulnerable_package_fault_is_planted_where_an_installer_exists() -> None:
+    """The runtime stage removes pip: ``RUN pip install`` there fails the build, not the scan."""
+    fault = next(f for f in ci.FAULTS if f.expected == "scan:model-api")
+    dockerfile = (REPO / fault.path).read_text(encoding="utf-8")
+    runtime = dockerfile[dockerfile.index(" AS runtime") :]
+    assert "pip uninstall" in runtime
+    assert fault.old not in runtime
+    assert "RUN uv pip install" in fault.new.replace(fault.old, "")
+    assert "build:model-api" in fault.stages
+
+
+def test_failing_checks_of_a_failed_build_names_the_error_line() -> None:
+    output = "#16 [builder 6/9] RUN uv sync\n#16 CACHED\n#19 pip: not found\nERROR: failed\n"
+    stage = {"name": "build:model-api", "status": "fail", "details": {"output": output}}
+    assert ci.failing_checks(stage) == ["ERROR: failed"]
+    stage["details"]["output"] = "no marker here\nsecond line\n"
+    assert ci.failing_checks(stage) == ["no marker here"]
+
+
 def test_judge() -> None:
     fault = ci.FAULTS[0]
     stages = [{"name": "lint", "status": "fail"}, {"name": "unit:api", "status": "pass"}]

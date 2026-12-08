@@ -2,8 +2,9 @@
 # model.version must be a concrete version number (an integer such as 3); aliases such as
 # "champion" are refused by values.schema.json and by the service itself.
 #
-#   helm upgrade --install model-api deploy/charts/model-api -n serving \
-#     --set image.tag=kind-<short sha> --set model.version=<n>
+# In the kind cluster Argo CD renders this chart with deploy/kind/model-api-values.yaml (image
+# digest and model.version); nobody runs helm against the "serving" namespace. To check the chart
+# by hand: helm template model-api deploy/charts/model-api --set model.version=<n>
 
 replicaCount: 1
 

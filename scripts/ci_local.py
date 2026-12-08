@@ -1,8 +1,9 @@
 """Run the CI stages of ``.github/workflows/ci.yml`` on this machine (requirement FR6).
 
-The repository has no remote yet, so GitHub Actions cannot run. This script runs the same
-stages in the same order, with the same tools: Python tools through ``uv run`` (the locked
-environment) and everything else in version-pinned containers. It prints one line per stage
+The workflows run on GitHub Actions (repository DINIZ12/gitops-mlops-framework). This script
+runs the same stages in the same order, on this machine, with the same tools: Python tools
+through ``uv run`` (the locked environment) and everything else in version-pinned containers.
+It prints one line per stage
 and writes ``reports/ci/ci-local-<UTC timestamp>.json``. The exit code is 1 when a required
 stage fails.
 
@@ -1052,9 +1053,11 @@ FAULTS: tuple[Fault, ...] = (
         "7b-vulnerable-package",
         "model-api image gets a known-vulnerable package (urllib3 1.26.4, CVE-2021-33503)",
         "services/model-api/Dockerfile",
-        "COPY --from=builder /app/.venv /app/.venv\n",
-        "RUN pip install --no-cache-dir urllib3==1.26.4\n"
-        "COPY --from=builder /app/.venv /app/.venv\n",
+        # Planted in the builder stage with uv: the runtime stage has no pip, so a
+        # ``RUN pip install`` there fails the build and the scan never sees the package.
+        "    uv sync --frozen --no-dev --package model-api --no-editable\n",
+        "    uv sync --frozen --no-dev --package model-api --no-editable\n"
+        "RUN uv pip install --python /app/.venv/bin/python urllib3==1.26.4\n",
         "scan:model-api",
         ("dockerfile-lint", "build:model-api", "scan:model-api"),
     ),
@@ -1136,7 +1139,11 @@ def failing_checks(stage: Mapping[str, Any]) -> list[str]:
     misconfig = [
         f for name in IMAGES for f in det.get(name, {}).get("trivy_config", {}).get("failures", [])
     ]
-    return misconfig or str(det.get("output", "")).splitlines()[:1]
+    if misconfig:
+        return misconfig
+    lines = str(det.get("output", "")).splitlines()
+    errors = [line for line in lines if line.startswith("ERROR")]
+    return errors[-1:] or lines[:1]
 
 
 def remove_tree(path: Path) -> None:
