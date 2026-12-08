@@ -1053,9 +1053,11 @@ FAULTS: tuple[Fault, ...] = (
         "7b-vulnerable-package",
         "model-api image gets a known-vulnerable package (urllib3 1.26.4, CVE-2021-33503)",
         "services/model-api/Dockerfile",
-        "COPY --from=builder /app/.venv /app/.venv\n",
-        "RUN pip install --no-cache-dir urllib3==1.26.4\n"
-        "COPY --from=builder /app/.venv /app/.venv\n",
+        # Planted in the builder stage with uv: the runtime stage has no pip, so a
+        # ``RUN pip install`` there fails the build and the scan never sees the package.
+        "    uv sync --frozen --no-dev --package model-api --no-editable\n",
+        "    uv sync --frozen --no-dev --package model-api --no-editable\n"
+        "RUN uv pip install --python /app/.venv/bin/python urllib3==1.26.4\n",
         "scan:model-api",
         ("dockerfile-lint", "build:model-api", "scan:model-api"),
     ),
@@ -1137,7 +1139,11 @@ def failing_checks(stage: Mapping[str, Any]) -> list[str]:
     misconfig = [
         f for name in IMAGES for f in det.get(name, {}).get("trivy_config", {}).get("failures", [])
     ]
-    return misconfig or str(det.get("output", "")).splitlines()[:1]
+    if misconfig:
+        return misconfig
+    lines = str(det.get("output", "")).splitlines()
+    errors = [line for line in lines if line.startswith("ERROR")]
+    return errors[-1:] or lines[:1]
 
 
 def remove_tree(path: Path) -> None:
