@@ -932,3 +932,56 @@ def test_skip_train_still_seeds_the_data(
         monkeypatch.setattr(boot, f"step_{name}", lambda *a, **k: {})
     assert boot.main(["--skip-train", "--skip-deploy", "--mirror", str(tmp_path)]) == 0
     assert seen == {"train": False, "mirror": tmp_path}
+
+
+# --------------------------------------------------------------------------- dag-run
+def test_pod_cgroup_paths(smoke: ModuleType) -> None:
+    pod = {
+        "metadata": {"uid": "ab-cd"},
+        "status": {
+            "qosClass": "Burstable",
+            "containerStatuses": [
+                {"name": "base", "containerID": "containerd://c1"},
+                {"name": "sidecar", "containerID": "containerd://c2"},
+            ],
+        },
+    }
+    paths = smoke.pod_cgroup_paths(pod)
+    root = smoke.CGROUP_PODS
+    assert paths["pod"] == (
+        f"{root}/kubelet-kubepods-burstable.slice/kubelet-kubepods-burstable-podab_cd.slice"
+    )
+    assert paths["base"] == f"{paths['pod']}/cri-containerd-c1.scope"
+    pod["status"] = {"qosClass": "Guaranteed"}
+    assert smoke.pod_cgroup_paths(pod) == {"pod": f"{root}/kubelet-kubepods-podab_cd.slice"}
+
+
+def test_parse_memory_peaks(smoke: ModuleType) -> None:
+    text = "p1:pod 1048576\np1:base 524288\np2:pod \ngarbage\n"
+    assert smoke.parse_memory_peaks(text) == {"p1:pod": 1048576, "p1:base": 524288}
+
+
+def test_dag_run_arguments(smoke: ModuleType) -> None:
+    args = smoke.parse_args(
+        [
+            "dag-run",
+            "--dag-id",
+            "ingestion",
+            "--conf",
+            '{"month": "2024-01"}',
+            "--follow",
+            "training",
+            "--memory-task",
+            "validate_contract",
+            "--mail-limit",
+            "300",
+        ]
+    )
+    assert (args.dag_id, args.follow, args.memory_task) == (
+        "ingestion",
+        ["training"],
+        ["validate_contract"],
+    )
+    assert args.mail_limit == 300.0
+    with pytest.raises(SystemExit):
+        smoke.parse_args(["dag-run", "--dag-id", "platform_smoke"])

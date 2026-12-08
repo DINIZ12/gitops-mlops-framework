@@ -66,6 +66,7 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.parse
 import urllib.request
 import uuid
 from collections.abc import Callable, Iterator, Sequence
@@ -2450,6 +2451,278 @@ def alert_mail_via(alertmanager: str, limit: float) -> dict[str, Any]:
     return result
 
 
+# --------------------------------------------------------------------------- pipeline DAG runs
+#: Pipeline DAGs whose runs ``dag-run`` follows (docs/dags.md).
+PIPELINE_DAGS = ("ingestion", "training", "monitoring", "promotion")
+CGROUP_PODS = "/sys/fs/cgroup/kubelet.slice/kubelet-kubepods.slice"
+FINAL_STATES = ("success", "failed")
+
+
+def pod_cgroup_paths(pod: dict[str, Any], base: str = "base") -> dict[str, str]:
+    """cgroup v2 folders (in the kind node) of a pod and of its base container."""
+    uid = pod["metadata"]["uid"].replace("-", "_")
+    qos = str((pod.get("status") or {}).get("qosClass") or "Burstable").lower()
+    if qos == "guaranteed":
+        pod_dir = f"{CGROUP_PODS}/kubelet-kubepods-pod{uid}.slice"
+    else:
+        pod_dir = (
+            f"{CGROUP_PODS}/kubelet-kubepods-{qos}.slice/kubelet-kubepods-{qos}-pod{uid}.slice"
+        )
+    paths = {"pod": pod_dir}
+    for status in (pod.get("status") or {}).get("containerStatuses") or []:
+        cid = str(status.get("containerID") or "")
+        if status.get("name") == base and cid.startswith("containerd://"):
+            paths["base"] = f"{pod_dir}/cri-containerd-{cid.removeprefix('containerd://')}.scope"
+    return paths
+
+
+def parse_memory_peaks(text: str) -> dict[str, int]:
+    """``<name> <bytes>`` lines (output of the node script of :class:`MemoryWatcher`)."""
+    out: dict[str, int] = {}
+    for line in text.splitlines():
+        name, _, value = line.strip().partition(" ")
+        if value.strip().isdigit():
+            out[name] = int(value)
+    return out
+
+
+class MemoryWatcher(PodWatcher):
+    """:class:`PodWatcher` that also reads ``memory.peak`` of every running pod and its base
+    container in the node's cgroup v2 tree each poll; keeps the highest value seen.
+
+    A pod is deleted a few seconds after success, so the last reading before its container
+    ends is a lower bound of the true peak (polled every ``interval`` s).
+    """
+
+    def __init__(self, selector: str, interval: float = 1.0) -> None:
+        super().__init__("x", interval)
+        self.selector = selector
+        self.peaks: dict[str, dict[str, int]] = {}
+
+    def run(self) -> None:
+        while not self._stop_event.is_set():
+            try:
+                out = kubectl("-n", CORE_NS, "get", "pods", "-l", self.selector, "-o", "json")
+                lines = []
+                for pod in json.loads(out.stdout)["items"]:
+                    self.pods[pod["metadata"]["uid"]] = pod
+                    if (pod.get("status") or {}).get("phase") != "Running":
+                        continue
+                    for kind, path in pod_cgroup_paths(pod).items():
+                        key = f"{pod['metadata']['name']}:{kind}"
+                        lines.append(f'echo "{key} $(cat {path}/memory.peak 2>/dev/null)"')
+                if lines:
+                    proc = subprocess.run(
+                        ["docker", "exec", NODE_CONTAINER, "sh", "-c", "; ".join(lines)],
+                        capture_output=True,
+                        text=True,
+                        timeout=20,
+                        check=False,
+                    )
+                    for key, value in parse_memory_peaks(proc.stdout).items():
+                        pod_name, _, kind = key.partition(":")
+                        entry = self.peaks.setdefault(pod_name, {})
+                        entry[kind] = max(entry.get(kind, 0), value)
+            except Exception as exc:
+                self.errors.append(str(exc)[:200])
+            self._stop_event.wait(self.interval)
+
+
+def xcom_value(api: AirflowApi, dag_id: str, run_id: str, task_id: str, key: str) -> Any:
+    """An XCom value (deserialised), or None when there is none."""
+    path = (
+        f"/api/v2/dags/{dag_id}/dagRuns/{urllib.parse.quote(run_id, safe='')}/taskInstances/"
+        f"{task_id}/xcomEntries/{key}"
+    )
+    try:
+        return api.get(path, params={"deserialize": "true"}).get("value")
+    except Exception:
+        return None
+
+
+def task_log_tail(api: AirflowApi, dag_id: str, run_id: str, task_id: str, tries: int) -> str:
+    """The last lines of a task's log (try ``tries``)."""
+    path = (
+        f"/api/v2/dags/{dag_id}/dagRuns/{urllib.parse.quote(run_id, safe='')}/taskInstances/"
+        f"{task_id}/logs/{max(tries, 1)}"
+    )
+    try:
+        body = api.get(path, params={"full_content": "true"})
+    except Exception as exc:
+        return f"log not readable: {exc}"[:300]
+    content = body.get("content")
+    if isinstance(content, list):
+        content = "\n".join(
+            str(c.get("event", c)) if isinstance(c, dict) else str(c) for c in content
+        )
+    return "\n".join(str(content or "").splitlines()[-15:])
+
+
+def run_record(api: AirflowApi, dag_id: str, run_id: str) -> dict[str, Any]:
+    """State, tasks, XComs (return values and keys pushed by the branch tasks) of one run."""
+    quoted = urllib.parse.quote(run_id, safe="")
+    body = api.get(f"/api/v2/dags/{dag_id}/dagRuns/{quoted}")
+    tis = api.get(f"/api/v2/dags/{dag_id}/dagRuns/{quoted}/taskInstances")["task_instances"]
+    tasks = task_instance_summary(tis)
+    xcoms: dict[str, Any] = {}
+    logs: dict[str, str] = {}
+    for ti in tis:
+        task_id = ti["task_id"]
+        if ti.get("state") == "success":
+            value = xcom_value(api, dag_id, run_id, task_id, "return_value")
+            if value is not None:
+                xcoms[task_id] = value
+        if ti.get("state") == "failed":
+            logs[task_id] = task_log_tail(api, dag_id, run_id, task_id, ti.get("try_number") or 1)
+    return {
+        "dag_id": dag_id,
+        "run_id": run_id,
+        "run_type": body.get("run_type"),
+        "state": body.get("state"),
+        "conf": body.get("conf"),
+        "triggered_by": body.get("triggered_by"),
+        "run_after": body.get("run_after"),
+        "start_date": body.get("start_date"),
+        "end_date": body.get("end_date"),
+        "run_duration_s": body.get("duration"),
+        "tasks": tasks,
+        "xcom_return_values": xcoms,
+        "failed_task_log_tails": logs,
+    }
+
+
+def runs_since(api: AirflowApi, dag_id: str, since: str) -> list[dict[str, Any]]:
+    """Runs of ``dag_id`` whose ``run_after`` is at or after ``since`` (ISO time)."""
+    body = api.get(f"/api/v2/dags/{dag_id}/dagRuns", params={"order_by": "-run_after", "limit": 20})
+    return [r for r in body.get("dag_runs", []) if parse_ts(r["run_after"]) >= parse_ts(since)]
+
+
+def asset_events_of(api: AirflowApi, dag_id: str, run_id: str) -> list[dict[str, Any]]:
+    """Asset events that the run sent (``source_dag_id``/``source_run_id``)."""
+    body = api.get(
+        "/api/v2/assets/events",
+        params={"source_dag_id": dag_id, "source_run_id": run_id, "limit": 50},
+    )
+    return [
+        {k: e.get(k) for k in ("asset_id", "uri", "name", "extra", "timestamp", "created_dagruns")}
+        for e in body.get("asset_events", [])
+    ]
+
+
+def guard_training(api: AirflowApi, run_id: str) -> str | None:
+    """Fail a ``training`` run at once when it chose ``temporal_split`` (no training here)."""
+    quoted = urllib.parse.quote(run_id, safe="")
+    try:
+        ti = api.get(f"/api/v2/dags/training/dagRuns/{quoted}/taskInstances/temporal_split")
+    except Exception:
+        return None
+    if ti.get("state") not in (None, "skipped", "removed"):
+        api.request("PATCH", f"/api/v2/dags/training/dagRuns/{quoted}", json={"state": "failed"})
+        return f"temporal_split was {ti.get('state')}: run marked failed before train_lightgbm"
+    return None
+
+
+def dag_run(
+    dag_id: str,
+    conf: dict[str, Any],
+    follow: Sequence[str],
+    limit: float,
+    *,
+    memory_tasks: Sequence[str] = (),
+    mail_limit: float = 0.0,
+    no_training: bool = True,
+) -> dict[str, Any]:
+    """Start ``dag_id`` through the REST API with ``conf``; wait for it and for the runs of
+    ``follow`` that start after it; record tasks, XComs, pods, memory and the alert e-mail."""
+    api = airflow_session()
+    for name in {dag_id, *follow}:
+        api.request("PATCH", f"/api/v2/dags/{name}", json={"is_paused": False})
+    before_mail = {m["ID"] for m in mailpit_messages()} if mail_limit else set()
+    selector = "kubernetes_pod_operator=True,dag_id in (" + ",".join({dag_id, *follow}) + ")"
+    watcher = MemoryWatcher(selector)
+    watcher.start()
+    run_id = f"p2b__{datetime.now(UTC).strftime('%Y%m%dT%H%M%S')}_{uuid.uuid4().hex[:6]}"
+    triggered_at = datetime.now(UTC).isoformat()
+    started = time.perf_counter()
+    api.request(
+        "POST",
+        f"/api/v2/dags/{dag_id}/dagRuns",
+        json={"dag_run_id": run_id, "logical_date": None, "conf": conf},
+    )
+    guards: list[str] = []
+
+    def final(dag: str, rid: str) -> dict[str, Any] | None:
+        body = api.get(f"/api/v2/dags/{dag}/dagRuns/{urllib.parse.quote(rid, safe='')}")
+        if dag == "training" and no_training and body.get("state") not in FINAL_STATES:
+            note = guard_training(api, rid)
+            if note:
+                guards.append(note)
+        return body if body.get("state") in FINAL_STATES else None
+
+    result: dict[str, Any] = {"dag_id": dag_id, "conf": conf, "triggered_utc": triggered_at}
+    try:
+        poll(lambda: final(dag_id, run_id), limit, 2.0)
+        result["seconds_trigger_to_final_state"] = round(time.perf_counter() - started, 2)
+        followed: dict[str, list[str]] = {}
+        for name in follow:
+            deadline = time.perf_counter() + 120
+            ids: list[str] = []
+            while time.perf_counter() < deadline and not ids:
+                ids = [r["dag_run_id"] for r in runs_since(api, name, triggered_at)]
+                if not ids:
+                    time.sleep(3)
+            for rid in ids:
+                poll(lambda rid=rid, name=name: final(name, rid), limit, 2.0)
+            followed[name] = ids
+    finally:
+        pods = watcher.stop()
+    result["run"] = run_record(api, dag_id, run_id)
+    result["asset_events"] = asset_events_of(api, dag_id, run_id)
+    result["followed_runs"] = {
+        name: [run_record(api, name, rid) for rid in ids] for name, ids in followed.items()
+    }
+    result["guards"] = guards
+    result["pods"] = [
+        {**pod_task_timings(p), "dag_id": (p["metadata"].get("labels") or {}).get("dag_id")}
+        for p in pods
+    ]
+    mib = 1024 * 1024
+    result["memory_peak_mib"] = {
+        p["pod"]: {k: round(v / mib, 1) for k, v in watcher.peaks.get(p["pod"], {}).items()}
+        | {"task_id": p["task_id"], "dag_id": p["dag_id"]}
+        for p in result["pods"]
+        if not memory_tasks or p["task_id"] in memory_tasks
+    }
+    result["pod_watch_errors"] = watcher.errors[:5]
+    if mail_limit and result["run"]["state"] == "failed":
+        end = parse_ts(result["run"]["end_date"])
+
+        def mail() -> dict[str, Any] | None:
+            for m in mailpit_messages():
+                subject = m.get("Subject") or ""
+                if (
+                    m["ID"] not in before_mail
+                    and "AirflowDagRunFailed" in subject
+                    and dag_id in subject
+                ):
+                    return m
+            return None
+
+        try:
+            message, _ = poll(mail, mail_limit, 2)
+            result["email"] = {
+                "subject": message.get("Subject"),
+                "created": message.get("Created"),
+                "seconds_run_end_to_email": round(
+                    (parse_ts(message["Created"]) - end).total_seconds(), 2
+                ),
+                "problems": mail_check(message, "FIRING"),
+            }
+        except TimeoutError as exc:
+            result["email"] = {"error": str(exc)}
+    return result
+
+
 # --------------------------------------------------------------------------- main
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     """Command-line interface."""
@@ -2483,7 +2756,27 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     ad = sub.add_parser("airflow-alert", help="failed-run alert of Airflow until its e-mail")
     ad.add_argument("--dag-id", default=ALERT_DRILL_DAG, help="a DAG that always fails")
     ad.add_argument("--limit", type=float, default=600.0, help="fail after this many s per step")
-    for parser in (s, h, r, d, f, c, a, af, ad):
+    dr = sub.add_parser("dag-run", help="start a pipeline DAG through the REST API and record it")
+    dr.add_argument("--dag-id", required=True, choices=PIPELINE_DAGS)
+    dr.add_argument("--conf", default="{}", help="JSON object of DAG parameters")
+    dr.add_argument(
+        "--follow",
+        action="append",
+        default=[],
+        choices=PIPELINE_DAGS,
+        help="also wait for and record the runs of this DAG that start after the trigger",
+    )
+    dr.add_argument("--limit", type=float, default=1800.0, help="seconds per run")
+    dr.add_argument(
+        "--memory-task", action="append", default=[], help="report memory peaks of these tasks"
+    )
+    dr.add_argument(
+        "--mail-limit",
+        type=float,
+        default=0.0,
+        help="when the run fails, wait this many s for its AirflowDagRunFailed e-mail",
+    )
+    for parser in (s, h, r, d, f, c, a, af, ad, dr):
         parser.add_argument("--out", type=Path, help="write the JSON result here")
     return p.parse_args(argv)
 
@@ -2508,6 +2801,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         result = airflow_smoke()
     elif args.command == "airflow-alert":
         result = airflow_alert(args.dag_id, args.limit)
+    elif args.command == "dag-run":
+        result = dag_run(
+            args.dag_id,
+            json.loads(args.conf),
+            args.follow,
+            args.limit,
+            memory_tasks=args.memory_task,
+            mail_limit=args.mail_limit,
+        )
     else:
         result = {"label": args.label, **footprint(args.duration, args.interval)}
     result = {
