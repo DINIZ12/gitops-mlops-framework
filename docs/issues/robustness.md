@@ -63,3 +63,24 @@
 - Cause: the `cluster` part stored the full objects of `kubectl get -o json`. Annotations, env values, volumes and Helm values can carry configuration and secret-like strings that the redactor does not know (it only knows the values of `deploy/.env` and the Airflow token).
 - Resolution: the `cluster` part stores a fixed projection per kind with an explicit list of kept fields (docs/replay.md, "Cluster projections"); annotations, env values (except `MODEL_NAME` and `MODEL_VERSION` of the Rollout), volumes, args, command and Helm `values`/`valuesObject` are dropped. The local commit with the old output was removed from the branch and the trial was repeated into a new folder.
 - Verification: `tests/harness/test_replay_collect.py::test_cluster_projection_drops_annotations_and_env_values`; gitleaks `dir` scan of the new trial folder: `no leaks found`; `scripts/ci_local.py --stages secrets` in the main checkout (result in the hand-back of the work package).
+
+### A git worktree has no `data/`, so the harness could not reach the stored data and the fit cache
+- Stage: implementation / harness.env (detection checks PR7A, PR7B, M4)
+- Detected: `HarnessContext.default()` built its store, fit cache and scenario store from `<repository>/data`. In the worktree `.claude/worktrees/m4-detection-tests` that folder does not exist (it is git-ignored and lives only in the main checkout), so every check would have read an empty store.
+- Cause: the harness assumed that it runs in the checkout that holds `data/`; the M3/M4 work rules require work in a worktree.
+- Resolution: new global option `--data-dir` of `python -m harness` (and `data_dir` of `HarnessContext.default`); the default stays `<repository>/data`. The real runs used `--data-dir` pointing at the main checkout's `data/`. Nothing under `data/` was moved or rewritten; new fits were added to `data/harness_cache/fits/` by the harness's own cache code.
+- Verification: `uv run python -m harness --data-dir <main>/data list` lists the checks; the PR7A/PR7B results record the fit folders under the main checkout's cache.
+
+### The cached reference fit of batch 2023-12 no longer matched the fit-cache key
+- Stage: experiment / harness.fits (PR7A, PR7B champions)
+- Detected: the cache folder for batch 2023-12, seed 42 under the current code is `2023-12_seed42_54206cfe81de`; it did not exist. The cache held `2023-12_seed42_c3fe765ed894` and `2023-12_seed42_c5ad7aeed6a7` from earlier code states.
+- Cause: the cache key hashes the source of `common`, `features`, `model` and `training`; the M3 merges changed these packages, so every earlier fit is stale by design.
+- Resolution: the five champions (batches 2023-12, 2024-06, 2024-12, 2025-06, 2025-12) were fitted again through `harness.fits.fit`, one at a time, with the repository's 4 threads, after `kubectl --context kind-mlops -n serving get rollout model-api` showed `Healthy` (it showed `Progressing` at 19:52 and 19:58 local time, `Healthy` at 20:02). The 2023-12 refit gave MAE 2.668716115371728, the reference value, so M0's assertion held.
+- Verification: `fit.json` of each new folder records the key, the MAE and `fit_wall_s`; `PR7A.json` lists them under `champions`.
+
+### The secret scan reads the champions' fit-cache keys in the PR7A/PR7B results as API keys
+- Stage: integration / CI stage "secrets" (gitleaks), harness checks PR7A and PR7B
+- Detected: a scan of all local branches by another worker reported 15 findings of rule `generic-api-key` in `reports/detection-20261208/PR7A.json`, `PR7B.json` and `repeat-pr7b/PR7B.json`: the field `"fit_key": "<64 hex characters>"` of the five champions, three times each.
+- Cause: the values are the harness fit-cache keys (sha256 of the fit request), not credentials; the rule matches a 64-character hex value after a name that ends in "key".
+- Resolution: the result files of record are not rewritten. `.gitleaks.toml` has one allowlist entry for exactly these three files and the five exact values. `harness/checks/detection.py` names the field `fit_cache_entry` for later runs (test `test_champion_summary_names_the_fit_cache_entry`); no code reads the field from stored results.
+- Verification: `uv run python scripts/ci_local.py --stages secrets --no-report` in the main checkout after the change (result in the hand-back of the integration).

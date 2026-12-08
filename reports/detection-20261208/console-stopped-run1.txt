@@ -1,0 +1,12 @@
+$ uv run python -m harness --reports-dir reports/detection-20261208 --data-dir "C:/Users/MSI/Desktop/Special Topics 1/mlops-framework/data" run --only PR7A PR7B
+started 2026-12-08T17:28:15Z, commit ad6d97d4aa2a713e9234e143e9969595a732b695
+2026-12-08 20:28:18,318 INFO    harness: check PR7A: Offline drift detection: S1-S3 in five test months, paired controls, false alarms
+2026-12-08 20:28:28,764 INFO    harness.detection: champion of 2024-07: fit of batch 2024-06 (cache or new fit)
+2026-12-08 20:28:28,860 INFO    harness.detection: champion of 2025-01: fit of batch 2024-12 (cache or new fit)
+2026-12-08 20:28:28,966 INFO    harness.detection: champion of 2025-07: fit of batch 2025-06 (cache or new fit)
+2026-12-08 20:28:29,070 INFO    harness.detection: champion of 2026-01: fit of batch 2025-12 (cache or new fit)
+2026-12-08 20:28:29,181 INFO    harness.detection: PR7A 2024-01 control
+2026-12-08 20:29:49,796 INFO    harness.detection: PR7A 2024-01 S1
+2026-12-08 20:31:04,880 INFO    harness.detection: PR7A 2024-01 S2
+2026-12-08 20:32:28,934 INFO    harness.detection: PR7A 2024-01 S3
+stopped by hand at 2026-12-08T17:33:39Z before any result file was written, to add the after-the-fact analysis requested by the coordinator (D43); no result of this run exists
