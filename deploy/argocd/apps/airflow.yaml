@@ -1,0 +1,53 @@
+# Argo CD Application of Apache Airflow (brief D1, D2) in namespace mlops-core. Two sources: the
+# official chart from its Helm repository, pinned to one version, and this repository (ref
+# "values") for deploy/kind/airflow-values.yaml.
+#
+# git-sync follows the same revision as the Application: the two helm parameters
+# dags.gitSync.ref and dags.gitSync.branch always equal the targetRevision of the repository
+# source (git-sync v4 takes the deprecated "branch" over "ref" when both are set, so both are
+# given). scripts/cluster_bootstrap.py --revision sets all three from one value; this file always
+# says "main" (tests/deploy/test_airflow.py).
+#
+# Database, Secrets, the service account "pipeline" and the ConfigMap "pipeline-env" come from
+# deploy/core and the bootstrap, not from this Application. Applied by
+# scripts/cluster_bootstrap.py (step "platform-apps", after pushgateway, before the model API).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: airflow
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: mlops-framework
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    - repoURL: https://airflow.apache.org
+      chart: airflow
+      targetRevision: 1.22.0
+      helm:
+        releaseName: airflow
+        valueFiles:
+          - $values/deploy/kind/airflow-values.yaml
+        parameters:
+          - name: dags.gitSync.ref
+            value: main
+          - name: dags.gitSync.branch
+            value: main
+    - repoURL: https://github.com/DINIZ12/gitops-mlops-framework.git # public, no credentials
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: mlops-core
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=false # created by deploy/core with its Pod Security labels
+    retry:
+      limit: 5
+      backoff: { duration: 15s, factor: 2, maxDuration: 3m }
+  revisionHistoryLimit: 10

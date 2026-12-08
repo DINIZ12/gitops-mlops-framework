@@ -45,6 +45,11 @@ def test_env_example_builds_every_secret(boot: ModuleType) -> None:
         ("mlops-core", "seaweedfs-s3-config"),
         ("serving", "predictions-writer"),
         ("monitoring", "grafana-admin"),
+        ("mlops-core", "airflow-metadata"),
+        ("mlops-core", "airflow-fernet-key"),
+        ("mlops-core", "airflow-api-secret-key"),
+        ("mlops-core", "airflow-jwt-secret"),
+        ("mlops-core", "airflow-admin"),
     }
     for name in ("postgres-credentials", "s3-credentials"):
         assert set(where["mlops-core", name]["stringData"]) == set(boot.SECRET_KEYS[name])

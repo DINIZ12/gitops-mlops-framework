@@ -7,14 +7,21 @@ Run inside the pinned Airflow image, with the DAG folder mounted read-only:
         --mount type=bind,source=<repo>/tests/dags,target=/opt/ci,readonly \
         apache/airflow:3.3.2-python3.13 /opt/ci/check_dags.py /opt/airflow/dags
 
-It imports every ``*.py`` file of the folder with Airflow's ``DagBag`` (safe mode off, so a
-file is imported even if it does not mention "dag") and fails when:
+It imports every ``*.py`` file of the folder with Airflow's ``BundleDagBag`` (safe mode off,
+so a file is imported even if it does not mention "dag"), which puts the folder on
+``sys.path`` as the DAG processor does for a DAG bundle, so DAG files can import a helper module
+of the folder (``dags/mlops_pod.py``). It fails when:
 
 * a file raises an import error;
 * a ``dag_id`` is defined twice (in one or several files);
 * a task has an empty owner (Airflow's default owner ``airflow`` counts as set);
 * a file imports a heavy library at module level (it slows every parse of the scheduler);
 * a file takes longer than ``--max-parse-seconds`` to import.
+
+The operator modules of :data:`PROVIDER_MODULES` are imported once before the files are timed
+(their import, about 4 s in the image, is the same for every DAG that builds pipeline pods and
+would otherwise be charged to whichever file comes first); the summary reports it as
+``provider_import_seconds``.
 
 The last line on stdout is a JSON summary. Only the standard library is imported at module
 level, so the pure functions can be unit-tested in the project environment without Airflow.
@@ -48,6 +55,8 @@ HEAVY_MODULES: frozenset[str] = frozenset(
     }
 )
 DEFAULT_MAX_PARSE_SECONDS = 5.0
+#: Imported before the files are timed (see the module docstring).
+PROVIDER_MODULES: tuple[str, ...] = ("airflow.providers.cncf.kubernetes.operators.pod",)
 
 
 @dataclass(frozen=True)
@@ -176,16 +185,27 @@ def dag_files(folder: Path) -> list[Path]:
     )
 
 
+def import_providers(modules: Sequence[str] = PROVIDER_MODULES) -> float:
+    """Import the provider modules once; seconds it took."""
+    import importlib
+
+    start = time.perf_counter()
+    for name in modules:
+        importlib.import_module(name)
+    return time.perf_counter() - start
+
+
 def _parse_with_airflow(folder: Path) -> tuple[list[DagInfo], dict[str, str], dict[str, float]]:
-    """Import every file with Airflow's DagBag (only available inside the Airflow image)."""
-    from airflow.dag_processing.dagbag import DagBag  # imported here: not in the project venv
+    """Import every file like the DAG processor (only available inside the Airflow image)."""
+    # imported here: not in the project venv. BundleDagBag = DagBag + the folder on sys.path.
+    from airflow.dag_processing.dagbag import BundleDagBag
 
     dags: list[DagInfo] = []
     errors: dict[str, str] = {}
     seconds: dict[str, float] = {}
     for path in dag_files(folder):
         start = time.perf_counter()
-        bag = DagBag(dag_folder=str(path), safe_mode=False)
+        bag = BundleDagBag(dag_folder=str(path), bundle_path=folder, safe_mode=False)
         seconds[path.name] = time.perf_counter() - start
         errors.update({Path(k).name: str(v) for k, v in bag.import_errors.items()})
         for dag in bag.dags.values():
@@ -205,6 +225,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         for p in files
         if (hits := heavy_top_level_imports(p.read_text(encoding="utf-8")))
     }
+    provider_seconds = import_providers()
     dags, errors, seconds = _parse_with_airflow(args.folder)
     report = evaluate(
         dags,
@@ -216,7 +237,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     for problem in report.problems:
         print(f"FAIL {problem}")
-    print(json.dumps(report.to_dict(), sort_keys=True))
+    summary = {**report.to_dict(), "provider_import_seconds": round(provider_seconds, 3)}
+    print(json.dumps(summary, sort_keys=True))
     return 0 if report.passed else 1
 
 

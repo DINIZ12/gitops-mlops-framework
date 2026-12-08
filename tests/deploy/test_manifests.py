@@ -31,7 +31,7 @@ HOST_PORTS = {
     18333: 30833,  # object store
     18000: 30800,  # model API
     18080: 30880,  # Argo CD
-    18081: 30881,  # Airflow (reserved)
+    18081: 30881,  # Airflow API server and UI
     13000: 30300,  # Grafana
     19090: 30990,  # Prometheus
     18025: 30825,  # Mailpit
@@ -95,7 +95,16 @@ def test_namespaces_and_pod_security_labels(core: list[dict[str, Any]]) -> None:
 
 def test_core_objects_live_in_mlops_core(core: list[dict[str, Any]]) -> None:
     namespaced = [d for d in core if d["kind"] != "Namespace"]
-    assert {d["metadata"]["namespace"] for d in namespaced} == {"mlops-core"}
+    # the one exception: the read-only Role of the pipeline pods on the model API in serving
+    elsewhere = [
+        (d["kind"], d["metadata"]["namespace"], d["metadata"]["name"])
+        for d in namespaced
+        if d["metadata"]["namespace"] != "mlops-core"
+    ]
+    assert sorted(elsewhere) == [
+        ("Role", "serving", "pipeline-rollout-reader"),
+        ("RoleBinding", "serving", "pipeline-rollout-reader"),
+    ]
     kinds = {(d["kind"], d["metadata"]["name"]) for d in namespaced}
     assert {
         ("StatefulSet", "postgres"),
@@ -192,7 +201,9 @@ def test_published_node_ports_match_kind_mappings(core: list[dict[str, Any]]) ->
     (argocd,) = _load_all(DEPLOY / "argocd" / "values.yaml")
     (kps,) = _load_all(DEPLOY / "kind" / "kube-prometheus-stack-values.yaml")
     (mailpit,) = _load_all(DEPLOY / "kind" / "mailpit-values.yaml")
+    (airflow,) = _load_all(DEPLOY / "kind" / "airflow-values.yaml")
     published = {
+        airflow["apiServer"]["service"]["ports"][0]["nodePort"],
         values["service"]["nodePort"],
         argocd["server"]["service"]["nodePortHttp"],
         kps["prometheus"]["service"]["nodePort"],
@@ -201,9 +212,8 @@ def test_published_node_ports_match_kind_mappings(core: list[dict[str, Any]]) ->
     }
     assert kps["prometheus"]["service"]["type"] == kps["grafana"]["service"]["type"] == "NodePort"
     assert kps["alertmanager"]["service"]["type"] == "ClusterIP"  # no host port
-    reserved = {HOST_PORTS[18081]}  # Airflow (a later work package)
-    assert node_ports | published | reserved == container_ports
-    assert not (node_ports | published) & reserved
+    assert node_ports | published == container_ports
+    assert HOST_PORTS[18081] in published
 
 
 def test_env_example_has_only_fake_dev_values() -> None:

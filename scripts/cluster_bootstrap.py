@@ -14,20 +14,25 @@ deploy/argocd/apps), not by this script. Steps (each one is timed; the report go
    here: the pod pulls the released image from GHCR by digest.
 4. ``secrets``     -- namespaces, then the Secrets from ``deploy/.env``: ``postgres-credentials``,
    ``s3-credentials`` and ``seaweedfs-s3-config`` (the identity file of the object store) in
-   mlops-core, ``predictions-writer`` in serving, ``grafana-admin`` in monitoring. A missing key
-   stops the step with a message that names every missing key.
+   mlops-core, ``predictions-writer`` in serving, ``grafana-admin`` in monitoring, and for
+   Airflow in mlops-core ``airflow-metadata`` (connection URI built here with escaping),
+   ``airflow-fernet-key``, ``airflow-api-secret-key``, ``airflow-jwt-secret``,
+   ``airflow-admin``; ``github-app`` only when the optional GitHub App keys are set (otherwise
+   an old one is deleted and the report says "disabled"). A missing key stops the step with a
+   message that names every missing key.
 5. ``core``        -- ``kubectl apply -k`` on a temporary overlay of ``deploy/core`` that sets the
    mlflow image tag and stamps the sha256 of the identity file on the SeaweedFS pod template;
-   wait for PostgreSQL, SeaweedFS, the bucket job and MLflow.
+   wait for PostgreSQL, SeaweedFS, the bucket job, the Airflow database job and MLflow.
 6. ``seed``        -- unless the registry already has ``@champion``: on the host,
    ``mlops training run --batch 2023-12`` against the in-cluster MLflow with the local data/,
    then ``mlops registry bootstrap-champion --version <registered version>``.
 7. ``argocd``      -- ``helm upgrade --install argocd`` (chart ARGOCD_CHART_VERSION, values
    deploy/argocd/values.yaml); wait until every Argo CD workload and the web UI are ready.
 8. ``platform-apps`` -- apply the Applications metrics-server, kube-prometheus-stack,
-   pushgateway, mailpit and monitoring-config in this order, each with ``targetRevision:
-   <--revision>`` for every source in this repository; wait until each is ``Synced`` and
-   ``Healthy`` at the head commit of that revision before the next one.
+   pushgateway, airflow, mailpit and monitoring-config in this order, each with
+   ``targetRevision: <--revision>`` for every source in this repository (for airflow also the
+   git-sync revision); wait until each is ``Synced`` and ``Healthy`` at the head commit of that
+   revision before the next one.
 9. ``application`` -- read the values file at ``--revision`` from GitHub; its ``model.version``
    must exist in the registry (not being ``@champion`` is a warning); apply the Application
    with ``targetRevision: <--revision>``, request a refresh, wait until it is ``Synced`` and
@@ -45,6 +50,8 @@ Usage (repository root)::
 from __future__ import annotations
 
 import argparse
+import base64
+import binascii
 import copy
 import hashlib
 import importlib.util
@@ -55,6 +62,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.parse
 import urllib.request
 from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass, field
@@ -86,6 +94,7 @@ ARGOCD_NS = "argocd"
 APP_NAME = "model-api"
 MLFLOW_HOST_URI = "http://127.0.0.1:15000"
 ARGOCD_HOST_URI = "http://127.0.0.1:18080"
+AIRFLOW_HOST_URI = "http://127.0.0.1:18081"
 MODEL_NAME = "nyc-green-duration"
 CHAMPION_ALIAS = "champion"
 MLFLOW_IMAGE = "mlops-mlflow"
@@ -105,9 +114,14 @@ PLATFORM_APPS = (
     "metrics-server",
     "kube-prometheus-stack",
     "pushgateway",
+    "airflow",
     "mailpit",
     "monitoring-config",
 )
+# Helm parameters of chart sources that follow --revision too: git-sync of the airflow
+# Application reads the DAG files at the same revision as the Application (v4 takes the
+# deprecated "branch" over "ref", so both are set).
+REVISION_PARAMETERS = ("dags.gitSync.ref", "dags.gitSync.branch")
 PLATFORM_APP_TIMEOUT_S = 900  # first pulls of the Prometheus, Grafana and operator images
 
 # BuildKit adds a provenance attestation with build timestamps by default, so every build,
@@ -122,6 +136,7 @@ SECRET_KEYS: dict[str, tuple[str, ...]] = {
         "MLFLOW_DB_NAME",
         "MLFLOW_DB_USER",
         "MLFLOW_DB_PASSWORD",
+        "AIRFLOW_DB_PASSWORD",  # role "airflow" (Job airflow-db-init)
     ),
     "s3-credentials": ("S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY", "S3_REGION"),
 }
@@ -139,7 +154,28 @@ MAPPED_SECRETS: dict[tuple[str, str], dict[str, str]] = {
         "admin-user": "GRAFANA_ADMIN_USER",
         "admin-password": "GRAFANA_ADMIN_PASSWORD",
     },
+    # Airflow (deploy/kind/airflow-values.yaml): key names as the chart expects them.
+    (CORE_NS, "airflow-fernet-key"): {"fernet-key": "AIRFLOW_FERNET_KEY"},
+    (CORE_NS, "airflow-api-secret-key"): {"api-secret-key": "AIRFLOW_API_SECRET_KEY"},
+    (CORE_NS, "airflow-jwt-secret"): {"jwt-secret": "AIRFLOW_JWT_SECRET"},
+    (CORE_NS, "airflow-admin"): {
+        "username": "AIRFLOW_ADMIN_USER",
+        "password": "AIRFLOW_ADMIN_PASSWORD",
+    },
 }
+# Airflow's metadata database: the connection URI is built here (password escaped), never in a
+# manifest (brief D25). Database and role are created by deploy/core (Job airflow-db-init).
+AIRFLOW_METADATA_SECRET = "airflow-metadata"
+AIRFLOW_DB_NAME = "airflow"
+AIRFLOW_DB_USER = "airflow"
+AIRFLOW_DB_HOST = f"postgres.{CORE_NS}.svc.cluster.local"
+AIRFLOW_DB_PORT = 5432
+# GitHub App (brief D22), optional: both keys or neither. The Secret holds the client id, the
+# key file path in the pod and the key itself (dags/mlops_pod.py mounts it at that path).
+GITHUB_APP_ENV_KEYS = ("GITHUB_APP_CLIENT_ID", "GITHUB_APP_PRIVATE_KEY_FILE")
+GITHUB_APP_SECRET = "github-app"
+GITHUB_APP_KEY_PATH = "/var/run/secrets/mlops/github-app/private-key.pem"
+GITHUB_APP_KEYS = ("client-id", "private-key-file", "private-key.pem")
 # The identity file of the SeaweedFS S3 gateway (mounted by deploy/core/mlops-core/seaweedfs.yaml).
 S3_CONFIG_SECRET = "seaweedfs-s3-config"
 S3_CONFIG_KEY = "s3.json"
@@ -174,6 +210,67 @@ def read_env_file(path: Path) -> dict[str, str]:
         key, _, value = line.partition("=")
         values[key.strip()] = value.strip().strip('"').strip("'")
     return values
+
+
+def airflow_metadata_uri(env: dict[str, str]) -> str:
+    """SQLAlchemy URI of Airflow's metadata database with user and password percent-encoded.
+
+    Every character outside ``A-Z a-z 0-9 - . _ ~`` is escaped, so ``@ : / % # ? $`` and quotes
+    in the password survive the URI parser and Airflow's ``$VAR`` expansion of the value.
+    """
+    user = urllib.parse.quote(AIRFLOW_DB_USER, safe="")
+    password = urllib.parse.quote(env["AIRFLOW_DB_PASSWORD"], safe="")
+    database = urllib.parse.quote(AIRFLOW_DB_NAME, safe="")
+    return (
+        f"postgresql://{user}:{password}@{AIRFLOW_DB_HOST}:{AIRFLOW_DB_PORT}/{database}"
+        "?sslmode=disable"
+    )
+
+
+def check_fernet_key(value: str) -> None:
+    """A Fernet key is 32 bytes in URL-safe base64; the message never shows the value."""
+    try:
+        raw = base64.urlsafe_b64decode(value.encode("ascii"))
+    except (binascii.Error, UnicodeEncodeError, ValueError):
+        raw = b""
+    if len(raw) != 32:
+        raise StepError(
+            f"{ENV_FILE.name}: AIRFLOW_FERNET_KEY is not a Fernet key (32 bytes, URL-safe "
+            'base64; e.g. python -c "import base64, os; '
+            'print(base64.urlsafe_b64encode(os.urandom(32)).decode())")'
+        )
+
+
+def github_app_secret(
+    env: dict[str, str], base: Path = REPO_ROOT, namespace: str = CORE_NS
+) -> tuple[dict[str, Any] | None, str]:
+    """The Secret ``github-app`` when both optional keys are set, else ``(None, reason)``.
+
+    The key file is read here and goes only into the Secret; no message contains its content.
+    """
+    given = [k for k in GITHUB_APP_ENV_KEYS if env.get(k)]
+    if not given:
+        return None, f"disabled ({' and '.join(GITHUB_APP_ENV_KEYS)} not set)"
+    if len(given) != len(GITHUB_APP_ENV_KEYS):
+        missing = [k for k in GITHUB_APP_ENV_KEYS if k not in given]
+        raise StepError(
+            f"{ENV_FILE.name}: {', '.join(GITHUB_APP_ENV_KEYS)} go together; "
+            f"missing values for {', '.join(missing)}"
+        )
+    path = Path(env["GITHUB_APP_PRIVATE_KEY_FILE"]).expanduser()
+    if not path.is_absolute():
+        path = base / path
+    if not path.is_file():
+        raise StepError(f"{ENV_FILE.name}: GITHUB_APP_PRIVATE_KEY_FILE names no file: {path}")
+    pem = path.read_text(encoding="ascii", errors="replace")
+    if "-----BEGIN" not in pem or "PRIVATE KEY-----" not in pem:
+        raise StepError(f"{ENV_FILE.name}: GITHUB_APP_PRIVATE_KEY_FILE is not a PEM private key")
+    data = {
+        "client-id": env["GITHUB_APP_CLIENT_ID"],
+        "private-key-file": GITHUB_APP_KEY_PATH,
+        "private-key.pem": pem,
+    }
+    return secret_manifest(GITHUB_APP_SECRET, namespace, data), "enabled"
 
 
 def missing_env_keys(env: dict[str, str]) -> list[str]:
@@ -252,6 +349,12 @@ def build_secrets(env: dict[str, str], namespace: str = CORE_NS) -> list[dict[st
     )
     for (ns, name), mapping in MAPPED_SECRETS.items():
         secrets.append(secret_manifest(name, ns, {key: env[src] for key, src in mapping.items()}))
+    check_fernet_key(env["AIRFLOW_FERNET_KEY"])
+    secrets.append(
+        secret_manifest(
+            AIRFLOW_METADATA_SECRET, namespace, {"connection": airflow_metadata_uri(env)}
+        )
+    )
     return secrets
 
 
@@ -330,7 +433,8 @@ def platform_application_manifest(
 ) -> dict[str, Any]:
     """A committed Application with ``targetRevision`` set on every source of this repository.
 
-    Chart sources from other Helm repositories keep their pinned chart version.
+    Chart sources from other Helm repositories keep their pinned chart version; their Helm
+    parameters named in :data:`REVISION_PARAMETERS` (git-sync of Airflow) get ``revision`` too.
     """
     doc = copy.deepcopy(base)
     spec = doc["spec"]
@@ -340,7 +444,22 @@ def platform_application_manifest(
     for source in sources:
         if source.get("repoURL") == repo_url:
             source["targetRevision"] = revision
+        for param in (source.get("helm") or {}).get("parameters") or []:
+            if param.get("name") in REVISION_PARAMETERS:
+                param["value"] = revision
     return doc
+
+
+def revision_parameters(doc: dict[str, Any]) -> dict[str, str]:
+    """The Helm parameters of an Application that follow ``--revision`` (name -> value)."""
+    spec = doc["spec"]
+    sources = spec["sources"] if "sources" in spec else [spec["source"]]
+    return {
+        p["name"]: str(p["value"])
+        for s in sources
+        for p in (s.get("helm") or {}).get("parameters") or []
+        if p.get("name") in REVISION_PARAMETERS
+    }
 
 
 def application_versions(doc: dict[str, Any], repo_url: str = REPO_URL) -> dict[str, Any]:
@@ -353,11 +472,14 @@ def application_versions(doc: dict[str, Any], repo_url: str = REPO_URL) -> dict[
         if s.get("chart")
     ]
     own = [s for s in sources if s.get("repoURL") == repo_url]
-    return {
+    out = {
         "chart_sources": chart_sources,
         "repository_paths": [s["path"] for s in own if s.get("path")],
         "target_revision": own[0]["targetRevision"] if own else None,
     }
+    if revision_parameters(doc):
+        out["revision_parameters"] = revision_parameters(doc)
+    return out
 
 
 def read_application() -> dict[str, Any]:
@@ -691,11 +813,21 @@ def step_images(tools: Tools, tag: str, build: bool) -> dict[str, Any]:
 
 
 def step_secrets(tools: Tools) -> dict[str, Any]:
-    secrets = build_secrets(read_env_file(ENV_FILE))  # fails before touching the cluster
+    env = read_env_file(ENV_FILE)
+    secrets = build_secrets(env)  # fails before touching the cluster
+    app_secret, github_app = github_app_secret(env)
+    if app_secret is not None:
+        secrets.append(app_secret)
     tools.kc("apply", "-f", str(CORE_DIR / "namespaces.yaml"))
     manifest = json.dumps({"apiVersion": "v1", "kind": "List", "items": secrets})
-    tools.kc("apply", "-f", "-", input_text=manifest)
-    return {"secrets": [f"{s['metadata']['namespace']}/{s['metadata']['name']}" for s in secrets]}
+    tools.kc("apply", "-f", "-", input_text=manifest)  # kubectl prints names only
+    if app_secret is None:  # a key removed from deploy/.env disables promotion again
+        tools.kc("-n", CORE_NS, "delete", "secret", GITHUB_APP_SECRET, "--ignore-not-found")
+    log(f"   GitHub App (promotion pull requests): {github_app}")
+    return {
+        "secrets": [f"{s['metadata']['namespace']}/{s['metadata']['name']}" for s in secrets],
+        "github_app": github_app,
+    }
 
 
 def wait_http(url: str, timeout_s: float) -> float:
@@ -714,7 +846,8 @@ def wait_http(url: str, timeout_s: float) -> float:
 
 
 def step_core(tools: Tools, tag: str) -> dict[str, Any]:
-    tools.kc("-n", CORE_NS, "delete", "job", "create-buckets", "--ignore-not-found", "--wait")
+    for job in ("create-buckets", "airflow-db-init"):  # Jobs are immutable: run them anew
+        tools.kc("-n", CORE_NS, "delete", "job", job, "--ignore-not-found", "--wait")
     with tempfile.TemporaryDirectory(prefix="mlops-kind-overlay-") as tmp:
         overlay = Path(tmp)
         (overlay / "kustomization.yaml").write_text(
@@ -751,6 +884,17 @@ def step_core(tools: Tools, tag: str) -> dict[str, Any]:
         timeout=700,
     )
     waits["create-buckets"] = round(time.perf_counter() - started, 2)
+    started = time.perf_counter()
+    tools.kc(
+        "-n",
+        CORE_NS,
+        "wait",
+        "--for=condition=complete",
+        "job/airflow-db-init",
+        "--timeout=600s",
+        timeout=700,
+    )
+    waits["airflow-db-init"] = round(time.perf_counter() - started, 2)
     started = time.perf_counter()
     tools.kc("-n", CORE_NS, "rollout", "status", "deployment/mlflow", "--timeout=600s", timeout=700)
     waits["mlflow"] = round(time.perf_counter() - started, 2)
@@ -941,6 +1085,11 @@ def step_platform_apps(tools: Tools, smoke: ModuleType, revision: str) -> dict[s
             raise StepError(f"{exc}; last state: {last.get('app')}") from exc
         seconds = round(time.perf_counter() - applied, 2)
         log(f"   {name}: Synced and Healthy after {seconds} s")
+        if name == "airflow":
+            log(
+                f"   Airflow UI: {AIRFLOW_HOST_URI} (login AIRFLOW_ADMIN_USER / "
+                f"AIRFLOW_ADMIN_PASSWORD of {ENV_FILE.name})"
+            )
         apps[name] = {
             **application_versions(doc),
             "sync_status": last["app"]["sync_status"],

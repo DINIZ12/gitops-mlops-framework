@@ -1,0 +1,99 @@
+# promtool unit tests of monitoring/rules/airflow.yaml (see model-api.test.yaml for how the
+# PrometheusRule "spec" becomes airflow.rules.yaml).
+rule_files:
+  - airflow.rules.yaml
+evaluation_interval: 30s
+
+tests:
+  - name: first failed run of a DAG fires at once and stops 15 minutes later
+    interval: 30s
+    input_series:
+      # no series until the first failure at 5m, then one failure counted
+      - series: 'airflow_dagrun_failed_count{dag_id="alert_drill_fail", instance="10.0.0.5:9102", job="airflow-statsd"}'
+        values: "_x10 1x60"
+      - series: 'airflow_dagrun_duration_count{dag_id="cluster_smoke", instance="10.0.0.5:9102", job="airflow-statsd"}'
+        values: "1x70"
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: AirflowDagRunFailed
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: AirflowDagRunFailed
+        exp_alerts:
+          - exp_labels: { severity: warning, dag_id: alert_drill_fail }
+            exp_annotations:
+              summary: Airflow DAG alert_drill_fail has a failed run
+              description: >-
+                At least one run of DAG alert_drill_fail ended in state "failed" in the last
+                15 minutes. See the run in the Airflow UI (http://127.0.0.1:18081) and its task
+                logs.
+      - eval_time: 25m
+        alertname: AirflowDagRunFailed
+        exp_alerts: []
+
+  - name: a later failure of a known DAG fires again
+    interval: 30s
+    input_series:
+      - series: 'airflow_dagrun_failed_count{dag_id="training", instance="10.0.0.5:9102", job="airflow-statsd"}'
+        values: "1x60 2x20"
+    alert_rule_test:
+      - eval_time: 25m
+        alertname: AirflowDagRunFailed
+        exp_alerts: []
+      - eval_time: 31m
+        alertname: AirflowDagRunFailed
+        exp_alerts:
+          - exp_labels: { severity: warning, dag_id: training }
+            exp_annotations:
+              summary: Airflow DAG training has a failed run
+              description: >-
+                At least one run of DAG training ended in state "failed" in the last
+                15 minutes. See the run in the Airflow UI (http://127.0.0.1:18081) and its task
+                logs.
+
+  - name: scheduler without heartbeat for 5 minutes fires
+    interval: 30s
+    input_series:
+      - series: 'airflow_scheduler_heartbeat{type="counter", instance="10.0.0.5:9102", job="airflow-statsd"}'
+        values: "0+6x10 60x20"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: AirflowSchedulerDown
+        exp_alerts: []
+      - eval_time: 10m30s
+        alertname: AirflowSchedulerDown
+        exp_alerts:
+          - exp_labels: { severity: critical }
+            exp_annotations:
+              summary: Airflow scheduler sends no heartbeat
+              description: >-
+                No scheduler heartbeat has reached the StatsD exporter for 5 minutes: no DAG run
+                or task is started. Check the pod airflow-scheduler in namespace mlops-core (if
+                the exporter itself is down, MonitoringTargetDown fires as well).
+
+  - name: a running scheduler does not fire
+    interval: 30s
+    input_series:
+      - series: 'airflow_scheduler_heartbeat{type="counter", instance="10.0.0.5:9102", job="airflow-statsd"}'
+        values: "0+6x30"
+    alert_rule_test:
+      - eval_time: 14m
+        alertname: AirflowSchedulerDown
+        exp_alerts: []
+
+  - name: no heartbeat series at all fires
+    interval: 30s
+    input_series:
+      - series: 'up{namespace="mlops-core", job="airflow-statsd", instance="10.0.0.5:9102"}'
+        values: "1x20"
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: AirflowSchedulerDown
+        exp_alerts:
+          - exp_labels: { severity: critical }
+            exp_annotations:
+              summary: Airflow scheduler sends no heartbeat
+              description: >-
+                No scheduler heartbeat has reached the StatsD exporter for 5 minutes: no DAG run
+                or task is started. Check the pod airflow-scheduler in namespace mlops-core (if
+                the exporter itself is down, MonitoringTargetDown fires as well).

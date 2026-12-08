@@ -22,6 +22,16 @@ The model API is deployed by Argo CD (Application ``argocd/model-api``) from Git
                running throughout.
 ``gitops-drift``  scale the Deployment by hand (``kubectl scale``) and measure the seconds until
                Argo CD has restored the state in Git; the same client running throughout.
+``airflow``    only the Airflow checks of ``smoke``: the Application ``airflow`` (Synced and
+               Healthy at the head of its revision, git-sync on the same revision), login (an
+               unauthenticated call and a wrong password are refused), the DAG list holds
+               ``cluster_smoke`` without import errors, a REST-triggered run of it succeeds,
+               its XCom holds the ``mlops info`` JSON, its pods ran the digest of
+               ``dags/pipeline_images.json`` (seconds per task, pod start overhead), the
+               ``pipeline`` account cannot list Secrets or create pods, the StatsD target is up
+               and the run's metric arrives, promotion enabled or disabled (Secret github-app).
+``airflow-alert``  run a DAG that always fails (``--dag-id``; it exists only on a test
+               branch) and measure until AirflowDagRunFailed fires and its e-mail is in Mailpit.
 ``control-plane``  etcd "took too long" warnings and kube-system restarts (health of the node).
 ``footprint``  memory and CPU of the node container (``docker stats``) and of every pod
                container (``crictl stats`` inside the node) for ``--duration`` seconds, with
@@ -92,10 +102,43 @@ PLATFORM_APPS = (
     "metrics-server",
     "kube-prometheus-stack",
     "pushgateway",
+    "airflow",
     "mailpit",
     "monitoring-config",
 )
-DASHBOARD_UIDS = ("mlops-model-api", "mlops-cluster-resources")
+DASHBOARD_UIDS = ("mlops-model-api", "mlops-cluster-resources", "mlops-airflow")
+# Airflow (deploy/argocd/apps/airflow.yaml, deploy/kind/airflow-values.yaml, dags/).
+REPO_URL = "https://github.com/DINIZ12/gitops-mlops-framework.git"
+AIRFLOW_APP = "airflow"
+AIRFLOW_URI = "http://127.0.0.1:18081"
+MLFLOW_IN_CLUSTER = f"http://mlflow.{CORE_NS}.svc.cluster.local:5000"
+SMOKE_DAG = "cluster_smoke"
+POD_TASKS = ("mlops_info", "list_raw_months", "mlflow_registry")
+SMOKE_RUN_LIMIT_S = 900.0
+ALERT_DRILL_DAG = "alert_drill_fail"
+PIPELINE_SA = "pipeline"
+SCHEDULER_SA = "airflow-scheduler"
+GIT_SYNC_PARAMETERS = ("dags.gitSync.ref", "dags.gitSync.branch")
+GIT_SYNC_REVISION_ENV = ("GITSYNC_REF", "GIT_SYNC_BRANCH", "GIT_SYNC_REV", "GITSYNC_REV")
+#: Expected ``kubectl auth can-i`` answers, keyed "<account> <verb> <resource> <namespace>"
+#: (brief D27): the pipeline account may only read the model API's Rollout and list
+#: ReplicaSets in serving; the scheduler runs pods in mlops-core only and reads no Secret.
+RBAC_EXPECTED = {
+    "pipeline list secrets mlops-core": False,
+    "pipeline get secrets mlops-core": False,
+    "pipeline create pods mlops-core": False,
+    "pipeline create pods serving": False,
+    "pipeline get rollouts.argoproj.io/model-api serving": True,
+    "pipeline get rollouts.argoproj.io/other serving": False,
+    "pipeline list replicasets.apps serving": True,
+    "pipeline patch deployments.apps serving": False,
+    "scheduler create pods mlops-core": True,
+    "scheduler delete pods mlops-core": True,
+    "scheduler get pods/log mlops-core": True,
+    "scheduler create pods/exec mlops-core": True,
+    "scheduler create pods serving": False,
+    "scheduler list secrets mlops-core": False,
+}
 ALERT_FROM = "alertmanager@mlops.local"
 ALERT_TO = "operator@mlops.local"
 ALERT_MAIL_LIMIT_S = 180.0
@@ -845,17 +888,25 @@ def poll(fn: Callable[[], Any], timeout: float, poll_s: float = 2.0) -> tuple[An
 
 
 def check_platform_applications(want: dict[str, Any]) -> dict[str, Any]:
-    """Every platform Application is Synced and Healthy at the head the model API tracks."""
-    repo, sha = want["repo_url"], want["head_sha"]
+    """Every platform Application is Synced and Healthy at the head of its own revision.
+
+    Each Application may track another revision (a branch under test): the head of each
+    revision is looked up on GitHub; the model API's (``want``) is reused when it is the same.
+    """
+    repo = want["repo_url"]
+    heads = {want["target_revision"]: want["head_sha"]}
     apps, bad = {}, []
     for name in PLATFORM_APPS:
         app = get_app(name)
-        apps[name] = app_overview(app)
-        if not synced_at(app, repo, sha):
+        revision = own_revision(app, repo) or want["target_revision"]
+        if revision not in heads:
+            heads[revision] = remote_head(repo, revision)
+        apps[name] = {**app_overview(app), "head_sha": heads[revision]}
+        if not synced_at(app, repo, heads[revision]):
             bad.append(name)
     if bad:
-        raise AssertionError(f"not Synced/Healthy at {sha[:7]}: {[apps[n] for n in bad]}")
-    return {"head_sha": sha, "applications": apps}
+        raise AssertionError(f"not Synced/Healthy at their heads: {[apps[n] for n in bad]}")
+    return {"head_sha": want["head_sha"], "heads": heads, "applications": apps}
 
 
 def check_prometheus() -> dict[str, Any]:
@@ -1372,6 +1423,8 @@ def smoke(expect_version: int | None) -> dict[str, Any]:
         check("predictions_writer", check_predictions_writer),
         check("tlc_mirror_anonymous", check_tlc_mirror_anonymous),
         check("pod_security_monitoring", pod_security(MONITORING_NS, "baseline")),
+        # ---- Airflow and pipeline pods (work package P2a)
+        *airflow_checks(),
     ]
     desired_info = state.get("desired")
     return {
@@ -1379,6 +1432,529 @@ def smoke(expect_version: int | None) -> dict[str, Any]:
         "expect_version": expect_version,
         "desired": desired_info,
         "checks": checks,
+    }
+
+
+# --------------------------------------------------------------------------- Airflow
+def own_revision(app: dict[str, Any], repo_url: str) -> str | None:
+    """``targetRevision`` of the sources of ``repo_url`` (one value), None if there is none."""
+    revisions = {s.get("targetRevision") for s in app_sources(app) if s.get("repoURL") == repo_url}
+    if len(revisions) > 1:
+        raise AssertionError(f"sources of {repo_url} track different revisions: {revisions}")
+    return revisions.pop() if revisions else None
+
+
+def chart_parameters(app: dict[str, Any]) -> dict[str, str]:
+    """Helm parameters of the chart sources of an Application (name -> value)."""
+    return {
+        p["name"]: str(p.get("value"))
+        for s in app_sources(app)
+        if s.get("chart")
+        for p in (s.get("helm") or {}).get("parameters") or []
+    }
+
+
+def git_sync_env(pod_spec: dict[str, Any]) -> dict[str, str]:
+    """Revision variables of the git-sync containers of a pod template (``name.VAR`` -> value)."""
+    out: dict[str, str] = {}
+    for c in [*pod_spec.get("initContainers", []), *pod_spec.get("containers", [])]:
+        if "git-sync" not in c.get("name", ""):
+            continue
+        for e in c.get("env", []):
+            if e["name"] in GIT_SYNC_REVISION_ENV and "value" in e:
+                out[f"{c['name']}.{e['name']}"] = e["value"]
+    return out
+
+
+def image_digest(ref: str) -> str:
+    """``sha256:<hex>`` of ``repo@sha256:<hex>`` or of a container runtime image ID."""
+    match = re.search(r"sha256:[0-9a-f]{64}", ref or "")
+    if not match:
+        raise ValueError(f"no digest in {ref!r}")
+    return match[0]
+
+
+def pod_task_timings(pod: dict[str, Any], base: str = "base") -> dict[str, Any]:
+    """Created, scheduled, base container started/finished of a pipeline pod and the gaps."""
+    meta, status = pod["metadata"], pod.get("status") or {}
+    labels = meta.get("labels") or {}
+    created = parse_ts(meta["creationTimestamp"])
+    conditions = {c["type"]: c for c in status.get("conditions", [])}
+    statuses = {c["name"]: c for c in status.get("containerStatuses", [])}
+    state = (statuses.get(base) or {}).get("state") or {}
+    detail = state.get("running") or state.get("terminated") or {}
+    started = detail.get("startedAt")
+    finished = (state.get("terminated") or {}).get("finishedAt")
+    container = next((c for c in pod["spec"]["containers"] if c["name"] == base), {})
+    return {
+        "pod": meta["name"],
+        "task_id": labels.get("task_id"),
+        "try_number": labels.get("try_number"),
+        "phase": status.get("phase"),
+        "image": container.get("image"),
+        "image_id": (statuses.get(base) or {}).get("imageID"),
+        "created": meta["creationTimestamp"],
+        "scheduled": conditions.get("PodScheduled", {}).get("lastTransitionTime"),
+        "base_started": started,
+        "base_finished": finished,
+        "exit_code": (state.get("terminated") or {}).get("exitCode"),
+        "created_to_base_started_s": (
+            round((parse_ts(started) - created).total_seconds(), 1) if started else None
+        ),
+        "base_run_s": (
+            round((parse_ts(finished) - parse_ts(started)).total_seconds(), 1)
+            if started and finished
+            else None
+        ),
+    }
+
+
+def task_instance_summary(items: Sequence[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Task instances of one run (``/api/v2/.../taskInstances``) by task id."""
+    return {
+        ti["task_id"]: {
+            "state": ti.get("state"),
+            "try_number": ti.get("try_number"),
+            "start_date": ti.get("start_date"),
+            "end_date": ti.get("end_date"),
+            "duration_s": round(ti["duration"], 2) if ti.get("duration") is not None else None,
+            "operator": ti.get("operator"),
+        }
+        for ti in sorted(items, key=lambda t: t.get("start_date") or "")
+    }
+
+
+def info_problems(info: Any) -> list[str]:
+    """What is wrong with the XCom of ``mlops info --json`` from a pipeline pod."""
+    if not isinstance(info, dict):
+        return [f"XCom is not a JSON object: {type(info).__name__}"]
+    problems = []
+    if not info.get("mlops_framework"):
+        problems.append("no mlops_framework version")
+    storage = info.get("storage") or {}
+    if storage.get("kind") != "s3" or S3_IN_CLUSTER not in str(storage.get("location")):
+        problems.append(f"storage {storage!r}")
+    if info.get("mlflow_tracking_uri") != MLFLOW_IN_CLUSTER:
+        problems.append(f"mlflow_tracking_uri {info.get('mlflow_tracking_uri')!r}")
+    return problems
+
+
+def can_i(verb_resource: Sequence[str], namespace: str, service_account: str) -> bool:
+    """``kubectl auth can-i`` as a service account (yes/no)."""
+    proc = kubectl(
+        "auth",
+        "can-i",
+        *verb_resource,
+        "-n",
+        namespace,
+        f"--as=system:serviceaccount:{service_account}",
+        check=False,
+    )
+    answer = proc.stdout.strip().splitlines()[-1:] or [""]
+    return answer[0] == "yes"
+
+
+class AirflowApi:
+    """The Airflow REST API on the host port with a JWT of the admin user (deploy/.env)."""
+
+    def __init__(self, base: str = AIRFLOW_URI) -> None:
+        import requests
+
+        self.base = base
+        self.session = requests.Session()
+        self.token: str | None = None
+
+    def login(self, user: str, password: str) -> Any:
+        resp = self.session.post(
+            f"{self.base}/auth/token", json={"username": user, "password": password}, timeout=15
+        )
+        if resp.status_code in (200, 201):
+            self.token = resp.json()["access_token"]
+        return resp
+
+    def request(self, method: str, path: str, **kwargs: Any) -> Any:
+        headers = {"Authorization": f"Bearer {self.token}"} if self.token else {}
+        resp = self.session.request(
+            method, f"{self.base}{path}", headers=headers, timeout=30, **kwargs
+        )
+        resp.raise_for_status()
+        return resp.json() if resp.content else {}
+
+    def get(self, path: str, **kwargs: Any) -> Any:
+        return self.request("GET", path, **kwargs)
+
+
+def airflow_admin() -> tuple[str, str]:
+    """Admin user and password of deploy/.env (never printed)."""
+    env = read_env(ENV_FILE)
+    missing = [k for k in ("AIRFLOW_ADMIN_USER", "AIRFLOW_ADMIN_PASSWORD") if not env.get(k)]
+    if missing:
+        raise AssertionError(f"{ENV_FILE.name} has no {', '.join(missing)}")
+    return env["AIRFLOW_ADMIN_USER"], env["AIRFLOW_ADMIN_PASSWORD"]
+
+
+def airflow_session() -> AirflowApi:
+    """A logged-in API client."""
+    api = AirflowApi()
+    resp = api.login(*airflow_admin())
+    if api.token is None:
+        raise AssertionError(f"login refused: HTTP {resp.status_code}")
+    return api
+
+
+def expected_pipeline_image(repo_url: str, sha: str) -> str:
+    """``training`` of dags/pipeline_images.json at the commit git-sync serves."""
+    url = github_raw_url(repo_url, sha, "dags/pipeline_images.json")
+    with urllib.request.urlopen(url, timeout=30) as resp:
+        return json.loads(resp.read().decode("utf-8"))["training"]
+
+
+class PodWatcher(threading.Thread):
+    """Polls the pods of one DAG every ``interval`` s and keeps the last state of each pod.
+
+    Pipeline pods are deleted after success, so a run's pods are only visible while it runs.
+    """
+
+    def __init__(self, dag_id: str, interval: float = 1.0) -> None:
+        super().__init__(daemon=True, name="pod-watcher")
+        self.selector = f"dag_id={dag_id},kubernetes_pod_operator=True"
+        self.interval = interval
+        self.pods: dict[str, dict[str, Any]] = {}
+        self.errors: list[str] = []
+        self._stop_event = threading.Event()
+
+    def run(self) -> None:
+        while not self._stop_event.is_set():
+            try:
+                out = kubectl("-n", CORE_NS, "get", "pods", "-l", self.selector, "-o", "json")
+                for pod in json.loads(out.stdout)["items"]:
+                    self.pods[pod["metadata"]["uid"]] = pod
+            except Exception as exc:
+                self.errors.append(str(exc)[:200])
+            self._stop_event.wait(self.interval)
+
+    def stop(self) -> list[dict[str, Any]]:
+        self._stop_event.set()
+        self.join(30)
+        return list(self.pods.values())
+
+
+def trigger_and_wait(
+    api: AirflowApi, dag_id: str, limit: float, watcher: PodWatcher | None = None
+) -> dict[str, Any]:
+    """Unpause ``dag_id``, start one run through the REST API and wait for a final state."""
+    api.request("PATCH", f"/api/v2/dags/{dag_id}", json={"is_paused": False})
+    run_id = f"smoke__{datetime.now(UTC).strftime('%Y%m%dT%H%M%S')}_{uuid.uuid4().hex[:6]}"
+    if watcher is not None:
+        watcher.start()
+    triggered = time.perf_counter()
+    run = api.request(
+        "POST",
+        f"/api/v2/dags/{dag_id}/dagRuns",
+        json={"dag_run_id": run_id, "logical_date": None, "conf": {}},
+    )
+
+    def final() -> dict[str, Any] | None:
+        body = api.get(f"/api/v2/dags/{dag_id}/dagRuns/{run_id}")
+        return body if body.get("state") in ("success", "failed") else None
+
+    try:
+        body, _ = poll(final, limit, 2.0)
+    finally:
+        pods = watcher.stop() if watcher is not None else []
+    seconds = round(time.perf_counter() - triggered, 2)
+    tis = api.get(f"/api/v2/dags/{dag_id}/dagRuns/{run_id}/taskInstances")["task_instances"]
+    return {
+        "dag_id": dag_id,
+        "run_id": run["dag_run_id"],
+        "state": body["state"],
+        "seconds_trigger_to_final_state": seconds,
+        "start_date": body.get("start_date"),
+        "end_date": body.get("end_date"),
+        "run_duration_s": body.get("duration"),
+        "tasks": task_instance_summary(tis),
+        "pods": [pod_task_timings(p) for p in pods],
+        "pod_watch_errors": watcher.errors[:5] if watcher is not None else [],
+    }
+
+
+def check_pod_run(
+    result: dict[str, Any], image: str, info: Any, pod_tasks: Sequence[str] = POD_TASKS
+) -> list[str]:
+    """Problems of a smoke run: the XCom of ``mlops info`` and the image of every pod."""
+    problems = info_problems(info)
+    pod_images = sorted({p["image"] for p in result["pods"]})
+    if pod_images != [image]:
+        problems.append(f"pods ran {pod_images}, pipeline_images.json has {image}")
+    digests = sorted({image_digest(p["image_id"]) for p in result["pods"] if p["image_id"]})
+    if digests != [image_digest(image)]:
+        problems.append(f"image IDs {digests} differ from {image_digest(image)}")
+    seen = {p["task_id"] for p in result["pods"]}
+    if seen != set(pod_tasks):
+        problems.append(f"pods seen for {sorted(seen)}, expected {sorted(pod_tasks)}")
+    return problems
+
+
+def airflow_checks() -> list[dict[str, Any]]:
+    """Smoke checks of Airflow on the cluster (also part of ``smoke``)."""
+    import requests
+
+    state: dict[str, Any] = {}
+
+    def application() -> dict[str, Any]:
+        app = get_app(AIRFLOW_APP)
+        revision = own_revision(app, REPO_URL)
+        if revision is None:
+            raise AssertionError("the airflow Application reads nothing from this repository")
+        sha = remote_head(REPO_URL, revision)
+        if not synced_at(app, REPO_URL, sha):
+            raise AssertionError(f"not Synced/Healthy at {sha[:7]}: {app_overview(app)}")
+        params = chart_parameters(app)
+        if {k: params.get(k) for k in GIT_SYNC_PARAMETERS} != dict.fromkeys(
+            GIT_SYNC_PARAMETERS, revision
+        ):
+            raise AssertionError(f"git-sync parameters {params} do not follow {revision}")
+        env: dict[str, str] = {}
+        for name in ("airflow-scheduler", "airflow-dag-processor"):
+            out = kubectl("-n", CORE_NS, "get", "deployment", name, "-o", "json").stdout
+            dep = json.loads(out)
+            if not deployment_settled(dep):
+                raise AssertionError(f"{name} is not fully rolled out")
+            found = git_sync_env(dep["spec"]["template"]["spec"])
+            bad = {k: v for k, v in found.items() if v not in (revision, "HEAD")}
+            if not found or bad:
+                raise AssertionError(f"{name} git-sync revision {found}")
+            env.update({f"{name}/{k}": v for k, v in found.items()})
+        state.update(revision=revision, sha=sha)
+        return {
+            "application": app_overview(app),
+            "target_revision": revision,
+            "head_sha": sha,
+            "git_sync_parameters": params,
+            "git_sync_env": env,
+        }
+
+    def login() -> dict[str, Any]:
+        anonymous = requests.get(f"{AIRFLOW_URI}/api/v2/dags", timeout=15)
+        if anonymous.status_code not in (401, 403):
+            raise AssertionError(f"unauthenticated GET /api/v2/dags: HTTP {anonymous.status_code}")
+        user, password = airflow_admin()
+        wrong = AirflowApi().login(user, password + "-wrong")
+        if wrong.status_code in (200, 201):
+            raise AssertionError("a wrong password was accepted")
+        api = AirflowApi()
+        resp = api.login(user, password)
+        if api.token is None:
+            raise AssertionError(f"admin login refused: HTTP {resp.status_code}")
+        version = api.get("/api/v2/version")
+        health = requests.get(f"{AIRFLOW_URI}/api/v2/monitor/health", timeout=15).json()
+        state["api"] = api
+        return {
+            "unauthenticated_status": anonymous.status_code,
+            "wrong_password_status": wrong.status_code,
+            "login_status": resp.status_code,
+            "version": version,
+            "health": {k: (v or {}).get("status") for k, v in health.items()},
+        }
+
+    def dags() -> dict[str, Any]:
+        api = state.get("api") or airflow_session()
+
+        def listed() -> dict[str, Any] | None:
+            body = api.get("/api/v2/dags", params={"limit": 100})
+            ids = sorted(d["dag_id"] for d in body["dags"])
+            return {"dag_ids": ids} if SMOKE_DAG in ids else None
+
+        found, seconds = poll(listed, 300, 5)
+        errors = api.get("/api/v2/importErrors")
+        if errors.get("total_entries"):
+            files = [e.get("filename") for e in errors["import_errors"]]
+            raise AssertionError(f"import errors: {files}")
+        return {**found, "import_errors": 0, "seconds_until_listed": seconds}
+
+    def smoke_run() -> dict[str, Any]:
+        api = state.get("api") or airflow_session()
+        sha = state.get("sha")
+        if sha is None:
+            sha = remote_head(REPO_URL, own_revision(get_app(AIRFLOW_APP), REPO_URL) or "main")
+        image = expected_pipeline_image(REPO_URL, sha)
+        result = trigger_and_wait(api, SMOKE_DAG, SMOKE_RUN_LIMIT_S, PodWatcher(SMOKE_DAG))
+        state["run"] = result
+        if result["state"] != "success":
+            raise AssertionError(f"run {result['run_id']} ended {result['state']}: {result}")
+        run_path = f"/api/v2/dags/{SMOKE_DAG}/dagRuns/{result['run_id']}/taskInstances"
+        xcom = "xcomEntries/return_value"
+        info = api.get(f"{run_path}/mlops_info/{xcom}", params={"deserialize": True})["value"]
+        checked = api.get(f"{run_path}/check_info/{xcom}", params={"deserialize": True})["value"]
+        if isinstance(info, str):
+            info = json.loads(info)
+        problems = check_pod_run(result, image, info)
+        if problems:
+            raise AssertionError("; ".join(problems))
+        overhead = [
+            {
+                "task_id": p["task_id"],
+                "task_duration_s": result["tasks"].get(p["task_id"], {}).get("duration_s"),
+                "pod_created_to_base_started_s": p["created_to_base_started_s"],
+                "base_run_s": p["base_run_s"],
+            }
+            for p in result["pods"]
+        ]
+        return {
+            **result,
+            "expected_image": image,
+            "xcom_mlops_info": info,
+            "xcom_check_info": checked,
+            "pod_start_overhead": overhead,
+        }
+
+    def rbac() -> dict[str, Any]:
+        accounts = {
+            "pipeline": f"{CORE_NS}:{PIPELINE_SA}",
+            "scheduler": f"{CORE_NS}:{SCHEDULER_SA}",
+        }
+        answers = {}
+        for key in RBAC_EXPECTED:
+            who, verb, resource, namespace = key.split(" ")
+            answers[key] = can_i([verb, resource], namespace, accounts[who])
+        wrong = {k: v for k, v in answers.items() if v != RBAC_EXPECTED[k]}
+        if wrong:
+            raise AssertionError(f"unexpected permissions: {wrong}")
+        return {"can_i": answers}
+
+    def statsd() -> dict[str, Any]:
+        def target() -> list[dict[str, Any]] | None:
+            resp = requests.get(f"{PROMETHEUS_URI}/api/v1/targets?state=active", timeout=10)
+            resp.raise_for_status()
+            found = [
+                t
+                for t in resp.json()["data"]["activeTargets"]
+                if t["labels"].get("namespace") == CORE_NS
+                and t["labels"].get("service") == "airflow-statsd"
+            ]
+            return found if found and all(t["health"] == "up" for t in found) else None
+
+        targets, seconds = poll(target, 240, 5)
+        expr = f'airflow_dagrun_duration_count{{dag_id="{SMOKE_DAG}"}}'
+        series, metric_seconds = poll(lambda: prom_query(expr), 180, 5)
+        heartbeat = prom_query("sum(rate(airflow_scheduler_heartbeat[3m])) * 60")
+        return {
+            "targets": [
+                {k: t["labels"].get(k) for k in ("job", "instance")} | {"health": t["health"]}
+                for t in targets
+            ],
+            "seconds_until_target_up": seconds,
+            "dagrun_metric": expr,
+            "dagrun_metric_values": [s["value"][1] for s in series],
+            "seconds_polled_until_metric": metric_seconds,
+            "run_end_date": (state.get("run") or {}).get("end_date"),
+            "metric_seen_utc": datetime.now(UTC).isoformat(),
+            "scheduler_heartbeats_per_minute": [s["value"][1] for s in heartbeat],
+        }
+
+    def promotion() -> dict[str, Any]:
+        proc = kubectl("-n", CORE_NS, "get", "secret", "github-app", "-o", "json", check=False)
+        if proc.returncode != 0:
+            return {"promotion": "promotion disabled", "secret_keys": []}
+        keys = sorted((json.loads(proc.stdout).get("data") or {}).keys())  # names, no values
+        return {"promotion": "enabled", "secret_keys": keys}
+
+    return [
+        check("airflow_application", application),
+        check("airflow_login", login),
+        check("airflow_dags", dags),
+        check("airflow_smoke_run", smoke_run),
+        check("airflow_pipeline_rbac", rbac),
+        check("airflow_statsd", statsd),
+        check("airflow_promotion", promotion),
+    ]
+
+
+def airflow_smoke() -> dict[str, Any]:
+    """Only the Airflow checks (sub-command ``airflow``)."""
+    checks = airflow_checks()
+    return {"ok": all(c["ok"] for c in checks), "checks": checks}
+
+
+def airflow_alert(dag_id: str, limit: float) -> dict[str, Any]:
+    """Run ``dag_id`` (a DAG that always fails); seconds until AirflowDagRunFailed mails."""
+    api = airflow_session()
+    before = {m["ID"] for m in mailpit_messages()}
+    result: dict[str, Any] = {
+        "dag_id": dag_id,
+        "alertname": "AirflowDagRunFailed",
+        "limit_s": limit,
+    }
+
+    def listed() -> bool:
+        body = api.get("/api/v2/dags", params={"limit": 100})
+        return any(d["dag_id"] == dag_id for d in body["dags"])
+
+    _, result["seconds_until_dag_listed"] = poll(listed, 300, 5)
+    run = trigger_and_wait(api, dag_id, 900)
+    run_done = time.perf_counter()
+    result["run"] = run
+    if run["state"] != "failed":
+        result["ok"] = False
+        result["error"] = f"the drill DAG ended {run['state']}, expected failed"
+        return result
+    metric = f'airflow_dagrun_failed_count{{dag_id="{dag_id}"}}'
+    firing = f'ALERTS{{alertname="AirflowDagRunFailed", dag_id="{dag_id}", alertstate="firing"}}'
+
+    def mail() -> dict[str, Any] | None:
+        for m in mailpit_messages():
+            if m["ID"] not in before and mail_matches(m, "AirflowDagRunFailed"):
+                return m
+        return None
+
+    try:
+        poll(lambda: prom_query(metric), limit, 2)
+        result["seconds_run_end_to_metric"] = round(time.perf_counter() - run_done, 2)
+        poll(lambda: prom_query(firing), limit, 2)
+        result["seconds_run_end_to_alert_firing"] = round(time.perf_counter() - run_done, 2)
+        message, _ = poll(mail, limit, 1)
+        result["seconds_run_end_to_email"] = round(time.perf_counter() - run_done, 2)
+        result["email"] = {
+            "id": message.get("ID"),
+            "created": message.get("Created"),
+            "subject": message.get("Subject"),
+            "from": (message.get("From") or {}).get("Address"),
+            "to": [r.get("Address") for r in message.get("To") or []],
+            "problems": mail_check(message, "FIRING"),
+        }
+        result["ok"] = not result["email"]["problems"]
+    except TimeoutError as exc:
+        result["ok"] = False
+        result["error"] = str(exc)
+    finally:
+        api.request("PATCH", f"/api/v2/dags/{dag_id}", json={"is_paused": True})
+    return result
+
+
+def airflow_containers(containers: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """Footprint of the Airflow pods (mlops-core, pod name ``airflow-*``) by pod."""
+    pods: dict[str, dict[str, Any]] = {}
+    for c in containers:
+        if c.get("namespace") != CORE_NS or not str(c.get("pod") or "").startswith("airflow-"):
+            continue
+        entry = pods.setdefault(
+            c["pod"], {"containers": 0, "mem_mib_mean": 0.0, "cpu_pct_mean": 0.0}
+        )
+        entry["containers"] += 1
+        entry["mem_mib_mean"] += (c.get("mem_mib") or {}).get("mean") or 0.0
+        entry["cpu_pct_mean"] += (c.get("cpu_pct") or {}).get("mean") or 0.0
+    rounded = {
+        pod: {
+            **v,
+            "mem_mib_mean": round(v["mem_mib_mean"], 1),
+            "cpu_pct_mean": round(v["cpu_pct_mean"], 2),
+        }
+        for pod, v in sorted(pods.items())
+    }
+    return {
+        "pods": rounded,
+        "mem_mib_mean": round(sum(v["mem_mib_mean"] for v in rounded.values()), 1),
+        "cpu_pct_mean": round(sum(v["cpu_pct_mean"] for v in rounded.values()), 2),
     }
 
 
@@ -1694,7 +2270,8 @@ def footprint(duration: float, interval: float) -> dict[str, Any]:
     sampler = Sampler(interval)
     sampler.start()
     time.sleep(duration)
-    return {"duration_s": duration, **sampler.stop()}
+    result = sampler.stop()
+    return {"duration_s": duration, **result, "airflow": airflow_containers(result["containers"])}
 
 
 _TOOK_RE = re.compile(r'"took":"([0-9.]+)(ms|s)"')
@@ -1893,7 +2470,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     a.add_argument(
         "--limit", type=float, default=ALERT_MAIL_LIMIT_S, help="fail after this many s per mail"
     )
-    for parser in (s, h, r, d, f, c, a):
+    af = sub.add_parser("airflow", help="only the Airflow checks of smoke")
+    ad = sub.add_parser("airflow-alert", help="failed-run alert of Airflow until its e-mail")
+    ad.add_argument("--dag-id", default=ALERT_DRILL_DAG, help="a DAG that always fails")
+    ad.add_argument("--limit", type=float, default=600.0, help="fail after this many s per step")
+    for parser in (s, h, r, d, f, c, a, af, ad):
         parser.add_argument("--out", type=Path, help="write the JSON result here")
     return p.parse_args(argv)
 
@@ -1914,6 +2495,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         result = control_plane()
     elif args.command == "alert-mail":
         result = alert_mail(args.limit)
+    elif args.command == "airflow":
+        result = airflow_smoke()
+    elif args.command == "airflow-alert":
+        result = airflow_alert(args.dag_id, args.limit)
     else:
         result = {"label": args.label, **footprint(args.duration, args.interval)}
     result = {
