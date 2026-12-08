@@ -1,0 +1,122 @@
+{{- if .Values.canary.analysis.enabled }}
+{{- $a := .Values.canary.analysis }}
+{{- $full := include "model-api.fullname" . }}
+{{- $ns := .Release.Namespace }}
+{{- $hash := "{{args.canary-hash}}" }}
+{{- $sel := printf "namespace=%q, job=%q, endpoint=\"/v1/predict\", rollouts_pod_template_hash=%q" $ns $full $hash }}
+# The warm-up script of the analysis (files/warmup.py; Python standard library only).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $full }}-warmup
+  labels:
+    {{- include "model-api.labels" . | nindent 4 }}
+data:
+  warmup.py: |-
+    {{- .Files.Get "files/warmup.py" | nindent 4 }}
+---
+# Analysis, part 1: a Job sends the warm-up requests to the pods of the new ReplicaSet only (the
+# canary Service). It fails only when requests got no HTTP answer at all; the answers are judged
+# by part 2.
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: {{ $full }}-warmup
+  labels:
+    {{- include "model-api.labels" . | nindent 4 }}
+spec:
+  args:
+    - name: canary-hash
+  metrics:
+    - name: warmup
+      provider:
+        job:
+          metadata:
+            labels:
+              app.kubernetes.io/name: {{ .Chart.Name }}-warmup
+              app.kubernetes.io/part-of: mlops-framework
+          spec:
+            backoffLimit: 0
+            activeDeadlineSeconds: {{ $a.warmup.activeDeadlineSeconds }}
+            template:
+              metadata:
+                labels:
+                  app.kubernetes.io/name: {{ .Chart.Name }}-warmup
+                  app.kubernetes.io/part-of: mlops-framework
+              spec:
+                restartPolicy: Never
+                automountServiceAccountToken: false
+                enableServiceLinks: false
+                securityContext:
+                  {{- toYaml .Values.podSecurityContext | nindent 18 }}
+                containers:
+                  - name: warmup
+                    image: {{ include "model-api.image" . | quote }}
+                    imagePullPolicy: {{ .Values.image.pullPolicy }}
+                    command: ["python", "-I", "/warmup/warmup.py"]
+                    env:
+                      - name: WARMUP_URL
+                        value: {{ printf "http://%s.%s.svc:%v/v1/predict" (include "model-api.canaryName" .) $ns .Values.service.port | quote }}
+                      - { name: WARMUP_REQUESTS, value: {{ $a.warmup.requests | quote }} }
+                      - { name: WARMUP_INTERVAL_SECONDS, value: {{ $a.warmup.intervalSeconds | quote }} }
+                      - { name: WARMUP_TIMEOUT_SECONDS, value: {{ $a.warmup.timeoutSeconds | quote }} }
+                      - { name: WARMUP_ATTEMPTS, value: {{ $a.warmup.attempts | quote }} }
+                      - { name: WARMUP_READY_TIMEOUT_SECONDS, value: {{ $a.warmup.readyTimeoutSeconds | quote }} }
+                      - { name: CANARY_HASH, value: {{ $hash | quote }} }
+                    resources:
+                      {{- toYaml $a.warmup.resources | nindent 22 }}
+                    securityContext:
+                      {{- toYaml .Values.securityContext | nindent 22 }}
+                    volumeMounts:
+                      - { name: script, mountPath: /warmup, readOnly: true }
+                volumes:
+                  - name: script
+                    configMap: { name: {{ $full }}-warmup }
+---
+# Analysis, part 2: Prometheus readings of the new ReplicaSet's pods only (target label
+# rollouts_pod_template_hash), each over the last {{ $a.readings.window }}. Every reading must
+# pass; a reading without data (empty result) fails instead of being inconclusive.
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: {{ $full }}-readings
+  labels:
+    {{- include "model-api.labels" . | nindent 4 }}
+spec:
+  args:
+    - name: canary-hash
+  metrics:
+    - name: error-rate
+      initialDelay: {{ $a.readings.initialDelay }}
+      interval: {{ $a.readings.interval }}
+      count: {{ $a.readings.count }}
+      failureLimit: 0
+      successCondition: {{ printf "len(result) > 0 && result[0] < %v" $a.readings.maxErrorRate | quote }}
+      failureCondition: {{ printf "len(result) == 0 || result[0] >= %v" $a.readings.maxErrorRate | quote }}
+      provider:
+        prometheus:
+          address: {{ $a.prometheusAddress | quote }}
+          # 5xx share; empty when the new pods answered no /v1/predict request in the window
+          query: |
+            (
+              sum(rate(model_api_http_requests_total{ {{- $sel }}, status=~"5.."}[{{ $a.readings.window }}]))
+              or vector(0)
+            )
+            /
+            (sum(rate(model_api_http_requests_total{ {{- $sel }}}[{{ $a.readings.window }}])) > 0)
+    - name: p95-latency
+      initialDelay: {{ $a.readings.initialDelay }}
+      interval: {{ $a.readings.interval }}
+      count: {{ $a.readings.count }}
+      failureLimit: 0
+      successCondition: {{ printf "len(result) > 0 && result[0] <= %v" $a.readings.maxP95LatencySeconds | quote }}
+      failureCondition: {{ printf "len(result) == 0 || result[0] > %v" $a.readings.maxP95LatencySeconds | quote }}
+      provider:
+        prometheus:
+          address: {{ $a.prometheusAddress | quote }}
+          # seconds; NaN (no request in the window) is dropped by the comparison, so it is empty
+          query: |
+            histogram_quantile(0.95,
+              sum by (le) (rate(model_api_http_request_duration_seconds_bucket{ {{- $sel }}}[{{ $a.readings.window }}]))
+            ) >= 0
+{{- end }}

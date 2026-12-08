@@ -1,0 +1,119 @@
+# promtool unit tests of monitoring/rules/releases.yaml (see model-api.test.yaml for how
+# tests/deploy/test_monitoring.py runs them).
+rule_files:
+  - releases.rules.yaml
+evaluation_interval: 30s
+
+tests:
+  # ---------------------------------------------------------------- ModelReleaseAborted
+  - name: an aborted release fires at once and resolves when the phase changes back
+    interval: 30s
+    input_series:
+      - series: 'rollout_info{namespace="argo-rollouts", exported_namespace="serving", name="model-api", phase="Progressing", strategy="canary"}'
+        values: "1x4 stale"
+      - series: 'rollout_info{namespace="argo-rollouts", exported_namespace="serving", name="model-api", phase="Abort", strategy="canary"}'
+        values: "_x4 1x5 stale"
+      - series: 'rollout_info{namespace="argo-rollouts", exported_namespace="serving", name="model-api", phase="Completed", strategy="canary"}'
+        values: "_x9 1x5"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ModelReleaseAborted
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: ModelReleaseAborted
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              exported_namespace: serving
+              name: model-api
+              phase: Abort
+            exp_annotations:
+              summary: Release of the model API aborted or degraded
+              description: >-
+                The Rollout model-api in namespace serving is in phase Abort: the canary
+                analysis failed, the release passed its progress deadline or the spec is
+                invalid. The stable pods keep serving; revert the change in Git.
+      - eval_time: 6m
+        alertname: ModelReleaseAborted
+        exp_alerts: []
+
+  - name: a release past its progress deadline fires
+    interval: 30s
+    input_series:
+      - series: 'rollout_info{namespace="argo-rollouts", exported_namespace="serving", name="model-api", phase="Timeout", strategy="canary"}'
+        values: "1x4"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ModelReleaseAborted
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              exported_namespace: serving
+              name: model-api
+              phase: Timeout
+            exp_annotations:
+              summary: Release of the model API aborted or degraded
+              description: >-
+                The Rollout model-api in namespace serving is in phase Timeout: the canary
+                analysis failed, the release passed its progress deadline or the spec is
+                invalid. The stable pods keep serving; revert the change in Git.
+
+  - name: a release in progress, paused or completed stays silent
+    interval: 30s
+    input_series:
+      - series: 'rollout_info{namespace="argo-rollouts", exported_namespace="serving", name="model-api", phase="Progressing", strategy="canary"}'
+        values: "1x4 _x4 _x4"
+      - series: 'rollout_info{namespace="argo-rollouts", exported_namespace="serving", name="model-api", phase="Paused", strategy="canary"}'
+        values: "_x4 1x4 _x4"
+      - series: 'rollout_info{namespace="argo-rollouts", exported_namespace="serving", name="model-api", phase="Completed", strategy="canary"}'
+        values: "_x8 1x4"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ModelReleaseAborted
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: ModelReleaseAborted
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: ModelReleaseAborted
+        exp_alerts: []
+
+  # ---------------------------------------------------------------- ModelApiReplicasAtMaximum
+  - name: four replicas for 15 minutes fire, fewer do not
+    interval: 1m
+    input_series:
+      - series: 'kube_horizontalpodautoscaler_status_current_replicas{namespace="serving", horizontalpodautoscaler="model-api"}'
+        values: "2x4 4x20"
+      - series: 'kube_horizontalpodautoscaler_spec_max_replicas{namespace="serving", horizontalpodautoscaler="model-api"}'
+        values: "4x25"
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: ModelApiReplicasAtMaximum
+        exp_alerts: []
+      - eval_time: 15m
+        alertname: ModelApiReplicasAtMaximum
+        exp_alerts: []
+      - eval_time: 21m
+        alertname: ModelApiReplicasAtMaximum
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              namespace: serving
+              horizontalpodautoscaler: model-api
+            exp_annotations:
+              summary: Model API autoscaler at its maximum for 15 minutes
+              description: >-
+                The autoscaler model-api has run the maximum number of model API replicas
+                (4) for 15 minutes; the load may need more capacity.
+
+  - name: a short peak at the maximum does not fire
+    interval: 1m
+    input_series:
+      - series: 'kube_horizontalpodautoscaler_status_current_replicas{namespace="serving", horizontalpodautoscaler="model-api"}'
+        values: "4x10 3x15"
+      - series: 'kube_horizontalpodautoscaler_spec_max_replicas{namespace="serving", horizontalpodautoscaler="model-api"}'
+        values: "4x25"
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: ModelApiReplicasAtMaximum
+        exp_alerts: []

@@ -18,3 +18,12 @@ mlflow:
   trackingUri: http://mlflow.mlops-core.svc.cluster.local:5000
 serviceMonitor:
   enabled: true # Prometheus (kube-prometheus-stack) scrapes /metrics every 15 s
+# Prediction log to the bucket "predictions" of the in-cluster object store (brief D12, 3.2),
+# with the key of the Secret predictions-writer (write and list in "predictions" only).
+predictionLogSink: s3
+predictionLogS3:
+  endpointUrl: http://seaweedfs.mlops-core.svc.cluster.local:8333
+  credentialsSecret: predictions-writer
+# The HorizontalPodAutoscaler owns the replica count (1 to 4 on CPU, FR12, brief D6).
+autoscaling:
+  enabled: true
