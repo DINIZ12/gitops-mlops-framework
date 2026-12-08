@@ -333,6 +333,16 @@ class FakeGitHub:
             if number not in self.pulls:
                 return HttpResponse(404, {}, {"message": "Not Found"})
             return HttpResponse(200, {}, self._pull_json(number))
+        m = re.fullmatch(r"/pulls/(\d+)/files", rest)
+        if m and method == "GET":
+            return self._pull_files(int(m.group(1)), params)
+        m = re.fullmatch(r"/pulls/(\d+)", rest)
+        if m and method == "PATCH":
+            number = int(m.group(1))
+            for key in ("title", "body"):
+                if key in body:
+                    self.pulls[number][key] = body[key]
+            return HttpResponse(200, {}, self._pull_json(number))
         m = re.fullmatch(r"/pulls/(\d+)/merge", rest)
         if m and method == "PUT":
             return self._merge_api(int(m.group(1)), body)
@@ -404,6 +414,21 @@ class FakeGitHub:
         }
         return HttpResponse(201, {}, self._pull_json(number))
 
+    def changed_files(self, number: int) -> list[str]:
+        """Files changed between the fork point and the head (what GitHub lists for a PR)."""
+        p = self.pulls[number]
+        fork = self.commits[p["fork_point"]]
+        head = self.commits[self.head_of(number)]
+        return sorted(k for k in {*fork, *head} if fork.get(k) != head.get(k))
+
+    def _pull_files(self, number: int, params: dict[str, Any]) -> HttpResponse:
+        if number not in self.pulls:
+            return HttpResponse(404, {}, {"message": "Not Found"})
+        per_page = int(params.get("per_page", 30))
+        page = int(params.get("page", 1))
+        names = self.changed_files(number)[(page - 1) * per_page : page * per_page]
+        return HttpResponse(200, {}, [{"filename": n, "status": "modified"} for n in names])
+
     def _pull_json(self, number: int) -> dict[str, Any]:
         p = self.pulls[number]
         if p["state"] == "open" and p["head_ref"] in self.branches:
@@ -415,7 +440,11 @@ class FakeGitHub:
             "merged_at": "2026-12-08T10:00:00Z" if p["merged"] else None,
             "merge_commit_sha": p["merge_commit_sha"],
             "merged_by": {"login": p["merged_by"]} if p["merged_by"] else None,
-            "head": {"ref": p["head_ref"], "sha": p["head_sha"]},
+            "head": {
+                "ref": p["head_ref"],
+                "sha": p["head_sha"],
+                "repo": {"full_name": p.get("head_repo", self.repository)},
+            },
             "base": {"ref": p["base_ref"]},
             "title": p["title"],
             "body": p["body"],

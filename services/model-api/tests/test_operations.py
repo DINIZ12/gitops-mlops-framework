@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import threading
 import time
 from collections.abc import Callable
@@ -217,10 +218,10 @@ def test_redaction_helpers() -> None:
 
 
 def test_version(client_factory: Callable[..., Any]) -> None:
-    with client_factory(git_commit="abc1234", build_date="2026-11-12", image_tag="0.3.0") as c:
+    with client_factory(git_commit="abc1234", build_date="2026-11-12", image_tag="0.3.1") as c:
         body = c.get("/version").json()
     assert body["service"] == "model-api"
-    assert body["service_version"] == "0.3.0"
+    assert body["service_version"] == "0.3.1"
     assert body["api_version"] == "v1"
     assert body["model"]["name"] == "dummy-duration"
     assert body["model"]["version"] == "1"
@@ -229,7 +230,7 @@ def test_version(client_factory: Callable[..., Any]) -> None:
     assert body["build"] == {
         "git_commit": "abc1234",
         "build_date": "2026-11-12",
-        "image_tag": "0.3.0",
+        "image_tag": "0.3.1",
     }
     assert body["clip"] == {"min_minutes": 1.0, "max_minutes": 60.0}
 
@@ -287,3 +288,18 @@ def test_openapi_document(client: TestClient) -> None:
     assert trip["properties"]["PULocationID"]["maximum"] == 265
     assert trip["properties"]["trip_distance"]["exclusiveMinimum"] == 0
     assert schemas["PredictRequest"]["properties"]["trips"]["maxItems"] == 100
+
+
+def test_stop_line_reports_dropped_next_to_written(
+    client_factory: Callable[..., Any], capsys: pytest.CaptureFixture[str]
+) -> None:
+    with client_factory() as c:
+        assert c.get("/health").status_code == 200
+    lines = [
+        json.loads(line)
+        for line in capsys.readouterr().err.splitlines()
+        if "model API stopped" in line
+    ]
+    assert len(lines) == 1
+    assert lines[0]["prediction_log_written"] == 0
+    assert lines[0]["prediction_log_dropped"] == 0

@@ -180,3 +180,64 @@ def test_promote_refuses_version_without_reference_mae_source(
     assert tags(version) == before
     assert "reference_mae" not in tags(version)
     assert registry_overview(NAME)["aliases"] == {"challenger": version}
+
+
+class MergedPromotion:
+    """Stands in for the GitHub side of ``finalize``: pull request 7 is merged and names N."""
+
+    def __init__(self, version: str) -> None:
+        self.version = int(version)
+
+    def merged_promotion(self, number: int, version: int) -> Any:
+        from types import SimpleNamespace
+
+        assert (number, version) == (7, self.version)
+        return SimpleNamespace(merged_by="DINIZ12", merge_commit_sha="abc123")
+
+
+def test_finalize_promotes_version_after_challenger_moved(
+    add_version: Callable[..., str], fake_publisher: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """M3-01: v2's promotion pull request is merged, then v3 takes @challenger."""
+    from mlops_framework.promotion import cli as promotion_cli
+
+    first = add_version(val_mae=4.0, month="2023-12")
+    promote_version(NAME, first, approver="bootstrap", publish=fake_publisher)
+    second = add_version(val_mae=3.0, month="2024-01")
+    third = add_version(val_mae=2.9, month="2024-02")  # register moves @challenger to v3
+    monkeypatch.setattr(promotion_cli, "promoter", lambda settings=None: MergedPromotion(second))
+    result = runner.invoke(app, ["promotion", "finalize", "--version", second, "--pr", "7"])
+    assert result.exit_code == 0, result.output
+    doc = json.loads(result.stdout)
+    assert doc["status"] == "promoted"
+    assert doc["reference_key"] == f"{NAME}/v{second}/reference.parquet"
+    assert registry_overview(NAME)["aliases"] == {"champion": second, "challenger": third}
+    written = tags(second)
+    assert written["approver"] == "DINIZ12"
+    assert written["promotion_pr"] == "7"
+    assert written["release_result"] == "promoted"
+    assert written["previous_champion_version"] == first
+    assert written["reference_mae"] == "3.0"
+    assert fake_publisher.calls[-1] == second
+    # by hand, the @challenger condition stays
+    with pytest.raises(PromotionRefusedError, match="neither @challenger nor @champion"):
+        promote_version(NAME, first, approver="x", publish=fake_publisher)
+
+
+def test_finalize_refuses_reverted_version(
+    add_version: Callable[..., str], fake_publisher: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from mlops_framework.promotion import cli as promotion_cli
+
+    version = add_version()
+    mark_reverted(NAME, version, revert_pr=8)
+    before = tags(version)
+    monkeypatch.setattr(promotion_cli, "promoter", lambda settings=None: MergedPromotion(version))
+    result = runner.invoke(app, ["promotion", "finalize", "--version", version, "--pr", "7"])
+    assert result.exit_code == 1
+    doc = json.loads(result.stdout)
+    assert doc["status"] == "error"
+    assert "release_result=reverted" in doc["error"]
+    assert fake_publisher.calls == []
+    assert tags(version) == before
+    assert registry_overview(NAME)["aliases"] == {"challenger": version}

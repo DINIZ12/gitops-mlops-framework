@@ -59,7 +59,14 @@ is tried again at the next flush (after `PREDICTION_LOG_FLUSH_SECONDS`); a faili
 not change `/v1/predict` or `/ready`. When more than `PREDICTION_LOG_MAX_PENDING_RECORDS`
 records are pending, the oldest are dropped and counted in
 `model_api_prediction_log_dropped_total`, as are records still pending when a shutdown flush
-fails. A retry after an unclear failure can leave a duplicate object. **Records that are
+fails. When the store hangs or is slow at shutdown and the writer has not finished within its
+12 s, the records it has not uploaded (still buffered, including a batch whose upload is in
+flight, plus those still queued) are added to `model_api_prediction_log_dropped_total`, one
+log line `prediction log records lost at shutdown` gives their number and the reason, and the
+line `model API stopped` reports `prediction_log_dropped` next to `prediction_log_written`.
+That count is an upper bound: a batch whose upload is in flight at the time limit can still
+complete before the process exits and is then counted as written and as dropped. A retry
+after an unclear failure can leave a duplicate object. **Records that are
 buffered in a pod that is killed (SIGKILL, node loss, out-of-memory) are lost**: only the
 records of the last `PREDICTION_LOG_FLUSH_SECONDS` seconds are at risk.
 

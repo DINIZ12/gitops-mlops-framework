@@ -86,13 +86,17 @@ def promote_version(
     champion_alias: str = "champion",
     challenger_alias: str = "challenger",
     require_challenger: bool = True,
+    refuse_reverted: bool = False,
     extra_tags: dict[str, str] | None = None,
     now: datetime | None = None,
 ) -> dict[str, Any]:
     """Make ``version`` the champion: reference data first, then tags, then the alias.
 
     Order: (1) the version must exist and carry ``@challenger`` or already be the champion
-    (``require_challenger=False`` lifts the first condition, for the bootstrap); (2) its run
+    (``require_challenger=False`` lifts the first condition, for the bootstrap and for
+    ``promotion finalize``, whose merged pull request proves the release; ``@challenger`` then
+    stays where it is); with ``refuse_reverted`` a version tagged ``release_result=reverted``
+    is refused (finalize: a release taken back must not become champion later); (2) its run
     must have ``val_mae`` and the version a ``validation_month`` tag; (3) ``publish`` writes
     the reference data (an exception leaves aliases and tags untouched); (4) the tags
     ``approver``, ``promoted_at``, ``previous_champion_version``, ``promotion_pr`` (when given),
@@ -122,6 +126,12 @@ def promote_version(
     if require_challenger and not already and challenger_alias not in mv.aliases:
         raise PromotionRefusedError(
             f"version {number} of {name} carries neither @{challenger_alias} nor @{champion_alias}"
+        )
+    if refuse_reverted and mv.tags.get(RELEASE_RESULT_TAG) == "reverted":
+        raise PromotionRefusedError(
+            f"version {number} of {name} carries {RELEASE_RESULT_TAG}=reverted (revert pull "
+            f"request #{mv.tags.get('revert_pr', '?')}); a release that was taken back does not "
+            f"become champion"
         )
     # No value is invented: without its sources the version cannot become champion.
     if not mv.run_id:

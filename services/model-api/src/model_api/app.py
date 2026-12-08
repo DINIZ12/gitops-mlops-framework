@@ -187,7 +187,13 @@ def create_app(
         finally:
             holder.stop()
             prediction_log.close(SHUTDOWN_FLUSH_SECONDS if sink == "s3" else 5.0)
-            log.info("model API stopped", extra={"prediction_log_written": prediction_log.written})
+            log.info(
+                "model API stopped",
+                extra={
+                    "prediction_log_written": prediction_log.written,
+                    "prediction_log_dropped": prediction_log.dropped,
+                },
+            )
 
     app = FastAPI(
         title="NYC green-taxi trip-duration API",

@@ -216,6 +216,7 @@ class PullRequest:
     body: str
     url: str
     merged_at: str | None = None
+    head_repo: str | None = None
 
     @classmethod
     def from_api(cls, data: Mapping[str, Any]) -> PullRequest:
@@ -233,6 +234,7 @@ class PullRequest:
             body=str(data.get("body") or ""),
             url=str(data.get("html_url") or ""),
             merged_at=data.get("merged_at"),
+            head_repo=((data.get("head") or {}).get("repo") or {}).get("full_name"),
         )
 
 
@@ -380,6 +382,11 @@ class GitHubClient:
         """A pull request by number."""
         return PullRequest.from_api(self._call("GET", f"/pulls/{int(number)}").body)
 
+    def update_pull(self, number: int, *, title: str, body: str) -> PullRequest:
+        """Set the title and body of a pull request."""
+        resp = self._call("PATCH", f"/pulls/{int(number)}", body={"title": title, "body": body})
+        return PullRequest.from_api(resp.body)
+
     def find_open_pull(self, head_branch: str, base: str) -> PullRequest | None:
         """The open pull request from ``head_branch`` into ``base``, if there is one."""
         resp = self._call(
@@ -390,6 +397,23 @@ class GitHubClient:
         pulls = [PullRequest.from_api(p) for p in resp.body or []]
         pulls = [p for p in pulls if p.head_ref == head_branch]
         return pulls[0] if pulls else None
+
+    def pull_files(self, number: int) -> list[str]:
+        """Paths changed by a pull request, every page (a rename counts both paths)."""
+        names: list[str] = []
+        page = 1
+        while True:
+            resp = self._call(
+                "GET", f"/pulls/{int(number)}/files", params={"per_page": 100, "page": page}
+            )
+            items = resp.body or []
+            for item in items:
+                names.append(str(item["filename"]))
+                if item.get("previous_filename"):
+                    names.append(str(item["previous_filename"]))
+            if len(items) < 100:
+                return sorted(set(names))
+            page += 1
 
     def merge_pull(self, number: int, *, title: str, sha: str) -> HttpResponse:
         """Squash-merge with ``title``, only if the head is still ``sha``.

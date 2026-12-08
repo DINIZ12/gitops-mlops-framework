@@ -65,8 +65,8 @@ error or a time-out; the document then has `error` (and `reason: "timeout"` for 
 | Command | Outcomes (exit 0) | Exit 1 |
 |---|---|---|
 | `mlops promotion open --version N` | `status: "already_deployed"` (the values file at the head of `main` already holds N); `status: "opened"` with `pr`, `url`, `branch`, `head_sha`, `base_sha`, `version`, `previous_version`, `reused`, `updated` | version missing in the registry or without `@challenger`; API errors |
-| `mlops promotion wait-merge --pr K [--mode auto\|manual] [--timeout S]` | `merged: true` with `merge_sha`, `merged_by`, `merged_at`; `merged: false` with `reason: "checks_failed"` (auto) or `reason: "closed"`; both with `version` (from the machine line) | `reason: "timeout"`; API errors |
-| `mlops promotion finalize --version N --pr K` | the document of `mlops registry promote` (below) plus `pr`, `merged_by`, `merge_sha`, `pushgateway` | K not merged, its machine line names another version, no merging user; registry refusal or reference-data failure |
+| `mlops promotion wait-merge --pr K [--mode auto\|manual] [--timeout S]` | `merged: true` with `merge_sha`, `merged_by`, `merged_at`; `merged: false` with `reason: "checks_failed"` (auto) or `reason: "closed"`; both with `version` (from the machine line) | K is not a pull request of this framework (`status: "refused"`); `reason: "timeout"`; API errors |
+| `mlops promotion finalize --version N --pr K` | the document of `mlops registry promote` (below) plus `pr`, `merged_by`, `merge_sha`, `pushgateway` | K not merged, its machine line names another version, no merging user; N tagged `release_result=reverted`; registry refusal or reference-data failure |
 | `mlops promotion revert --pr K [--timeout S]` | `status: "reverted"` with `pr` (the revert pull request), `merge_sha`, `version`, `restored_version`, `reverted_pr`, `tags_written`; `status: "not_needed"` with `current_version` when the values file no longer holds N | K not merged or without the machine line; check failed, closed, time-out; release tags not written after the merge |
 | `mlops promotion wait-rollout --version N [--timeout S] [--merged-at T]` | `result: "healthy"` or `result: "aborted"` (with `message`), each with `steps`, `timeline` and `rollout_seconds` | `result`/`reason: "timeout"` (with the timeline so far); Rollout not found; API errors |
 | `mlops registry promote --version N --approver NAME [--pr K]` | `status: "promoted"` or `status: "already_champion"` with `version`, `previous_champion_version`, `approver`, `tags_written`, `reference_key`, `reference_written`, `reference_mae`, `reference_validation_month`, `removed_challenger_alias` | version missing, or neither `@challenger` nor champion; no `val_mae` or `validation_month`; reference data not written |
@@ -81,7 +81,10 @@ Details:
   the parsed document must equal the original with only that value changed. An existing branch
   with an open pull request is kept and that pull request is returned (`reused: true`); if its
   file differs from the wanted content (because `main` moved), the wanted content is committed
-  on the branch first (`updated: true`). An existing branch without an open pull request is
+  on the branch first, and if its title or body differ from the texts written now (for
+  example a machine line with an older previous version), they are rewritten with
+  `PATCH /pulls/{n}`; either change gives `updated: true`. So the machine line always names
+  the version that the base branch serves now, and a later `revert` restores that one. An existing branch without an open pull request is
   deleted and created again from the head of `main`. The same rule holds for the revert and
   pointer branches. A version without training tags, such as a faulty copy that the harness
   registers for the rollback test (D28: tags `harness_fault`, `fault_source_version`,
@@ -90,6 +93,18 @@ Details:
   `registry promote` (and so `finalize`) refuses such a version before any change, because
   without the run metric `val_mae` and the tag `validation_month` it cannot write
   `reference_mae`; no value is invented.
+- `wait-merge` first checks, in both modes and before any waiting, that K is a pull request of
+  this framework, and refuses it otherwise (exit 1, `status: "refused"` with `reason`, no
+  merge, no metric push, as for every other error): the base branch is `base_branch`; the head
+  repository is `repository` (not a fork); the head branch starts with one of the three
+  prefixes of `configs/promotion.yaml` (promotion, revert, DVC pointer); the body holds the
+  machine line of that kind (`mlops-promotion`, `mlops-revert`, `mlops-pointer` with a valid
+  month); the changed files (`GET /pulls/{n}/files`, every page; a rename counts both paths)
+  are exactly the values file (promotion, revert) or exactly one DVC pointer at the path that
+  `publish-pointer` writes for the month of the machine line (`reason`: `base`, `fork`,
+  `branch`, `machine_line`, `files`). In auto mode the same check runs again right before the
+  merge call; if the head moved since the green check, nothing is merged and the wait goes on
+  with the new head.
 - `wait-merge`, auto mode: when the newest check run `CI result` of the head commit has
   completed with `success`, the App merges by squash with the title `<pull-request title> (#K)`
   and the expected head SHA (`sha` in the merge call, so a commit pushed after the check is not
@@ -102,15 +117,19 @@ Details:
 - `finalize` reads pull request K: it must be merged, its line `mlops-promotion: {...}` must
   name version N, and the login in `merged_by` becomes the approver (the App's bot login in auto
   mode, the person's login in manual mode). It then runs `mlops registry promote --version N
-  --approver <merged_by> --pr K` as a function and pushes the result metrics.
+  --approver <merged_by> --pr K` as a function and pushes the result metrics. Because the merged
+  pull request proves the release, N need not carry `@challenger` any more (a newer training run
+  may have moved the alias in the meantime; `@challenger` then stays on that newer version). A
+  version tagged `release_result=reverted` is refused (exit 1, error document, nothing
+  published or tagged): a release that was taken back does not become champion later.
 - `revert` reads `mlops-promotion: {...}` from the body of pull request K and always merges
   automatically (the same check rule). After the merge it sets on version N the tags
   `release_result=reverted`, `revert_pr` (the revert pull request) and `reverted_at` (UTC);
   aliases are not touched, so `@challenger` stays. If the tags cannot be written after the
   merge, the command ends with exit 1 and a document that still says `status: "reverted"`.
 - `mlops registry promote` (also behind `bootstrap-champion`, with approver `bootstrap` and
-  without the `@challenger` condition): the version must exist and carry `@challenger` or
-  already be the champion. The reference data of the version are published first (the function
+  without the `@challenger` condition, and behind `finalize`, see above): called by hand, the
+  version must exist and carry `@challenger` or already be the champion. The reference data of the version are published first (the function
   of `mlops monitoring publish-reference`); if that fails, no tag and no alias changes. Then the
   version tags `approver`, `promoted_at` (UTC), `previous_champion_version` (`none` when there
   was none), `promotion_pr` (when given), `release_result=promoted`, `reference_mae` (the run
@@ -195,7 +214,9 @@ values file at the head of `main`.
 | Commit one file | `PUT /repos/{o}/{r}/contents/{path}` | Contents: write |
 | Delete a merged App branch | `DELETE /repos/{o}/{r}/git/refs/heads/{branch}` | Contents: write |
 | Open a pull request | `POST /repos/{o}/{r}/pulls` | Pull requests: write |
+| Rewrite title and body of a reused pull request | `PATCH /repos/{o}/{r}/pulls/{n}` | Pull requests: write |
 | Read / find a pull request | `GET /repos/{o}/{r}/pulls/{n}`, `GET /repos/{o}/{r}/pulls?state=open&head=<owner>:<branch>&base=main` | Pull requests: read |
+| Files changed by a pull request | `GET /repos/{o}/{r}/pulls/{n}/files?per_page=100&page=` | Pull requests: read |
 | Check runs of a commit | `GET /repos/{o}/{r}/commits/{sha}/check-runs?check_name=CI%20result&filter=latest` | Checks: read |
 | Squash-merge | `PUT /repos/{o}/{r}/pulls/{n}/merge` (`merge_method: squash`, `commit_title`, `sha`) | Contents: write (the research found no confirmed Pull requests entry) |
 

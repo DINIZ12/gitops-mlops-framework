@@ -5,8 +5,10 @@ Day ``d``: the window holds the live requests whose pick-up date lies in
 sent). Each monitored feature of the window, in model-input representation, is compared with
 the reference sample of the version that ``@champion`` points at: a feature is *drifted* when
 its score is at least ``threshold``; it is *persistent* when it is drifted in this run and in
-the stored reports of the ``persistence_days - 1`` previous days. The input data are
-significantly drifted when at least one feature is persistent.
+the stored reports of the ``persistence_days - 1`` previous days. A previous report counts
+only when its status is ``ok`` and it was computed for the same champion version as today
+(compared as ``str``); otherwise today is a first reading for every feature. The input data
+are significantly drifted when at least one feature is persistent.
 
 :func:`compute_drift` is the pure computation (champion version given, no MLflow);
 :mod:`mlops_framework.monitoring.runs` adds the champion lookup, cost, MLflow and Pushgateway.
@@ -56,6 +58,22 @@ def previous_reports(
         report = store.read_json("monitoring", key) if store.exists("monitoring", key) else None
         out.append((previous, report))
     return out
+
+
+def previous_day_reason(report: dict[str, Any] | None, champion_version: Any) -> str | None:
+    """Why a previous day's report does not count for persistence (``None``: it counts).
+
+    ``missing`` (no report), its status when that is not ``ok`` (``unknown`` when it has
+    none), ``other_champion`` (computed against another champion version).
+    """
+    if report is None:
+        return "missing"
+    status = report.get("status")
+    if status != "ok":
+        return str(status) if status else "unknown"
+    if str(report.get("champion_version")) != str(champion_version):
+        return "other_champion"
+    return None
 
 
 def _drifted_in(report: dict[str, Any] | None, feature: str) -> bool:
@@ -135,6 +153,11 @@ def compute_drift(
     start, end = d - timedelta(days=settings.window_days), d
     log = read_prediction_log(store, config.prediction_log.prefix, start, end)
     history = previous_reports(store, d, settings.persistence_days)
+    reasons = [previous_day_reason(report, champion_version) for _, report in history]
+    counted = [
+        (p, report if reason is None else None)
+        for (p, report), reason in zip(history, reasons, strict=True)
+    ]
     report: dict[str, Any] = {
         "date": d.isoformat(),
         "generated_at": (now or datetime.now(UTC)).isoformat(timespec="seconds"),
@@ -162,7 +185,13 @@ def compute_drift(
         "significant_drift": False,
         "status": "ok",
         "previous_reports": [
-            {"date": p.isoformat(), "found": report is not None} for p, report in history
+            {
+                "date": p.isoformat(),
+                "found": prior is not None,
+                "counts": reason is None,
+                "reason": reason,
+            }
+            for (p, prior), reason in zip(history, reasons, strict=True)
         ],
     }
     if champion_version is None:
@@ -188,7 +217,7 @@ def compute_drift(
         current,
         threshold=settings.threshold,
         can_drift=enough,
-        history=history,
+        history=counted,
     )
     report["features"] = rows
     report["drifted_features"] = [r["name"] for r in rows if r["drifted"]]

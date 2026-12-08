@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import logging
 import threading
 import time
 from collections.abc import Callable, Iterator
@@ -270,8 +271,24 @@ def test_hanging_store_blocks_neither_log_nor_close() -> None:
     started = time.monotonic()
     plog.log([record(i) for i in range(1, 50)])
     assert time.monotonic() - started < 0.5
-    plog.close(0.2)
+    records: list[logging.LogRecord] = []
+    handler = logging.Handler()
+    handler.emit = records.append  # type: ignore[method-assign]
+    logger = logging.getLogger("model_api.prediction_log")
+    logger.addHandler(handler)
+    try:
+        plog.close(0.2)
+    finally:
+        logger.removeHandler(handler)
     assert time.monotonic() - started < 2
+    # M3-05: the records that the writer did not upload in time are counted, not lost silently
+    assert counts.dropped == 50  # 1 in the blocked upload + 49 still queued
+    assert plog.dropped == 50
+    assert plog.written == 0
+    lost = [r for r in records if r.getMessage() == "prediction log records lost at shutdown"]
+    assert len(lost) == 1
+    assert lost[0].records == 50  # type: ignore[attr-defined]
+    assert "did not finish" in lost[0].reason  # type: ignore[attr-defined]
     gate.set()
 
 
