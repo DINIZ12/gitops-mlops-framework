@@ -382,6 +382,11 @@ class GitHubClient:
         """A pull request by number."""
         return PullRequest.from_api(self._call("GET", f"/pulls/{int(number)}").body)
 
+    def update_pull(self, number: int, *, title: str, body: str) -> PullRequest:
+        """Set the title and body of a pull request."""
+        resp = self._call("PATCH", f"/pulls/{int(number)}", body={"title": title, "body": body})
+        return PullRequest.from_api(resp.body)
+
     def find_open_pull(self, head_branch: str, base: str) -> PullRequest | None:
         """The open pull request from ``head_branch`` into ``base``, if there is one."""
         resp = self._call(

@@ -558,3 +558,62 @@ def test_open_for_harness_fault_version_without_training_tags(
     assert parse_machine_line(body) == {"version": 7, "previous_version": 1}
     assert body.rstrip("\n").splitlines()[-1].startswith("mlops-promotion: ")
     assert "harness fault" not in fake_github.pull(make_promoter().open(FACTS)["pr"])["body"]
+
+
+def test_reused_pull_request_gets_current_body_and_revert_restores_base(
+    make_promoter: Callable[..., Promoter], fake_github: Any
+) -> None:
+    """M3-04: v5 opened while main serves v3, main moves to v4, open again, merge, revert."""
+    from mlops_framework.promotion.values import replace_int
+
+    def serve(version: int) -> None:
+        text = fake_github.file_at("main", VALUES).decode()
+        fake_github.push("main", VALUES, replace_int(text, "model.version", version).encode())
+
+    serve(3)
+    five = VersionFacts(version=5, aliases=("challenger",))
+    first = make_promoter().open(five)
+    assert parse_machine_line(fake_github.pull(first["pr"])["body"])["previous_version"] == 3
+    serve(4)
+    again = make_promoter().open(five)
+    assert again["pr"] == first["pr"]
+    assert (again["reused"], again["updated"], again["previous_version"]) == (True, True, 4)
+    body = fake_github.pull(first["pr"])["body"]
+    assert parse_machine_line(body) == {"version": 5, "previous_version": 4}
+    assert "from 4 to 5" in body
+    patches = [b for m, p, b in fake_github.requests if m == "PATCH"]
+    assert len(patches) == 1
+    fake_github.merge_by_person(first["pr"])
+    assert values_version(fake_github) == 5
+    fake_github.check_on_branch("revert/model-v5", "success")
+    result = make_promoter().revert(first["pr"], timeout=120)
+    assert result["restored_version"] == 4
+    assert values_version(fake_github) == 4
+
+
+def test_reused_pull_request_with_current_texts_is_not_patched(
+    make_promoter: Callable[..., Promoter], fake_github: Any
+) -> None:
+    first = make_promoter().open(FACTS)
+    again = make_promoter().open(FACTS)
+    assert (again["pr"], again["reused"], again["updated"]) == (first["pr"], True, False)
+    assert [b for m, p, b in fake_github.requests if m == "PATCH"] == []
+
+
+def test_reused_pointer_pull_request_gets_current_body(
+    make_promoter: Callable[..., Promoter], fake_github: Any
+) -> None:
+    pointer = b"outs:\n- md5: d7df\n  size: 1\n  hash: md5\n  path: x.parquet\n"
+    fake_github.check_on_branch("data/pointer-2023-12", "failure")
+    with pytest.raises(PromotionError, match="checks_failed"):
+        make_promoter().publish_pointer("2023-12", pointer, md5="d7df")
+    number = max(fake_github.pulls)
+    fake_github.pulls[number]["body"] = "old text"
+    fake_github.checks.clear()
+    fake_github.check_on_branch("data/pointer-2023-12", "success")
+    green(number)(fake_github)
+    result = make_promoter().publish_pointer("2023-12", pointer, md5="d7df")
+    assert (result["pr"], result["reused"], result["updated"]) == (number, True, True)
+    assert parse_machine_line(fake_github.pull(number)["body"], POINTER_MARKER)["month"] == (
+        "2023-12"
+    )

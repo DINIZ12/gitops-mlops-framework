@@ -81,7 +81,10 @@ Details:
   the parsed document must equal the original with only that value changed. An existing branch
   with an open pull request is kept and that pull request is returned (`reused: true`); if its
   file differs from the wanted content (because `main` moved), the wanted content is committed
-  on the branch first (`updated: true`). An existing branch without an open pull request is
+  on the branch first, and if its title or body differ from the texts written now (for
+  example a machine line with an older previous version), they are rewritten with
+  `PATCH /pulls/{n}`; either change gives `updated: true`. So the machine line always names
+  the version that the base branch serves now, and a later `revert` restores that one. An existing branch without an open pull request is
   deleted and created again from the head of `main`. The same rule holds for the revert and
   pointer branches. A version without training tags, such as a faulty copy that the harness
   registers for the rollback test (D28: tags `harness_fault`, `fault_source_version`,
@@ -211,6 +214,7 @@ values file at the head of `main`.
 | Commit one file | `PUT /repos/{o}/{r}/contents/{path}` | Contents: write |
 | Delete a merged App branch | `DELETE /repos/{o}/{r}/git/refs/heads/{branch}` | Contents: write |
 | Open a pull request | `POST /repos/{o}/{r}/pulls` | Pull requests: write |
+| Rewrite title and body of a reused pull request | `PATCH /repos/{o}/{r}/pulls/{n}` | Pull requests: write |
 | Read / find a pull request | `GET /repos/{o}/{r}/pulls/{n}`, `GET /repos/{o}/{r}/pulls?state=open&head=<owner>:<branch>&base=main` | Pull requests: read |
 | Files changed by a pull request | `GET /repos/{o}/{r}/pulls/{n}/files?per_page=100&page=` | Pull requests: read |
 | Check runs of a commit | `GET /repos/{o}/{r}/commits/{sha}/check-runs?check_name=CI%20result&filter=latest` | Checks: read |

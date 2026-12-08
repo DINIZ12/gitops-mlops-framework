@@ -297,29 +297,41 @@ class Promoter:
         """Branch, commit and pull request for one file; returns (pull request, reused, updated).
 
         A branch with an open pull request is kept: if its file differs from ``content`` (the
-        base moved), ``content`` is committed on the branch (``updated``) and that pull request
-        is returned. A branch without an open pull request is deleted and created again from
-        ``base_sha``.
+        base moved), ``content`` is committed on the branch; if its title or body differ from
+        ``title``/``body`` (e.g. the machine line names another previous version), they are
+        rewritten. Either change gives ``updated``; that pull request is returned. A branch
+        without an open pull request is deleted and created again from ``base_sha``.
         """
         base = self.cfg.base_branch
         existing = self.gh.branch_sha(branch)
         if existing is not None:
             pr = self.gh.find_open_pull(branch, base)
             if pr is not None:
+                updated = False
                 current = self.gh.get_file(path, existing)
-                if current is not None and current.content == content:
+                if current is None or current.content != content:
+                    commit = self.gh.put_file(
+                        path,
+                        branch=branch,
+                        content=content,
+                        message=title,
+                        blob_sha=current.sha if current is not None else None,
+                    )
+                    log.info(
+                        "updated %s on %s (%s) for pull request #%d",
+                        path,
+                        branch,
+                        commit,
+                        pr.number,
+                    )
+                    updated = True
+                if pr.title != title or pr.body != body:
+                    self.gh.update_pull(pr.number, title=title, body=body)
+                    log.info("updated title and body of pull request #%d", pr.number)
+                    updated = True
+                if not updated:
                     log.info("reusing branch %s and pull request #%d", branch, pr.number)
                     return pr, True, False
-                commit = self.gh.put_file(
-                    path,
-                    branch=branch,
-                    content=content,
-                    message=title,
-                    blob_sha=current.sha if current is not None else None,
-                )
-                log.info(
-                    "updated %s on %s (%s) for pull request #%d", path, branch, commit, pr.number
-                )
                 return self.gh.get_pull(pr.number), True, True
             log.info("branch %s has no open pull request; creating it again", branch)
             self.gh.delete_branch(branch)
@@ -358,14 +370,6 @@ class Promoter:
             title=promotion_title(self.model_name, version),
             body=promotion_body(facts, previous, self.cfg, self.model_name),
         )
-        recorded = parse_machine_line(pr.body)
-        if reused and recorded is not None and recorded.get("previous_version") != previous:
-            log.warning(
-                "pull request #%d records previous version %s, the base now serves %d",
-                pr.number,
-                recorded.get("previous_version"),
-                previous,
-            )
         return {
             "status": "opened",
             "pr": pr.number,
