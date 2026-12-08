@@ -119,10 +119,34 @@ tasks, operator, downstream tasks, trigger rule, retries, resource class, schedu
 `max_active_runs` and parameters. `--dump` prints the current shape for a deliberate update of
 the file.
 
+## Time schedules switched off in the test cluster (decision D44)
+
+The DAG files read the environment variable `MLOPS_DAG_TIME_SCHEDULES` when they are parsed
+(`dags/pipeline_logic.py::time_schedules_enabled`). Unset, empty or `on`: the schedules as
+described above (the default for real operation). `off`: `ingestion` has no schedule and
+`monitoring` runs only on the asset event `validated-batch`; `training` and `promotion` are
+unchanged, and manual runs work as before. Any other value is an import error of the DAG file.
+`deploy/kind/airflow-values.yaml` sets `off` in the global `env` list of the chart, which reaches
+the scheduler, the DAG processor and the API server, and sets `[core]
+dags_are_paused_at_creation = False`, so that the DAGs of a rebuilt cluster start unpaused
+(DAGs already known to the database keep their pause state).
+
+The DAG check (`tests/dags/check_dags.py`, CI stage `dag-integrity`) parses the folder twice:
+with the variable unset against `tests/dags/expected_dags.json` (the schedules as designed), and
+with `off`, where `ingestion` must have `NullTimetable`, `monitoring` `AssetTriggeredTimetable
+assets=['validated-batch']`, and every other part of every DAG must equal the default parse.
+
+The schedules themselves were seen to work on 2026-12-08, before the switch: unpausing the DAGs
+created the scheduled `ingestion` run of the interval 2026-11
+(`reports/cluster/ingestion-scheduled-wait-m3p2b-20261208.json`, sensor in reschedule mode) and
+the scheduled `monitoring` run of 02:00 UTC (`reports/cluster/monitoring-scheduled-run-m3p2b-20261208.json`).
+After the switch (commit `f4dcb18`) the API listed `ingestion` as "Never, external triggers
+only" and `monitoring` as "Triggered by assets".
+
 ## Operator notes
 
-- Unpausing `ingestion` creates at once the scheduled run of the latest complete month
-  (`catchup=False`). Its sensor waits for that month's file on the TLC portal for up to 75 days,
+- With the time schedules on: unpausing `ingestion` creates at once the scheduled run of the
+  latest complete month (`catchup=False`). Its sensor waits for that month's file on the TLC portal for up to 75 days,
   and with `max_active_runs=1` a manual run queues behind it. To start a manual run first, set
   `check_new_data` of that run to `skipped` (REST API or UI); the run then ends in success with
   every later task skipped. Unpausing `monitoring` likewise starts the run of the latest 02:00
@@ -179,3 +203,23 @@ occupied, then skipped by hand) and `monitoring-scheduled-run-m3p2b-20261208.jso
 2026-12-08, performance of 2023-12 `ok`, `no_trigger`). After the runs the test month was removed
 from the bucket `tlc-mirror` (`publish-mirror-remove-2031-01-...`); its raw and quarantine objects
 stay in the cluster as evidence. The four pipeline DAGs were paused again at the end.
+
+## First trial of the replay driver against these DAGs (2026-12-08; shared machine)
+
+With the time schedules off, the DAGs unpaused and the pipeline image of this branch, the
+replay driver of `harness/replay/` (`docs/replay.md`) worked against the real services without
+a change:
+
+- `python -m harness replay dag-run --dag monitoring --conf '{"date": "2024-01-08", "as_of":
+  "2024-01-08"}' --wait` (`reports/replay/trial-m3p2b-20261208-dag-run/`): run success in 28.5 s,
+  `drift` `insufficient_data` with `window.rows` 0, `no_trigger`; the driver read task states and
+  the result documents of `resolve_date`, `plan`, `drift` and `service_health`.
+- `python -m harness replay run --months 2024-01 --days 1 1` (`reports/replay/trial-m3p2b-20261208/`,
+  with the driver's stdout and log): 1 189 trips of 2024-01-01 in 24 requests, 1 129 accepted by
+  model version 1, 60 refused by request validation (`trip_distance` above the limit 58,
+  not above 0 twice); the `monitoring` run for 2024-01-02 found 1 129 live rows in the drift
+  window, equal to the accepted trips (`counts_match: true`), drift `ok`, `no_trigger`. Month
+  end: upload `unchanged`, `ingestion` with `pointer=publish` success, `publish_pointer`
+  `unchanged` (no pull request), asset event `{month: 2024-01, as_of: 2024-02-01}`, then
+  `training` `skip_and_log` (`no_condition`) and `monitoring` (date 2024-02-01,
+  `insufficient_data`). Step times: send 1.86 s, monitor 47.95 s, publish 0.57 s, ingest 62.32 s.

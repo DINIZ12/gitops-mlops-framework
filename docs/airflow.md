@@ -144,6 +144,18 @@ folder), so `list_raw_months` returns `[]`. (Since work package P2b the seed ste
 **Pipeline DAGs** `ingestion`, `training`, `monitoring` and `promotion` (work package P2b): see
 `docs/dags.md`, with the cluster runs of 2026-12-08.
 
+**Test-cluster settings of P2b** (`deploy/kind/airflow-values.yaml`):
+- `MLOPS_DAG_TIME_SCHEDULES=off` (decision D44): the pipeline DAGs have no time schedule here;
+  asset events and manual runs start them (`docs/dags.md`).
+- `[core] dags_are_paused_at_creation = False`: new DAGs start unpaused after a rebuild.
+- `[core] hostname_callable = airflow.utils.net.get_host_ip_address`: a task records the
+  scheduler pod's IP as its host, so the API server can fetch the log from the scheduler's log
+  server (port 8793). Before, it recorded the pod name, which has no DNS record, and the API
+  answered "Could not read served logs". Logs are still lost when the scheduler pod is
+  replaced (no log volume). The same file can also be read directly: `kubectl -n mlops-core
+  exec deploy/airflow-scheduler -c scheduler -- cat
+  /opt/airflow/logs/dag_id=<dag>/run_id=<run>/task_id=<task>/attempt=<n>.log`.
+
 ## Checks
 
 `uv run python scripts/cluster_smoke.py airflow --out <file>` runs only the Airflow checks; the

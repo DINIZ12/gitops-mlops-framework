@@ -64,8 +64,8 @@ Format: Stage, Detected, Cause, Resolution, Verification. Only problems that wer
 - Stage: integration / cluster (records of the P2b runs)
 - Detected: `GET /api/v2/dags/ingestion/dagRuns/<run>/taskInstances/quarantine_and_alert/logs/1` returned `Could not read served logs: HTTPConnectionPool(host='airflow-scheduler-6c78475bd8-695qd', port=8793) ... Failed to resolve 'airflow-scheduler-6c78475bd8-695qd'` (`reports/cluster/dag-run-ingestion-2031-01-quarantine-m3p2b-20261208.json`, `failed_task_log_tails`).
 - Cause: with the LocalExecutor and without a log volume the task logs stay in the scheduler pod; the API server asks the log server of the host name recorded with the task, and a pod name of a Deployment has no DNS record.
-- Resolution: not changed in this work package (the values file `deploy/kind/airflow-values.yaml` is outside it). The log was read in the scheduler pod with `kubectl exec ... cat /opt/airflow/logs/...` (`reports/cluster/quarantine-task-log-m3p2b-20261208.json`). Open: a log volume, remote logging to the object store, or a hostname callable that returns the pod IP would fix it.
-- Verification: the file in the scheduler pod holds the expected `AirflowFailException` text of `quarantine_and_alert`.
+- Resolution: first the log was read in the scheduler pod with `kubectl exec ... cat /opt/airflow/logs/...` (`reports/cluster/quarantine-task-log-m3p2b-20261208.json`). Then (area extended by the coordinator) `deploy/kind/airflow-values.yaml` sets `[core] hostname_callable = airflow.utils.net.get_host_ip_address` (commit `f4dcb18`), so the task records the pod IP and the API server reaches the log server.
+- Verification: a `cluster_smoke` run after the change: the API returned the log of all four tasks (hostname `10.244.0.178`, source `http://10.244.0.178:8793/log/...`, 13 to 142 entries, no "Could not read served logs"; `reports/cluster/task-log-api-m3p2b-20261208.json`). Logs of a replaced scheduler pod are still lost (no log volume).
 
 ### The released pipeline image lacked the new command options
 - Stage: integration / cluster (before the first DAG run)
