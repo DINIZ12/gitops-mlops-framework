@@ -113,6 +113,47 @@ def register(run_id: RunIdOption) -> None:
     _stage(lambda: run_register(run_id))
 
 
+@app.command()
+def abort(
+    run_id: RunIdOption,
+    reason: Annotated[
+        str, typer.Option("--reason", help="Why the run is aborted (tag aborted_reason).")
+    ] = "manual",
+) -> None:
+    """Mark an unfinished staged run (and its variant (b) run) FAILED; FINISHED runs stay."""
+    from mlops_framework.training.stages import abort_run
+
+    _stage(lambda: abort_run(run_id, reason=reason))
+
+
+@app.command()
+def decide(
+    batch: Annotated[str, typer.Option("--batch", help="Batch t to decide on, YYYY-MM.")],
+    as_of: Annotated[
+        str | None,
+        typer.Option("--as-of", help="Newest drift-report date, YYYY-MM-DD (default: today UTC)."),
+    ] = None,
+    trigger: Annotated[
+        str, typer.Option("--trigger", help="What started the decision (recorded as given).")
+    ] = "manual",
+) -> None:
+    """Retraining decision for batch t from the stored monitoring reports (trains nothing)."""
+    from mlops_framework.common.months import Month
+    from mlops_framework.monitoring.drift import parse_day
+    from mlops_framework.training.decide import run_decision
+
+    try:
+        Month.parse(batch)
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc), param_hint="--batch") from exc
+    if as_of is not None:
+        try:
+            parse_day(as_of)
+        except ValueError as exc:
+            raise typer.BadParameter(str(exc), param_hint="--as-of") from exc
+    _emit(run_decision(batch, as_of=as_of, trigger=trigger), None)
+
+
 @app.command("evaluate")
 def evaluate_cmd(
     version: Annotated[str, typer.Option("--version", help="Registered model version.")],

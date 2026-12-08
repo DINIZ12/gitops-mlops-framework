@@ -80,3 +80,18 @@ def performance(
     except ValueError as exc:
         raise typer.BadParameter(str(exc), param_hint="--month") from exc
     _emit(run_performance(month, energy=not no_energy), output)
+
+
+@app.command()
+def plan(
+    day: Annotated[str, typer.Option("--date", help="Day of the monitoring run, YYYY-MM-DD.")],
+) -> None:
+    """What a monitoring run of this day has to do (reads only; no MLflow run, no metrics)."""
+    from mlops_framework.monitoring.drift import parse_day
+    from mlops_framework.monitoring.plan import run_plan
+
+    try:
+        parse_day(day)
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc), param_hint="--date") from exc
+    _emit(run_plan(day))

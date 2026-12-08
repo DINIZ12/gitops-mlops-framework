@@ -224,7 +224,7 @@ def test_staged_path_equals_one_command_run(both_paths: dict[str, PathRuns], cas
     if b["registered_version"]:
         mv = MlflowClient(staged.uri).get_model_version(NAME, b["registered_version"])
         mv_one = MlflowClient(one.uri).get_model_version(NAME, a["registered_version"])
-        drop = {"run_id", "champion_set_at"}  # run id and a timestamp
+        drop = {"run_id", "champion_set_at", "promoted_at"}  # run id and two timestamps
         assert {k: v for k, v in mv.tags.items() if k not in drop} == {
             k: v for k, v in mv_one.tags.items() if k not in drop
         }

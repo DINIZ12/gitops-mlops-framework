@@ -13,6 +13,7 @@ from mlops_framework.common.months import Month, month_range
 from mlops_framework.common.storage import DataStore
 
 if TYPE_CHECKING:
+    from mlops_framework.ingestion.dvc import S3Remote
     from mlops_framework.ingestion.source import TripSource
 
 app = typer.Typer(
@@ -103,6 +104,64 @@ def check(
             typer.echo(f"{key}: {value}")
 
 
+def _s3_remote(cfg: BaseConfig) -> S3Remote:
+    from mlops_framework.ingestion.dvc import S3Remote
+
+    s3 = cfg.storage.s3
+    return S3Remote(
+        endpoint_url=s3.endpoint_url,
+        region=s3.region,
+        access_key_id=s3.access_key_id.get_secret_value() if s3.access_key_id else None,
+        secret_access_key=(
+            s3.secret_access_key.get_secret_value() if s3.secret_access_key else None
+        ),
+    )
+
+
+def _track_object_store(
+    cfg: BaseConfig,
+    store: DataStore,
+    ingested: list[dict[str, object]],
+    dataset: str,
+    push: bool,
+    report: dict[str, object],
+) -> bool:
+    """DVC flow of an S3 store (decision D17); fills ``report``, returns True on a DVC error."""
+    from mlops_framework.ingestion.dvc import pointer_key, track_object_store
+    from mlops_framework.ingestion.ingest import read_meta, record_dvc_md5
+
+    todo = [
+        r
+        for r in ingested
+        if r["status"] != "unchanged"
+        or (meta := read_meta(store, str(r["month"]), dataset)) is None
+        or meta.current.dvc_md5 is None
+        or not store.exists("raw", pointer_key(str(r["month"]), dataset))
+    ]
+    outcome = track_object_store(
+        store,
+        [str(r["month"]) for r in todo],
+        _s3_remote(cfg),
+        dataset=dataset,
+        push=push,
+    )
+    for r in todo:
+        month = str(r["month"])
+        if month in outcome.pointers:
+            record_dvc_md5(store, month, outcome.md5[month], dataset)
+            r["dvc_md5"] = outcome.md5[month]
+            r["dvc_pointer"] = outcome.pointers[month]
+    report.update(
+        mode="object-store",
+        added=len(outcome.md5),
+        pointers=len(outcome.pointers),
+        pushed=outcome.pushed,
+        push_skipped=outcome.push_skipped,
+        error=outcome.error,
+    )
+    return outcome.error is not None
+
+
 @app.command()
 def ingest(
     month: MonthOpt = None,
@@ -158,7 +217,11 @@ def ingest(
         dvc_report = {}
         ingested = [r for r in rows if r["status"] in {"new", "updated", "repaired", "unchanged"}]
         repo = find_dvc_root(store.path("raw")) if cfg.storage.kind == "local" else None
-        if repo is None:
+        if cfg.storage.kind == "s3":
+            failed = (
+                _track_object_store(cfg, store, ingested, src.dataset, push, dvc_report) or failed
+            )
+        elif repo is None:
             dvc_report["skipped"] = "store is not a local directory inside a DVC repository"
         else:
             todo = [
@@ -226,3 +289,47 @@ def list_months(as_json: JsonOpt = False) -> None:
             f"dvc={r['dvc_md5'] or '-'}  history={r['history']}"
         )
     typer.echo(f"{len(rows)} month(s)")
+
+
+@app.command("publish-pointer")
+def publish_pointer(
+    month: Annotated[str, typer.Option("--month", help="Month, YYYY-MM.")],
+    timeout: Annotated[
+        float | None,
+        typer.Option("--timeout", help="Seconds to wait for the merge (default: promotion.yaml)."),
+    ] = None,
+) -> None:
+    """Bring the month's DVC pointer into Git through a pull request of the GitHub App.
+
+    status "unchanged": the base branch already holds this pointer; status "merged": the pull
+    request is merged. A failed check, a closed pull request, a time-out or a missing pointer
+    end with exit code 1 (decision D17).
+    """
+    from mlops_framework.ingestion.dvc import DvcError, parse_pointer, pointer_key
+    from mlops_framework.promotion.cli import emit, expected_errors, fail, promoter
+    from mlops_framework.promotion.service import PromotionError
+
+    errors = (*expected_errors(), DvcError)
+    m = str(Month.parse(month))
+    cfg = load_base_config()
+    store = DataStore.from_settings(cfg.storage)
+    key = pointer_key(m, cfg.source.dataset)
+    try:
+        if not store.exists("raw", key):
+            raise PromotionError(
+                f"no DVC pointer for {m} in the raw stage ({key}); ingest the month with DVC first"
+            )
+        pointer = store.read_bytes("raw", key)
+        md5, size = parse_pointer(pointer)
+        emit(
+            promoter().publish_pointer(
+                m,
+                pointer,
+                md5=md5,
+                size=size,
+                dataset=cfg.source.dataset,
+                timeout=timeout,
+            )
+        )
+    except errors as exc:
+        fail(exc)
