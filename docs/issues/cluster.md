@@ -76,3 +76,38 @@
 - Cause: `kubectl create --raw` sends the file without a Content-Type, so the request arrives as `application/octet-stream`; Alertmanager's v2 API accepts only `application/json`. (The Pushgateway accepts the same kind of request, which is why the smoke check `pushgateway` passed.)
 - Resolution: the drill opens a `kubectl port-forward` to the Alertmanager Service on a free local port for its duration and posts with `requests` (JSON body, `Content-Type: application/json`); reads through the API server proxy are unchanged.
 - Verification: the re-run passed: firing e-mail 10.2 s after the POST, resolved e-mail 60.06 s after the resolve, subject, sender and recipient as configured, both test messages deleted (`reports/cluster/alert-mail-m3p1a-20261208.json`).
+
+### Switching the model API from a Deployment to a Rollout could leave no pod serving
+- Stage: implementation / deploy (M3 canary releases)
+- Detected: the first render of the chart with the Rollout in place of the Deployment (2026-12-08) meant that Argo CD would delete the live Deployment (prune) in the same sync that creates the Rollout. With automated prune, the old pod can go before the Rollout's first pod is ready.
+- Cause: by default Argo CD prunes in the same sync as it creates; a new model API pod passes readiness only after it has loaded the model (in the migration record the first Rollout pod was seen not ready at 9.83 s and ready at 15.23 s after the patch).
+- Resolution: before the Application was moved to the new chart, the live Deployment was annotated by hand with `argocd.argoproj.io/sync-options=PruneLast=true`, so Argo CD pruned it only after every other resource was applied and healthy. This is a one-off step for an existing cluster; a cluster built from nothing has no Deployment. Whether `PruneLast=true` should be a permanent sync option of the Application `model-api` is left to the orchestrator (the file is outside this work package).
+- Verification: `reports/cluster/migration-rollout-m3p1b-20261208.json`: the Rollout pod was ready at 15.23 s, the Deployment pod started terminating at 45.14 s and the Application was `Synced Healthy` 47.12 s after the patch; at every sample at least one ready pod existed. The request client of that record did not run (`sent: 0`, the venv was not yet synced), so the record proves the pod order, not the absence of failed requests.
+
+### A float limit set with `helm --set` failed the values schema
+- Stage: implementation / tests.deploy.test_chart
+- Detected: `helm template ... --set canary.analysis.readings.maxErrorRate=0.05` failed with `at '/canary/analysis/readings/maxErrorRate': got string, want number`.
+- Cause: `helm --set` converts only integers and booleans; `0.05` stays a string, and the schema requires a number.
+- Resolution: the test writes the changed limits into a small values file and renders with `-f`.
+- Verification: `uv run pytest -q tests/deploy/test_chart.py` -> `27 passed`.
+
+### The smoke check of the platform Applications fails while only some of them track the work branch
+- Stage: experiment / scripts.cluster_smoke (M3 canary releases)
+- Detected: `smoke-m3p1b-20261208.json`: `platform_applications False AssertionError: not Synced/Healthy at 9a4b055`, although every Application was `Synced Healthy` (`kubectl get applications`).
+- Cause: the check requires every platform Application at the head commit that the Application `model-api` tracks. During this work package only `model-api`, `argo-rollouts` and `monitoring-config` track the branch `m3-canary-rollouts`; the other platform Applications track `main` (another worker uses the same cluster).
+- Resolution: none in the script; the check is correct once every Application tracks the same revision (after the merge, or after a bootstrap with `--revision`). The result is reported as a known failure of the shared state.
+- Verification: all other 24 checks of that run passed, among them `rollout`, `autoscaler`, `prediction_log`, `argo_rollouts_controller` and `pod_security_argo_rollouts`.
+
+### A healthy release was aborted because two warm-up requests found no listening pod
+- Stage: experiment / deploy.charts.model-api (canary analysis)
+- Detected: 2026-12-08, 16:24 UTC, after a diagnosis release of a faulty version was reverted: the release of the healthy pod template `5c44b85444` (model version 1) was aborted at step 0 with `Metric "warmup" assessed Failed`. The warm-up Job's summary: `"answered": 198, "unanswered": 2`, `"last_error": "URLError: <urlopen error [Errno 111] Connection refused>"`; the canary pod `model-api-5c44b85444-krdr5` had been created seconds before, while the previous canary pods were being stopped.
+- Cause: the warm-up started as soon as the step began and sent requests to the canary Service while its endpoints were changing (a pod stopping, a new one starting). Its retries per request (3 attempts, 0.5 s and 1 s apart) did not cover that gap, so two requests counted as unanswered and the Job failed.
+- Resolution: `files/warmup.py` first polls `/ready` of the canary Service once a second until it answers 200 (at most `canary.analysis.warmup.readyTimeoutSeconds`, default 120 s) and only then sends its requests; the wait is reported (`ready_wait_seconds`, `ready_polls`). The limits of the analysis are unchanged. The aborted release was retried with `kubectl patch rollout model-api --subresource status -p '{"status":{"abort":false}}'`.
+- Verification: see the retried release and the following drills in `docs/releases.md`.
+
+### Faulty model versions registered from Windows cannot be loaded by the model API pod
+- Stage: experiment / harness.faults (canary abort drills)
+- Detected: `canary-abort --kind slow` (2026-12-08, 16:58 UTC, `reports/cluster/canary-abort-slow-m3p1b-20261208.json`): the canary pod of version 4 never became ready; its log: `model load attempt failed ... MlflowException: Failed to run user code from /tmp/tmpztup5tzo/C:\Users\MSI\Desktop\Special Topics 1\mlops-framework\.claude\worktrees\m3-canary-rollouts\harness\model_code\faulty_duration_model.py. Error: [Errno 2] No such file or directory`. The release was aborted by the progress deadline (`ReplicaSet "model-api-68b9bc5456" has timed out progressing`), not by an analysis reading. The earlier run with `--kind failing` (`canary-abort-failing-m3p1b-20261208.json`, version 2) ended the same way (new pod never ready, abort by the progress deadline after 302.92 s); its pod log was not recorded, so the same cause is likely but not confirmed for that run.
+- Cause: `harness/faults.py` logs the model with `python_model=str(MODEL_CODE)`, an absolute Windows path; MLflow stores that path in the model metadata, and the Linux container looks for the code file under the Windows path inside the downloaded model folder.
+- Resolution: none in this work package (`harness/` is outside its area). The fix belongs to the harness: log the model code so that the stored code path is relative (for example the file name only, logged from its folder), then repeat both abort drills. Until then the abort drills prove the progress-deadline abort, not the abort by a failed analysis reading.
+- Verification: open.

@@ -1,0 +1,110 @@
+{
+  "command": "migration Deployment -> Rollout (one-off, scratch script)",
+  "started_utc": "2026-12-08T12:50:37.278084+00:00",
+  "finished_utc": "2026-12-08T12:51:34.598965+00:00",
+  "note": "timings taken on a shared machine while other jobs were running",
+  "mechanism": "live Deployment annotated argocd.argoproj.io/sync-options=PruneLast=true, then targetRevision of the Application model-api patched to m3-canary-rollouts",
+  "patch_at_s": 5.0,
+  "seconds_patch_to_done": 47.12,
+  "timeline": [
+    {
+      "t": 6.31,
+      "app": "Synced/Healthy",
+      "rev": "91eade7",
+      "rollout_phase": null,
+      "deployment": true,
+      "pods": [
+        "model-api-56cf84bd7b-67gw9:ready"
+      ]
+    },
+    {
+      "t": 8.08,
+      "app": "OutOfSync/Healthy",
+      "rev": "a17374d",
+      "rollout_phase": null,
+      "deployment": true,
+      "pods": [
+        "model-api-56cf84bd7b-67gw9:ready"
+      ]
+    },
+    {
+      "t": 9.83,
+      "app": "OutOfSync/Degraded",
+      "rev": "a17374d",
+      "rollout_phase": "Progressing",
+      "deployment": true,
+      "pods": [
+        "model-api-56cf84bd7b-67gw9:ready",
+        "model-api-79ddb7c87d-qkvxd:notready"
+      ]
+    },
+    {
+      "t": 15.23,
+      "app": "OutOfSync/Degraded",
+      "rev": "a17374d",
+      "rollout_phase": "Healthy",
+      "deployment": true,
+      "pods": [
+        "model-api-56cf84bd7b-67gw9:ready",
+        "model-api-79ddb7c87d-qkvxd:ready"
+      ]
+    },
+    {
+      "t": 24.05,
+      "app": "OutOfSync/Healthy",
+      "rev": "a17374d",
+      "rollout_phase": "Healthy",
+      "deployment": true,
+      "pods": [
+        "model-api-56cf84bd7b-67gw9:ready",
+        "model-api-79ddb7c87d-qkvxd:ready"
+      ]
+    },
+    {
+      "t": 45.14,
+      "app": "OutOfSync/Progressing",
+      "rev": "a17374d",
+      "rollout_phase": "Healthy",
+      "deployment": true,
+      "pods": [
+        "model-api-56cf84bd7b-67gw9:notready:terminating",
+        "model-api-79ddb7c87d-qkvxd:ready"
+      ]
+    },
+    {
+      "t": 50.35,
+      "app": "OutOfSync/Progressing",
+      "rev": "a17374d",
+      "rollout_phase": "Healthy",
+      "deployment": false,
+      "pods": [
+        "model-api-79ddb7c87d-qkvxd:ready"
+      ]
+    },
+    {
+      "t": 52.12,
+      "app": "Synced/Healthy",
+      "rev": "a17374d",
+      "rollout_phase": "Healthy",
+      "deployment": false,
+      "pods": [
+        "model-api-79ddb7c87d-qkvxd:ready"
+      ]
+    }
+  ],
+  "client": {
+    "interval_s": 0.1,
+    "timeout_s": 2.0,
+    "sent": 0,
+    "ok": 0,
+    "failed": 0,
+    "failure_windows": [],
+    "errors": {},
+    "versions_served": [],
+    "latency_ms": {
+      "p50": null,
+      "p95": null,
+      "max": null
+    }
+  }
+}

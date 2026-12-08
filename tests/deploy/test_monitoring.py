@@ -37,6 +37,8 @@ EXPECTED_ALERTS = {
     "MonitoringTargetDown",
     "AirflowDagRunFailed",
     "AirflowSchedulerDown",
+    "ModelReleaseAborted",
+    "ModelApiReplicasAtMaximum",
 }
 
 

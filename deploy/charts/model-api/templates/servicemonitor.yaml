@@ -12,6 +12,8 @@ spec:
   selector:
     matchLabels:
       {{- include "model-api.selectorLabels" . | nindent 6 }}
+    matchExpressions: # not the canary Service: its pods are already behind the main Service
+      - { key: {{ include "model-api.serviceRoleLabel" . }}, operator: DoesNotExist }
   namespaceSelector:
     matchNames: [{{ .Release.Namespace | quote }}]
   {{- with .Values.serviceMonitor.podTargetLabels }}

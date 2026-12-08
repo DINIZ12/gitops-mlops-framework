@@ -1,0 +1,30 @@
+# Values of argo-rollouts 2.43.12 (Argo Rollouts v1.10.2) in the kind cluster "mlops" (namespace
+# "argo-rollouts", Helm release "argo-rollouts"). Argo CD renders the chart from its Helm
+# repository with this file (deploy/argocd/apps/argo-rollouts.yaml).
+#
+# The controller runs the canary releases of the model API (the Rollout of
+# deploy/charts/model-api, brief D5/D16). The namespace enforces the Pod Security Standard
+# "restricted"; the chart's default pod and container security contexts satisfy it (non-root,
+# no privilege escalation, all capabilities dropped, seccomp RuntimeDefault, read-only root).
+fullnameOverride: argo-rollouts
+
+installCRDs: true
+keepCRDs: true # the CRDs stay when the Application is deleted (Rollouts would be deleted too)
+
+controller:
+  replicas: 1
+  resources:
+    requests: { cpu: 20m, memory: 64Mi }
+    limits: { cpu: 300m, memory: 256Mi }
+  metrics:
+    enabled: true # Service argo-rollouts-metrics, port 8090 (rollout_info, analysis_run_info, ...)
+    serviceMonitor:
+      enabled: true # Prometheus (kube-prometheus-stack) selects ServiceMonitors of every namespace
+      interval: 30s
+
+dashboard:
+  enabled: false
+
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile: { type: RuntimeDefault }

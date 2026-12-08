@@ -1,0 +1,44 @@
+# Argo CD Application of the Argo Rollouts controller (canary releases of the model API; brief
+# D5) in namespace argo-rollouts. Two sources: the chart from its Helm repository, pinned to one
+# version (argo-rollouts 2.43.12 = Argo Rollouts v1.10.2), and this repository (ref "values")
+# for the values file. ServerSideApply: the Rollout CRD is about 210 KB, close to the 256 KiB
+# limit of the client-side last-applied annotation. Applied by scripts/cluster_bootstrap.py
+# (step "platform-apps", last, after kube-prometheus-stack has installed the ServiceMonitor CRD
+# and before the model API, whose Rollout needs the CRDs of this chart); --revision sets
+# targetRevision of the repository source only. This file always says "main".
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: argo-rollouts
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: mlops-framework
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    - repoURL: https://argoproj.github.io/argo-helm
+      chart: argo-rollouts
+      targetRevision: 2.43.12
+      helm:
+        releaseName: argo-rollouts
+        valueFiles:
+          - $values/deploy/kind/argo-rollouts-values.yaml
+    - repoURL: https://github.com/DINIZ12/gitops-mlops-framework.git # public, no credentials
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argo-rollouts
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=false # "argo-rollouts" carries the restricted Pod Security labels; created by deploy/core
+      - ServerSideApply=true
+    retry:
+      limit: 3
+      backoff: { duration: 10s, factor: 2, maxDuration: 2m }
+  revisionHistoryLimit: 10

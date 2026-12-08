@@ -29,14 +29,15 @@ deploy/argocd/apps), not by this script. Steps (each one is timed; the report go
 7. ``argocd``      -- ``helm upgrade --install argocd`` (chart ARGOCD_CHART_VERSION, values
    deploy/argocd/values.yaml); wait until every Argo CD workload and the web UI are ready.
 8. ``platform-apps`` -- apply the Applications metrics-server, kube-prometheus-stack,
-   pushgateway, airflow, mailpit and monitoring-config in this order, each with
+   pushgateway, airflow, mailpit, monitoring-config and argo-rollouts in this order, each with
    ``targetRevision: <--revision>`` for every source in this repository (for airflow also the
    git-sync revision); wait until each is ``Synced`` and ``Healthy`` at the head commit of that
-   revision before the next one.
+   revision before the next one (argo-rollouts installs the Rollout CRDs that the model API
+   chart needs).
 9. ``application`` -- read the values file at ``--revision`` from GitHub; its ``model.version``
    must exist in the registry (not being ``@champion`` is a warning); apply the Application
    with ``targetRevision: <--revision>``, request a refresh, wait until it is ``Synced`` and
-   ``Healthy`` at the head commit of that revision and the Deployment is rolled out.
+   ``Healthy`` at the head commit of that revision and the Rollout is fully released.
 10. ``smoke``      -- ``scripts/cluster_smoke.py smoke --expect-version <n>``.
 
 Usage (repository root)::
@@ -109,7 +110,8 @@ APPLICATION_TIMEOUT_S = 900  # GHCR pull + model download (startup probe allows 
 # This repository: every Application source with this URL follows --revision.
 REPO_URL = "https://github.com/DINIZ12/gitops-mlops-framework.git"
 # Applied in this order before the model API (its ServiceMonitor needs the CRD of
-# kube-prometheus-stack; the rules of monitoring-config need it too). No app-of-apps.
+# kube-prometheus-stack; the rules of monitoring-config need it too; its Rollout and
+# AnalysisTemplates need the CRDs of argo-rollouts). No app-of-apps.
 PLATFORM_APPS = (
     "metrics-server",
     "kube-prometheus-stack",
@@ -117,6 +119,7 @@ PLATFORM_APPS = (
     "airflow",
     "mailpit",
     "monitoring-config",
+    "argo-rollouts",
 )
 # Helm parameters of chart sources that follow --revision too: git-sync of the airflow
 # Application reads the DAG files at the same revision as the Application (v4 takes the
@@ -1162,8 +1165,8 @@ def step_application(
         last["app"] = smoke.app_summary(app)
         if not smoke.synced_and_healthy(last["app"], sha):
             return False
-        dep = tools.kc("-n", SERVING_NS, "get", "deployment", APP_NAME, "-o", "json", check=False)
-        if dep.returncode != 0 or not smoke.deployment_settled(json.loads(dep.stdout)):
+        ro = tools.kc("-n", SERVING_NS, "get", "rollout", APP_NAME, "-o", "json", check=False)
+        if ro.returncode != 0 or not smoke.rollout_settled(json.loads(ro.stdout)):
             return False
         pods = json.loads(
             tools.kc(

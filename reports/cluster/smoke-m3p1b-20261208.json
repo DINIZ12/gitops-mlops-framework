@@ -1,0 +1,529 @@
+{
+  "command": "smoke",
+  "started_utc": "2026-12-08T13:08:24.713533+00:00",
+  "finished_utc": "2026-12-08T13:09:37.259628+00:00",
+  "note": "timings taken on a shared machine while other jobs were running",
+  "ok": false,
+  "expect_version": 1,
+  "desired": {
+    "repo_url": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+    "target_revision": "m3-canary-rollouts",
+    "head_sha": "9a4b05550fce96390650ff9a86f84dd2e3aae097",
+    "values_file": "deploy/kind/model-api-values.yaml",
+    "image": "ghcr.io/diniz12/mlops-model-api@sha256:a2115113e54bebeef794c40b5f891fb7ddec47e9253cf31e38ee99580ac1ebcc",
+    "model_version": 1,
+    "model_version_source": "values file",
+    "helm_parameters": {},
+    "replicas": {
+      "autoscaling": true,
+      "min": 1,
+      "max": 4
+    }
+  },
+  "checks": [
+    {
+      "name": "mlflow_health",
+      "ok": true,
+      "health": "OK",
+      "server_version": "3.18.0",
+      "seconds": 0.026
+    },
+    {
+      "name": "s3_buckets",
+      "ok": true,
+      "buckets": [
+        "dvc-store",
+        "features",
+        "mlflow-artifacts",
+        "monitoring",
+        "predictions",
+        "quarantine",
+        "raw",
+        "reference",
+        "tlc-mirror",
+        "validated"
+      ],
+      "mlflow_artifact_objects_listed": 43,
+      "seconds": 0.561
+    },
+    {
+      "name": "argocd_application",
+      "ok": true,
+      "application": {
+        "sync_status": "Synced",
+        "health_status": "Healthy",
+        "synced_revision": "9a4b05550fce96390650ff9a86f84dd2e3aae097",
+        "target_revision": "m3-canary-rollouts",
+        "repo_url": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+        "helm_parameters": {},
+        "compared_parameters": {},
+        "operation_phase": "Succeeded",
+        "operation_started": "2026-12-08T13:05:50Z",
+        "operation_message": "successfully synced (all tasks run)",
+        "conditions": []
+      },
+      "desired": {
+        "repo_url": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+        "target_revision": "m3-canary-rollouts",
+        "head_sha": "9a4b05550fce96390650ff9a86f84dd2e3aae097",
+        "values_file": "deploy/kind/model-api-values.yaml",
+        "image": "ghcr.io/diniz12/mlops-model-api@sha256:a2115113e54bebeef794c40b5f891fb7ddec47e9253cf31e38ee99580ac1ebcc",
+        "model_version": 1,
+        "model_version_source": "values file",
+        "helm_parameters": {},
+        "replicas": {
+          "autoscaling": true,
+          "min": 1,
+          "max": 4
+        }
+      },
+      "ui_healthz": "ok",
+      "seconds": 1.868
+    },
+    {
+      "name": "registry_version",
+      "ok": true,
+      "served_version": "1",
+      "run_id": "3e6e66183daa41f687c17e2d836d1d22",
+      "champion_version": "1",
+      "served_is_champion": true,
+      "seconds": 5.304
+    },
+    {
+      "name": "api_health_ready",
+      "ok": true,
+      "health": {
+        "status": "ok"
+      },
+      "ready": {
+        "status": "ready",
+        "model": {
+          "name": "nyc-green-duration",
+          "version": "1"
+        },
+        "detail": null
+      },
+      "seconds": 0.022
+    },
+    {
+      "name": "api_version",
+      "ok": true,
+      "version": {
+        "service": "model-api",
+        "service_version": "0.3.0",
+        "api_version": "v1",
+        "feature_set_version": "1.0.1",
+        "model": {
+          "name": "nyc-green-duration",
+          "version": "1",
+          "source": "mlflow",
+          "uri": "models:/nyc-green-duration/1",
+          "run_id": "3e6e66183daa41f687c17e2d836d1d22",
+          "loaded_at": "2026-12-08T13:00:46.942163+00:00",
+          "state": "ready"
+        },
+        "build": {
+          "git_commit": "3cf0bad7938c7f0982ee28382e3cbbdc986294c9",
+          "build_date": "2026-12-08T15:36:37+03:00",
+          "image_tag": "3cf0bad7938c7f0982ee28382e3cbbdc986294c9"
+        },
+        "clip": {
+          "min_minutes": 1.0,
+          "max_minutes": 60.0
+        }
+      },
+      "model_version_source": "values file",
+      "seconds": 0.004
+    },
+    {
+      "name": "api_predict",
+      "ok": true,
+      "request": {
+        "pickup_datetime": "2023-12-14T08:30:00",
+        "PULocationID": 74,
+        "DOLocationID": 236,
+        "trip_distance": 2.1,
+        "VendorID": 2
+      },
+      "response": {
+        "predictions": [
+          {
+            "duration_min": 17.482512134369177,
+            "clipped": false
+          }
+        ],
+        "model": {
+          "name": "nyc-green-duration",
+          "version": "1"
+        },
+        "request_id": "695a0c5967fe472eac5df2603b96d41a"
+      },
+      "latency_ms": 65.27,
+      "seconds": 0.065
+    },
+    {
+      "name": "api_pods",
+      "ok": true,
+      "expected_image": "ghcr.io/diniz12/mlops-model-api@sha256:a2115113e54bebeef794c40b5f891fb7ddec47e9253cf31e38ee99580ac1ebcc",
+      "pods": [
+        {
+          "name": "model-api-79ddb7c87d-z92hw",
+          "created": "2026-12-08T13:00:43Z",
+          "creation_to_ready_s": 6.0,
+          "restarts": 0,
+          "image": "ghcr.io/diniz12/mlops-model-api@sha256:a2115113e54bebeef794c40b5f891fb7ddec47e9253cf31e38ee99580ac1ebcc",
+          "image_id": "ghcr.io/diniz12/mlops-model-api@sha256:a2115113e54bebeef794c40b5f891fb7ddec47e9253cf31e38ee99580ac1ebcc",
+          "model_version_label": "1"
+        }
+      ],
+      "seconds": 0.198
+    },
+    {
+      "name": "pod_security",
+      "ok": true,
+      "namespace": "serving",
+      "enforce": "restricted",
+      "running_pods_admitted": true,
+      "relabel_dry_run_warnings": [],
+      "privileged_pod_rejected": true,
+      "rejection_message": "Error from server (Forbidden): pods \"pss-probe\" is forbidden: violates PodSecurity \"restricted:latest\": privileged (container \"pss-probe\" must not set securityContext.privileged=true), allowPrivilegeEscalation != false (container \"pss-probe\" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container \"pss-probe\" must set securityContext.capabilities.drop=[\"ALL\"])",
+      "seconds": 0.621
+    },
+    {
+      "name": "pod_security_argocd",
+      "ok": true,
+      "namespace": "argocd",
+      "enforce": "restricted",
+      "running_pods_admitted": true,
+      "relabel_dry_run_warnings": [],
+      "privileged_pod_rejected": true,
+      "rejection_message": "Error from server (Forbidden): pods \"pss-probe\" is forbidden: violates PodSecurity \"restricted:latest\": privileged (container \"pss-probe\" must not set securityContext.privileged=true), allowPrivilegeEscalation != false (container \"pss-probe\" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container \"pss-probe\" must set securityContext.capabilities.drop=[\"ALL\"])",
+      "seconds": 0.674
+    },
+    {
+      "name": "platform_applications",
+      "ok": false,
+      "error": "AssertionError: not Synced/Healthy at 9a4b055: [{'name': 'metrics-server', 'sync_status': 'Synced', 'health_status': 'Healthy', 'revisions': ['3.14.0', '4d18e826c12f23989b06829f23671649505ef9ba'], 'target_revisions': ['3.14.0', 'main'], 'operation_phase': 'Succeeded', 'operation_message': 'successfully synced (all tasks run)', 'conditions': []}, {'name': 'kube-prometheus-stack', 'sync_status': 'Synced', 'health_status': 'Healthy', 'revisions': ['94.4.0', '4d18e826c12f23989b06829f23671649505ef9ba",
+      "seconds": 1.158
+    },
+    {
+      "name": "prometheus",
+      "ok": true,
+      "ready": "Prometheus Server is Ready.",
+      "model_api_targets": [
+        {
+          "pod": "model-api-79ddb7c87d-z92hw",
+          "instance": "10.244.0.44:8000",
+          "mlops_framework_model_version": "1",
+          "health": "up"
+        }
+      ],
+      "seconds_until_model_api_up": 0.0,
+      "targets_by_job": {
+        "argo-rollouts-metrics": {
+          "up": 1
+        },
+        "kube-prometheus-stack-alertmanager": {
+          "up": 2
+        },
+        "kube-prometheus-stack-grafana": {
+          "up": 1
+        },
+        "kube-prometheus-stack-operator": {
+          "up": 1
+        },
+        "kube-prometheus-stack-prometheus": {
+          "up": 2
+        },
+        "kube-state-metrics": {
+          "up": 1
+        },
+        "kubelet": {
+          "up": 3
+        },
+        "model-api": {
+          "up": 1
+        },
+        "pushgateway": {
+          "up": 1
+        }
+      },
+      "seconds": 0.006
+    },
+    {
+      "name": "alertmanager",
+      "ok": true,
+      "ready": "OK",
+      "prometheus_alertmanagers": [
+        "http://10.244.0.20:9093/api/v2/alerts"
+      ],
+      "seconds": 0.194
+    },
+    {
+      "name": "grafana",
+      "ok": true,
+      "health": {
+        "database": "ok",
+        "version": "13.3.2",
+        "commit": "bd754986872f554d30a147ebd605a7fe15881a28"
+      },
+      "anonymous_status": 401,
+      "wrong_password_status": 401,
+      "admin_login": "ok",
+      "dashboards": [
+        "mlops-cluster-resources",
+        "mlops-model-api"
+      ],
+      "seconds_until_dashboards": 0.01,
+      "seconds": 0.035
+    },
+    {
+      "name": "pushgateway",
+      "ok": true,
+      "ready": "OK",
+      "pushed": {
+        "job": "mlops_smoke_test",
+        "instance": "smoke-5f0af4d3",
+        "value": 1796735315
+      },
+      "seen_in_prometheus": [
+        "1796735315"
+      ],
+      "seconds_push_to_prometheus": 20.11,
+      "deleted_from_pushgateway": true,
+      "seconds_delete_to_gone_in_prometheus": 28.1,
+      "seconds": 48.958
+    },
+    {
+      "name": "mailpit_api",
+      "ok": true,
+      "version": "v1.34.1",
+      "messages_total": 0,
+      "seconds": 0.032
+    },
+    {
+      "name": "metrics_server",
+      "ok": true,
+      "top_pods_serving": [
+        "model-api-79ddb7c87d-z92hw   2m    207Mi   "
+      ],
+      "top_node": [
+        "mlops-control-plane",
+        "228m",
+        "1%",
+        "5063Mi",
+        "31%"
+      ],
+      "seconds_until_available": 0.2,
+      "seconds": 0.383
+    },
+    {
+      "name": "predictions_writer",
+      "ok": true,
+      "written_and_listed": "_smoke/20261208T130924957176Z.txt",
+      "refused": {
+        "put raw": "AccessDenied",
+        "list raw": "AccessDenied",
+        "put tlc-mirror": "AccessDenied",
+        "get predictions": "AccessDenied"
+      },
+      "test_object_deleted": true,
+      "seconds": 0.04
+    },
+    {
+      "name": "tlc_mirror_anonymous",
+      "ok": true,
+      "pod": "tlc-mirror-probe-acc6c2",
+      "namespace": "mlops-core",
+      "image": "mlops-mlflow:kind-1fa7b8c",
+      "in_cluster_url": "http://seaweedfs.mlops-core.svc.cluster.local:8333",
+      "head": {
+        "status": 200,
+        "length": "56",
+        "etag": "\"f6cdc0aac2bbe766d48ca581be13b05b\"",
+        "last_modified": "Tue, 08 Dec 2026 13:09:25 GMT",
+        "body": null
+      },
+      "get": {
+        "status": 200,
+        "length": "56",
+        "etag": "\"f6cdc0aac2bbe766d48ca581be13b05b\"",
+        "last_modified": "Tue, 08 Dec 2026 13:09:25 GMT",
+        "body": "tlc-mirror smoke probe 2026-12-08T13:09:24.996569+00:00"
+      },
+      "list_mirror": {
+        "status": 200
+      },
+      "get_other": {
+        "status": 403
+      },
+      "list_other": {
+        "status": 403
+      },
+      "put_mirror": {
+        "status": 403
+      },
+      "seconds": 3.14
+    },
+    {
+      "name": "pod_security_monitoring",
+      "ok": true,
+      "namespace": "monitoring",
+      "enforce": "baseline",
+      "running_pods_admitted": true,
+      "relabel_dry_run_warnings": [],
+      "privileged_pod_rejected": true,
+      "rejection_message": "Error from server (Forbidden): pods \"pss-probe\" is forbidden: violates PodSecurity \"baseline:latest\": privileged (container \"pss-probe\" must not set securityContext.privileged=true)",
+      "seconds": 0.54
+    },
+    {
+      "name": "rollout",
+      "ok": true,
+      "phase": "Healthy",
+      "stable_hash": "79ddb7c87d",
+      "replicas": 1,
+      "ready": 1,
+      "steps": [
+        "setWeight 25",
+        "analysis model-api-warmup",
+        "analysis model-api-readings",
+        "setWeight 50",
+        "analysis model-api-warmup",
+        "analysis model-api-readings",
+        "setWeight 100",
+        "analysis model-api-warmup",
+        "analysis model-api-readings"
+      ],
+      "analysis_templates": [
+        "model-api-readings",
+        "model-api-warmup"
+      ],
+      "progress_deadline_s": 300,
+      "progress_deadline_abort": true,
+      "seconds": 0.368
+    },
+    {
+      "name": "autoscaler",
+      "ok": true,
+      "target": {
+        "apiVersion": "argoproj.io/v1alpha1",
+        "kind": "Rollout",
+        "name": "model-api"
+      },
+      "min_replicas": 1,
+      "max_replicas": 4,
+      "target_cpu_utilization": [
+        {
+          "averageUtilization": 70,
+          "type": "Utilization"
+        }
+      ],
+      "current_cpu": {
+        "averageUtilization": 0,
+        "averageValue": "2m"
+      },
+      "current_replicas": 1,
+      "desired_replicas": 1,
+      "conditions": {
+        "AbleToScale": "True",
+        "ScalingActive": "True",
+        "ScalingLimited": "False"
+      },
+      "seconds_until_reading": 0.2,
+      "seconds": 0.204
+    },
+    {
+      "name": "prediction_log",
+      "ok": true,
+      "requests": {
+        "smoke-live-3b8e80278b": "live",
+        "smoke-warmup-3b8e80278b": "warmup"
+      },
+      "seconds_until_in_bucket": 6.15,
+      "objects": [
+        "green/dt=2023-12-14/model_version=1/model-api-79ddb7c87d-z92hw-20261208T130934275980Z-000031.jsonl.gz"
+      ],
+      "key_parts": [
+        {
+          "prefix": "green",
+          "date": "2023-12-14",
+          "version": "1",
+          "writer": "model-api-79ddb7c87d-z92hw",
+          "ts": "20261208T130934275980Z",
+          "seq": "000031"
+        }
+      ],
+      "records": [
+        {
+          "request_id": "smoke-live-3b8e80278b",
+          "traffic_class": "live",
+          "writer_id": "model-api-79ddb7c87d-z92hw",
+          "model_version": "1"
+        },
+        {
+          "request_id": "smoke-warmup-3b8e80278b",
+          "traffic_class": "warmup",
+          "writer_id": "model-api-79ddb7c87d-z92hw",
+          "model_version": "1"
+        }
+      ],
+      "pod_key_access": {
+        "pod": "model-api-79ddb7c87d-z92hw",
+        "put predictions": "allowed",
+        "get predictions": "AccessDenied",
+        "put raw": "AccessDenied",
+        "get raw": "AccessDenied",
+        "list raw": "AccessDenied",
+        "put monitoring": "AccessDenied",
+        "list features": "AccessDenied"
+      },
+      "probe_object_deleted": true,
+      "seconds": 7.23
+    },
+    {
+      "name": "argo_rollouts_controller",
+      "ok": true,
+      "pods": [
+        {
+          "name": "argo-rollouts-576cd54cd8-5wtsz",
+          "image": "quay.io/argoproj/argo-rollouts:v1.10.2"
+        }
+      ],
+      "targets": [
+        {
+          "instance": "10.244.0.38:8090",
+          "health": "up"
+        }
+      ],
+      "seconds_until_up": 0.0,
+      "rollout_info": [
+        {
+          "__name__": "rollout_info",
+          "container": "argo-rollouts",
+          "endpoint": "metrics",
+          "exported_namespace": "serving",
+          "instance": "10.244.0.38:8090",
+          "job": "argo-rollouts-metrics",
+          "name": "model-api",
+          "namespace": "argo-rollouts",
+          "phase": "Completed",
+          "pod": "argo-rollouts-576cd54cd8-5wtsz",
+          "service": "argo-rollouts-metrics",
+          "strategy": "canary"
+        }
+      ],
+      "seconds": 0.2
+    },
+    {
+      "name": "pod_security_argo_rollouts",
+      "ok": true,
+      "namespace": "argo-rollouts",
+      "enforce": "restricted",
+      "running_pods_admitted": true,
+      "relabel_dry_run_warnings": [],
+      "privileged_pod_rejected": true,
+      "rejection_message": "Error from server (Forbidden): pods \"pss-probe\" is forbidden: violates PodSecurity \"restricted:latest\": privileged (container \"pss-probe\" must not set securityContext.privileged=true), allowPrivilegeEscalation != false (container \"pss-probe\" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container \"pss-probe\" must set securityContext.capabilities.drop=[\"ALL\"])",
+      "seconds": 0.585
+    }
+  ]
+}

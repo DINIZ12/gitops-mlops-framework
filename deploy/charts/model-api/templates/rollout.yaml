@@ -1,21 +1,60 @@
-apiVersion: apps/v1
-kind: Deployment
+# The model API pods, run by Argo Rollouts (CRDs of the Application argo-rollouts). A change of
+# the pod template (image digest, model.version, ...) is released as a basic canary without a
+# traffic router: the new ReplicaSet grows to canary.weights of the pods behind the one Service,
+# and every weight is followed by the analysis (templates/analysis.yaml): the warm-up Job, then
+# the Prometheus readings of the new pods. A failed analysis aborts the release; the controller
+# then scales the stable ReplicaSet back and the new one down. docs/releases.md.
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
 metadata:
   name: {{ include "model-api.fullname" . }}
   labels:
     {{- include "model-api.labels" . | nindent 4 }}
     mlops-framework/model-version: {{ include "model-api.modelVersion" . | quote }}
 spec:
+  {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
+  {{- end }}
   revisionHistoryLimit: {{ .Values.revisionHistoryLimit }}
+  progressDeadlineSeconds: {{ .Values.canary.progressDeadlineSeconds }}
+  progressDeadlineAbort: {{ .Values.canary.progressDeadlineAbort }}
+  analysis:
+    successfulRunHistoryLimit: {{ .Values.canary.successfulRunHistoryLimit }}
+    unsuccessfulRunHistoryLimit: {{ .Values.canary.unsuccessfulRunHistoryLimit }}
   selector:
     matchLabels:
       {{- include "model-api.selectorLabels" . | nindent 6 }}
   strategy:
-    type: RollingUpdate
-    rollingUpdate:
+    canary:
       maxUnavailable: {{ .Values.strategy.maxUnavailable }}
       maxSurge: {{ .Values.strategy.maxSurge }}
+      # Ephemeral labels: the new ReplicaSet's pods carry track=canary while the release runs
+      # (the canary Service selects them), the stable pods track=stable.
+      canaryMetadata:
+        labels:
+          {{ include "model-api.trackLabel" . }}: canary
+      stableMetadata:
+        labels:
+          {{ include "model-api.trackLabel" . }}: stable
+      steps:
+        {{- range .Values.canary.weights }}
+        - setWeight: {{ . }}
+        {{- if $.Values.canary.analysis.enabled }}
+        # Analysis of this step, in order: the warm-up requests, then the readings.
+        - analysis:
+            templates:
+              - templateName: {{ include "model-api.fullname" $ }}-warmup
+            args:
+              - name: canary-hash
+                valueFrom: { podTemplateHashValue: Latest }
+        - analysis:
+            templates:
+              - templateName: {{ include "model-api.fullname" $ }}-readings
+            args:
+              - name: canary-hash
+                valueFrom: { podTemplateHashValue: Latest }
+        {{- end }}
+        {{- end }}
   template:
     metadata:
       labels:
@@ -52,6 +91,19 @@ spec:
             - { name: MODEL_LOAD_BACKOFF_S, value: {{ .Values.modelLoad.backoffSeconds | quote }} }
             - { name: LOG_LEVEL, value: {{ .Values.logLevel | quote }} }
             - { name: PREDICTION_LOG_SINK, value: {{ .Values.predictionLogSink | quote }} }
+            {{- if eq .Values.predictionLogSink "s3" }}
+            {{- $secret := required "predictionLogS3.credentialsSecret is required for the s3 sink" .Values.predictionLogS3.credentialsSecret }}
+            - name: PREDICTION_LOG_S3_ENDPOINT_URL
+              value: {{ required "predictionLogS3.endpointUrl is required for the s3 sink" .Values.predictionLogS3.endpointUrl | quote }}
+            - name: PREDICTION_LOG_WRITER_ID
+              valueFrom: { fieldRef: { fieldPath: metadata.name } }
+            - name: PREDICTION_LOG_S3_REGION
+              valueFrom: { secretKeyRef: { name: {{ $secret | quote }}, key: AWS_DEFAULT_REGION } }
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom: { secretKeyRef: { name: {{ $secret | quote }}, key: AWS_ACCESS_KEY_ID } }
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom: { secretKeyRef: { name: {{ $secret | quote }}, key: AWS_SECRET_ACCESS_KEY } }
+            {{- end }}
             - { name: PORT, value: "8000" }
             - { name: TMPDIR, value: /tmp }
             {{- with .Values.extraEnv }}
