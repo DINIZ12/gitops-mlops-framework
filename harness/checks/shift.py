@@ -18,7 +18,6 @@ from harness.env import HarnessContext
 from harness.frames import mae
 from harness.results import CheckOutput
 from harness.scenarios import (
-    AIRPORT_ZONES,
     NIGHT_HOURS,
     busiest_zones,
     concept_shift,
@@ -26,14 +25,15 @@ from harness.scenarios import (
     resample_rows,
     scale_distance,
     write_scenario,
-    zone_ids,
 )
 from mlops_framework.features import MODEL_INPUTS_A
 from mlops_framework.training.gate import behaviour_tests
 
 R5_SEED = 42
 S1_FACTOR = 1.20
-S2_FACTOR = 50.0
+S2_BOROUGH = "Queens"
+S2_FACTOR = 3.0
+S2_NAME = "S2_categorical_queens_pickups"
 S3_FACTOR = 3.0
 S4_COVERAGE = 0.5
 S4_FACTOR = 1.25
@@ -81,10 +81,10 @@ def synthetic_scenarios(ctx: HarnessContext) -> tuple[list[dict], list[dict]]:
     manifests.append(_store(ctx, "S1_covariate_distance_x1.2", s1, n, {"factor": S1_FACTOR}))
     rows.append(_row("S1_covariate", s1, model, base, changed_inputs=changed))
 
-    airport = np.isin(zone_ids(table["PULocationID"]), AIRPORT_ZONES)
-    s2, s2_stats = resample_rows(table, airport, S2_FACTOR, R5_SEED)
-    params2 = {"zones": list(AIRPORT_ZONES), "seed": R5_SEED, **s2_stats}
-    manifests.append(_store(ctx, "S2_categorical_airport_pickups", s2, n, params2))
+    queens = (table["pickup_borough"] == S2_BOROUGH).to_numpy()
+    s2, s2_stats = resample_rows(table, queens, S2_FACTOR, R5_SEED)
+    params2 = {"pickup_borough": S2_BOROUGH, "seed": R5_SEED, **s2_stats}
+    manifests.append(_store(ctx, S2_NAME, s2, n, params2))
     rows.append(_row("S2_categorical", s2, model, base, **s2_stats))
 
     night = np.isin(table["pickup_hour"].to_numpy(), NIGHT_HOURS)
@@ -153,9 +153,8 @@ def run_r5(ctx: HarnessContext) -> CheckOutput:
         f"S1: trip_distance x {S1_FACTOR} in every request, inputs rebuilt with "
         "build_serving_frame, durations unchanged.",
         f"S2: rows resampled with replacement (same row count), weight {S2_FACTOR:g} for "
-        f"pick-ups in airport zones {list(AIRPORT_ZONES)} (EWR, JFK, LaGuardia), 1 otherwise. "
-        "Green taxis rarely pick up at airports, so few distinct trips are repeated many times "
-        "(see distinct_target_rows_after).",
+        f"pick-ups in borough {S2_BOROUGH}, 1 otherwise (the earlier definition, airport zones "
+        "with weight 50, was driven by very few distinct trips; see distinct_target_rows_after).",
         f"S3: same resampling, weight {S3_FACTOR:g} for pick-up hours {list(NIGHT_HOURS)}.",
         f"S4: durations of trips starting in the busiest pick-up zones (smallest set covering "
         f">= {S4_COVERAGE:.0%} of trips) x {S4_FACTOR}; every model input unchanged. The "

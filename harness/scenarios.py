@@ -32,8 +32,6 @@ from mlops_framework.features import (
 
 SCENARIO_FILE = "features.parquet"
 MANIFEST_FILE = "manifest.json"
-#: Airport zones of the TLC lookup: Newark (1, EWR), JFK (132), LaGuardia (138).
-AIRPORT_ZONES: tuple[int, ...] = (1, 132, 138)
 #: Night hours (the "night" hour band of the feature library).
 NIGHT_HOURS: tuple[int, ...] = (0, 1, 2, 3, 4, 5)
 

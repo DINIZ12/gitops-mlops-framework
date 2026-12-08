@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from harness.checks import shift
 from harness.frames import AlignedMonth, column_differences
 from harness.scenarios import (
     MANIFEST_FILE,
@@ -134,6 +135,19 @@ def test_resample_keeps_rows_and_raises_the_target_share(aligned: AlignedMonth) 
     pd.testing.assert_frame_equal(out, again)
     with pytest.raises(ValueError, match="no target rows"):
         resample_rows(table, np.zeros(len(table), dtype=bool), 3.0, seed=2)
+
+
+def test_s2_is_a_queens_pickup_resampling_with_weight_3(aligned: AlignedMonth) -> None:
+    assert (shift.S2_BOROUGH, shift.S2_FACTOR) == ("Queens", 3.0)
+    assert shift.S2_NAME == "S2_categorical_queens_pickups"
+    table = aligned.table
+    queens = (table["pickup_borough"] == shift.S2_BOROUGH).to_numpy()
+    if not queens.any():
+        pytest.skip("synthetic month without Queens pick-ups")
+    out, stats = resample_rows(table, queens, shift.S2_FACTOR, shift.R5_SEED)
+    assert len(out) == len(table)
+    assert stats["share_after"] > stats["share_before"]
+    assert stats["factor"] == 3.0
 
 
 def test_busiest_zones_is_the_smallest_covering_set() -> None:
