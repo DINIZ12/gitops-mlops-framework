@@ -278,6 +278,43 @@ def mark_failed(run_id: str) -> None:
         log.warning("could not mark run %s FAILED: %s", run_id, exc)
 
 
+def abort_run(
+    run_id: str, *, reason: str = "manual", env: StageEnv | None = None
+) -> dict[str, Any]:
+    """Mark an unfinished staged run and its variant (b) run FAILED, with ``aborted`` tags.
+
+    A FINISHED run is left as it is (``status: "finished"``). A run that ``split`` did not
+    create is refused. Running it again on an aborted run sets the same tags again.
+
+    Raises:
+        StageError: unknown run id, or a run without the ``stage.split`` tag.
+    """
+    env = env or StageEnv.build()
+    client = _client(env)
+    run = _get_run(client, run_id)
+    tags = run.data.tags
+    if stage_tag("split") not in tags:
+        raise StageError(f"run {run_id} was not created by `mlops training split`")
+    child = _child_run_id(client, run.info.experiment_id, run_id)
+    result: dict[str, Any] = {
+        "run_id": run_id,
+        "variant_b_run_id": child,
+        "previous_status": run.info.status,
+        "stages": stage_states(tags),
+        "reason": reason,
+    }
+    if run.info.status == _RUN_FINISHED:
+        log.info("run %s is FINISHED; nothing to abort", run_id)
+        return {**result, "status": "finished"}
+    client.set_tag(run_id, "aborted", "true")
+    client.set_tag(run_id, "aborted_reason", reason[:_ERROR_LIMIT])
+    if child is not None:
+        client.set_terminated(child, _RUN_FAILED)
+    client.set_terminated(run_id, _RUN_FAILED)
+    log.info("run %s aborted: %s", run_id, reason)
+    return {**result, "status": "aborted"}
+
+
 def _log_run_url(experiment_id: str, run_id: str) -> None:
     import mlflow
 

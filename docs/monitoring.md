@@ -122,7 +122,25 @@ Report: stage `monitoring`, key `performance/<M>/report.json`. Fields: `month`, 
 `monitoring.runs.performance_for_month(month)` returns the stored report when it was computed
 for the current champion version and its status is neither `no_champion` nor `no_labels`
 (`reused: true`); otherwise it runs `performance` and stores the new report (`reused: false`).
-The retraining decision is meant to call it.
+The retraining decision (`mlops training decide`) does not call it: it only reads the stored
+reports (D30 point 5). `mlops monitoring plan` uses the same reuse rule to choose the month.
+
+### `plan --date D`
+
+Tells a monitoring DAG run what to do on day D (M3 brief D30 points 3 and 4). It only reads:
+no MLflow run or experiment is created, nothing is written, no metric is pushed. Fields:
+
+- `date`, `champion_version` (the version holding `@champion`, or `null`);
+- `newest_batch`: the newest month with a feature table (`features/green/<YYYY-MM>/features.parquet`),
+  or `null`;
+- `performance_month`: `newest_batch` when no stored performance report of that month is
+  reusable for the current champion (the rule of `performance_for_month`: same champion
+  version, status not `no_champion` or `no_labels`); otherwise `null`. Without a champion no
+  report is reusable, so it is `newest_batch` (a performance run then records `no_champion`);
+- `drift_report_exists`: whether `drift/dt=<D>/report.json` is already stored.
+
+The retraining decision that reads these reports is `mlops training decide`
+(`docs/training.md`).
 
 ## Prediction log
 
