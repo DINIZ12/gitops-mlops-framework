@@ -11,6 +11,9 @@ and every number of the report can still be traced:
 ``stores``       indexes of the buckets ``raw``, ``validated``, ``quarantine``, ``features``,
                  ``tlc-mirror``
 ``mlflow``       every run of every experiment and every version of every registered model
+``models``       per registered version the stage record ``stages/fit.json`` and an index of
+                 the model files of variant (a), variant (b) and B0 (names, sizes, hashes);
+                 the files themselves only with ``--keep-models``
 ``airflow``      the runs of the pipeline DAGs since ``--since`` with task instances and XComs
 ``mail``         every Mailpit message since ``--since`` (text body up to 4,000 characters)
 ``alerts``       Prometheus ``query_range`` of ``ALERTS`` since ``--since`` and a firing table
@@ -20,8 +23,8 @@ and every number of the report can still be traced:
 
 Every part is independent: a part that fails is recorded with its (redacted) error in
 ``manifest.json`` and the others still run. Only GET requests, list/get object calls, MLflow
-search calls, ``gh pr list`` and ``kubectl get`` are used. Every text written goes through the
-driver's :class:`~harness.replay.clients.Redactor`.
+search and artefact download calls, ``gh pr list`` and ``kubectl get`` are used. Every text
+written goes through the driver's :class:`~harness.replay.clients.Redactor`.
 """
 
 from __future__ import annotations
@@ -37,6 +40,7 @@ import logging
 import re
 import shutil
 import subprocess
+import tempfile
 import time
 from collections import Counter
 from collections.abc import Callable, Iterable, Mapping, Sequence
@@ -62,6 +66,7 @@ PARTS = (
     "predictions",
     "stores",
     "mlflow",
+    "models",
     "airflow",
     "mail",
     "alerts",
@@ -111,6 +116,7 @@ class CollectOptions:
     repo: str = DEFAULT_REPO
     skip: tuple[str, ...] = ()
     keep_predictions: bool = False
+    keep_models: bool = False
     since_source: str = "option"
 
     def public(self) -> dict[str, Any]:
@@ -127,6 +133,7 @@ class CollectOptions:
             "repo": self.repo,
             "skip": list(self.skip),
             "keep_predictions": self.keep_predictions,
+            "keep_models": self.keep_models,
             "kube_context": KUBE_CONTEXT,
         }
 
@@ -183,6 +190,14 @@ class MlflowReader(Protocol):
     def runs(self) -> list[dict[str, Any]]: ...
 
     def versions(self) -> list[dict[str, Any]]: ...
+
+    def run_file(self, run_id: str, path: str, dst: Path) -> Path | None:
+        """Download one artefact file of a run into ``dst``; ``None`` when it is absent."""
+        ...
+
+    def model_files(self, model_uri: str, dst: Path) -> Path:
+        """Download the predictor files of a logged model; the folder that holds them."""
+        ...
 
 
 #: ``(argv) -> (exit code, stdout, stderr)``; the tool name is ``argv[0]``.
@@ -271,12 +286,37 @@ class MlflowClientReader:
                         "creation_time": _ms(mv.creation_timestamp),
                         "last_updated_time": _ms(mv.last_updated_timestamp),
                         "status": mv.status,
+                        "source": getattr(mv, "source", None),
                         "tags": dict(mv.tags or {}),
                         "aliases": sorted(aliases),
                     }
                 )
         out.sort(key=lambda v: (v["name"], int(v["version"])))
         return out
+
+    def run_file(self, run_id: str, path: str, dst: Path) -> Path | None:
+        client = self.client()
+        parent = path.rsplit("/", 1)[0] if "/" in path else None
+        names = {a.path for a in client.list_artifacts(run_id, parent)}
+        if path not in names:
+            return None
+        return Path(client.download_artifacts(run_id, path, str(dst)))
+
+    def model_files(self, model_uri: str, dst: Path) -> Path:
+        """The pyfunc's ``artifacts/`` folder of a logged model (``models:/m-<id>``)."""
+        import mlflow.artifacts
+
+        if not model_uri.startswith("models:/m-"):
+            raise CollectError(f"not a logged-model URI: {model_uri}")
+        model = self.client().get_logged_model(model_uri.removeprefix("models:/"))
+        location = str(model.artifact_location).rstrip("/")
+        return Path(
+            mlflow.artifacts.download_artifacts(
+                artifact_uri=f"{location}/artifacts",
+                dst_path=str(dst),
+                tracking_uri=self.tracking_uri,
+            )
+        )
 
 
 def find_tool(name: str) -> str:
@@ -564,6 +604,104 @@ def part_mlflow(c: Collector, w: PartWriter) -> None:
             "aliases": {a: v["version"] for v in versions for a in v["aliases"]},
         }
     )
+
+
+MODEL_INDEX_COLUMNS = (
+    "version",
+    "run_id",
+    "variant",
+    "file",
+    "size",
+    "sha256",
+    "model_text_sha256",
+    "logged_booster_sha256",
+    "model_uri",
+    "kept",
+)
+STAGE_FIT = "stages/fit.json"
+B0_ARTIFACT = "b0/b0_table.parquet"
+
+
+def part_models(c: Collector, w: PartWriter) -> None:
+    """Model files of every registered version: variant (a), variant (b), the B0 table.
+
+    The training run's stage record ``stages/fit.json`` names the logged models of both
+    variants and their ``booster_sha256``; it is always stored. The files themselves are
+    stored only with ``--keep-models`` (about 33 MB per booster); the index always lists
+    names, sizes and sha256 (and the LF-normalised model text hash of a booster).
+    """
+    from mlops_framework.common.lineage import model_text_sha256
+
+    reader = c.services.mlflow()
+    keep = c.options.keep_models
+    w.root = w.out / "mlflow" / "models"
+    rows: list[dict[str, Any]] = []
+    errors: list[str] = []
+    versions = reader.versions()
+    for v in versions:
+        version, run_id = str(v["version"]), v.get("run_id")
+        base = Path(f"v{version}")
+        with tempfile.TemporaryDirectory(prefix="collect-models-") as tmp:
+            try:
+                record_path = reader.run_file(run_id, STAGE_FIT, Path(tmp) / "record")
+                record: dict[str, Any] = {}
+                if record_path is not None:
+                    raw = record_path.read_bytes()
+                    w.object(base / "stage_fit.json", raw, "stage_fit.json")
+                    record = json.loads(raw)
+                variants = (record.get("outputs") or record).get("variants") or {}
+                uris = {"a": (variants.get("a") or {}).get("model_uri") or v.get("source")}
+                if (variants.get("b") or {}).get("model_uri"):
+                    uris["b"] = variants["b"]["model_uri"]
+                files: list[tuple[str, Path, str | None, str | None]] = []
+                for variant, uri in uris.items():
+                    if not uri:
+                        continue
+                    folder = reader.model_files(uri, Path(tmp) / variant)
+                    logged = (variants.get(variant) or {}).get("booster_sha256")
+                    for f in sorted(p for p in folder.rglob("*") if p.is_file()):
+                        files.append((variant, f, uri, logged))
+                b0 = reader.run_file(run_id, B0_ARTIFACT, Path(tmp) / "b0")
+                if b0 is not None:
+                    files.append(("b0", b0, None, None))
+                for variant, f, uri, logged in files:
+                    data = f.read_bytes()
+                    if keep:
+                        w.object(base / variant / f.name, data, f.name)
+                    rows.append(
+                        {
+                            "version": version,
+                            "run_id": run_id,
+                            "variant": variant,
+                            "file": f.name,
+                            "size": len(data),
+                            "sha256": hashlib.sha256(data).hexdigest(),
+                            "model_text_sha256": model_text_sha256(data)
+                            if f.name == "booster.txt"
+                            else None,
+                            "logged_booster_sha256": logged if f.name == "booster.txt" else None,
+                            "model_uri": uri,
+                            "kept": keep,
+                        }
+                    )
+            except Exception as exc:  # one version failing does not stop the others
+                errors.append(f"version {version}: {type(exc).__name__}: {exc}")
+    w.csv("index.csv", rows, MODEL_INDEX_COLUMNS)
+    w.counts.update(
+        {
+            "versions": len(versions),
+            "files": len(rows),
+            "bytes": sum(r["size"] for r in rows),
+            "kept": keep,
+            "boosters_matching_logged_sha256": sum(
+                1
+                for r in rows
+                if r["model_text_sha256"] and r["model_text_sha256"] == r["logged_booster_sha256"]
+            ),
+        }
+    )
+    if errors:
+        raise CollectError("; ".join(errors))
 
 
 # --------------------------------------------------------------------------- Airflow
@@ -1124,6 +1262,7 @@ PART_FUNCS: dict[str, Callable[[Collector, PartWriter], None]] = {
     "predictions": part_predictions,
     "stores": part_stores,
     "mlflow": part_mlflow,
+    "models": part_models,
     "airflow": part_airflow,
     "mail": part_mail,
     "alerts": part_alerts,
@@ -1238,6 +1377,11 @@ def add_collect_parser(rsub: Any) -> None:
     p.add_argument(
         "--keep-predictions", action="store_true", help="also store the prediction-log objects"
     )
+    p.add_argument(
+        "--keep-models",
+        action="store_true",
+        help="also store the model files of every registered version (local evidence)",
+    )
 
 
 def options_from_args(args: Any) -> CollectOptions:
@@ -1267,6 +1411,7 @@ def options_from_args(args: Any) -> CollectOptions:
         repo=args.repo,
         skip=tuple(args.skip),
         keep_predictions=args.keep_predictions,
+        keep_models=args.keep_models,
     )
 
 

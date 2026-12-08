@@ -120,7 +120,53 @@ class FakeMlflow:
         ]
 
     def versions(self) -> list[dict[str, Any]]:
-        return [{"name": "nyc-green-duration", "version": "1", "aliases": ["champion"]}]
+        return [
+            {
+                "name": "nyc-green-duration",
+                "version": "1",
+                "run_id": "r1",
+                "source": "models:/m-a",
+                "aliases": ["champion"],
+            }
+        ]
+
+    def run_file(self, run_id: str, path: str, dst: Path) -> Path | None:
+        from mlops_framework.common.lineage import model_text_sha256
+
+        files = {
+            "stages/fit.json": json.dumps(
+                {
+                    "stage": "fit",
+                    "variants": {
+                        "a": {
+                            "model_uri": "models:/m-a",
+                            "booster_sha256": model_text_sha256(BOOSTERS["a"]),
+                        },
+                        "b": {"model_uri": "models:/m-b", "booster_sha256": "other"},
+                    },
+                    "note": self.tag,
+                }
+            ).encode(),
+            "b0/b0_table.parquet": b"PAR1-b0-table",
+        }
+        if run_id != "r1" or path not in files:
+            return None
+        dst.mkdir(parents=True, exist_ok=True)
+        target = dst / Path(path).name
+        target.write_bytes(files[path])
+        return target
+
+    def model_files(self, model_uri: str, dst: Path) -> Path:
+        variant = model_uri.removeprefix("models:/m-")
+        folder = dst / "artifacts"
+        folder.mkdir(parents=True)
+        (folder / "booster.txt").write_bytes(BOOSTERS[variant])
+        (folder / "category_state.json").write_text('{"x": 1}', encoding="utf-8")
+        (folder / "feature_spec.json").write_text(f'{{"v": "{variant}"}}', encoding="utf-8")
+        return folder
+
+
+BOOSTERS = {"a": b"tree\r\nversion=v4\r\n", "b": b"tree\nversion=v4-b\n"}
 
 
 def _runs(dag: str) -> list[dict[str, Any]]:
@@ -529,7 +575,7 @@ def test_failing_part_does_not_stop_the_others(tmp_path: Path, world: SimpleName
     code, manifest = collector.run()
     parts = manifest["parts"]
     assert code == 1
-    assert manifest["failed_parts"] == ["stores", "mlflow", "alerts", "cluster"]
+    assert manifest["failed_parts"] == ["stores", "mlflow", "models", "alerts", "cluster"]
     assert parts["mlflow"]["error"] == "RuntimeError: cannot reach MLflow with key ***"
     assert "HTTP 503" in parts["alerts"]["error"]
     assert "quarantine" in parts["stores"]["error"]
@@ -590,7 +636,9 @@ def test_no_secret_in_any_output_file(tmp_path: Path, world: SimpleNamespace) ->
         "S3_REGION": "us-east-1",
     }
     redact = Redactor(col.secret_values(env))
-    collector = make_collector(tmp_path, world, redact=redact, keep_predictions=True)
+    collector = make_collector(
+        tmp_path, world, redact=redact, keep_predictions=True, keep_models=True
+    )
     code, manifest = collector.run()
     assert code == 1
     assert manifest["failed_parts"] == ["cluster"]
@@ -702,6 +750,7 @@ def test_since_from_the_run_folder(tmp_path: Path) -> None:
         repo="o/n",
         skip=[],
         keep_predictions=False,
+        keep_models=False,
     )
     with pytest.raises(col.CollectError, match="--since is required"):
         col.options_from_args(args)
@@ -865,3 +914,39 @@ def test_cluster_projection_drops_annotations_and_env_values(
     apps = json.loads((out / "applications-argocd.json").read_text(encoding="utf-8"))["items"]
     assert apps[0]["sources"][0]["helm_parameters"] == [{"name": "model.version", "value": "3"}]
     assert apps[0]["health"] == {"status": "Healthy"}
+
+
+def test_models_index_and_kept_files(tmp_path: Path, world: SimpleNamespace) -> None:
+    from mlops_framework.common.lineage import model_text_sha256
+
+    code, manifest = make_collector(tmp_path, world).run()
+    out = tmp_path / "run" / "collected-20261208T200000Z" / "mlflow" / "models"
+    assert code == 0
+    index = _csv(out / "index.csv")
+    assert [(r["variant"], r["file"]) for r in index] == [
+        ("a", "booster.txt"),
+        ("a", "category_state.json"),
+        ("a", "feature_spec.json"),
+        ("b", "booster.txt"),
+        ("b", "category_state.json"),
+        ("b", "feature_spec.json"),
+        ("b0", "b0_table.parquet"),
+    ]
+    assert index[0]["model_text_sha256"] == model_text_sha256(BOOSTERS["a"])
+    assert index[0]["logged_booster_sha256"] == index[0]["model_text_sha256"]
+    assert index[3]["logged_booster_sha256"] == "other"
+    assert {r["kept"] for r in index} == {"False"}
+    assert (out / "v1" / "stage_fit.json").is_file()
+    assert not (out / "v1" / "a").exists()
+    counts = manifest["parts"]["models"]["counts"]
+    assert counts["boosters_matching_logged_sha256"] == 1
+    assert counts["files"] == 7
+
+
+def test_keep_models_stores_the_files(tmp_path: Path, world: SimpleNamespace) -> None:
+    code, _ = make_collector(tmp_path, world, keep_models=True).run()
+    out = tmp_path / "run" / "collected-20261208T200000Z" / "mlflow" / "models" / "v1"
+    assert code == 0
+    assert (out / "a" / "booster.txt").read_bytes() == BOOSTERS["a"]
+    assert (out / "b" / "feature_spec.json").read_text(encoding="utf-8") == '{"v": "b"}'
+    assert (out / "b0" / "b0_table.parquet").read_bytes() == b"PAR1-b0-table"
