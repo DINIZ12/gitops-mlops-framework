@@ -29,3 +29,24 @@ Format: Stage, Detected, Cause, Resolution, Verification. Only problems that wer
 - Cause: `.gitattributes` forces LF only for listed file types; `*.sql` was not one. The file goes into a ConfigMap built by kustomize from the working copy and is run by `psql` in a Linux container, where a CR would end up in the variable names of `\getenv`.
 - Resolution: `.gitattributes` forces LF for `*.sql` and for `dags/*.json`.
 - Verification: `git add --renormalize .` changed no file; `grep -c $'\r'` finds no CR in `airflow-db.sql` or `dags/pipeline_images.json`.
+
+### The scheduler warned that the JWT signing key was too short
+- Stage: integration / cluster (first smoke run, 2026-12-08 13:13 UTC)
+- Detected: the scheduler log showed `The HMAC key is 43 bytes long, which is below the minimum recommended length of 64 bytes for SHA512. See RFC 7518 Section 3.2. [py.warnings] category=InsecureKeyLengthWarning` when it queued the first task.
+- Cause: the random `AIRFLOW_JWT_SECRET` of my `deploy/.env` had 43 characters (`secrets.token_urlsafe(32)`); Airflow signs its task and API tokens with HS512.
+- Resolution: a new 86-character key (`secrets.token_urlsafe(64)`) in `deploy/.env`, the Secret `airflow-jwt-secret` re-applied with the bootstrap's `build_secrets`, scheduler and API-server pods deleted so their Deployments recreated them; `deploy/.env.example` asks for 64 characters or more. The bootstrap does not enforce the length, because the shared example value must equal the Compose value (46 characters).
+- Verification: after the restart, `kubectl logs deploy/airflow-scheduler -c scheduler | grep -c InsecureKeyLength` -> `0`, also after the second smoke run (`airflow-smoke-m3p2a-20261208-run2.json`, all checks passed).
+
+### The StatsD check passed on the count of an earlier run
+- Stage: integration / scripts.cluster_smoke
+- Detected: in the second smoke run the check `airflow_statsd` found `airflow_dagrun_duration_count{dag_id="cluster_smoke"}` = `1` after 0.01 s (`airflow-smoke-m3p2a-20261208-run2.json`), although two runs had succeeded by then; the series it saw was from the first run, scraped before the second one ended.
+- Cause: the check waited only for the series to exist, not for the count to include the run it had just started.
+- Resolution: the smoke run records the count before it triggers the run (`dagrun_count`), and the check waits until the count is larger.
+- Verification: the third run: `dagrun_count_before_run` 0.0 (the exporter had restarted with the new mapping), `dagrun_count_after_run` 1.0 after 14.14 s, check passed (`airflow-smoke-m3p2a-20261208-run3.json`).
+
+### Airflow 3.3 sends no ti_failures counter
+- Stage: integration / monitoring
+- Detected: after the first smoke run the exporter's `/metrics` (read through the API server proxy) had `airflow_ti_finish{dag_id,state,task_id}`, `airflow_task_duration{dag_id,task_id}`, `airflow_dagrun_duration{dag_id}` but no `airflow_ti_failures` or `airflow_ti_successes`, which the values file mapped and the dashboard used for "all task failures".
+- Cause: Airflow 3.3's task runner counts task ends only as `ti.finish` (with `dag_id`, `task_id` and `state`); the separate counters of Airflow 2 are gone.
+- Resolution: the two mappings were removed from `deploy/kind/airflow-values.yaml`; the dashboard counts failures from `airflow_ti_finish{state="failed"}`; run and failure panels show counts since the exporter started (an `increase()` misses the first run of a new DAG).
+- Verification: the drill's failed task appeared as `airflow_dagrun_failed_count{dag_id="alert_drill_fail"} 1` on the exporter and in Prometheus; `AirflowDagRunFailed` fired and mailed (`airflow-alert-m3p2a-20261208.json`).

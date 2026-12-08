@@ -62,8 +62,9 @@ POD_SCRIPT_NAME = "mlops-pod"  # $0 of the script
 #: Resource classes (D30 (7)). Training: 4 CPUs like the measured container trainings, memory
 #: from their peak RSS of 811-855 MB (docs/e2e.md, "Cost, batch 2023-12 in the container")
 #: with head room, the same 1.5 GiB limit as the Compose trainer (docs/platform.md). Small:
-#: 1 CPU; docs/ has no memory measurement of the short commands, so 1 GiB is a ceiling, to be
-#: replaced by the measured pods of the smoke DAG (docs/airflow.md).
+#: 1 CPU; the request covers the measured peak RSS of the smoke-DAG commands, 152-181 MiB
+#: (docs/airflow.md); the 1 GiB limit is head room for the monthly validation and feature
+#: steps, whose memory in a pod has not been measured yet.
 RESOURCE_CLASSES: dict[str, dict[str, dict[str, str]]] = {
     "small": {
         "requests": {"cpu": "250m", "memory": "256Mi"},
