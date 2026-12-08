@@ -30,8 +30,18 @@ CONFIG_DIR_ENV = "MLOPS_CONFIG_DIR"
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 
 MonthField = Annotated[Month, BeforeValidator(Month.parse), PlainSerializer(str, return_type=str)]
-Stage = Literal["raw", "validated", "quarantine", "features", "reference"]
-STAGES: tuple[Stage, ...] = ("raw", "validated", "quarantine", "features", "reference")
+Stage = Literal[
+    "raw", "validated", "quarantine", "features", "reference", "predictions", "monitoring"
+]
+STAGES: tuple[Stage, ...] = (
+    "raw",
+    "validated",
+    "quarantine",
+    "features",
+    "reference",
+    "predictions",
+    "monitoring",
+)
 
 
 class _Model(BaseModel):
@@ -47,6 +57,8 @@ class S3Buckets(_Model):
     quarantine: str = "quarantine"
     features: str = "features"
     reference: str = "reference"
+    predictions: str = "predictions"
+    monitoring: str = "monitoring"
 
     def for_stage(self, stage: Stage) -> str:
         """Bucket that holds ``stage``."""
@@ -390,9 +402,81 @@ class ServingConfig(_Model):
     prediction_log: PredictionLog
 
 
+# --------------------------------------------------------------------------- monitoring.yaml
+class MonitoredFeature(_Model):
+    """One monitored model input and the kind that selects its drift statistic."""
+
+    name: str
+    kind: Literal["categorical", "numerical"]
+
+
+class DriftSettings(_Model):
+    """Daily drift check (report Section 5, Eqs. 9-10)."""
+
+    window_days: int = Field(ge=1)
+    threshold: float = Field(gt=0)
+    persistence_days: int = Field(ge=1)
+    min_window_rows: int = Field(ge=1)
+    features: list[MonitoredFeature] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _features_are_model_inputs(self) -> DriftSettings:
+        # Imported here: the feature package imports this module.
+        from mlops_framework.features.columns import CATEGORICAL_FEATURES, MODEL_INPUTS_A
+
+        names = [f.name for f in self.features]
+        duplicates = sorted({n for n in names if names.count(n) > 1})
+        if duplicates:
+            raise ValueError(f"monitored features listed twice: {duplicates}")
+        for feature in self.features:
+            if feature.name not in MODEL_INPUTS_A:
+                raise ValueError(f"{feature.name!r} is not a model input of variant (a)")
+            expected = "categorical" if feature.name in CATEGORICAL_FEATURES else "numerical"
+            if feature.kind != expected:
+                raise ValueError(
+                    f"{feature.name!r} is {expected} in features/columns.py, not {feature.kind}"
+                )
+        return self
+
+
+class PerformanceSettings(_Model):
+    """Performance condition of the retraining rule (report Eq. 12)."""
+
+    margin: float = Field(ge=0)
+
+
+class PredictionLogSource(_Model):
+    """Where the API writes its prediction log inside the ``predictions`` stage."""
+
+    prefix: str = Field(min_length=1, pattern=r"^[A-Za-z0-9_.-]+$")
+
+
+class MonitoringTracking(_Model):
+    experiment_name: str = Field(min_length=1)
+
+
+class PushgatewaySettings(_Model):
+    """Prometheus Pushgateway; ``None`` = do not push (``MLOPS_PUSHGATEWAY_URL`` overrides)."""
+
+    url: str | None = None
+
+
+class MonitoringConfig(_Model):
+    """``configs/monitoring.yaml``."""
+
+    drift: DriftSettings
+    performance: PerformanceSettings
+    prediction_log: PredictionLogSource
+    tracking: MonitoringTracking
+    pushgateway: PushgatewaySettings = PushgatewaySettings()
+
+
 # --------------------------------------------------------------------------- environment
 class EnvOverrides(BaseSettings):
-    """``MLOPS_*`` environment overrides for storage and MLflow (unset = keep YAML value)."""
+    """``MLOPS_*`` environment overrides for storage, MLflow and the Pushgateway.
+
+    Unset means keep the YAML value.
+    """
 
     model_config = SettingsConfigDict(env_prefix="MLOPS_", extra="ignore")
 
@@ -403,6 +487,7 @@ class EnvOverrides(BaseSettings):
     s3_access_key_id: SecretStr | None = None
     s3_secret_access_key: SecretStr | None = None
     mlflow_tracking_uri: str | None = None
+    pushgateway_url: str | None = None
 
 
 # --------------------------------------------------------------------------- loaders
@@ -470,8 +555,19 @@ def load_serving_config(directory: Path | None = None) -> ServingConfig:
     return ServingConfig.model_validate(_read_yaml("serving.yaml", directory))
 
 
+def load_monitoring_config(
+    directory: Path | None = None, *, apply_env: bool = True
+) -> MonitoringConfig:
+    """Load ``monitoring.yaml``; ``MLOPS_PUSHGATEWAY_URL`` overrides the Pushgateway URL."""
+    cfg = MonitoringConfig.model_validate(_read_yaml("monitoring.yaml", directory))
+    url = EnvOverrides().pushgateway_url if apply_env else None
+    if url:
+        cfg = cfg.model_copy(update={"pushgateway": PushgatewaySettings(url=url)})
+    return cfg
+
+
 class Settings:
-    """Lazy bundle of all four configs from one directory."""
+    """Lazy bundle of all configs from one directory."""
 
     def __init__(self, directory: Path | None = None) -> None:
         self.directory = directory or config_dir()
@@ -491,3 +587,7 @@ class Settings:
     @cached_property
     def serving(self) -> ServingConfig:
         return load_serving_config(self.directory)
+
+    @cached_property
+    def monitoring(self) -> MonitoringConfig:
+        return load_monitoring_config(self.directory)
