@@ -138,3 +138,99 @@ def test_dag_file_compiles_and_has_no_heavy_top_level_import(path: Path) -> None
 def test_literal_dag_ids_are_unique_across_files() -> None:
     ids = [i for p in DAG_FILES for i in _literal_dag_ids(p.read_text(encoding="utf-8"))]
     assert cd.duplicate_dag_ids(ids) == []
+
+
+# --------------------------------------------------------------------------- expected shapes
+EXPECTED = cd.EXPECTED_FILE
+PIPELINE_DAGS = ("ingestion", "training", "monitoring", "promotion")
+
+
+def _shape(**tasks: dict[str, object]) -> dict[str, object]:
+    return {"schedule": "NullTimetable", "max_active_runs": 1, "params": {}, "tasks": tasks}
+
+
+def test_shape_differences() -> None:
+    want = _shape(a={"downstream": ["b"], "trigger_rule": "all_success"}, b={"downstream": []})
+    assert cd.shape_differences("d", want, want) == []
+    got = _shape(a={"downstream": [], "trigger_rule": "all_done"}, c={"downstream": []})
+    got["max_active_runs"] = 2
+    problems = cd.shape_differences("d", want, got)
+    assert "dag d: max_active_runs is 2, expected 1" in problems
+    assert "dag d: task b is missing" in problems
+    assert "dag d: unexpected task c" in problems
+    assert any("task a downstream is []" in p for p in problems)
+    assert any("task a trigger_rule is 'all_done'" in p for p in problems)
+
+
+def test_evaluate_compares_expected_shapes() -> None:
+    dag = cd.DagInfo("d", "d.py", (cd.TaskInfo("a", "mlops"),), _shape(a={"downstream": []}))
+    assert cd.evaluate([dag], {}, {}, {}, files=1, expected={"d": dag.shape}).passed
+    report = cd.evaluate([dag], {}, {}, {}, files=1, expected={"d": _shape(), "e": _shape()})
+    assert "dag d: unexpected task a" in report.problems
+    assert "expected dag 'e' not found" in report.problems
+    # an import error already explains a missing DAG
+    report = cd.evaluate([], {"e.py": "boom"}, {}, {}, files=1, expected={"e": _shape()})
+    assert not any("not found" in p for p in report.problems)
+
+
+def test_schedule_text_and_asset_names() -> None:
+    class Cron:
+        expression, timezone = "0 2 * * *", "UTC"
+
+    class Asset:
+        def __init__(self, name: str) -> None:
+            self.name = name
+
+    class All:
+        objects = (Asset("b"), Asset("a"))
+
+    class Both:
+        asset_condition = All()
+        timetable = Cron()
+
+    assert cd.schedule_text(Cron()) == "Cron 0 2 * * * UTC"
+    assert cd.schedule_text(Both()) == "Both assets=['a', 'b'] timetable=(Cron 0 2 * * * UTC)"
+    assert cd.asset_names(None) == []
+
+
+def test_expected_description_covers_the_four_pipeline_dags() -> None:
+    import json
+
+    expected = json.loads(EXPECTED.read_text(encoding="utf-8"))
+    assert sorted(expected) == sorted(PIPELINE_DAGS)
+    for dag_id, shape in expected.items():
+        assert shape["max_active_runs"] == 1, dag_id
+        tasks = shape["tasks"]
+        for task_id, info in tasks.items():
+            assert set(info["downstream"]) <= set(tasks), (dag_id, task_id)
+    # the resource class "training" only for train_lightgbm (brief 3.8)
+    training_class = [
+        (d, t)
+        for d, s in expected.items()
+        for t, info in s["tasks"].items()
+        if info["resource_class"] == "training"
+    ]
+    assert training_class == [("training", "train_lightgbm")]
+    assert expected["training"]["schedule"] == "AssetTriggeredTimetable assets=['validated-batch']"
+    assert expected["monitoring"]["schedule"] == (
+        "AssetOrTimeSchedule assets=['validated-batch'] "
+        "timetable=(CronTriggerTimetable 0 2 * * * UTC)"
+    )
+    assert expected["ingestion"]["schedule"] == "CronDataIntervalTimetable 0 0 1 * * UTC"
+    assert expected["promotion"]["schedule"] == "NullTimetable"
+
+
+@pytest.mark.parametrize("name", ["ingestion.py", "training.py", "monitoring.py", "promotion.py"])
+def test_pipeline_dag_imports_only_airflow_stdlib_and_dag_modules(name: str) -> None:
+    allowed = {"airflow", "pendulum", "mlops_pod", "pipeline_constants", "__future__"}
+    tree = ast.parse((DAG_FOLDER / name).read_text(encoding="utf-8"))
+    for node in tree.body:
+        if isinstance(node, ast.Import):
+            modules = [a.name for a in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            modules = [node.module or ""]
+        else:
+            continue
+        for module in modules:
+            top = module.split(".", 1)[0]
+            assert top in allowed or top in sys.stdlib_module_names, (name, module)

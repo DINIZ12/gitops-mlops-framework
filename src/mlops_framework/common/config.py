@@ -461,6 +461,14 @@ class PushgatewaySettings(_Model):
     url: str | None = None
 
 
+class HealthSettings(_Model):
+    """``mlops monitoring health``: where the model API answers (``MLOPS_MODEL_API_URL``
+    overrides ``model_api_url``) and the time-out of each request."""
+
+    model_api_url: str = Field(pattern=r"^https?://[^\s]+$")
+    timeout_seconds: float = Field(gt=0, le=60)
+
+
 class MonitoringConfig(_Model):
     """``configs/monitoring.yaml``."""
 
@@ -469,6 +477,7 @@ class MonitoringConfig(_Model):
     prediction_log: PredictionLogSource
     tracking: MonitoringTracking
     pushgateway: PushgatewaySettings = PushgatewaySettings()
+    health: HealthSettings
 
 
 # --------------------------------------------------------------------------- promotion.yaml
@@ -522,6 +531,7 @@ class EnvOverrides(BaseSettings):
     s3_secret_access_key: SecretStr | None = None
     mlflow_tracking_uri: str | None = None
     pushgateway_url: str | None = None
+    model_api_url: str | None = None
 
 
 # --------------------------------------------------------------------------- loaders
@@ -592,11 +602,17 @@ def load_serving_config(directory: Path | None = None) -> ServingConfig:
 def load_monitoring_config(
     directory: Path | None = None, *, apply_env: bool = True
 ) -> MonitoringConfig:
-    """Load ``monitoring.yaml``; ``MLOPS_PUSHGATEWAY_URL`` overrides the Pushgateway URL."""
+    """Load ``monitoring.yaml``; ``MLOPS_PUSHGATEWAY_URL`` overrides the Pushgateway URL and
+    ``MLOPS_MODEL_API_URL`` the address of the model API."""
     cfg = MonitoringConfig.model_validate(_read_yaml("monitoring.yaml", directory))
-    url = EnvOverrides().pushgateway_url if apply_env else None
-    if url:
-        cfg = cfg.model_copy(update={"pushgateway": PushgatewaySettings(url=url)})
+    env = EnvOverrides() if apply_env else None
+    if env is not None and env.pushgateway_url:
+        cfg = cfg.model_copy(update={"pushgateway": PushgatewaySettings(url=env.pushgateway_url)})
+    if env is not None and env.model_api_url:
+        health = HealthSettings.model_validate(
+            {**cfg.health.model_dump(), "model_api_url": env.model_api_url}
+        )
+        cfg = cfg.model_copy(update={"health": health})
     return cfg
 
 

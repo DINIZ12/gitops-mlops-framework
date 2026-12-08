@@ -22,3 +22,6 @@ tracking:
   experiment_name: nyc-green-duration-monitoring
 pushgateway:
   url: null                 # MLOPS_PUSHGATEWAY_URL overrides it; null = do not push
+health:                     # mlops monitoring health (MLOPS_MODEL_API_URL overrides the address)
+  model_api_url: http://model-api.serving.svc.cluster.local:8000   # Service of the model-api chart (release model-api)
+  timeout_seconds: 5        # per request (/ready, /version)

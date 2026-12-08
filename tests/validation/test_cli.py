@@ -89,3 +89,46 @@ def test_missing_raw_month_is_an_error(cli_store: DataStore) -> None:
 def test_bad_arguments(cli_store: DataStore, args: list[str]) -> None:
     result = CliRunner().invoke(app, ["validation", "run", *args])
     assert result.exit_code == 2
+
+
+def test_json_document_and_exit_zero_on_fail(
+    cli_store: DataStore, put_raw: Callable[..., str]
+) -> None:
+    import json
+
+    put_raw(cli_store, "2024-04", make_raw_batch("2024-04", n=5000, seed=43, null_share=0.3))
+    plain = CliRunner().invoke(app, ["validation", "run", "--month", "2024-04", "--json"])
+    assert plain.exit_code == 1  # default unchanged: a failed batch exits 1
+    result = CliRunner().invoke(
+        app, ["validation", "run", "--month", "2024-04", "--json", "--exit-zero-on-fail"]
+    )
+    assert result.exit_code == 0, result.output
+    doc = json.loads(result.stdout)
+    assert doc["contract_failed"] is True
+    assert doc["error"] is False
+    (month,) = doc["months"]
+    assert month["month"] == "2024-04"
+    assert month["status"] == "fail"
+    assert month["routed_to"] == "quarantine"
+    assert "joint_missing" in month["failures"]
+    reason = next(r for r in month["reasons"] if r["check"] == "joint_missing")
+    assert reason["share"] > reason["fail_limit"]
+    assert json.loads(plain.stdout)["months"][0]["routed_to"] == "quarantine"
+
+
+def test_json_pass_and_missing_month(cli_store: DataStore, put_raw: Callable[..., str]) -> None:
+    import json
+
+    put_raw(cli_store, "2024-03", make_raw_batch("2024-03", n=5000, seed=41))
+    ok = CliRunner().invoke(app, ["validation", "run", "--month", "2024-03", "--json"])
+    assert ok.exit_code == 0, ok.output
+    doc = json.loads(ok.stdout)
+    assert doc["contract_failed"] is False
+    assert doc["months"][0]["routed_to"] == "validated"
+    assert doc["months"][0]["reasons"] == []
+
+    missing = CliRunner().invoke(
+        app, ["validation", "run", "--month", "2024-06", "--json", "--exit-zero-on-fail"]
+    )
+    assert missing.exit_code == 1  # a missing raw batch is an error even with the option
+    assert json.loads(missing.stdout)["months"][0]["status"] == "error"
