@@ -7,6 +7,7 @@ nothing is proposed for deployment before both images have been scanned.
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 from typing import Any
@@ -81,10 +82,14 @@ def _steps(job: dict[str, Any]) -> list[dict[str, Any]]:
 # --------------------------------------------------------------------------- trigger
 def test_push_trigger_has_a_paths_filter_that_cannot_loop(release: dict[str, Any]) -> None:
     paths = _push_paths(release)
-    values = release["env"]["VALUES_FILE"]
-    assert not _matches(paths, values), "the digest pull request would start a release again"
+    for key in ("VALUES_FILE", "IMAGES_FILE"):
+        written = release["env"][key]
+        assert not _matches(paths, written), f"the digest pull request ({written}) would loop"
+    assert not any(p.startswith("dags") for p in paths), "dags/** must not start a release"
     for other in (
         "deploy/x",
+        "dags/x.py",
+        "dags/pipeline_images.json",
         "docs/x.md",
         "tests/x.py",
         ".github/workflows/ci.yml",
@@ -215,3 +220,37 @@ def test_release_build_sets_every_build_information_argument(release: dict[str, 
     assert _steps(job).index(commit) < _steps(job).index(build)
     labels = str(build["with"]["labels"])
     assert "org.opencontainers.image.created=${{ steps.commit.outputs.time }}" in labels
+
+
+# --------------------------------------------------------------------------- pipeline images file
+IMAGE_REF = re.compile(r"^ghcr\.io/[a-z0-9._/-]+@sha256:[0-9a-f]{64}\Z")
+
+
+def test_pipeline_images_file_is_well_formed(release: dict[str, Any]) -> None:
+    path = REPO / release["env"]["IMAGES_FILE"]
+    assert release["env"]["IMAGES_FILE"] == "dags/pipeline_images.json"
+    text = path.read_text(encoding="utf-8")
+    assert text.endswith("}\n")
+    assert "\r" not in text
+    data = json.loads(text)
+    assert list(data) == ["training"]
+    assert IMAGE_REF.match(data["training"]), data["training"]
+    assert text == json.dumps(data, indent=2) + "\n"
+
+
+def test_digest_pull_request_writes_both_files_in_one_commit(release: dict[str, Any]) -> None:
+    job = release["jobs"]["helm-digest-pr"]
+    step = next(s for s in _steps(job) if s.get("id") == "training")
+    run = step["run"]
+    assert "digests/training.txt" in run
+    assert "sha256:[0-9a-f]{64}" in run
+    assert "ghcr.io/*" in run
+    assert '> "$IMAGES_FILE"' in run
+    pr = _step_with(job, "peter-evans/create-pull-request")
+    add_paths = pr["with"]["add-paths"].splitlines()
+    assert [p for p in add_paths if p] == ["${{ env.VALUES_FILE }}", "${{ env.IMAGES_FILE }}"]
+    assert "steps.training.outputs.digest" in pr["with"]["body"]
+    assert "steps.values.outputs.digest" in pr["with"]["body"]
+    steps = _steps(job)
+    assert steps.index(step) < steps.index(pr)
+    assert pr["with"]["title"] == "Deploy model-api ${{ steps.values.outputs.short }} by digest"

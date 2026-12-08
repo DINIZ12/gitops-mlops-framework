@@ -1,6 +1,8 @@
 # Release: build the training and model-api images, push them to GHCR, scan them, and open a
-# pull request that writes the model-api image digest into the environment values file
-# (requirement SR2.2: deployments reference images by digest, never by tag).
+# pull request that writes the digests of both images into Git (requirement SR2.2: deployments
+# reference images by digest, never by tag): the model-api digest into the environment values
+# file, the training digest into dags/pipeline_images.json (delivered to Airflow with the DAG
+# files; the pipeline pods run the training image by that digest).
 #
 # Flow
 #   1. `images` (one job per image): build from the commit, push to
@@ -8,14 +10,15 @@
 #      image by its digest with the pinned Trivy image and the gate of ci.yml (fixable
 #      CRITICAL/HIGH fail, .trivyignore honoured). The digest is exported only after the scan.
 #   2. `helm-digest-pr` (only if both images succeeded): writes `image.repository` and
-#      `image.digest` into deploy/kind/model-api-values.yaml, opens or updates the pull request
-#      on the fixed branch release/model-api-digest as a GitHub App, and enables auto-merge
-#      (squash). The pull request merges itself when `CI result` is green.
+#      `image.digest` into deploy/kind/model-api-values.yaml and the training reference into
+#      dags/pipeline_images.json (one commit), opens or updates the pull request on the fixed
+#      branch release/model-api-digest as a GitHub App, and enables auto-merge (squash). The
+#      pull request merges itself when `CI result` is green.
 #
 # Triggers: a push to main that changes an image input (the `paths` list below, derived from
-# what the two Dockerfiles copy), and workflow_dispatch. deploy/**, docs/** and tests/** are not
-# image inputs: the digest pull request changes only the values file, so it cannot start a
-# release again. tests/ci checks this.
+# what the two Dockerfiles copy), and workflow_dispatch. deploy/**, dags/**, docs/** and
+# tests/** are not image inputs: the digest pull request changes only the values file and
+# dags/pipeline_images.json, so it cannot start a release again. tests/ci checks this.
 #
 # One-time setup (repository settings; the workflow cannot do it):
 #   * a GitHub App installed on the repository with Contents: write and Pull requests: write;
@@ -56,6 +59,7 @@ concurrency:
 env:
   REGISTRY: ghcr.io
   VALUES_FILE: deploy/kind/model-api-values.yaml
+  IMAGES_FILE: dags/pipeline_images.json
   # Same pin as ci.yml, scripts/ci_local.py (tests/ci keeps them equal).
   TRIVY_IMAGE: aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
 
@@ -144,7 +148,7 @@ jobs:
           retention-days: 90
 
   helm-digest-pr:
-    name: pull request with the model-api digest
+    name: pull request with the image digests
     # Runs only if both images were built, pushed and scanned successfully.
     needs: images
     if: github.ref == 'refs/heads/main'
@@ -180,6 +184,20 @@ jobs:
             echo "repository=$repository"
             echo "short=${GITHUB_SHA::7}"
           } >> "$GITHUB_OUTPUT"
+      - name: Write the training digest into the pipeline images file
+        id: training
+        run: |
+          full=$(cat digests/training.txt)
+          repository=${full%@*}
+          digest=${full#*@}
+          printf '%s' "$digest" | grep -Eq '^sha256:[0-9a-f]{64}$' \
+            || { echo "::error::bad training digest '$digest'"; exit 1; }
+          case "$repository" in ghcr.io/*) ;; *) echo "::error::bad training repository '$repository'"; exit 1 ;; esac
+          jq -n --arg training "${repository}@${digest}" '{training: $training}' > "$IMAGES_FILE"
+          {
+            echo "digest=$digest"
+            echo "repository=$repository"
+          } >> "$GITHUB_OUTPUT"
       - name: Token of the release GitHub App
         id: app
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
@@ -202,7 +220,9 @@ jobs:
           token: ${{ steps.app.outputs.token }}
           branch: release/model-api-digest
           delete-branch: true
-          add-paths: ${{ env.VALUES_FILE }}
+          add-paths: |
+            ${{ env.VALUES_FILE }}
+            ${{ env.IMAGES_FILE }}
           author: ${{ steps.bot.outputs.name }} <${{ steps.bot.outputs.email }}>
           committer: ${{ steps.bot.outputs.name }} <${{ steps.bot.outputs.email }}>
           commit-message: "Deploy model-api ${{ steps.values.outputs.short }} by digest"
@@ -211,11 +231,13 @@ jobs:
             Automated by the release workflow.
 
             - source commit: ${{ github.sha }}
-            - image: `${{ steps.values.outputs.repository }}@${{ steps.values.outputs.digest }}`
+            - model-api image: `${{ steps.values.outputs.repository }}@${{ steps.values.outputs.digest }}`
+            - training image: `${{ steps.training.outputs.repository }}@${{ steps.training.outputs.digest }}`
             - workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
-            Writes `image.repository` and `image.digest` in `${{ env.VALUES_FILE }}`
-            (SR2.2: the deployment references the image by digest). Auto-merge is enabled and
+            Writes `image.repository` and `image.digest` in `${{ env.VALUES_FILE }}` and the
+            training image reference in `${{ env.IMAGES_FILE }}` (SR2.2: deployments reference
+            images by digest). Auto-merge is enabled and
             merges this pull request when `CI result` is green.
       - name: Enable auto-merge (squash)
         # Safe to repeat: a pull request that already has auto-merge enabled is left as it is.
