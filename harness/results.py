@@ -56,6 +56,8 @@ class CheckOutput:
     table: list[dict[str, Any]]
     csv_rows: list[dict[str, Any]] | None = None
     notes: list[str] = field(default_factory=list)
+    extra_csv: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
+    """More CSV tables, written as ``<id>_<name>.csv`` next to the result file."""
 
 
 @dataclass(frozen=True)
@@ -172,5 +174,10 @@ def run_check(check: Check, ctx: HarnessContext) -> tuple[dict[str, Any], bool]:
         csv_path = path.with_suffix(".csv")
         write_csv(output.csv_rows, csv_path)
         envelope["csv"] = csv_path.name
+    if output.extra_csv:
+        envelope["csv_files"] = [
+            write_csv(rows, path.with_name(f"{check.id}_{name}.csv")).name
+            for name, rows in output.extra_csv.items()
+        ]
     write_json(envelope, path)
     return json.loads(path.read_text(encoding="utf-8")), True

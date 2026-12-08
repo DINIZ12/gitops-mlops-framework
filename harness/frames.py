@@ -39,6 +39,8 @@ class AlignedMonth:
     requests: pd.DataFrame
     matches_stored: bool | None
     """Whether :attr:`table` equals the stored feature table (``None``: none stored)."""
+    source_rows: np.ndarray | None = None
+    """Position in the input batch of every row of :attr:`table` (rows the rules kept)."""
 
 
 def request_view(canonical: pd.DataFrame) -> pd.DataFrame:
@@ -56,7 +58,9 @@ def aligned_from_raw(
     """Build the aligned view of a raw batch; compare with ``stored`` when given."""
     m = Month.parse(month)
     canonical = enforce_schema(
-        raw, required=contract.columns.required, optional=contract.columns.optional
+        raw.reset_index(drop=True),
+        required=contract.columns.required,
+        optional=contract.columns.optional,
     ).frame
     kept = apply_record_rules(
         canonical, m, contract.record_rules, tuple(contract.columns.duplicate_key)
@@ -68,7 +72,11 @@ def aligned_from_raw(
     if stored is not None:
         matches = _frames_equal(table, stored)
     return AlignedMonth(
-        month=str(m), table=table, requests=request_view(kept), matches_stored=matches
+        month=str(m),
+        table=table,
+        requests=request_view(kept),
+        matches_stored=matches,
+        source_rows=canonical.index.get_indexer(kept.index),
     )
 
 

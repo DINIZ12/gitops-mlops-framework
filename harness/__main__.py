@@ -22,6 +22,12 @@ log = logging.getLogger("harness")
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m harness", description=__doc__)
     parser.add_argument("--reports-dir", type=Path, default=None, help="result folder")
+    parser.add_argument(
+        "--data-dir",
+        type=Path,
+        default=None,
+        help="stored data, fit cache and scenario store (default: <repository>/data)",
+    )
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("list", help="list the checks and whether a result file exists")
     run = sub.add_parser("run", help="run checks (resumable)")
@@ -76,19 +82,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "faults":
         return _faults(args)
     if args.command == "list":
-        ctx = HarnessContext.default(reports_dir=args.reports_dir)
+        ctx = HarnessContext.default(reports_dir=args.reports_dir, data_dir=args.data_dir)
         for check in CHECKS:
             exists = result_path(ctx.reports_dir, check.id).is_file()
-            print(f"{check.id:3}  {'result' if exists else '-     '}  {check.title}")
+            print(f"{check.id:4}  {'result' if exists else '-     '}  {check.title}")
         return 0
     if args.command == "summary":
-        ctx = HarnessContext.default(reports_dir=args.reports_dir)
+        ctx = HarnessContext.default(reports_dir=args.reports_dir, data_dir=args.data_dir)
         json_path, md_path = write_summary(ctx.reports_dir, CHECKS)
         print(json_path)
         print(md_path)
         return 0
 
-    ctx = HarnessContext.default(force=args.force, reports_dir=args.reports_dir)
+    ctx = HarnessContext.default(
+        force=args.force, reports_dir=args.reports_dir, data_dir=args.data_dir
+    )
     checks = list(CHECKS) if args.all else [by_id(c) for c in args.only]
     failed = []
     for check in checks:
