@@ -42,6 +42,16 @@
         "nodePort": { "type": ["integer", "null"], "minimum": 30000, "maximum": 32767 }
       }
     },
+    "serviceMonitor": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "interval": { "type": "string", "pattern": "^[0-9]+(ms|s|m)$" },
+        "scrapeTimeout": { "type": "string", "pattern": "^[0-9]+(ms|s|m)$" },
+        "path": { "type": "string", "pattern": "^/" },
+        "podTargetLabels": { "type": "array", "items": { "type": "string" } }
+      }
+    },
     "strategy": {
       "type": "object",
       "properties": {

@@ -41,6 +41,18 @@ service:
   port: 8000
   nodePort: null     # e.g. 30800: the Service becomes type NodePort on that port
 
+# Prometheus ServiceMonitor (needs the monitoring.coreos.com CRDs, i.e. kube-prometheus-stack).
+# The pod labels in podTargetLabels become target labels when a pod has them (Prometheus
+# writes them with "_" for "-" and "/": mlops_framework_model_version, rollouts_pod_template_hash).
+serviceMonitor:
+  enabled: false
+  interval: 15s
+  scrapeTimeout: 10s
+  path: /metrics
+  podTargetLabels:
+    - rollouts-pod-template-hash
+    - mlops-framework/model-version
+
 strategy:
   maxUnavailable: 0  # never go below the desired number of ready pods during a release
   maxSurge: 1

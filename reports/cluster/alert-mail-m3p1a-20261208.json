@@ -1,0 +1,42 @@
+{
+  "command": "alert-mail",
+  "started_utc": "2026-12-08T12:16:37.663944+00:00",
+  "finished_utc": "2026-12-08T12:17:48.260683+00:00",
+  "note": "timings taken on a shared machine while other jobs were running",
+  "alertname": "MlopsAlertMailDrill848467f8bb43",
+  "drill_id": "848467f8bb43",
+  "route": {
+    "from": "alertmanager@mlops.local",
+    "to": "operator@mlops.local",
+    "smarthost": "mailpit.monitoring.svc:1025"
+  },
+  "limit_s": 180.0,
+  "firing": {
+    "posted_utc": "2026-12-08T12:16:37.979826+00:00",
+    "seconds_alert_to_email": 10.2,
+    "poll_seconds": 10.18,
+    "mail_created": "2026-12-08T12:16:48.003Z",
+    "subject": "[FIRING:1] MlopsAlertMailDrill848467f8bb43 (848467f8bb43 info)",
+    "from": "alertmanager@mlops.local",
+    "to": [
+      "operator@mlops.local"
+    ],
+    "problems": [],
+    "body_names_drill": true
+  },
+  "resolved": {
+    "resolved_utc": "2026-12-08T12:16:48.181111+00:00",
+    "seconds_resolve_to_email": 60.06,
+    "mail_created": "2026-12-08T12:17:48.001Z",
+    "subject": "[RESOLVED] MlopsAlertMailDrill848467f8bb43 (848467f8bb43 info)",
+    "problems": []
+  },
+  "ok": true,
+  "test_messages_deleted": {
+    "ids": [
+      "1NI5AihheAzJwYCKPPSQOM",
+      "4fV0bKgQvz8HkXR5sNbr6P"
+    ],
+    "left": []
+  }
+}

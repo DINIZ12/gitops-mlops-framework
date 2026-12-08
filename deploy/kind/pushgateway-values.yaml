@@ -1,0 +1,34 @@
+# Values of prometheus-pushgateway 3.11.2 in the kind cluster "mlops" (namespace "monitoring",
+# Helm release "pushgateway"). Argo CD renders the chart from its Helm repository with this
+# file (deploy/argocd/apps/pushgateway.yaml).
+#
+# Batch steps (monitoring, training decision, promotion; brief 3.4) push their results to
+# http://pushgateway.monitoring.svc:9091. Prometheus scrapes it through the ServiceMonitor below
+# (target job "pushgateway") with honorLabels, so the pushed "job" and "instance" labels are
+# kept. No persistence: the pushed groups live until the pod restarts.
+fullnameOverride: pushgateway
+
+serviceMonitor:
+  enabled: true
+  namespace: monitoring
+  honorLabels: true
+  interval: 30s
+
+resources:
+  requests: { cpu: 10m, memory: 32Mi }
+  limits: { cpu: 100m, memory: 128Mi }
+
+securityContext:
+  fsGroup: 65534
+  runAsUser: 65534
+  runAsGroup: 65534
+  runAsNonRoot: true
+  seccompProfile: { type: RuntimeDefault }
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities: { drop: [ALL] }
+
+persistentVolume:
+  enabled: false

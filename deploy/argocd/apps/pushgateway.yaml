@@ -1,0 +1,40 @@
+# Argo CD Application of the Prometheus Pushgateway in namespace monitoring (batch steps push
+# their results here; brief 3.4). Two sources: the chart from its Helm repository, pinned to one
+# version, and this repository (ref "values") for the values file. Applied by
+# scripts/cluster_bootstrap.py (step "platform-apps", third, after the ServiceMonitor CRD
+# exists); --revision sets targetRevision of the repository source only.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: pushgateway
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: mlops-framework
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    - repoURL: https://prometheus-community.github.io/helm-charts
+      chart: prometheus-pushgateway
+      targetRevision: 3.11.2
+      helm:
+        releaseName: pushgateway
+        valueFiles:
+          - $values/deploy/kind/pushgateway-values.yaml
+    - repoURL: https://github.com/DINIZ12/gitops-mlops-framework.git # public, no credentials
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=false
+    retry:
+      limit: 3
+      backoff: { duration: 10s, factor: 2, maxDuration: 2m }
+  revisionHistoryLimit: 10

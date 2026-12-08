@@ -1,0 +1,40 @@
+# Argo CD Application of metrics-server (resource-metrics API for `kubectl top` and the
+# HorizontalPodAutoscaler) in namespace kube-system. Two sources: the chart from its Helm
+# repository, pinned to one version, and this repository (ref "values") for the values file,
+# so a change of values is deployed by a merge to main. Applied by scripts/cluster_bootstrap.py
+# (step "platform-apps", first); --revision sets targetRevision of the repository source only.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: metrics-server
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: mlops-framework
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    - repoURL: https://kubernetes-sigs.github.io/metrics-server/
+      chart: metrics-server
+      targetRevision: 3.14.0
+      helm:
+        releaseName: metrics-server
+        valueFiles:
+          - $values/deploy/kind/metrics-server-values.yaml
+    - repoURL: https://github.com/DINIZ12/gitops-mlops-framework.git # public, no credentials
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=false
+    retry:
+      limit: 3
+      backoff: { duration: 10s, factor: 2, maxDuration: 2m }
+  revisionHistoryLimit: 10

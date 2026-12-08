@@ -1,0 +1,176 @@
+# Values of kube-prometheus-stack 94.4.0 in the kind cluster "mlops" (namespace "monitoring",
+# Helm release "kube-prometheus-stack"). Argo CD renders the chart from its Helm repository
+# with this file (deploy/argocd/apps/kube-prometheus-stack.yaml); a change here is deployed by
+# a merge to main.
+#
+# Trimmed for one laptop node (brief D4): one replica of everything; node-exporter and the
+# control-plane scrapes (etcd, controller manager, scheduler, kube-proxy, CoreDNS, API server)
+# are off; the kubelet with cAdvisor (pod CPU and memory) and kube-state-metrics stay on. The
+# chart's default alert and recording rules and its default dashboards are off: the project's
+# own rules and dashboards come from the root folder monitoring/ (Application
+# "monitoring-config") and use only raw metrics, so no default recording rule is needed.
+#
+# Names (fixed by the release name): Prometheus
+# http://kube-prometheus-stack-prometheus.monitoring.svc:9090, Alertmanager
+# http://kube-prometheus-stack-alertmanager.monitoring.svc:9093, Grafana
+# http://kube-prometheus-stack-grafana.monitoring.svc. Host: Prometheus
+# http://127.0.0.1:19090 (NodePort 30990), Grafana http://127.0.0.1:13000 (NodePort 30300);
+# Alertmanager has no NodePort.
+
+crds:
+  enabled: true # the operator CRDs; the Application syncs with ServerSideApply=true
+
+defaultRules:
+  create: false
+
+# ------------------------------------------------------------------ scrape targets
+kubeApiServer:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
+kubeEtcd:
+  enabled: false
+coreDns:
+  enabled: false
+kubeDns:
+  enabled: false
+nodeExporter:
+  enabled: false
+kubelet:
+  enabled: true
+  serviceMonitor:
+    cAdvisor: true # container_cpu_usage_seconds_total, container_memory_working_set_bytes
+kubeStateMetrics:
+  enabled: true
+
+kube-state-metrics:
+  replicas: 1
+  resources:
+    requests: { cpu: 10m, memory: 32Mi }
+    limits: { cpu: 100m, memory: 128Mi }
+
+# ------------------------------------------------------------------ operator
+prometheusOperator:
+  replicas: 1
+  # The admission webhook and its certificate hook Jobs are off: Helm hooks map only partly
+  # onto Argo CD sync phases, and the project's rules are checked offline and by promtool.
+  admissionWebhooks:
+    enabled: false
+  tls:
+    enabled: false
+  resources:
+    requests: { cpu: 20m, memory: 64Mi }
+    limits: { cpu: 200m, memory: 256Mi }
+  prometheusConfigReloader:
+    resources:
+      requests: { cpu: 10m, memory: 32Mi }
+      limits: { cpu: 100m, memory: 64Mi }
+
+# ------------------------------------------------------------------ Prometheus
+prometheus:
+  service:
+    type: NodePort
+    nodePort: 30990 # published on the host as http://127.0.0.1:19090 (deploy/kind/cluster.yaml)
+  prometheusSpec:
+    replicas: 1
+    scrapeInterval: 30s
+    evaluationInterval: 30s
+    retention: 15d
+    retentionSize: 2GB
+    walCompression: true
+    # ServiceMonitor, PodMonitor, Probe, ScrapeConfig and PrometheusRule objects of every
+    # namespace are picked up, not only those labelled for this Helm release.
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    probeSelectorNilUsesHelmValues: false
+    scrapeConfigSelectorNilUsesHelmValues: false
+    serviceMonitorNamespaceSelector: {}
+    podMonitorNamespaceSelector: {}
+    ruleNamespaceSelector: {}
+    resources:
+      requests: { cpu: 100m, memory: 384Mi }
+      limits: { cpu: "1", memory: 1Gi }
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests: { storage: 3Gi }
+
+# ------------------------------------------------------------------ Alertmanager
+alertmanager:
+  enabled: true
+  service:
+    type: ClusterIP
+  alertmanagerSpec:
+    replicas: 1
+    retention: 120h
+    resources:
+      requests: { cpu: 10m, memory: 32Mi }
+      limits: { cpu: 100m, memory: 128Mi }
+  # One route: every alert goes to one e-mail receiver, Mailpit inside the cluster (brief D7;
+  # plain SMTP, no TLS, no login). The chart's default routes and inhibit rules are replaced.
+  config:
+    global:
+      resolve_timeout: 5m
+      smtp_smarthost: mailpit.monitoring.svc:1025
+      smtp_from: alertmanager@mlops.local
+      smtp_hello: alertmanager.mlops.local
+      smtp_require_tls: false
+    route:
+      receiver: operator-email
+      group_by: [alertname]
+      group_wait: 10s
+      group_interval: 1m
+      repeat_interval: 4h
+      routes: []
+    inhibit_rules: []
+    receivers:
+      - name: operator-email
+        email_configs:
+          - to: operator@mlops.local
+            send_resolved: true
+    templates:
+      - /etc/alertmanager/config/*.tmpl
+
+# ------------------------------------------------------------------ Grafana
+grafana:
+  enabled: true
+  replicas: 1
+  defaultDashboardsEnabled: false
+  testFramework:
+    enabled: false # a Helm test pod; Argo CD has no use for it
+  admin:
+    existingSecret: grafana-admin # created by scripts/cluster_bootstrap.py from deploy/.env
+    userKey: admin-user
+    passwordKey: admin-password
+  grafana.ini:
+    analytics:
+      check_for_updates: false
+      reporting_enabled: false
+    auth.anonymous:
+      enabled: false
+    users:
+      allow_sign_up: false
+  service:
+    type: NodePort
+    nodePort: 30300 # published on the host as http://127.0.0.1:13000 (deploy/kind/cluster.yaml)
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { cpu: 500m, memory: 384Mi }
+  sidecar:
+    resources:
+      requests: { cpu: 10m, memory: 64Mi }
+      limits: { cpu: 100m, memory: 128Mi }
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
+      searchNamespace: ALL
+    datasources:
+      enabled: true

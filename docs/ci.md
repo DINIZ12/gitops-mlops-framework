@@ -136,7 +136,7 @@ pulled the released image from GHCR without credentials in every bootstrap since
 example `reports/cluster/bootstrap-20261207T112416Z.json`).
 
 Deployment: the kind cluster runs the released image from GHCR by digest. Argo CD (Application
-`deploy/argocd/model-api-application.yaml`) polls `main` every 60 s and syncs the chart with
+`deploy/argocd/apps/model-api.yaml`) polls `main` every 60 s and syncs the chart with
 `deploy/kind/model-api-values.yaml`, so the merged digest pull request is the deployment; the
 bootstrap neither builds nor loads the API image (`docs/cluster.md`, "GitOps with Argo CD").
 

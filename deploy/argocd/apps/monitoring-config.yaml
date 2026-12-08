@@ -1,0 +1,32 @@
+# Argo CD Application of the project's alert rules and Grafana dashboards: the root folder
+# monitoring/ of this repository, rendered with kustomize into namespace monitoring. Applied by
+# scripts/cluster_bootstrap.py (step "platform-apps", fifth, after kube-prometheus-stack has
+# installed the PrometheusRule CRD); --revision sets targetRevision. This file always says "main".
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: monitoring-config
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: mlops-framework
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/DINIZ12/gitops-mlops-framework.git # public, no credentials
+    targetRevision: main
+    path: monitoring
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=false
+    retry:
+      limit: 3
+      backoff: { duration: 10s, factor: 2, maxDuration: 2m }
+  revisionHistoryLimit: 10

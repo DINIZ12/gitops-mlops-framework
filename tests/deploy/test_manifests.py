@@ -1,4 +1,4 @@
-"""Structure of the kind config, the core kustomization and the Argo CD application."""
+"""Structure of the kind config, the core kustomization and the published ports."""
 
 from __future__ import annotations
 
@@ -12,6 +12,30 @@ import yaml
 
 REPO = Path(__file__).resolve().parents[2]
 DEPLOY = REPO / "deploy"
+#: Buckets of brief 3.1 (created by the bucket Job, listed by the smoke check).
+BRIEF_BUCKETS = {
+    "raw",
+    "validated",
+    "quarantine",
+    "features",
+    "reference",
+    "predictions",
+    "monitoring",
+    "tlc-mirror",
+    "mlflow-artifacts",
+    "dvc-store",
+}
+#: Host port -> NodePort of brief D26 (existing four plus the four of M3).
+HOST_PORTS = {
+    15000: 30500,  # MLflow
+    18333: 30833,  # object store
+    18000: 30800,  # model API
+    18080: 30880,  # Argo CD
+    18081: 30881,  # Airflow (reserved)
+    13000: 30300,  # Grafana
+    19090: 30990,  # Prometheus
+    18025: 30825,  # Mailpit
+}
 
 
 def _load_all(path: Path) -> list[dict[str, Any]]:
@@ -47,20 +71,26 @@ def test_kind_config_pins_node_image_and_loopback_ports() -> None:
     assert "@sha256:" in node["image"]
     assert node["image"].startswith("kindest/node:v1.37.0@")
     mappings = {m["hostPort"]: m for m in node["extraPortMappings"]}
-    assert set(mappings) == {15000, 18333, 18000, 18080}
-    assert mappings[18080]["containerPort"] == 30880  # Argo CD web UI
+    assert {h: m["containerPort"] for h, m in mappings.items()} == HOST_PORTS
+    assert len(node["extraPortMappings"]) == len(HOST_PORTS)
     assert {m["listenAddress"] for m in mappings.values()} == {"127.0.0.1"}
+    assert {m["protocol"] for m in mappings.values()} == {"TCP"}
     assert not {5000, 8000, 8080, 8333, 15432} & set(mappings)  # Compose ports stay free
 
 
 def test_namespaces_and_pod_security_labels(core: list[dict[str, Any]]) -> None:
     ns = {d["metadata"]["name"]: d["metadata"]["labels"] for d in core if d["kind"] == "Namespace"}
-    assert set(ns) == {"mlops-core", "serving", "monitoring", "argocd"}
-    assert ns["serving"]["pod-security.kubernetes.io/enforce"] == "restricted"
-    assert ns["monitoring"]["mlops-framework/reserved-for"] == "next-milestone"
-    # argocd is in use (Argo CD); all of its pods run under "restricted"
-    assert "mlops-framework/reserved-for" not in ns["argocd"]
-    assert ns["argocd"]["pod-security.kubernetes.io/enforce"] == "restricted"
+    assert set(ns) == {"mlops-core", "serving", "monitoring", "argocd", "argo-rollouts"}
+    enforce = {name: labels["pod-security.kubernetes.io/enforce"] for name, labels in ns.items()}
+    assert enforce == {
+        "mlops-core": "baseline",  # upstream PostgreSQL and SeaweedFS images
+        "serving": "restricted",
+        "monitoring": "baseline",
+        "argocd": "restricted",
+        "argo-rollouts": "restricted",  # the controller pod meets "restricted"
+    }
+    # every namespace is in use now; none is "reserved" any more
+    assert not [n for n, labels in ns.items() if "mlops-framework/reserved-for" in labels]
 
 
 def test_core_objects_live_in_mlops_core(core: list[dict[str, Any]]) -> None:
@@ -97,6 +127,38 @@ def test_credentials_only_come_from_secrets(core: list[dict[str, Any]]) -> None:
             for e in c.get("env", []):
                 if any(w in e["name"] for w in ("PASSWORD", "SECRET", "ACCESS_KEY")):
                     assert "secretKeyRef" in e["valueFrom"], (doc["metadata"]["name"], e["name"])
+        for volume in _pod_spec(doc).get("volumes", []):
+            assert "configMap" not in volume or "s3" not in volume["name"], volume
+
+
+def test_bucket_job_creates_the_buckets_of_the_brief(core: list[dict[str, Any]]) -> None:
+    (job,) = [d for d in core if d["kind"] == "Job" and d["metadata"]["name"] == "create-buckets"]
+    (c,) = _pod_spec(job)["containers"]
+    env = {e["name"]: e.get("value") for e in c["env"]}
+    buckets = env["MLOPS_BUCKETS"].split(",")
+    assert set(buckets) == BRIEF_BUCKETS
+    assert len(buckets) == len(BRIEF_BUCKETS)
+
+
+def test_seaweedfs_reads_the_identity_file_from_a_secret(core: list[dict[str, Any]]) -> None:
+    (sts,) = [
+        d for d in core if d["kind"] == "StatefulSet" and d["metadata"]["name"] == "seaweedfs"
+    ]
+    spec = _pod_spec(sts)
+    (c,) = spec["containers"]
+    assert "-s3.config=/etc/seaweedfs/s3.json" in c["args"]
+    mounts = {m["name"]: m for m in c["volumeMounts"]}
+    assert mounts["s3-config"]["mountPath"] == "/etc/seaweedfs"
+    assert mounts["s3-config"]["readOnly"] is True
+    (volume,) = [v for v in spec["volumes"] if v["name"] == "s3-config"]
+    assert volume["secret"]["secretName"] == "seaweedfs-s3-config"
+    # the full-access identity still comes from the env of the Secret s3-credentials
+    env = {
+        e["name"]: e["valueFrom"]["secretKeyRef"]["name"]
+        for e in c["env"]
+        if "valueFrom" in e and "secretKeyRef" in e["valueFrom"]
+    }
+    assert env["AWS_ACCESS_KEY_ID"] == env["AWS_SECRET_ACCESS_KEY"] == "s3-credentials"
 
 
 def test_mlflow_matches_compose_settings(core: list[dict[str, Any]]) -> None:
@@ -117,6 +179,7 @@ def test_mlflow_matches_compose_settings(core: list[dict[str, Any]]) -> None:
 
 
 def test_published_node_ports_match_kind_mappings(core: list[dict[str, Any]]) -> None:
+    """Every NodePort set anywhere in deploy/ has a host mapping, and every mapping a user."""
     (cfg,) = _load_all(DEPLOY / "kind" / "cluster.yaml")
     container_ports = {m["containerPort"] for m in cfg["nodes"][0]["extraPortMappings"]}
     node_ports = {
@@ -127,8 +190,20 @@ def test_published_node_ports_match_kind_mappings(core: list[dict[str, Any]]) ->
     }
     (values,) = _load_all(DEPLOY / "kind" / "model-api-values.yaml")
     (argocd,) = _load_all(DEPLOY / "argocd" / "values.yaml")
-    ui_port = argocd["server"]["service"]["nodePortHttp"]
-    assert node_ports | {values["service"]["nodePort"], ui_port} == container_ports
+    (kps,) = _load_all(DEPLOY / "kind" / "kube-prometheus-stack-values.yaml")
+    (mailpit,) = _load_all(DEPLOY / "kind" / "mailpit-values.yaml")
+    published = {
+        values["service"]["nodePort"],
+        argocd["server"]["service"]["nodePortHttp"],
+        kps["prometheus"]["service"]["nodePort"],
+        kps["grafana"]["service"]["nodePort"],
+        mailpit["web"]["nodePort"],
+    }
+    assert kps["prometheus"]["service"]["type"] == kps["grafana"]["service"]["type"] == "NodePort"
+    assert kps["alertmanager"]["service"]["type"] == "ClusterIP"  # no host port
+    reserved = {HOST_PORTS[18081]}  # Airflow (a later work package)
+    assert node_ports | published | reserved == container_ports
+    assert not (node_ports | published) & reserved
 
 
 def test_env_example_has_only_fake_dev_values() -> None:

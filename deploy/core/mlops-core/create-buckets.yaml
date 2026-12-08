@@ -1,5 +1,6 @@
-# One-shot job: create the platform buckets on the S3 gateway (idempotent; same script and
-# bucket list as the Compose "create-buckets" service). A Job's pod template is immutable, so
+# One-shot job: create the platform buckets on the S3 gateway (idempotent; same script as the
+# Compose "create-buckets" service). The cluster also has the M3 buckets "predictions",
+# "monitoring" and "tlc-mirror" (brief 3.1). A Job's pod template is immutable, so
 # scripts/cluster_bootstrap.py deletes the finished Job before every apply.
 apiVersion: batch/v1
 kind: Job
@@ -28,7 +29,7 @@ spec:
           env:
             - { name: S3_ENDPOINT_URL, value: "http://seaweedfs:8333" }
             - { name: S3_WAIT_SECONDS, value: "300" }
-            - { name: MLOPS_BUCKETS, value: "raw,validated,quarantine,features,reference,mlflow-artifacts,dvc-store" }
+            - { name: MLOPS_BUCKETS, value: "raw,validated,quarantine,features,reference,predictions,monitoring,tlc-mirror,mlflow-artifacts,dvc-store" }
             - name: AWS_ACCESS_KEY_ID
               valueFrom: { secretKeyRef: { name: s3-credentials, key: S3_ACCESS_KEY_ID } }
             - name: AWS_SECRET_ACCESS_KEY

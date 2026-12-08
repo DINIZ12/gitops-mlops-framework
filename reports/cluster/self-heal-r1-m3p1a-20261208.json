@@ -1,0 +1,636 @@
+{
+  "command": "self-heal",
+  "started_utc": "2026-12-08T12:19:55.794126+00:00",
+  "finished_utc": "2026-12-08T12:20:16.553978+00:00",
+  "note": "timings taken on a shared machine while other jobs were running",
+  "replicas": 1,
+  "scale_seconds": 1.72,
+  "deleted_pod": "model-api-7697687789-bchxb",
+  "delete_at_s": 5.001,
+  "ready_again_at_s": 11.558,
+  "seconds_until_ready": 6.37,
+  "new_pods": [
+    {
+      "name": "model-api-7697687789-88kmd",
+      "creation_to_ready_s": 6.0
+    }
+  ],
+  "client": {
+    "interval_s": 0.1,
+    "timeout_s": 2.0,
+    "sent": 167,
+    "ok": 152,
+    "failed": 15,
+    "failure_windows": [
+      {
+        "start_s": 10.203,
+        "end_s": 11.609,
+        "count": 15
+      }
+    ],
+    "errors": {
+      "ConnectionError": 15
+    },
+    "versions_served": [
+      "1"
+    ],
+    "latency_ms": {
+      "p50": 41.56,
+      "p95": 46.45,
+      "max": 1123.03
+    }
+  },
+  "footprint": {
+    "interval_s": 5.0,
+    "node": {
+      "mem_mib": {
+        "mean": 4122.97,
+        "peak": 4233.2,
+        "samples": 3
+      },
+      "cpu_pct": {
+        "mean": 106.59,
+        "peak": 187.2,
+        "samples": 3
+      }
+    },
+    "namespaces": {
+      "argocd": {
+        "mem_mib_mean": 380.5,
+        "cpu_pct_mean": 1.22,
+        "containers": 5
+      },
+      "kube-system": {
+        "mem_mib_mean": 1074.9,
+        "cpu_pct_mean": 11.05,
+        "containers": 9
+      },
+      "local-path-storage": {
+        "mem_mib_mean": 9.1,
+        "cpu_pct_mean": 0.01,
+        "containers": 1
+      },
+      "mlops-core": {
+        "mem_mib_mean": 642.9,
+        "cpu_pct_mean": 7.32,
+        "containers": 5
+      },
+      "monitoring": {
+        "mem_mib_mean": 560.8,
+        "cpu_pct_mean": 1.8,
+        "containers": 13
+      },
+      "serving": {
+        "mem_mib_mean": 337.9,
+        "cpu_pct_mean": 47.34,
+        "containers": 2
+      }
+    },
+    "containers": [
+      {
+        "namespace": "argocd",
+        "pod": "argocd-application-controller-0",
+        "container": "application-controller",
+        "mem_mib": {
+          "mean": 282.0,
+          "peak": 282.0,
+          "samples": 3
+        },
+        "cpu_pct": {
+          "mean": 0.89,
+          "peak": 1.03,
+          "samples": 2
+        }
+      },
+      {
+        "namespace": "argocd",
+        "pod": "argocd-redis-7cc9fcc4df-g8knl",
+        "container": "redis",
+        "mem_mib": {
+          "mean": 8.6,
+          "peak": 8.6,
+          "samples": 3
+        },
+        "cpu_pct": {
+          "mean": 0.17,
+          "peak": 0.19,
+          "samples": 2
+        }
+      },
+      {
+        "namespace": "argocd",
+        "pod": "argocd-repo-server-7ccb5b765f-qslrt",
+        "container": "copyutil",
+        "mem_mib": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        },
+        "cpu_pct": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        }
+      },
+      {
+        "namespace": "argocd",
+        "pod": "argocd-repo-server-7ccb5b765f-qslrt",
+        "container": "repo-server",
+        "mem_mib": {
+          "mean": 63.13,
+          "peak": 63.2,
+          "samples": 3
+        },
+        "cpu_pct": {
+          "mean": 0.1,
+          "peak": 0.12,
+          "samples": 2
+        }
+      },
+      {
+        "namespace": "argocd",
+        "pod": "argocd-server-7cf8c6cb75-494k2",
+        "container": "server",
+        "mem_mib": {
+          "mean": 26.8,
+          "peak": 26.8,
+          "samples": 3
+        },
+        "cpu_pct": {
+          "mean": 0.06,
+          "peak": 0.08,
+          "samples": 2
+        }
+      },
+      {
+        "namespace": "kube-system",
+        "pod": "coredns-559f6c778d-5xdcx",
+        "container": "coredns",
+        "mem_mib": {
+          "mean": 14.3,
+          "peak": 14.3,
+          "samples": 3
+        },
+        "cpu_pct": {
+          "mean": 0.24,
+          "peak": 0.36,
+          "samples": 2
+        }
+      },
+      {
+        "namespace": "kube-system",
+        "pod": "coredns-559f6c778d-692qk",
+        "container": "coredns",
+        "mem_mib": {
+          "mean": 14.7,
+          "peak": 14.7,
+          "samples": 3
+        },
+        "cpu_pct": {
+          "mean": 0.28,
+          "peak": 0.36,
+          "samples": 2
+        }
+      },
+      {
+        "namespace": "kube-system",
+        "pod": "etcd-mlops-control-plane",
+        "container": "etcd",
+        "mem_mib": {
+          "mean": 100.37,
+          "peak": 100.6,
+          "samples": 3
+        },
+        "cpu_pct": {
+          "mean": 2.46,
+          "peak": 2.47,
+          "samples": 2
+        }
+      },
+      {
+        "namespace": "kube-system",
+        "pod": "kindnet-4s9lz",
+        "container": "kindnet-cni",
+        "mem_mib": {
+          "mean": 11.87,
+          "peak": 11.9,
+          "samples": 3
+        },
+        "cpu_pct": {
+          "mean": 0.08,
+          "peak": 0.08,
+          "samples": 2
+        }
+      },
+      {
+        "namespace": "kube-system",
+        "pod": "kube-apiserver-mlops-control-plane",
+        "container": "kube-apiserver",
+        "mem_mib": {
+          "mean": 801.07,
+          "peak": 801.2,
+          "samples": 3
+        },
+        "cpu_pct": {
+          "mean": 5.41,
+          "peak": 5.5,
+          "samples": 2
+        }
+      },
+      {
+        "namespace": "kube-system",
+        "pod": "kube-controller-manager-mlops-control-plane",
+        "container": "kube-controller-manager",
+        "mem_mib": {
+          "mean": 63.9,
+          "peak": 63.9,
+          "samples": 3
+        },
+        "cpu_pct": {
+          "mean": 1.44,
+          "peak": 1.48,
+          "samples": 2
+        }
+      },
+      {
+        "namespace": "kube-system",
+        "pod": "kube-proxy-drxx7",
+        "container": "kube-proxy",
+        "mem_mib": {
+          "mean": 15.5,
+          "peak": 15.5,
+          "samples": 3
+        },
+        "cpu_pct": {
+          "mean": 0.33,
+          "peak": 0.35,
+          "samples": 2
+        }
+      },
+      {
+        "namespace": "kube-system",
+        "pod": "kube-scheduler-mlops-control-plane",
+        "container": "kube-scheduler",
+        "mem_mib": {
+          "mean": 31.3,
+          "peak": 31.3,
+          "samples": 3
+        },
+        "cpu_pct": {
+          "mean": 0.6,
+          "peak": 0.64,
+          "samples": 2
+        }
+      },
+      {
+        "namespace": "kube-system",
+        "pod": "metrics-server-56fd86d4b7-vzrc6",
+        "container": "metrics-server",
+        "mem_mib": {
+          "mean": 21.9,
+          "peak": 21.9,
+          "samples": 3
+        },
+        "cpu_pct": {
+          "mean": 0.21,
+          "peak": 0.22,
+          "samples": 2
+        }
+      },
+      {
+        "namespace": "local-path-storage",
+        "pod": "local-path-provisioner-75f7fc7dc5-5dvr8",
+        "container": "local-path-provisioner",
+        "mem_mib": {
+          "mean": 9.1,
+          "peak": 9.1,
+          "samples": 3
+        },
+        "cpu_pct": {
+          "mean": 0.01,
+          "peak": 0.02,
+          "samples": 2
+        }
+      },
+      {
+        "namespace": "mlops-core",
+        "pod": "create-buckets-vv997",
+        "container": "create-buckets",
+        "mem_mib": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        },
+        "cpu_pct": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        }
+      },
+      {
+        "namespace": "mlops-core",
+        "pod": "mlflow-86944c59fd-24k9t",
+        "container": "wait-for-postgres",
+        "mem_mib": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        },
+        "cpu_pct": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        }
+      },
+      {
+        "namespace": "mlops-core",
+        "pod": "mlflow-86944c59fd-24k9t",
+        "container": "mlflow",
+        "mem_mib": {
+          "mean": 441.07,
+          "peak": 447.3,
+          "samples": 3
+        },
+        "cpu_pct": {
+          "mean": 3.68,
+          "peak": 7.06,
+          "samples": 2
+        }
+      },
+      {
+        "namespace": "mlops-core",
+        "pod": "postgres-0",
+        "container": "postgres",
+        "mem_mib": {
+          "mean": 53.93,
+          "peak": 54.0,
+          "samples": 3
+        },
+        "cpu_pct": {
+          "mean": 0.53,
+          "peak": 1.01,
+          "samples": 2
+        }
+      },
+      {
+        "namespace": "mlops-core",
+        "pod": "seaweedfs-0",
+        "container": "seaweedfs",
+        "mem_mib": {
+          "mean": 147.93,
+          "peak": 156.3,
+          "samples": 3
+        },
+        "cpu_pct": {
+          "mean": 3.11,
+          "peak": 5.88,
+          "samples": 2
+        }
+      },
+      {
+        "namespace": "monitoring",
+        "pod": "alertmanager-kube-prometheus-stack-alertmanager-0",
+        "container": "config-reloader",
+        "mem_mib": {
+          "mean": 9.6,
+          "peak": 9.6,
+          "samples": 3
+        },
+        "cpu_pct": {
+          "mean": 0.0,
+          "peak": 0.0,
+          "samples": 2
+        }
+      },
+      {
+        "namespace": "monitoring",
+        "pod": "alertmanager-kube-prometheus-stack-alertmanager-0",
+        "container": "init-config-reloader",
+        "mem_mib": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        },
+        "cpu_pct": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        }
+      },
+      {
+        "namespace": "monitoring",
+        "pod": "alertmanager-kube-prometheus-stack-alertmanager-0",
+        "container": "alertmanager",
+        "mem_mib": {
+          "mean": 14.8,
+          "peak": 14.8,
+          "samples": 3
+        },
+        "cpu_pct": {
+          "mean": 0.02,
+          "peak": 0.03,
+          "samples": 2
+        }
+      },
+      {
+        "namespace": "monitoring",
+        "pod": "kube-prometheus-stack-grafana-7b566c8976-sc82g",
+        "container": "grafana",
+        "mem_mib": {
+          "mean": 231.0,
+          "peak": 231.0,
+          "samples": 3
+        },
+        "cpu_pct": {
+          "mean": 0.84,
+          "peak": 0.89,
+          "samples": 2
+        }
+      },
+      {
+        "namespace": "monitoring",
+        "pod": "kube-prometheus-stack-grafana-7b566c8976-sc82g",
+        "container": "grafana-sc-datasources",
+        "mem_mib": {
+          "mean": 78.5,
+          "peak": 78.5,
+          "samples": 3
+        },
+        "cpu_pct": {
+          "mean": 0.0,
+          "peak": 0.0,
+          "samples": 2
+        }
+      },
+      {
+        "namespace": "monitoring",
+        "pod": "kube-prometheus-stack-grafana-7b566c8976-sc82g",
+        "container": "grafana-sc-dashboard",
+        "mem_mib": {
+          "mean": 80.4,
+          "peak": 80.4,
+          "samples": 3
+        },
+        "cpu_pct": {
+          "mean": 0.01,
+          "peak": 0.01,
+          "samples": 2
+        }
+      },
+      {
+        "namespace": "monitoring",
+        "pod": "kube-prometheus-stack-kube-state-metrics-6f5fb7c8c4-dxwdw",
+        "container": "kube-state-metrics",
+        "mem_mib": {
+          "mean": 17.63,
+          "peak": 17.7,
+          "samples": 3
+        },
+        "cpu_pct": {
+          "mean": 0.22,
+          "peak": 0.23,
+          "samples": 2
+        }
+      },
+      {
+        "namespace": "monitoring",
+        "pod": "kube-prometheus-stack-operator-79f6fdf5f7-dqm6t",
+        "container": "kube-prometheus-stack",
+        "mem_mib": {
+          "mean": 20.1,
+          "peak": 20.1,
+          "samples": 3
+        },
+        "cpu_pct": {
+          "mean": 0.15,
+          "peak": 0.17,
+          "samples": 2
+        }
+      },
+      {
+        "namespace": "monitoring",
+        "pod": "mailpit-5c99cc676f-kph8w",
+        "container": "mailpit",
+        "mem_mib": {
+          "mean": 9.93,
+          "peak": 11.6,
+          "samples": 3
+        },
+        "cpu_pct": {
+          "mean": 0.02,
+          "peak": 0.02,
+          "samples": 2
+        }
+      },
+      {
+        "namespace": "monitoring",
+        "pod": "prometheus-kube-prometheus-stack-prometheus-0",
+        "container": "init-config-reloader",
+        "mem_mib": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        },
+        "cpu_pct": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        }
+      },
+      {
+        "namespace": "monitoring",
+        "pod": "prometheus-kube-prometheus-stack-prometheus-0",
+        "container": "config-reloader",
+        "mem_mib": {
+          "mean": 10.5,
+          "peak": 10.5,
+          "samples": 3
+        },
+        "cpu_pct": {
+          "mean": 0.0,
+          "peak": 0.0,
+          "samples": 2
+        }
+      },
+      {
+        "namespace": "monitoring",
+        "pod": "prometheus-kube-prometheus-stack-prometheus-0",
+        "container": "prometheus",
+        "mem_mib": {
+          "mean": 80.07,
+          "peak": 80.1,
+          "samples": 3
+        },
+        "cpu_pct": {
+          "mean": 0.53,
+          "peak": 0.81,
+          "samples": 2
+        }
+      },
+      {
+        "namespace": "monitoring",
+        "pod": "pushgateway-56df854578-rgztb",
+        "container": "pushgateway",
+        "mem_mib": {
+          "mean": 8.3,
+          "peak": 8.3,
+          "samples": 3
+        },
+        "cpu_pct": {
+          "mean": 0.01,
+          "peak": 0.01,
+          "samples": 2
+        }
+      },
+      {
+        "namespace": "serving",
+        "pod": "model-api-7697687789-88kmd",
+        "container": "model-api",
+        "mem_mib": {
+          "mean": 156.0,
+          "peak": 181.4,
+          "samples": 2
+        },
+        "cpu_pct": {
+          "mean": 19.02,
+          "peak": 19.02,
+          "samples": 1
+        }
+      },
+      {
+        "namespace": "serving",
+        "pod": "model-api-7697687789-bchxb",
+        "container": "model-api",
+        "mem_mib": {
+          "mean": 181.9,
+          "peak": 182.2,
+          "samples": 2
+        },
+        "cpu_pct": {
+          "mean": 28.32,
+          "peak": 28.32,
+          "samples": 1
+        }
+      }
+    ],
+    "errors": [],
+    "units": "memory MiB (node: docker stats; containers: working set); CPU % of one core"
+  },
+  "override": {
+    "mechanism": "temporary Helm parameter override on the Argo CD Application (spec.source.helm.parameters, kubectl patch), removed at the end",
+    "parameters_before": {},
+    "events": [
+      {
+        "set": {
+          "replicaCount": "1"
+        },
+        "seconds": 1.72
+      },
+      {
+        "restored": {},
+        "seconds": 1.72
+      }
+    ],
+    "removed": true
+  }
+}

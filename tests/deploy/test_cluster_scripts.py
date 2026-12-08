@@ -35,14 +35,25 @@ def smoke() -> ModuleType:
 
 
 # --------------------------------------------------------------------------- bootstrap
-def test_env_example_builds_both_secrets(boot: ModuleType) -> None:
+def test_env_example_builds_every_secret(boot: ModuleType) -> None:
     env = boot.read_env_file(REPO / "deploy" / ".env.example")
     secrets = boot.build_secrets(env)
-    names = {s["metadata"]["name"] for s in secrets}
-    assert names == {"postgres-credentials", "s3-credentials"}
-    for s in secrets:
-        assert s["metadata"]["namespace"] == "mlops-core"
-        assert set(s["stringData"]) == set(boot.SECRET_KEYS[s["metadata"]["name"]])
+    where = {(s["metadata"]["namespace"], s["metadata"]["name"]): s for s in secrets}
+    assert set(where) == {
+        ("mlops-core", "postgres-credentials"),
+        ("mlops-core", "s3-credentials"),
+        ("mlops-core", "seaweedfs-s3-config"),
+        ("serving", "predictions-writer"),
+        ("monitoring", "grafana-admin"),
+    }
+    for name in ("postgres-credentials", "s3-credentials"):
+        assert set(where["mlops-core", name]["stringData"]) == set(boot.SECRET_KEYS[name])
+    writer = where["serving", "predictions-writer"]["stringData"]
+    assert set(writer) == {"AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_DEFAULT_REGION"}
+    assert writer["AWS_ACCESS_KEY_ID"] == env["PREDICTIONS_WRITER_ACCESS_KEY_ID"]
+    grafana = where["monitoring", "grafana-admin"]["stringData"]
+    assert set(grafana) == {"admin-user", "admin-password"}
+    assert json.loads(where["mlops-core", "seaweedfs-s3-config"]["stringData"]["s3.json"])
 
 
 def test_missing_secret_value_is_an_error(boot: ModuleType) -> None:
@@ -50,6 +61,37 @@ def test_missing_secret_value_is_an_error(boot: ModuleType) -> None:
     env["S3_SECRET_ACCESS_KEY"] = ""
     with pytest.raises(boot.StepError, match="S3_SECRET_ACCESS_KEY"):
         boot.build_secrets(env)
+
+
+def test_all_missing_keys_are_named_in_one_message(boot: ModuleType) -> None:
+    env = boot.read_env_file(REPO / "deploy" / ".env.example")
+    for key in ("GRAFANA_ADMIN_PASSWORD", "PREDICTIONS_WRITER_ACCESS_KEY_ID"):
+        del env[key]
+    with pytest.raises(boot.StepError) as info:
+        boot.build_secrets(env)
+    message = str(info.value)
+    assert "GRAFANA_ADMIN_PASSWORD" in message
+    assert "PREDICTIONS_WRITER_ACCESS_KEY_ID" in message
+    assert ".env.example" in message
+    assert env["S3_SECRET_ACCESS_KEY"] not in message  # names only, never values
+
+
+def test_seaweedfs_identities(boot: ModuleType) -> None:
+    env = boot.read_env_file(REPO / "deploy" / ".env.example")
+    doc = json.loads(boot.seaweedfs_identities(env))
+    ids = {i["name"]: i for i in doc["identities"]}
+    assert set(ids) == {"predictions-writer", "anonymous"}
+    assert sorted(ids["predictions-writer"]["actions"]) == ["List:predictions", "Write:predictions"]
+    (cred,) = ids["predictions-writer"]["credentials"]
+    assert cred["accessKey"] == env["PREDICTIONS_WRITER_ACCESS_KEY_ID"]
+    assert "credentials" not in ids["anonymous"]
+    assert sorted(ids["anonymous"]["actions"]) == ["List:tlc-mirror", "Read:tlc-mirror"]
+    # the sha changes with the content, so the StatefulSet restarts on a new key
+    other = dict(env, PREDICTIONS_WRITER_SECRET_ACCESS_KEY="another")
+    assert boot.s3_config_sha256(env) != boot.s3_config_sha256(other)
+    same = dict(env, PREDICTIONS_WRITER_ACCESS_KEY_ID=env["S3_ACCESS_KEY_ID"])
+    with pytest.raises(boot.StepError, match="differ"):
+        boot.seaweedfs_identities(same)
 
 
 def test_read_env_file_ignores_comments_and_quotes(boot: ModuleType, tmp_path: Path) -> None:
@@ -66,6 +108,45 @@ def test_overlay_points_at_core_and_sets_tag(boot: ModuleType, tmp_path: Path) -
     (base,) = doc["resources"]
     assert (tmp_path / base).resolve() == (REPO / "deploy" / "core").resolve()
     assert doc["images"] == [{"name": "mlops-mlflow", "newTag": "kind-abc1234"}]
+    assert "patches" not in doc
+    patched = yaml.safe_load(
+        boot.overlay_kustomization(REPO / "deploy" / "core", tmp_path, "kind-a", "f" * 64)
+    )
+    (patch,) = patched["patches"]
+    assert patch["target"] == {"kind": "StatefulSet", "name": "seaweedfs"}
+    assert boot.S3_CONFIG_ANNOTATION in patch["patch"]
+    assert "f" * 64 in patch["patch"]
+
+
+def test_platform_application_manifest_sets_only_own_sources(boot: ModuleType) -> None:
+    import yaml
+
+    base = yaml.safe_load(
+        (REPO / "deploy" / "argocd" / "apps" / "kube-prometheus-stack.yaml").read_text("utf-8")
+    )
+    doc = boot.platform_application_manifest(base, "feat/x")
+    revisions = {s["repoURL"]: s["targetRevision"] for s in doc["spec"]["sources"]}
+    assert revisions[boot.REPO_URL] == "feat/x"
+    assert revisions["https://prometheus-community.github.io/helm-charts"] == "94.4.0"
+    assert {s["targetRevision"] for s in base["spec"]["sources"]} == {"main", "94.4.0"}
+    versions = boot.application_versions(doc)
+    assert versions["chart_sources"] == [
+        {
+            "chart": "kube-prometheus-stack",
+            "repo_url": "https://prometheus-community.github.io/helm-charts",
+            "version": "94.4.0",
+        }
+    ]
+    assert versions["target_revision"] == "feat/x"
+    single = yaml.safe_load(
+        (REPO / "deploy" / "argocd" / "apps" / "monitoring-config.yaml").read_text("utf-8")
+    )
+    out = boot.platform_application_manifest(single, "feat/y")
+    assert out["spec"]["source"]["targetRevision"] == "feat/y"
+    assert boot.application_versions(out)["repository_paths"] == ["monitoring"]
+    foreign = {"metadata": {"name": "x"}, "spec": {"source": {"repoURL": "https://e.org/r"}}}
+    with pytest.raises(boot.StepError, match="no source"):
+        boot.platform_application_manifest(foreign, "main")
 
 
 def test_image_tag_and_stamp(boot: ModuleType) -> None:
@@ -174,7 +255,7 @@ def test_application_manifest_sets_revision_and_test_parameters(boot: ModuleType
     import yaml
 
     base = yaml.safe_load(
-        (REPO / "deploy" / "argocd" / "model-api-application.yaml").read_text(encoding="utf-8")
+        (REPO / "deploy" / "argocd" / "apps" / "model-api.yaml").read_text(encoding="utf-8")
     )
     doc = boot.application_manifest(base, "feat/x")
     assert doc["spec"]["source"]["targetRevision"] == "feat/x"
@@ -272,6 +353,21 @@ def _fake_bootstrap(
         "model_version_source": "values file",
     }
     monkeypatch.setattr(boot, "step_application", step("application", app_result))
+    platform_result = {
+        "applications": {
+            name: {
+                "chart_sources": [],
+                "repository_paths": [],
+                "target_revision": "x",
+                "sync_status": "Synced",
+                "health_status": "Healthy",
+                "synced_revisions": ["s"],
+                "seconds_applied_to_synced_healthy": 2.0,
+            }
+            for name in boot.PLATFORM_APPS
+        }
+    }
+    monkeypatch.setattr(boot, "step_platform_apps", step("platform-apps", platform_result))
     monkeypatch.setattr(boot, "step_smoke", step("smoke"))
     assert boot.main(argv) == 0
     (report_path,) = tmp_path.glob("bootstrap-*.json")
@@ -295,15 +391,23 @@ def test_bootstrap_step_order(
         "core",
         "seed",
         "argocd",
+        "platform-apps",
         "application",
         "smoke",
     ]
+    (platform_call,) = [args for name, args in report["calls"] if name == "platform-apps"]  # type: ignore[union-attr]
+    assert platform_call[2:] == ("feat/x",)  # --revision; never the test-only parameters
     (app_call,) = [args for name, args in report["calls"] if name == "application"]  # type: ignore[union-attr]
     assert app_call[2:] == ("feat/x", {"a": "1"})
     state = report["state"]
     assert state["argocd"] == {"chart_version": "10.20.2", "app_version": "v3.6.3", "ui": "u"}  # type: ignore[index]
     assert state["test_only_helm_parameters"] == {"a": "1"}  # type: ignore[index]
     assert state["application"]["sync_status"] == "Synced"  # type: ignore[index]
+    apps = state["applications"]  # type: ignore[index]
+    assert list(apps) == [*boot.PLATFORM_APPS, "model-api"]
+    assert apps["model-api"]["target_revision"] == "feat/x"
+    assert apps["model-api"]["repository_paths"] == ["deploy/charts/model-api"]
+    assert apps["kube-prometheus-stack"]["seconds_applied_to_synced_healthy"] == 2.0
 
 
 def test_skip_deploy_skips_argocd_and_the_application(
@@ -312,6 +416,7 @@ def test_skip_deploy_skips_argocd_and_the_application(
     report = _fake_bootstrap(boot, monkeypatch, tmp_path, ["--skip-deploy"])
     status = {s["name"]: s["status"] for s in report["steps"]}  # type: ignore[index]
     assert status["argocd"] == status["application"] == status["smoke"] == "skipped"
+    assert status["platform-apps"] == "skipped"
     assert {name for name, _ in report["calls"]} == {  # type: ignore[union-attr]
         "preflight",
         "cluster",
@@ -548,3 +653,112 @@ def test_deployment_settled_and_env(smoke: ModuleType) -> None:
     dep["status"]["replicas"] = 2
     dep["metadata"]["generation"] = 4  # a new spec not yet observed
     assert not smoke.deployment_settled(dep)
+
+
+# --------------------------------------------------------------------------- smoke (M3 platform)
+REPO_URL = "https://github.com/DINIZ12/gitops-mlops-framework.git"
+
+
+def _app(sources: list[dict[str, str]], sync: dict[str, object], health: str) -> dict[str, object]:
+    key = "sources" if len(sources) > 1 else "source"
+    spec = {key: sources if len(sources) > 1 else sources[0]}
+    return {
+        "metadata": {"name": "a"},
+        "spec": spec,
+        "status": {"sync": sync, "health": {"status": health}},
+    }
+
+
+def test_synced_at_multi_source(smoke: ModuleType) -> None:
+    chart = {"repoURL": "https://charts.example", "chart": "c", "targetRevision": "1.0.0"}
+    own = {"repoURL": REPO_URL, "targetRevision": "main", "ref": "values"}
+    app = _app([chart, own], {"status": "Synced", "revisions": ["1.0.0", "abc"]}, "Healthy")
+    assert smoke.synced_at(app, REPO_URL, "abc")
+    assert not smoke.synced_at(app, REPO_URL, "def")  # values not yet at the new head
+    assert smoke.app_overview(app)["revisions"] == ["1.0.0", "abc"]
+    assert smoke.app_overview(app)["target_revisions"] == ["1.0.0", "main"]
+    degraded = _app([chart, own], {"status": "Synced", "revisions": ["1.0.0", "abc"]}, "Degraded")
+    assert not smoke.synced_at(degraded, REPO_URL, "abc")
+    foreign = _app([chart], {"status": "Synced", "revision": "1.0.0"}, "Healthy")
+    assert not smoke.synced_at(foreign, REPO_URL, "1.0.0")  # nothing from this repository
+
+
+def test_synced_at_single_source(smoke: ModuleType) -> None:
+    src = {"repoURL": REPO_URL, "path": "monitoring", "targetRevision": "main"}
+    app = _app([src], {"status": "Synced", "revision": "abc"}, "Healthy")
+    assert smoke.synced_at(app, REPO_URL, "abc")
+    out_of_sync = _app([src], {"status": "OutOfSync", "revision": "abc"}, "Healthy")
+    assert not smoke.synced_at(out_of_sync, REPO_URL, "abc")
+
+
+def test_namespace_totals_and_target_summary(smoke: ModuleType) -> None:
+    containers = [
+        {"namespace": "monitoring", "mem_mib": {"mean": 100.04}, "cpu_pct": {"mean": 1.5}},
+        {"namespace": "monitoring", "mem_mib": {"mean": 50.0}, "cpu_pct": {"mean": 0.25}},
+        {"namespace": "serving", "mem_mib": {"mean": None}, "cpu_pct": {}},
+    ]
+    totals = smoke.namespace_totals(containers)
+    assert list(totals) == ["monitoring", "serving"]
+    assert totals["monitoring"] == {"mem_mib_mean": 150.0, "cpu_pct_mean": 1.75, "containers": 2}
+    assert totals["serving"]["mem_mib_mean"] == 0.0
+    targets = [
+        {"labels": {"job": "model-api"}, "health": "up"},
+        {"labels": {"job": "model-api"}, "health": "down"},
+        {"labels": {"job": "kubelet"}, "health": "up"},
+    ]
+    assert smoke.target_summary(targets) == {
+        "kubelet": {"up": 1},
+        "model-api": {"up": 1, "down": 1},
+    }
+
+
+def test_alert_mail_helpers(smoke: ModuleType) -> None:
+    from datetime import UTC, datetime, timedelta
+
+    start = datetime(2026, 12, 8, 12, 0, tzinfo=UTC)
+    alert = smoke.test_alert("Drill1", "d1", start, start + timedelta(minutes=10))
+    assert alert["labels"] == {"alertname": "Drill1", "severity": "info", "drill_id": "d1"}
+    assert alert["startsAt"] == "2026-12-08T12:00:00Z"
+    assert alert["endsAt"] == "2026-12-08T12:10:00Z"
+    good = {
+        "Subject": "[FIRING:1] Drill1 (info d1)",
+        "From": {"Address": "alertmanager@mlops.local"},
+        "To": [{"Address": "operator@mlops.local"}],
+    }
+    assert smoke.mail_matches(good, "Drill1")
+    assert not smoke.mail_matches(good, "Drill2")
+    assert smoke.mail_check(good, "FIRING") == []
+    assert smoke.mail_check(good, "RESOLVED")  # wrong status
+    bad = dict(good, To=[{"Address": "someone@else"}], From={"Address": "x@y"})
+    assert len(smoke.mail_check(bad, "FIRING")) == 2
+
+
+def test_probe_pod_is_restricted(smoke: ModuleType) -> None:
+    pod = smoke.probe_pod("p", "img:1", "print(1)")
+    spec = pod["spec"]
+    assert pod["metadata"]["namespace"] == "mlops-core"
+    assert spec["securityContext"]["runAsNonRoot"] is True
+    assert spec["automountServiceAccountToken"] is False
+    (c,) = spec["containers"]
+    assert c["securityContext"]["capabilities"] == {"drop": ["ALL"]}
+    assert c["securityContext"]["readOnlyRootFilesystem"] is True
+    assert set(c["resources"]["limits"]) == {"cpu", "memory"}
+    script = smoke.PROBE_SCRIPT.format(base="http://s3:8333", mirror_path="/tlc-mirror/k")
+    compile(script, "probe", "exec")  # the formatted probe is valid Python
+
+
+def test_smoke_buckets_are_the_buckets_of_the_job(smoke: ModuleType) -> None:
+    import yaml
+
+    path = REPO / "deploy" / "core" / "mlops-core" / "create-buckets.yaml"
+    job = next(d for d in yaml.safe_load_all(path.read_text("utf-8")) if d and d["kind"] == "Job")
+    (c,) = job["spec"]["template"]["spec"]["containers"]
+    env = {e["name"]: e.get("value") for e in c["env"]}
+    assert set(smoke.BUCKETS) == set(env["MLOPS_BUCKETS"].split(","))
+
+
+def test_port_forward_line(smoke: ModuleType) -> None:
+    match = smoke.FORWARD_LINE.search("Forwarding from 127.0.0.1:53817 -> 9093\n")
+    assert match is not None
+    assert match[1] == "53817"
+    assert smoke.FORWARD_LINE.search("error: unable to forward port") is None

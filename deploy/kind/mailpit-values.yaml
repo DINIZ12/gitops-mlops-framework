@@ -1,0 +1,8 @@
+# Mailpit in the kind cluster "mlops" (namespace "monitoring", Helm release "mailpit"); Argo CD
+# renders deploy/charts/mailpit with this file (deploy/argocd/apps/mailpit.yaml).
+#
+# Alertmanager sends to mailpit.monitoring.svc:1025 (plain SMTP). Web UI and API on the host:
+# http://127.0.0.1:18025 (no login). Only test messages, no real mailbox (brief D7).
+maxMessages: 500
+web:
+  nodePort: 30825 # published on the host as http://127.0.0.1:18025 (deploy/kind/cluster.yaml)

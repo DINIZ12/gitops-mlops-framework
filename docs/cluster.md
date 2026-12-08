@@ -2,20 +2,37 @@
 
 Milestone M2 says "the serving API is deployed to the local cluster". This file describes the
 kind cluster `mlops`, how one script rebuilds it from nothing, how Argo CD deploys the model
-API from Git, and what was measured on it. The Compose stack (`docs/platform.md`) keeps running
+API and (from M3) the monitoring stack from Git, and what was measured on it. The monitoring
+stack itself (rules, dashboards, alert e-mail) is described in `docs/monitoring-stack.md`. The
+Compose stack (`docs/platform.md`) keeps running
 next to it; the two share no containers, volumes, networks or host ports.
 
 ## What runs where
 
 | Namespace | Objects | Source |
 |---|---|---|
-| `mlops-core` | PostgreSQL 17 (StatefulSet + 2 Gi PVC), SeaweedFS 4.51 with S3 gateway (StatefulSet + 10 Gi PVC), bucket Job, MLflow 3.18.0 tracking server (Deployment) | `deploy/core` (kustomize, applied by the bootstrap) |
+| `mlops-core` | PostgreSQL 17 (StatefulSet + 2 Gi PVC), SeaweedFS 4.51 with S3 gateway (StatefulSet + 10 Gi PVC; identity file from the Secret `seaweedfs-s3-config`), bucket Job, MLflow 3.18.0 tracking server (Deployment) | `deploy/core` (kustomize, applied by the bootstrap) |
 | `argocd` | Argo CD v3.6.3: application controller, repo server, API server with web UI, Redis (ApplicationSet controller at 0 replicas; no Dex, no notifications) | Helm chart argo-cd 10.20.2 with `deploy/argocd/values.yaml` (installed by the bootstrap) |
-| `serving` | model API (Deployment + NodePort Service) | `deploy/charts/model-api` + `deploy/kind/model-api-values.yaml`, synced by Argo CD (Application `argocd/model-api`) |
-| `monitoring` | empty, labelled `mlops-framework/reserved-for: next-milestone` | `deploy/core/namespaces.yaml` |
+| `serving` | model API (Deployment + NodePort Service + ServiceMonitor), Secret `predictions-writer` | `deploy/charts/model-api` + `deploy/kind/model-api-values.yaml`, synced by Argo CD (Application `argocd/model-api`) |
+| `monitoring` | Prometheus Operator, Prometheus, Alertmanager, Grafana, kube-state-metrics, Pushgateway, Mailpit, alert rules and dashboards; Secret `grafana-admin` | Argo CD Applications `kube-prometheus-stack`, `pushgateway`, `mailpit`, `monitoring-config` (`deploy/argocd/apps`) |
+| `kube-system` | (besides the kind system pods) metrics-server | Argo CD Application `metrics-server` |
+| `argo-rollouts` | empty (Pod Security `restricted`); Argo Rollouts arrives in a later work package | `deploy/core/namespaces.yaml` |
 
-**Airflow stays on Compose at M2.** Its DAGs are milestone M3 work; the cluster has no Airflow
-and its PostgreSQL has only the MLflow database.
+**Airflow is not on the cluster yet.** Its host port 18081 (NodePort 30881) is reserved for a
+later M3 work package; the cluster's PostgreSQL has only the MLflow database.
+
+Buckets (Job `create-buckets`): `raw`, `validated`, `quarantine`, `features`, `reference`,
+`predictions`, `monitoring`, `tlc-mirror`, `mlflow-artifacts`, `dvc-store`. Object-store
+identities: the full-access key of `deploy/.env` (`S3_ACCESS_KEY_ID`); `predictions-writer`
+(write and list in `predictions` only, Secret `serving/predictions-writer` with
+`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`); anonymous read and list on
+`tlc-mirror` only, so a pod reads the TLC files with plain HTTP from
+`http://seaweedfs.mlops-core.svc.cluster.local:8333/tlc-mirror/trip-data/green_tripdata_YYYY-MM.parquet`
+(GET and HEAD with `Content-Length`, `ETag`, `Last-Modified`). A month is put there with
+`scripts/publish_mirror.py` (below). The identities other than the full-access key come from
+the identity file `s3.json` in the Secret `mlops-core/seaweedfs-s3-config`, which the bootstrap
+builds from `deploy/.env`; its sha256 is an annotation of the SeaweedFS pod template, so a new
+key restarts SeaweedFS.
 
 The core services use the same images (pinned by digest), versions and settings as Compose:
 MLflow with one worker, `MLFLOW_SERVER_ENABLE_JOB_EXECUTION=false`, proxied artefacts in
@@ -32,6 +49,16 @@ requests and limits. MLflow waits for PostgreSQL in an init container (see the i
 | S3 gateway | http://127.0.0.1:18333 | 30833 | `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` in `deploy/.env` |
 | model API | http://127.0.0.1:18000 | 30800 | none |
 | Argo CD web UI / API (plain HTTP) | http://127.0.0.1:18080 | 30880 | user `admin`, generated initial password (below) |
+| Grafana | http://127.0.0.1:13000 | 30300 | `GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD` in `deploy/.env`; anonymous access off |
+| Prometheus UI / API | http://127.0.0.1:19090 | 30990 | none |
+| Mailpit (web UI and API of the alert mailbox) | http://127.0.0.1:18025 | 30825 | none (local SMTP sink) |
+| Airflow (reserved) | http://127.0.0.1:18081 | 30881 | not deployed yet |
+
+Alertmanager and the Pushgateway have no host port; the smoke script reads them through the
+API server (`kubectl get --raw /api/v1/namespaces/monitoring/services/<svc>:<port>/proxy/...`),
+an operator with `kubectl --context kind-mlops -n monitoring port-forward`. The Prometheus
+Service also has a second port (8080, the config reloader) with a NodePort chosen by Kubernetes;
+it is not mapped to the host.
 
 The Argo CD admin password is generated at install time and kept only in the Secret
 `argocd-initial-admin-secret`; the bootstrap prints this command, never the password:
@@ -49,7 +76,9 @@ kubectl --context kind-mlops -n argocd get secret argocd-initial-admin-secret -o
 Use `127.0.0.1`, not `localhost`: Windows tries `::1` first and these ports are bound on IPv4
 only, which costs about 2 s per new connection (`docs/issues/platform.md`). In the cluster:
 `http://mlflow.mlops-core.svc.cluster.local:5000`, `http://seaweedfs.mlops-core:8333`,
-`postgres.mlops-core:5432`. kubectl context: `kind-mlops` (the bootstrap restores your previous
+`postgres.mlops-core:5432`, `http://kube-prometheus-stack-prometheus.monitoring:9090`,
+`http://kube-prometheus-stack-alertmanager.monitoring:9093`, `http://pushgateway.monitoring:9091`,
+`mailpit.monitoring:1025` (SMTP). kubectl context: `kind-mlops` (the bootstrap restores your previous
 current context, so always pass `--context kind-mlops`).
 
 ## Rebuild, re-run, delete
@@ -60,7 +89,22 @@ uv run python scripts/cluster_bootstrap.py --revision feat/x   # the Application
 uv run python scripts/cluster_bootstrap.py --skip-train        # never train; the registry must have @champion
 uv run python scripts/cluster_bootstrap.py --destroy           # delete the cluster (and its volumes)
 uv run python scripts/cluster_smoke.py smoke --expect-version 1
+uv run python scripts/cluster_smoke.py alert-mail              # test alert -> e-mail in Mailpit
+uv run python scripts/publish_mirror.py --mirror ../tlc-mirror --months 2023-09..2023-12 --misc
 ```
+
+`deploy/.env` needs every key of `deploy/.env.example`; the `secrets` step stops before it
+changes anything and names the missing keys (an existing `deploy/.env` from M2 lacks
+`PREDICTIONS_WRITER_ACCESS_KEY_ID`, `PREDICTIONS_WRITER_SECRET_ACCESS_KEY`, `GRAFANA_ADMIN_USER`
+and `GRAFANA_ADMIN_PASSWORD`: add them with values of your own).
+
+`scripts/publish_mirror.py` uploads files of a local TLC mirror to the bucket `tlc-mirror` (keys
+as in the mirror: `trip-data/green_tripdata_YYYY-MM.parquet`, `misc/...`) through the host port
+with the full-access key. `--months` takes a range `2023-09..2023-12` or a list
+`2023-09,2023-11`, `--misc` adds the zone lookup CSV and the shapefile ZIP, `--remove MONTH`
+deletes a month's file. Every object carries the sha256 of its file as metadata; a file whose
+object has the same size and sha256 is not sent again. Everything is checked before the first
+upload (a missing file: exit 2, nothing uploaded). One JSON document goes to stdout.
 
 The seed step trains on the host with the data store of the checkout (`data/`); from a git
 worktree without `data/`, point `MLOPS_STORAGE_ROOT` at the main checkout's `data` directory
@@ -71,25 +115,40 @@ Steps, each timed in `reports/cluster/bootstrap-<UTC>.json`: `preflight` (tools;
 cluster --config deploy/kind/cluster.yaml`, skipped if it exists) -> `images` (build
 `mlops-mlflow:kind-<sha>` with `--provenance=false` and `kind load` it, skipped when the node
 already has the same image id; the model API image is NOT built or loaded) -> `secrets`
-(namespaces, Secrets `postgres-credentials` and `s3-credentials` from `deploy/.env`) -> `core`
-(delete the finished bucket Job, `kubectl apply -k` on a temporary overlay that only sets the
-MLflow image tag, wait for everything) -> `seed` (only if MLflow has no `@champion`: `mlops
+(builds every Secret from `deploy/.env` first and stops with the names of missing keys, then
+applies the namespaces and the Secrets `postgres-credentials`, `s3-credentials`,
+`seaweedfs-s3-config` in `mlops-core`, `predictions-writer` in `serving`, `grafana-admin` in
+`monitoring`) -> `core` (delete the finished bucket Job, `kubectl apply -k` on a temporary
+overlay that sets the MLflow image tag and the sha256 annotation of the identity file, wait for
+everything) -> `seed` (only if MLflow has no `@champion`: `mlops
 training run --batch 2023-12` on the host against `http://127.0.0.1:15000`, then `mlops
 registry bootstrap-champion --version <n>`) -> `argocd` (`helm upgrade --install argocd
 oci://ghcr.io/argoproj/argo-helm/argo-cd --version 10.20.2 -n argocd -f
 deploy/argocd/values.yaml --wait`, then `rollout status` of every Argo CD workload and
-`/healthz` of the UI) -> `application` (see below) -> `smoke`. Flags: `--skip-build` and `--tag`
-(MLflow image only), `--skip-train`, `--retrain`, `--skip-deploy` (no `argocd`, `application`,
-`smoke`), `--skip-smoke`, `--revision <ref>` (default `main`), `--reference <run.json>` (compare
-MAE and booster sha256 with a host run), `--test-helm-parameter NAME=VALUE` (test only, see
-"GitOps with Argo CD"). Every wait has a timeout and fails with the last observed state.
+`/healthz` of the UI) -> `platform-apps` (below) -> `application` (see below) -> `smoke`. Flags: `--skip-build` and `--tag`
+(MLflow image only), `--skip-train`, `--retrain`, `--skip-deploy` (no `argocd`, `platform-apps`,
+`application`, `smoke`), `--skip-smoke`, `--revision <ref>` (default `main`; sets `targetRevision` of every source of this repository in
+all six Applications), `--reference <run.json>` (compare
+MAE and booster sha256 with a host run), `--test-helm-parameter NAME=VALUE` (test only, model-API
+Application only, see "GitOps with Argo CD"). Every wait has a timeout and fails with the last observed state.
+
+The `platform-apps` step applies, in this order, the Applications `metrics-server`,
+`kube-prometheus-stack`, `pushgateway`, `mailpit` and `monitoring-config` from
+`deploy/argocd/apps` (with `targetRevision: <--revision>` on the sources of this repository;
+the chart versions stay pinned), requests a refresh and waits (at most 900 s each) until each is
+`Synced` and `Healthy` with every source of this repository at the head commit of
+`--revision`, before it applies the next one. The order matters: kube-prometheus-stack installs
+the CRDs (`ServiceMonitor`, `PrometheusRule`) that the Pushgateway chart, `monitoring-config`
+and the model API chart use. The report keeps per Application the chart, repository and
+version, the repository paths, sync status, health and the seconds from "applied" to "Synced and
+Healthy".
 
 The `application` step reads `deploy/kind/model-api-values.yaml` as committed at the head of
 `--revision` on GitHub (`git ls-remote`, then `raw.githubusercontent.com` at that commit, so
 the check sees what Argo CD will see, not the local checkout). The `model.version` in it must
 exist in the registry (missing: the step fails with a clear message); a version that exists but
 is not `@champion` is only a warning in the report. Then it applies
-`deploy/argocd/model-api-application.yaml` with `targetRevision: <--revision>`, removes any
+`deploy/argocd/apps/model-api.yaml` with `targetRevision: <--revision>`, removes any
 parameter override left from a test, requests a refresh (annotation
 `argocd.argoproj.io/refresh=normal`) and waits (at most 900 s) until the Application is `Synced`
 and `Healthy` at that commit, the Deployment is rolled out and every pod runs
@@ -178,7 +237,7 @@ The chart's own NetworkPolicies (ingress only: who may reach the repo server, Re
 controller metrics; the API server is open) stay on; Argo CD's egress (DNS, the Kubernetes API,
 HTTPS to github.com, image pulls) is not restricted, so no policy had to be added.
 
-**The Application** (`deploy/argocd/model-api-application.yaml`): `repoURL` above,
+**The Application** (`deploy/argocd/apps/model-api.yaml`): `repoURL` above,
 `targetRevision: main`, `path: deploy/charts/model-api`, release name `model-api`,
 `helm.valueFiles: ["../../kind/model-api-values.yaml"]` (relative to the chart path), no inline
 values or parameters; destination in-cluster, namespace `serving` (created by `deploy/core`,
@@ -210,7 +269,118 @@ pod runs exactly `<image.repository>@<image.digest>` of the values file at that 
 version served by `/version` and `/v1/predict` equals `model.version` of that file (or the
 test-only override when one is set, named in the report) and `--expect-version` when given; that
 version exists in the registry (whether it is `@champion` is reported, not required); Pod
-Security of `serving` and `argocd`.
+Security of `serving` and `argocd`. These are the ten checks of M2. From M3 it also checks:
+`platform_applications` (the five other Applications `Synced` and `Healthy` at the same head
+commit), `prometheus` (`/-/ready`, every model API pod is a target with health `up`, targets
+counted per job), `alertmanager` (`/-/ready` through the API server, Prometheus has an active
+Alertmanager), `grafana` (`/api/health`; `/api/search` answers 401 without login and with a
+wrong password; the admin login of `deploy/.env` lists the dashboards `mlops-model-api` and
+`mlops-cluster-resources`), `pushgateway` (a test metric pushed through the API server appears
+in Prometheus, is deleted from the Pushgateway and disappears from Prometheus), `mailpit_api`,
+`metrics_server` (`kubectl top pods -n serving` and `kubectl top node`), `predictions_writer`
+(the key writes and lists in `predictions`; writing to `raw` and `tlc-mirror`, listing `raw` and
+reading from `predictions` are refused; the test object is deleted), `tlc_mirror_anonymous` (a
+short-lived restricted pod in `mlops-core` with the MLflow image reads a test object of
+`tlc-mirror` with plain HTTP HEAD and GET, no key: status 200, `Content-Length`, `ETag`,
+`Last-Modified`, same content; listing `tlc-mirror` works; reading or listing `raw` and writing
+to `tlc-mirror` answer 403) and `pod_security_monitoring` (`baseline`).
+
+`alert-mail` posts one test alert (`alertname` `MlopsAlertMailDrill<id>`, label `drill_id`) to
+Alertmanager's `/api/v2/alerts` through a `kubectl port-forward` opened for the drill (the API
+server proxy cannot be used for this POST: `kubectl create --raw` sends no Content-Type, see
+`docs/issues/cluster.md`), polls the Mailpit API every 0.5 s for
+the `[FIRING` e-mail, checks subject, sender `alertmanager@mlops.local`, recipient
+`operator@mlops.local` and that the body names the drill id, then resolves the alert (`endsAt`
+= now) and waits for the `[RESOLVED` e-mail; it records the seconds from the POST to the e-mail
+for both and deletes exactly the e-mails it found (fails after `--limit`, default 180 s per
+e-mail). `footprint` now also sums the containers per namespace (`namespaces` in the report).
+
+## Rebuild with the monitoring stack (M3 work package P1a, 2026-12-08; shared machine)
+
+The cluster was deleted (`--destroy`) and rebuilt from nothing on the branch
+`m3-platform-monitoring` (commit `1fa7b8c`), with `MLOPS_STORAGE_ROOT` set to the main
+checkout's `data` folder and `--reference
+reports/e2e-20261208-run2/host-reference-run_2023-12.json` (main checkout). Other agents worked
+in other git worktrees of the repository at the same time, so these timings come from a shared
+machine. Raw files (new, in `reports/cluster/`): `bootstrap-20261208T120311Z.json`,
+`train-2023-12-20261208T120311Z.json`, `smoke-20261208T120311Z.json`,
+`alert-mail-m3p1a-20261208.json`, `footprint-idle-m3p1a-20261208.json`,
+`self-heal-r1-m3p1a-20261208.json`, `rollout-m3p1a-20261208.json`,
+`gitops-drift-m3p1a-20261208.json`, `control-plane-m3p1a-20261208.json`,
+`smoke-after-drills-m3p1a-20261208.json`.
+
+**Bootstrap** (`ok`, 740.4 s in total):
+
+| step | seconds |
+|---|---:|
+| preflight | 1.18 |
+| cluster | 35.96 |
+| images | 33.67 |
+| secrets | 0.85 |
+| core | 46.41 |
+| seed (training 308.98, `bootstrap-champion` 3.51) | 315.13 |
+| argocd | 41.5 |
+| platform-apps | 149.22 |
+| application | 33.43 |
+| smoke | 83.03 |
+
+The seed trained and registered version 1; MAE of variant (a) `2.668716115371728`, variant (b)
+`3.384195994803117`, B0 `4.113162097943934`, 2,996 / 2,029 trees and the booster sha256 of both
+variants are identical to the host reference run (`identical_mae: true`,
+`identical_booster: true`). The data folder had the same 499 files, bytes and newest
+modification time before and after the run.
+
+Seconds from "Application applied" to "Synced and Healthy" (every source of this repository at
+`1fa7b8c`):
+
+| Application | chart / path | seconds |
+|---|---|---:|
+| metrics-server | metrics-server 3.14.0 | 37.43 |
+| kube-prometheus-stack | kube-prometheus-stack 94.4.0 | 77.99 |
+| pushgateway | prometheus-pushgateway 3.11.2 | 22.4 |
+| mailpit | `deploy/charts/mailpit` | 6.98 |
+| monitoring-config | `monitoring` | 2.61 |
+| model-api | `deploy/charts/model-api` (to Synced, Healthy and all replicas ready) | 32.12 |
+
+**Smoke** (`smoke-20261208T120311Z.json`, again after the drills in
+`smoke-after-drills-m3p1a-20261208.json`): all 20 checks passed both times. The model API pod
+was an `up` target 25.06 s after the smoke step began, with the label
+`mlops_framework_model_version="1"`; a pushed test metric reached Prometheus after 14.09 s and
+was gone 30.18 s after its deletion; Grafana answered 401 without login and with a wrong
+password and listed both dashboards for the admin; the predictions-writer key was refused
+(`AccessDenied`) for writing to `raw` and `tlc-mirror`, listing `raw` and reading from
+`predictions`; the probe pod read the test object of `tlc-mirror` anonymously (HEAD and GET 200,
+`Content-Length` 56, `ETag`, `Last-Modified`) and got 403 for `raw` and for a write.
+
+**Alert e-mail** (`alert-mail-m3p1a-20261208.json`): the firing e-mail was in Mailpit 10.2 s
+after the POST (group_wait 10 s), the resolved e-mail 60.06 s after the resolve (group_interval
+1 min); subject `[FIRING:1] MlopsAlertMailDrill<id> ...`, sender and recipient as configured,
+both test messages deleted. The first attempt failed before any e-mail was sent (issue log).
+
+**Drills** (same client as before: one prediction every 100 ms, 2 s timeout):
+
+- `self-heal --replicas 1`: the deleted pod's replacement was ready after 6.37 s (6.0 s from
+  creation to ready); 15 of 167 requests failed (`ConnectionError`) in one window of 1.4 s. With
+  one replica this is the expected gap, as in M2.
+- `rollout` (2 replicas): `logLevel` DEBUG rolled out in 14.83 s and the return to Git in
+  14.95 s, 0 of 449 requests failed, p95 latency 50.51 ms.
+- `gitops-drift`: a hand scale to 3 replicas was undone by Argo CD in 0.98 s (spec) and 9.03 s
+  (extra pods gone), 0 of 193 requests failed.
+- `control-plane`: 1,088 s after creation, 6 slow etcd requests (max 0.22 s), no restart in
+  `kube-system`.
+
+**Footprint at idle** (`footprint-idle-m3p1a-20261208.json`, 120 s, 5 s interval, started
+12:17:55 UTC): node container memory mean 4016.9 MiB (peak 4033.5), CPU mean 25.1 % of one core
+(peak 65.6). Mean working set per namespace (sum of containers): `kube-system` 1069.9 MiB (of
+which `kube-apiserver` 798.4), `mlops-core` 614.7, `monitoring` 563.8 (13 containers: Grafana
+230.8 plus its two sidecars 80.4 and 78.5, Prometheus 81.7, operator 20.0, kube-state-metrics
+17.6, Alertmanager 14.7, Mailpit 11.6, Pushgateway 8.3, two config reloaders 10.6 and 9.5),
+`argocd` 380.0, `serving` 181.5, `local-path-storage` 9.1; metrics-server 21.5. Against the
+final M2 rebuild (`footprint-idle-argocd-20261208.json`: node 2900.2 MiB, `kube-system` 749.4
+MiB with `kube-apiserver` 540.4 MiB) the node's mean memory is 1116.7 MiB higher; the new pods of
+`monitoring` account for 563.8 MiB of it and metrics-server for 21.5 MiB, and `kube-apiserver`
+uses 258.0 MiB more. The cause of the API server's growth (for example the CRDs of the
+Prometheus Operator) is not confirmed; the node's memory also includes the page cache.
 
 ## Measurements with Argo CD (2026-12-07; shared machine, single node)
 

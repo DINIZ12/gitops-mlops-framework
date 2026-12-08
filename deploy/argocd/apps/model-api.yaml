@@ -7,8 +7,10 @@
 # main, nothing else. Changes made by hand in the cluster are reverted (selfHeal) and objects
 # removed from Git are deleted (prune).
 #
-# Applied by scripts/cluster_bootstrap.py (step "application"); its option --revision sets
-# targetRevision for a test of a branch on the local cluster. This file always says "main".
+# Applied by scripts/cluster_bootstrap.py (step "application", last of the Applications in
+# deploy/argocd/apps, after kube-prometheus-stack has installed the ServiceMonitor CRD); its
+# option --revision sets targetRevision for a test of a branch on the local cluster. This file
+# always says "main".
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:

@@ -1,4 +1,4 @@
-"""Argo CD: the Helm values, the Application of the model API and the chart version pin."""
+"""Argo CD: the Helm values, the Applications in deploy/argocd/apps and the version pins."""
 
 from __future__ import annotations
 
@@ -14,8 +14,20 @@ import yaml
 
 REPO = Path(__file__).resolve().parents[2]
 ARGOCD = REPO / "deploy" / "argocd"
-KIND_VALUES = REPO / "deploy" / "kind" / "model-api-values.yaml"
+APPS = ARGOCD / "apps"
+KIND = REPO / "deploy" / "kind"
+KIND_VALUES = KIND / "model-api-values.yaml"
 REPO_URL = "https://github.com/DINIZ12/gitops-mlops-framework.git"
+#: Applications of the work package: name -> (destination namespace, chart, exact version or
+#: None for a path in this repository). Order = the order of the bootstrap (D3).
+EXPECTED_APPS = {
+    "metrics-server": ("kube-system", "metrics-server", "3.14.0"),
+    "kube-prometheus-stack": ("monitoring", "kube-prometheus-stack", "94.4.0"),
+    "pushgateway": ("monitoring", "prometheus-pushgateway", "3.11.2"),
+    "mailpit": ("monitoring", None, None),
+    "monitoring-config": ("monitoring", None, None),
+    "model-api": ("serving", None, None),
+}
 
 #: Bounds of the work package: sum of the limits of all Argo CD pods.
 MAX_CPU_CORES = 2.0
@@ -39,7 +51,17 @@ def _load_script(name: str) -> ModuleType:
 
 @pytest.fixture(scope="module")
 def app() -> dict[str, Any]:
-    return _yaml(ARGOCD / "model-api-application.yaml")
+    return _yaml(APPS / "model-api.yaml")
+
+
+@pytest.fixture(scope="module")
+def apps() -> dict[str, dict[str, Any]]:
+    return {p.stem: _yaml(p) for p in sorted(APPS.glob("*.yaml"))}
+
+
+def _sources(doc: dict[str, Any]) -> list[dict[str, Any]]:
+    spec = doc["spec"]
+    return spec["sources"] if "sources" in spec else [spec["source"]]
 
 
 @pytest.fixture(scope="module")
@@ -102,6 +124,79 @@ def test_kind_values_pin_an_integer_model_version_and_a_digest() -> None:
     assert version >= 1
     assert re.fullmatch(r"sha256:[0-9a-f]{64}", kind["image"]["digest"])
     assert kind["image"]["repository"].startswith("ghcr.io/")
+
+
+# --------------------------------------------------------------------------- all Applications
+def test_one_application_file_per_app_and_nothing_else(apps: dict[str, dict[str, Any]]) -> None:
+    assert set(apps) == set(EXPECTED_APPS)
+    assert not (ARGOCD / "model-api-application.yaml").exists()  # moved to apps/model-api.yaml
+    for name, doc in apps.items():
+        assert doc["kind"] == "Application", name
+        assert doc["metadata"]["name"] == name
+        assert doc["metadata"]["namespace"] == "argocd"
+        assert doc["spec"]["project"] == "default"
+        assert "resources-finalizer.argocd.argoproj.io" in doc["metadata"]["finalizers"]
+
+
+def test_bootstrap_and_smoke_agree_on_the_order() -> None:
+    boot, smoke = _load_script("cluster_bootstrap"), _load_script("cluster_smoke")
+    assert boot.PLATFORM_APPS == smoke.PLATFORM_APPS
+    assert (*boot.PLATFORM_APPS, "model-api") == tuple(EXPECTED_APPS)
+    assert boot.REPO_URL == REPO_URL
+    assert boot.APPLICATION_FILE == APPS / "model-api.yaml"
+
+
+@pytest.mark.parametrize("name", list(EXPECTED_APPS))
+def test_application_tracks_main_and_pins_charts(
+    apps: dict[str, dict[str, Any]], name: str
+) -> None:
+    doc = apps[name]
+    namespace, chart, version = EXPECTED_APPS[name]
+    assert doc["spec"]["destination"] == {
+        "server": "https://kubernetes.default.svc",
+        "namespace": namespace,
+    }
+    sync = doc["spec"]["syncPolicy"]
+    assert sync["automated"] == {"prune": True, "selfHeal": True}
+    assert "CreateNamespace=false" in sync["syncOptions"]  # namespaces come from deploy/core
+    sources = _sources(doc)
+    own = [s for s in sources if s["repoURL"] == REPO_URL]
+    assert own, "every Application reads something from this repository"
+    assert {s["targetRevision"] for s in own} == {"main"}  # --revision changes the object only
+    charts = [s for s in sources if s.get("chart")]
+    if chart is None:
+        assert not charts
+        (src,) = sources
+        assert (REPO / src["path"]).is_dir()
+        return
+    (src,) = charts
+    assert src["chart"] == chart
+    assert src["targetRevision"] == version  # an exact version, never a range
+    assert src["repoURL"].startswith("https://")
+    (ref,) = [s for s in own if "ref" in s]
+    assert ref["ref"] == "values"
+    assert set(ref) == {"repoURL", "targetRevision", "ref"}
+    helm = src["helm"]
+    assert helm["releaseName"]
+    assert not {"values", "valuesObject", "parameters"} & set(helm)
+    (values_file,) = helm["valueFiles"]
+    assert values_file == f"$values/deploy/kind/{name}-values.yaml"
+    assert (KIND / f"{name}-values.yaml").is_file()
+
+
+def test_kube_prometheus_stack_uses_server_side_apply(apps: dict[str, dict[str, Any]]) -> None:
+    options = apps["kube-prometheus-stack"]["spec"]["syncPolicy"]["syncOptions"]
+    assert "ServerSideApply=true" in options  # the operator CRDs exceed the annotation limit
+
+
+def test_mailpit_and_monitoring_config_sources(apps: dict[str, dict[str, Any]]) -> None:
+    mail = apps["mailpit"]["spec"]["source"]
+    assert mail["path"] == "deploy/charts/mailpit"
+    (values_file,) = mail["helm"]["valueFiles"]
+    assert (REPO / mail["path"] / values_file).resolve() == (KIND / "mailpit-values.yaml").resolve()
+    config = apps["monitoring-config"]["spec"]["source"]
+    assert config["path"] == "monitoring"
+    assert (REPO / "monitoring" / "kustomization.yaml").is_file()
 
 
 # --------------------------------------------------------------------------- Argo CD values

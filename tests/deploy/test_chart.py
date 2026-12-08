@@ -180,3 +180,26 @@ def test_replicas_and_selector_match_pod_labels() -> None:
     selector = dep["spec"]["selector"]["matchLabels"]
     labels = dep["spec"]["template"]["metadata"]["labels"]
     assert selector.items() <= labels.items()
+
+
+def test_service_monitor_is_off_by_default(docs: list[dict[str, Any]]) -> None:
+    assert not [d for d in docs if d["kind"] == "ServiceMonitor"]
+
+
+def test_kind_values_render_the_service_monitor() -> None:
+    kind = render("model.version=1", values=KIND_VALUES)
+    monitor = by_kind(kind, "ServiceMonitor")
+    svc = by_kind(kind, "Service")
+    assert "namespace" not in monitor["metadata"]  # like every template: the release namespace
+    assert monitor["spec"]["selector"]["matchLabels"].items() <= svc["metadata"]["labels"].items()
+    assert monitor["spec"]["namespaceSelector"] == {"matchNames": ["serving"]}
+    assert "mlops-framework/model-version" in monitor["spec"]["podTargetLabels"]
+    (endpoint,) = monitor["spec"]["endpoints"]
+    assert endpoint["port"] in {p["name"] for p in svc["spec"]["ports"]}
+    assert (endpoint["path"], endpoint["interval"]) == ("/metrics", "15s")
+    assert endpoint["honorLabels"] is True  # keeps the app's "endpoint" label
+
+
+def test_malformed_service_monitor_interval_is_refused() -> None:
+    proc = render("model.version=1", "serviceMonitor.interval=soon", check=False)
+    assert proc.returncode != 0

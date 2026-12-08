@@ -1,0 +1,88 @@
+# Alert rules of the model API (namespace "serving"). Deployed by the Argo CD Application
+# "monitoring-config" (monitoring/kustomization.yaml); Prometheus picks up PrometheusRule
+# objects of every namespace. Unit tests: monitoring/tests/model-api.test.yaml (promtool).
+#
+# Metrics come from GET /metrics of the API (services/model-api/src/model_api/metrics.py),
+# scraped every 15 s through the ServiceMonitor of deploy/charts/model-api (job "model-api",
+# honorLabels, so the API's own label "endpoint" is the route template, e.g. "/v1/predict").
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: model-api
+  labels:
+    app.kubernetes.io/part-of: mlops-framework
+    app.kubernetes.io/component: alert-rules
+spec:
+  groups:
+    - name: model-api
+      rules:
+        - alert: ModelApiDown
+          # No API pod that is both scraped successfully and Ready.
+          expr: |
+            absent(
+              up{namespace="serving", job="model-api"} == 1
+              and on (namespace, pod)
+              kube_pod_status_ready{namespace="serving", condition="true"} == 1
+            )
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: Model API has no ready pod
+            description: >-
+              For 2 minutes no model API pod in namespace serving has been both Ready and
+              scraped successfully; predictions are not being served.
+
+        - alert: ModelApiHighErrorRate
+          expr: |
+            (
+              sum(rate(model_api_http_requests_total{namespace="serving", endpoint="/v1/predict", status=~"5.."}[5m]))
+              /
+              sum(rate(model_api_http_requests_total{namespace="serving", endpoint="/v1/predict"}[5m]))
+            ) >= 0.01
+          labels:
+            severity: critical
+          annotations:
+            summary: Model API returns HTTP 5xx on /v1/predict
+            description: >-
+              {{ $value | humanizePercentage }} of the /v1/predict requests of the last 5 minutes
+              ended with HTTP 5xx (limit 1 %).
+
+        - alert: ModelApiHighLatency
+          expr: |
+            histogram_quantile(0.95,
+              sum by (le) (rate(model_api_http_request_duration_seconds_bucket{namespace="serving", endpoint="/v1/predict"}[5m]))
+            ) > 0.1
+          labels:
+            severity: warning
+          annotations:
+            summary: Model API p95 latency above 100 ms
+            description: >-
+              The 95th percentile of the /v1/predict latency over the last 5 minutes is
+              {{ $value | humanizeDuration }} (limit 100 ms).
+
+        - alert: ModelApiModelNotLoaded
+          expr: model_api_model_loaded{namespace="serving"} == 0
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: Model API pod has no model loaded
+            description: >-
+              Pod {{ $labels.pod }} has not had a loaded model for 2 minutes (/ready is 503);
+              check the MLflow registry and the pod log.
+
+        - alert: PredictionLogUploadFailing
+          # The counter arrives with the prediction-log upload of the API; while it does not
+          # exist the expression is empty and the rule stays silent.
+          expr: |
+            sum by (namespace, pod) (
+              increase(model_api_prediction_log_upload_failures_total{namespace="serving"}[10m])
+            ) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: Prediction-log uploads are failing
+            description: >-
+              Pod {{ $labels.pod }} failed {{ $value | humanize }} uploads of prediction-log
+              files to the bucket "predictions" in the last 10 minutes.
