@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable
+from typing import Any
 
 import pytest
 from mlflow import MlflowClient
@@ -66,7 +67,7 @@ def test_bootstrap_needs_val_mae_and_validation_month(add_version: Callable[...,
     assert registry_overview(NAME)["aliases"].get("champion") is None
 
 
-def test_cli_show_and_bootstrap(add_version: Callable[..., str]) -> None:
+def test_cli_show_and_bootstrap(add_version: Callable[..., str], fake_publisher: Any) -> None:
     version = add_version(val_mae=3.5, month="2023-12")
     shown = runner.invoke(app, ["registry", "show"])
     assert shown.exit_code == 0, shown.output
@@ -77,6 +78,9 @@ def test_cli_show_and_bootstrap(add_version: Callable[..., str]) -> None:
     boot = runner.invoke(app, ["registry", "bootstrap-champion", "--version", version])
     assert boot.exit_code == 0, boot.output
     assert json.loads(boot.stdout)["reference_mae"] == 3.5
+    assert json.loads(boot.stdout)["reference_key"] == f"{NAME}/v{version}/reference.parquet"
+    assert fake_publisher.calls == [version]  # the bootstrap now publishes the reference data
+    assert MlflowClient().get_model_version(NAME, version).tags["approver"] == "bootstrap"
 
     again = runner.invoke(app, ["registry", "bootstrap-champion", "--version", version])
     assert again.exit_code == 1

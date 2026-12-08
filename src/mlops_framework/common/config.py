@@ -471,6 +471,40 @@ class MonitoringConfig(_Model):
     pushgateway: PushgatewaySettings = PushgatewaySettings()
 
 
+# --------------------------------------------------------------------------- promotion.yaml
+class MergeTimeouts(_Model):
+    """How long ``wait-merge`` waits for a pull request, per merge mode (seconds)."""
+
+    auto: float = Field(gt=0)
+    manual: float = Field(gt=0)
+
+
+class RolloutWatch(_Model):
+    """The Argo Rollouts ``Rollout`` of the model API and how long to watch it."""
+
+    namespace: str
+    name: str
+    timeout_seconds: float = Field(gt=0)
+    poll_seconds: float = Field(gt=0)
+
+
+class PromotionConfig(_Model):
+    """``configs/promotion.yaml``: Git changes made by the GitHub App and release watching."""
+
+    repository: str = Field(pattern=r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+    base_branch: str
+    required_check: str
+    values_file: str
+    values_key: str
+    promotion_branch_prefix: str
+    revert_branch_prefix: str
+    pointer_branch_prefix: str
+    mode: Literal["auto", "manual"] = "auto"
+    merge_timeout_seconds: MergeTimeouts
+    poll_seconds: float = Field(gt=0)
+    rollout: RolloutWatch
+
+
 # --------------------------------------------------------------------------- environment
 class EnvOverrides(BaseSettings):
     """``MLOPS_*`` environment overrides for storage, MLflow and the Pushgateway.
@@ -566,6 +600,11 @@ def load_monitoring_config(
     return cfg
 
 
+def load_promotion_config(directory: Path | None = None) -> PromotionConfig:
+    """Load ``promotion.yaml``."""
+    return PromotionConfig.model_validate(_read_yaml("promotion.yaml", directory))
+
+
 class Settings:
     """Lazy bundle of all configs from one directory."""
 
@@ -591,3 +630,7 @@ class Settings:
     @cached_property
     def monitoring(self) -> MonitoringConfig:
         return load_monitoring_config(self.directory)
+
+    @cached_property
+    def promotion(self) -> PromotionConfig:
+        return load_promotion_config(self.directory)
