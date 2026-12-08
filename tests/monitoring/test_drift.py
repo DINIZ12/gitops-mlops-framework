@@ -125,7 +125,9 @@ def test_no_shift(
     assert row["n_current"] == n
     passengers = next(f for f in report["features"] if f["name"] == "passenger_count")
     assert passengers["n_current"] == feature_table["passenger_count"].notna().sum()
-    assert report["previous_reports"] == [{"date": "2024-02-09", "found": False}]
+    assert report["previous_reports"] == [
+        {"date": "2024-02-09", "found": False, "counts": False, "reason": "missing"}
+    ]
 
 
 def test_shifted_numerical_feature(
@@ -175,7 +177,9 @@ def test_persistence_over_two_days(
     assert store_with_reference.exists("monitoring", drift_report_key(first_day))
 
     second = _run(store_with_reference, small_window_config)
-    assert second["previous_reports"] == [{"date": "2024-02-09", "found": True}]
+    assert second["previous_reports"] == [  # same champion, status ok: counts as before
+        {"date": "2024-02-09", "found": True, "counts": True, "reason": None}
+    ]
     distance = next(f for f in second["features"] if f["name"] == "trip_distance")
     assert distance["drifted_previous_days"] == ["2024-02-09"]
     assert distance["persistent"] is True
@@ -196,12 +200,17 @@ def test_missing_previous_report_means_not_drifted(
     # day-1 drifted on VendorID, day-2 missing
     store_drift_report(
         store_with_reference,
-        {"date": "2024-02-09", "features": [{"name": "VendorID", "drifted": True}]},
+        {
+            "date": "2024-02-09",
+            "status": "ok",
+            "champion_version": "1",
+            "features": [{"name": "VendorID", "drifted": True}],
+        },
     )
     report = _run(store_with_reference, three)
     assert report["previous_reports"] == [
-        {"date": "2024-02-09", "found": True},
-        {"date": "2024-02-08", "found": False},
+        {"date": "2024-02-09", "found": True, "counts": True, "reason": None},
+        {"date": "2024-02-08", "found": False, "counts": False, "reason": "missing"},
     ]
     vendor = next(f for f in report["features"] if f["name"] == "VendorID")
     assert vendor["drifted"] is True
@@ -267,3 +276,79 @@ def test_rerun_overwrites_the_report(memory_store: DataStore) -> None:
 def test_parse_day_rejects_other_forms(bad: str) -> None:
     with pytest.raises(ValueError):  # noqa: PT011 - two different messages
         parse_day(bad)
+
+
+def _longer(r: dict) -> dict:
+    return r | {"trip_distance": r["trip_distance"] * 2}
+
+
+def test_champion_change_restarts_persistence(
+    store_with_reference: DataStore,
+    feature_table: pd.DataFrame,
+    fill_window: Callable[..., int],
+    small_window_config: MonitoringConfig,
+) -> None:
+    """M3-03: d-1 judged against v1, d against v2: d is a first reading, d+1 counts."""
+    publish_reference(
+        store_with_reference,
+        model=MODEL,
+        version="2",
+        run_id="run2",
+        train_window="2024-01..2024-01",
+        features=small_window_config.drift.features,
+    )
+    fill_window(store_with_reference, feature_table, change=_longer)
+    before = DAY - timedelta(days=1)
+    first = _run(store_with_reference, small_window_config, day=before)  # champion 1
+    assert first["drifted_features"] == ["trip_distance"]
+    store_drift_report(store_with_reference, first)
+
+    def run_v2(day: date) -> dict:
+        return compute_drift(
+            day,
+            store=store_with_reference,
+            config=small_window_config,
+            model=MODEL,
+            champion_version=2,  # compared as str with the stored "1"/"2"
+        )
+
+    today = run_v2(DAY)
+    distance = next(f for f in today["features"] if f["name"] == "trip_distance")
+    assert distance["drifted"] is True
+    assert distance["drifted_previous_days"] == []
+    assert distance["persistent"] is False
+    assert today["significant_drift"] is False
+    assert today["previous_reports"] == [
+        {"date": "2024-02-09", "found": True, "counts": False, "reason": "other_champion"}
+    ]
+    store_drift_report(store_with_reference, today)
+
+    tomorrow = run_v2(DAY + timedelta(days=1))
+    distance = next(f for f in tomorrow["features"] if f["name"] == "trip_distance")
+    assert distance["drifted"] is True
+    assert distance["persistent"] is True
+    assert tomorrow["significant_drift"] is True
+    assert tomorrow["previous_reports"] == [
+        {"date": "2024-02-10", "found": True, "counts": True, "reason": None}
+    ]
+
+
+def test_previous_report_without_status_ok_does_not_count(
+    store_with_reference: DataStore,
+    feature_table: pd.DataFrame,
+    fill_window: Callable[..., int],
+    small_window_config: MonitoringConfig,
+) -> None:
+    fill_window(store_with_reference, feature_table, change=_longer)
+    store_drift_report(
+        store_with_reference,
+        {
+            "date": "2024-02-09",
+            "status": "insufficient_data",
+            "champion_version": "1",
+            "features": [{"name": "trip_distance", "drifted": True}],
+        },
+    )
+    report = _run(store_with_reference, small_window_config)
+    assert report["previous_reports"][0]["reason"] == "insufficient_data"
+    assert report["significant_drift"] is False
