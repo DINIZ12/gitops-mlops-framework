@@ -149,6 +149,23 @@ no MLflow run or experiment is created, nothing is written, no metric is pushed.
 The retraining decision that reads these reports is `mlops training decide`
 (`docs/training.md`).
 
+### `health`
+
+The service check of the monitoring DAG (task `service_health`, brief 3.8). It reads `/ready`
+and `/version` of the model API at `health.model_api_url` of `configs/monitoring.yaml` (in the
+cluster `http://model-api.serving.svc.cluster.local:8000`; the environment variable
+`MLOPS_MODEL_API_URL` overrides it, with the same `http(s)://` check), waits at most
+`health.timeout_seconds` (5 s) per request, and compares the served version with the version
+holding `@champion`. `status` is the first that applies of `unreachable` (no answer),
+`not_ready` (`/ready` not 200), `no_champion`, `version_mismatch`, `ok`. Other fields: `ready`,
+`served_version`, `champion_version`, `model_api_url`, `ready_http_status`,
+`version_http_status`, `error`, `checked_at`, `pushgateway`, `warnings`. It pushes the gauges
+`mlops_service_ready`, `mlops_service_health_ok`, `mlops_service_health_status{status}`,
+`mlops_service_served_version`, `mlops_service_champion_version` and
+`mlops_service_health_last_run_timestamp_seconds` as job `mlops_monitoring_health`; a failed push
+becomes a warning. The command exits 0 for every status (non-zero only when the configuration or the registry cannot be read),
+so an unhealthy service is a result that the DAG records, not a failed task.
+
 ## Prediction log
 
 Layout (M3 brief 3.2, written by the API):

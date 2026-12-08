@@ -1,0 +1,4051 @@
+{
+  "kind": "List",
+  "projection": "event",
+  "items": [
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned mlops-core/airflow-api-server-54cfc74689-zdcb4 to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:05Z",
+      "lastTimestamp": "2026-12-08T17:37:05Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-api-server-54cfc74689-zdcb4"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"apache/airflow:3.3.2-python3.13@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:06Z",
+      "lastTimestamp": "2026-12-08T17:37:06Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-api-server-54cfc74689-zdcb4"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:06Z",
+      "lastTimestamp": "2026-12-08T17:37:06Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-api-server-54cfc74689-zdcb4"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:06Z",
+      "lastTimestamp": "2026-12-08T17:37:06Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-api-server-54cfc74689-zdcb4"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"apache/airflow:3.3.2-python3.13@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:22Z",
+      "lastTimestamp": "2026-12-08T17:37:22Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-api-server-54cfc74689-zdcb4"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:22Z",
+      "lastTimestamp": "2026-12-08T17:37:22Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-api-server-54cfc74689-zdcb4"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:22Z",
+      "lastTimestamp": "2026-12-08T17:37:22Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-api-server-54cfc74689-zdcb4"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Warning",
+      "reason": "Unhealthy",
+      "message": "Startup probe failed: Get \"http://10.244.0.179:8080/api/v2/monitor/health\": dial tcp 10.244.0.179:8080: connect: connection refused",
+      "count": 2,
+      "firstTimestamp": "2026-12-08T17:37:26Z",
+      "lastTimestamp": "2026-12-08T17:37:36Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-api-server-54cfc74689-zdcb4"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulCreate",
+      "message": "Created pod: airflow-api-server-54cfc74689-zdcb4",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:05Z",
+      "lastTimestamp": "2026-12-08T17:37:05Z",
+      "eventTime": null,
+      "object": {
+        "kind": "ReplicaSet",
+        "namespace": "mlops-core",
+        "name": "airflow-api-server-54cfc74689"
+      },
+      "source": {
+        "component": "replicaset-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Killing",
+      "message": "Stopping container api-server",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:46Z",
+      "lastTimestamp": "2026-12-08T17:37:46Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-api-server-7c65fcb5f7-m9cwv"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulDelete",
+      "message": "Deleted pod: airflow-api-server-7c65fcb5f7-m9cwv",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:46Z",
+      "lastTimestamp": "2026-12-08T17:37:46Z",
+      "eventTime": null,
+      "object": {
+        "kind": "ReplicaSet",
+        "namespace": "mlops-core",
+        "name": "airflow-api-server-7c65fcb5f7"
+      },
+      "source": {
+        "component": "replicaset-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "ScalingReplicaSet",
+      "message": "Scaled up replica set airflow-api-server-54cfc74689 from 0 to 1",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:05Z",
+      "lastTimestamp": "2026-12-08T17:37:05Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Deployment",
+        "namespace": "mlops-core",
+        "name": "airflow-api-server"
+      },
+      "source": {
+        "component": "deployment-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "ScalingReplicaSet",
+      "message": "Scaled down replica set airflow-api-server-7c65fcb5f7 from 1 to 0",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:46Z",
+      "lastTimestamp": "2026-12-08T17:37:46Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Deployment",
+        "namespace": "mlops-core",
+        "name": "airflow-api-server"
+      },
+      "source": {
+        "component": "deployment-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned mlops-core/airflow-create-user-nw2c4 to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:52Z",
+      "lastTimestamp": "2026-12-08T17:37:52Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-create-user-nw2c4"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"apache/airflow:3.3.2-python3.13@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:53Z",
+      "lastTimestamp": "2026-12-08T17:37:53Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-create-user-nw2c4"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:53Z",
+      "lastTimestamp": "2026-12-08T17:37:53Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-create-user-nw2c4"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:53Z",
+      "lastTimestamp": "2026-12-08T17:37:53Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-create-user-nw2c4"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulCreate",
+      "message": "Created pod: airflow-create-user-nw2c4",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:52Z",
+      "lastTimestamp": "2026-12-08T17:37:52Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Job",
+        "namespace": "mlops-core",
+        "name": "airflow-create-user"
+      },
+      "source": {
+        "component": "job-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Completed",
+      "message": "Job completed",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:38:08Z",
+      "lastTimestamp": "2026-12-08T17:38:08Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Job",
+        "namespace": "mlops-core",
+        "name": "airflow-create-user"
+      },
+      "source": {
+        "component": "job-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned mlops-core/airflow-dag-processor-647c67b554-ptnzw to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:05Z",
+      "lastTimestamp": "2026-12-08T17:37:05Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-dag-processor-647c67b554-ptnzw"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"apache/airflow:3.3.2-python3.13@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:06Z",
+      "lastTimestamp": "2026-12-08T17:37:06Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-dag-processor-647c67b554-ptnzw"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:06Z",
+      "lastTimestamp": "2026-12-08T17:37:06Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-dag-processor-647c67b554-ptnzw"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:06Z",
+      "lastTimestamp": "2026-12-08T17:37:06Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-dag-processor-647c67b554-ptnzw"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"registry.k8s.io/git-sync/git-sync:v4.4.2@sha256:3089d9787b89bdc5af01d9f6e8d515aefb9672e8aea3972d7ff67478112bacb3\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:22Z",
+      "lastTimestamp": "2026-12-08T17:37:22Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-dag-processor-647c67b554-ptnzw"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:22Z",
+      "lastTimestamp": "2026-12-08T17:37:22Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-dag-processor-647c67b554-ptnzw"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:22Z",
+      "lastTimestamp": "2026-12-08T17:37:22Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-dag-processor-647c67b554-ptnzw"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"apache/airflow:3.3.2-python3.13@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:26Z",
+      "lastTimestamp": "2026-12-08T17:37:26Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-dag-processor-647c67b554-ptnzw"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:26Z",
+      "lastTimestamp": "2026-12-08T17:37:26Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-dag-processor-647c67b554-ptnzw"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:26Z",
+      "lastTimestamp": "2026-12-08T17:37:26Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-dag-processor-647c67b554-ptnzw"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"registry.k8s.io/git-sync/git-sync:v4.4.2@sha256:3089d9787b89bdc5af01d9f6e8d515aefb9672e8aea3972d7ff67478112bacb3\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:26Z",
+      "lastTimestamp": "2026-12-08T17:37:26Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-dag-processor-647c67b554-ptnzw"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:27Z",
+      "lastTimestamp": "2026-12-08T17:37:27Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-dag-processor-647c67b554-ptnzw"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:27Z",
+      "lastTimestamp": "2026-12-08T17:37:27Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-dag-processor-647c67b554-ptnzw"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"apache/airflow:3.3.2-python3.13@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:27Z",
+      "lastTimestamp": "2026-12-08T17:37:27Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-dag-processor-647c67b554-ptnzw"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:27Z",
+      "lastTimestamp": "2026-12-08T17:37:27Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-dag-processor-647c67b554-ptnzw"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:27Z",
+      "lastTimestamp": "2026-12-08T17:37:27Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-dag-processor-647c67b554-ptnzw"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulCreate",
+      "message": "Created pod: airflow-dag-processor-647c67b554-ptnzw",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:05Z",
+      "lastTimestamp": "2026-12-08T17:37:05Z",
+      "eventTime": null,
+      "object": {
+        "kind": "ReplicaSet",
+        "namespace": "mlops-core",
+        "name": "airflow-dag-processor-647c67b554"
+      },
+      "source": {
+        "component": "replicaset-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Killing",
+      "message": "Stopping container dag-processor",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:31Z",
+      "lastTimestamp": "2026-12-08T17:37:31Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-dag-processor-9787fb8c8-bwkbl"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Killing",
+      "message": "Stopping container dag-processor-log-groomer",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:31Z",
+      "lastTimestamp": "2026-12-08T17:37:31Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-dag-processor-9787fb8c8-bwkbl"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Killing",
+      "message": "Stopping container git-sync",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:31Z",
+      "lastTimestamp": "2026-12-08T17:37:31Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-dag-processor-9787fb8c8-bwkbl"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Warning",
+      "reason": "Unhealthy",
+      "message": "Liveness probe failed: ",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:33Z",
+      "lastTimestamp": "2026-12-08T17:37:33Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-dag-processor-9787fb8c8-bwkbl"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulDelete",
+      "message": "Deleted pod: airflow-dag-processor-9787fb8c8-bwkbl",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:31Z",
+      "lastTimestamp": "2026-12-08T17:37:31Z",
+      "eventTime": null,
+      "object": {
+        "kind": "ReplicaSet",
+        "namespace": "mlops-core",
+        "name": "airflow-dag-processor-9787fb8c8"
+      },
+      "source": {
+        "component": "replicaset-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "ScalingReplicaSet",
+      "message": "Scaled up replica set airflow-dag-processor-647c67b554 from 0 to 1",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:05Z",
+      "lastTimestamp": "2026-12-08T17:37:05Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Deployment",
+        "namespace": "mlops-core",
+        "name": "airflow-dag-processor"
+      },
+      "source": {
+        "component": "deployment-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "ScalingReplicaSet",
+      "message": "Scaled down replica set airflow-dag-processor-9787fb8c8 from 1 to 0",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:31Z",
+      "lastTimestamp": "2026-12-08T17:37:31Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Deployment",
+        "namespace": "mlops-core",
+        "name": "airflow-dag-processor"
+      },
+      "source": {
+        "component": "deployment-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned mlops-core/airflow-run-airflow-migrations-ns7k2 to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:06Z",
+      "lastTimestamp": "2026-12-08T17:37:06Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-run-airflow-migrations-ns7k2"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"apache/airflow:3.3.2-python3.13@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:06Z",
+      "lastTimestamp": "2026-12-08T17:37:06Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-run-airflow-migrations-ns7k2"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:06Z",
+      "lastTimestamp": "2026-12-08T17:37:06Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-run-airflow-migrations-ns7k2"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:07Z",
+      "lastTimestamp": "2026-12-08T17:37:07Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-run-airflow-migrations-ns7k2"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulCreate",
+      "message": "Created pod: airflow-run-airflow-migrations-ns7k2",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:06Z",
+      "lastTimestamp": "2026-12-08T17:37:06Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Job",
+        "namespace": "mlops-core",
+        "name": "airflow-run-airflow-migrations"
+      },
+      "source": {
+        "component": "job-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Completed",
+      "message": "Job completed",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:24Z",
+      "lastTimestamp": "2026-12-08T17:37:24Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Job",
+        "namespace": "mlops-core",
+        "name": "airflow-run-airflow-migrations"
+      },
+      "source": {
+        "component": "job-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Killing",
+      "message": "Stopping container scheduler",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:49Z",
+      "lastTimestamp": "2026-12-08T17:37:49Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-scheduler-6c78475bd8-695qd"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Killing",
+      "message": "Stopping container scheduler-log-groomer",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:49Z",
+      "lastTimestamp": "2026-12-08T17:37:49Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-scheduler-6c78475bd8-695qd"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Killing",
+      "message": "Stopping container git-sync",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:49Z",
+      "lastTimestamp": "2026-12-08T17:37:49Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-scheduler-6c78475bd8-695qd"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulDelete",
+      "message": "Deleted pod: airflow-scheduler-6c78475bd8-695qd",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:49Z",
+      "lastTimestamp": "2026-12-08T17:37:49Z",
+      "eventTime": null,
+      "object": {
+        "kind": "ReplicaSet",
+        "namespace": "mlops-core",
+        "name": "airflow-scheduler-6c78475bd8"
+      },
+      "source": {
+        "component": "replicaset-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned mlops-core/airflow-scheduler-7f55984cd4-ppb5k to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:05Z",
+      "lastTimestamp": "2026-12-08T17:37:05Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-scheduler-7f55984cd4-ppb5k"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"apache/airflow:3.3.2-python3.13@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:06Z",
+      "lastTimestamp": "2026-12-08T17:37:06Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-scheduler-7f55984cd4-ppb5k"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:06Z",
+      "lastTimestamp": "2026-12-08T17:37:06Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-scheduler-7f55984cd4-ppb5k"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:06Z",
+      "lastTimestamp": "2026-12-08T17:37:06Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-scheduler-7f55984cd4-ppb5k"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"registry.k8s.io/git-sync/git-sync:v4.4.2@sha256:3089d9787b89bdc5af01d9f6e8d515aefb9672e8aea3972d7ff67478112bacb3\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:22Z",
+      "lastTimestamp": "2026-12-08T17:37:22Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-scheduler-7f55984cd4-ppb5k"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:22Z",
+      "lastTimestamp": "2026-12-08T17:37:22Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-scheduler-7f55984cd4-ppb5k"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:22Z",
+      "lastTimestamp": "2026-12-08T17:37:22Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-scheduler-7f55984cd4-ppb5k"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"apache/airflow:3.3.2-python3.13@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:26Z",
+      "lastTimestamp": "2026-12-08T17:37:26Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-scheduler-7f55984cd4-ppb5k"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:26Z",
+      "lastTimestamp": "2026-12-08T17:37:26Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-scheduler-7f55984cd4-ppb5k"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:26Z",
+      "lastTimestamp": "2026-12-08T17:37:26Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-scheduler-7f55984cd4-ppb5k"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"registry.k8s.io/git-sync/git-sync:v4.4.2@sha256:3089d9787b89bdc5af01d9f6e8d515aefb9672e8aea3972d7ff67478112bacb3\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:26Z",
+      "lastTimestamp": "2026-12-08T17:37:26Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-scheduler-7f55984cd4-ppb5k"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:27Z",
+      "lastTimestamp": "2026-12-08T17:37:27Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-scheduler-7f55984cd4-ppb5k"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:27Z",
+      "lastTimestamp": "2026-12-08T17:37:27Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-scheduler-7f55984cd4-ppb5k"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"apache/airflow:3.3.2-python3.13@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:27Z",
+      "lastTimestamp": "2026-12-08T17:37:27Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-scheduler-7f55984cd4-ppb5k"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:27Z",
+      "lastTimestamp": "2026-12-08T17:37:27Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-scheduler-7f55984cd4-ppb5k"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:27Z",
+      "lastTimestamp": "2026-12-08T17:37:27Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-scheduler-7f55984cd4-ppb5k"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Warning",
+      "reason": "Unhealthy",
+      "message": "Startup probe failed: No alive jobs found.\n",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:41Z",
+      "lastTimestamp": "2026-12-08T17:37:41Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "airflow-scheduler-7f55984cd4-ppb5k"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulCreate",
+      "message": "Created pod: airflow-scheduler-7f55984cd4-ppb5k",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:05Z",
+      "lastTimestamp": "2026-12-08T17:37:05Z",
+      "eventTime": null,
+      "object": {
+        "kind": "ReplicaSet",
+        "namespace": "mlops-core",
+        "name": "airflow-scheduler-7f55984cd4"
+      },
+      "source": {
+        "component": "replicaset-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "ScalingReplicaSet",
+      "message": "Scaled up replica set airflow-scheduler-7f55984cd4 from 0 to 1",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:05Z",
+      "lastTimestamp": "2026-12-08T17:37:05Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Deployment",
+        "namespace": "mlops-core",
+        "name": "airflow-scheduler"
+      },
+      "source": {
+        "component": "deployment-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "ScalingReplicaSet",
+      "message": "Scaled down replica set airflow-scheduler-6c78475bd8 from 1 to 0",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:37:49Z",
+      "lastTimestamp": "2026-12-08T17:37:49Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Deployment",
+        "namespace": "mlops-core",
+        "name": "airflow-scheduler"
+      },
+      "source": {
+        "component": "deployment-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned mlops-core/build-features-c3mkke34 to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:43Z",
+      "lastTimestamp": "2026-12-08T17:42:43Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "build-features-c3mkke34"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"mlops-training@sha256:8b967dd9ef64ff92bd5f685f7f3e0dc157ed6e52c17626534b14784ffe99835b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:43Z",
+      "lastTimestamp": "2026-12-08T17:42:43Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "build-features-c3mkke34"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:43Z",
+      "lastTimestamp": "2026-12-08T17:42:43Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "build-features-c3mkke34"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:43Z",
+      "lastTimestamp": "2026-12-08T17:42:43Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "build-features-c3mkke34"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:43Z",
+      "lastTimestamp": "2026-12-08T17:42:43Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "build-features-c3mkke34"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:43Z",
+      "lastTimestamp": "2026-12-08T17:42:43Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "build-features-c3mkke34"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:44Z",
+      "lastTimestamp": "2026-12-08T17:42:44Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "build-features-c3mkke34"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Killing",
+      "message": "Stopping container airflow-xcom-sidecar",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:49Z",
+      "lastTimestamp": "2026-12-08T17:42:49Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "build-features-c3mkke34"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned mlops-core/decide-retrain-q8acdtdj to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:54Z",
+      "lastTimestamp": "2026-12-08T17:42:54Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "decide-retrain-q8acdtdj"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"mlops-training@sha256:8b967dd9ef64ff92bd5f685f7f3e0dc157ed6e52c17626534b14784ffe99835b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:54Z",
+      "lastTimestamp": "2026-12-08T17:42:54Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "decide-retrain-q8acdtdj"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:54Z",
+      "lastTimestamp": "2026-12-08T17:42:54Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "decide-retrain-q8acdtdj"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:54Z",
+      "lastTimestamp": "2026-12-08T17:42:54Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "decide-retrain-q8acdtdj"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:54Z",
+      "lastTimestamp": "2026-12-08T17:42:54Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "decide-retrain-q8acdtdj"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:54Z",
+      "lastTimestamp": "2026-12-08T17:42:54Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "decide-retrain-q8acdtdj"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:55Z",
+      "lastTimestamp": "2026-12-08T17:42:55Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "decide-retrain-q8acdtdj"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Killing",
+      "message": "Stopping container airflow-xcom-sidecar",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:43:01Z",
+      "lastTimestamp": "2026-12-08T17:43:01Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "decide-retrain-q8acdtdj"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned mlops-core/drift-ndgx9uoj to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:43:03Z",
+      "lastTimestamp": "2026-12-08T17:43:03Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "drift-ndgx9uoj"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"mlops-training@sha256:8b967dd9ef64ff92bd5f685f7f3e0dc157ed6e52c17626534b14784ffe99835b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:43:04Z",
+      "lastTimestamp": "2026-12-08T17:43:04Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "drift-ndgx9uoj"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:43:04Z",
+      "lastTimestamp": "2026-12-08T17:43:04Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "drift-ndgx9uoj"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:43:04Z",
+      "lastTimestamp": "2026-12-08T17:43:04Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "drift-ndgx9uoj"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:43:04Z",
+      "lastTimestamp": "2026-12-08T17:43:04Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "drift-ndgx9uoj"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:43:04Z",
+      "lastTimestamp": "2026-12-08T17:43:04Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "drift-ndgx9uoj"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:43:05Z",
+      "lastTimestamp": "2026-12-08T17:43:05Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "drift-ndgx9uoj"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Killing",
+      "message": "Stopping container airflow-xcom-sidecar",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:43:15Z",
+      "lastTimestamp": "2026-12-08T17:43:15Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "drift-ndgx9uoj"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned mlops-core/drift-tfwt1nm8 to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:02Z",
+      "lastTimestamp": "2026-12-08T17:42:02Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "drift-tfwt1nm8"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"mlops-training@sha256:8b967dd9ef64ff92bd5f685f7f3e0dc157ed6e52c17626534b14784ffe99835b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:02Z",
+      "lastTimestamp": "2026-12-08T17:42:02Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "drift-tfwt1nm8"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:02Z",
+      "lastTimestamp": "2026-12-08T17:42:02Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "drift-tfwt1nm8"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:03Z",
+      "lastTimestamp": "2026-12-08T17:42:03Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "drift-tfwt1nm8"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:03Z",
+      "lastTimestamp": "2026-12-08T17:42:03Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "drift-tfwt1nm8"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:03Z",
+      "lastTimestamp": "2026-12-08T17:42:03Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "drift-tfwt1nm8"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:03Z",
+      "lastTimestamp": "2026-12-08T17:42:03Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "drift-tfwt1nm8"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned mlops-core/drift-ubmrk6mu to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:40:57Z",
+      "lastTimestamp": "2026-12-08T17:40:57Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "drift-ubmrk6mu"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"mlops-training@sha256:8b967dd9ef64ff92bd5f685f7f3e0dc157ed6e52c17626534b14784ffe99835b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:40:58Z",
+      "lastTimestamp": "2026-12-08T17:40:58Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "drift-ubmrk6mu"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:40:58Z",
+      "lastTimestamp": "2026-12-08T17:40:58Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "drift-ubmrk6mu"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:40:58Z",
+      "lastTimestamp": "2026-12-08T17:40:58Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "drift-ubmrk6mu"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:40:58Z",
+      "lastTimestamp": "2026-12-08T17:40:58Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "drift-ubmrk6mu"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:40:58Z",
+      "lastTimestamp": "2026-12-08T17:40:58Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "drift-ubmrk6mu"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:40:59Z",
+      "lastTimestamp": "2026-12-08T17:40:59Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "drift-ubmrk6mu"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned mlops-core/ingest-raw-0oq7idbp to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:27Z",
+      "lastTimestamp": "2026-12-08T17:42:27Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "ingest-raw-0oq7idbp"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"mlops-training@sha256:8b967dd9ef64ff92bd5f685f7f3e0dc157ed6e52c17626534b14784ffe99835b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:27Z",
+      "lastTimestamp": "2026-12-08T17:42:27Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "ingest-raw-0oq7idbp"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:27Z",
+      "lastTimestamp": "2026-12-08T17:42:27Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "ingest-raw-0oq7idbp"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:27Z",
+      "lastTimestamp": "2026-12-08T17:42:27Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "ingest-raw-0oq7idbp"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:27Z",
+      "lastTimestamp": "2026-12-08T17:42:27Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "ingest-raw-0oq7idbp"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:27Z",
+      "lastTimestamp": "2026-12-08T17:42:27Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "ingest-raw-0oq7idbp"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:28Z",
+      "lastTimestamp": "2026-12-08T17:42:28Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "ingest-raw-0oq7idbp"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Killing",
+      "message": "Stopping container airflow-xcom-sidecar",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:33Z",
+      "lastTimestamp": "2026-12-08T17:42:33Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "ingest-raw-0oq7idbp"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned mlops-core/ingest-raw-w1wbn2hr to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T16:55:05Z",
+      "lastTimestamp": "2026-12-08T16:55:05Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "ingest-raw-w1wbn2hr"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"mlops-training@sha256:8b967dd9ef64ff92bd5f685f7f3e0dc157ed6e52c17626534b14784ffe99835b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T16:55:06Z",
+      "lastTimestamp": "2026-12-08T16:55:06Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "ingest-raw-w1wbn2hr"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T16:55:06Z",
+      "lastTimestamp": "2026-12-08T16:55:06Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "ingest-raw-w1wbn2hr"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T16:55:06Z",
+      "lastTimestamp": "2026-12-08T16:55:06Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "ingest-raw-w1wbn2hr"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T16:55:06Z",
+      "lastTimestamp": "2026-12-08T16:55:06Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "ingest-raw-w1wbn2hr"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T16:55:06Z",
+      "lastTimestamp": "2026-12-08T16:55:06Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "ingest-raw-w1wbn2hr"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T16:55:07Z",
+      "lastTimestamp": "2026-12-08T16:55:07Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "ingest-raw-w1wbn2hr"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned mlops-core/list-raw-months-evzurbr3 to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:38:27Z",
+      "lastTimestamp": "2026-12-08T17:38:27Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "list-raw-months-evzurbr3"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulling",
+      "message": "Pulling image \"ghcr.io/diniz12/mlops-training@sha256:05319649d767553f6d9e76da27756de9fffa95e9b3038d028f276404b919cc1a\"",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:38:27Z",
+      "lastTimestamp": "2026-12-08T17:38:27Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "list-raw-months-evzurbr3"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Successfully pulled image \"ghcr.io/diniz12/mlops-training@sha256:05319649d767553f6d9e76da27756de9fffa95e9b3038d028f276404b919cc1a\" in 55.494s (55.494s including waiting). Image size: 383910093 bytes.",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:39:23Z",
+      "lastTimestamp": "2026-12-08T17:39:23Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "list-raw-months-evzurbr3"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:39:23Z",
+      "lastTimestamp": "2026-12-08T17:39:23Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "list-raw-months-evzurbr3"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:39:23Z",
+      "lastTimestamp": "2026-12-08T17:39:23Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "list-raw-months-evzurbr3"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:39:23Z",
+      "lastTimestamp": "2026-12-08T17:39:23Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "list-raw-months-evzurbr3"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:39:23Z",
+      "lastTimestamp": "2026-12-08T17:39:23Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "list-raw-months-evzurbr3"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:39:24Z",
+      "lastTimestamp": "2026-12-08T17:39:24Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "list-raw-months-evzurbr3"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Killing",
+      "message": "Stopping container airflow-xcom-sidecar",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:39:30Z",
+      "lastTimestamp": "2026-12-08T17:39:30Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "list-raw-months-evzurbr3"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned mlops-core/mlflow-registry-enezkldv to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:38:27Z",
+      "lastTimestamp": "2026-12-08T17:38:27Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "mlflow-registry-enezkldv"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulling",
+      "message": "Pulling image \"ghcr.io/diniz12/mlops-training@sha256:05319649d767553f6d9e76da27756de9fffa95e9b3038d028f276404b919cc1a\"",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:38:27Z",
+      "lastTimestamp": "2026-12-08T17:38:27Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "mlflow-registry-enezkldv"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Successfully pulled image \"ghcr.io/diniz12/mlops-training@sha256:05319649d767553f6d9e76da27756de9fffa95e9b3038d028f276404b919cc1a\" in 695ms (56.879s including waiting). Image size: 383910093 bytes.",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:39:24Z",
+      "lastTimestamp": "2026-12-08T17:39:24Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "mlflow-registry-enezkldv"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:39:24Z",
+      "lastTimestamp": "2026-12-08T17:39:24Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "mlflow-registry-enezkldv"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:39:24Z",
+      "lastTimestamp": "2026-12-08T17:39:24Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "mlflow-registry-enezkldv"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:39:24Z",
+      "lastTimestamp": "2026-12-08T17:39:24Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "mlflow-registry-enezkldv"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:39:24Z",
+      "lastTimestamp": "2026-12-08T17:39:24Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "mlflow-registry-enezkldv"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:39:25Z",
+      "lastTimestamp": "2026-12-08T17:39:25Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "mlflow-registry-enezkldv"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Killing",
+      "message": "Stopping container airflow-xcom-sidecar",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:39:33Z",
+      "lastTimestamp": "2026-12-08T17:39:33Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "mlflow-registry-enezkldv"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned mlops-core/mlops-info-rp57a2k2 to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:38:27Z",
+      "lastTimestamp": "2026-12-08T17:38:27Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "mlops-info-rp57a2k2"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulling",
+      "message": "Pulling image \"ghcr.io/diniz12/mlops-training@sha256:05319649d767553f6d9e76da27756de9fffa95e9b3038d028f276404b919cc1a\"",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:38:27Z",
+      "lastTimestamp": "2026-12-08T17:38:27Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "mlops-info-rp57a2k2"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Successfully pulled image \"ghcr.io/diniz12/mlops-training@sha256:05319649d767553f6d9e76da27756de9fffa95e9b3038d028f276404b919cc1a\" in 699ms (56.193s including waiting). Image size: 383910093 bytes.",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:39:23Z",
+      "lastTimestamp": "2026-12-08T17:39:23Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "mlops-info-rp57a2k2"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:39:23Z",
+      "lastTimestamp": "2026-12-08T17:39:23Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "mlops-info-rp57a2k2"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:39:24Z",
+      "lastTimestamp": "2026-12-08T17:39:24Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "mlops-info-rp57a2k2"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:39:24Z",
+      "lastTimestamp": "2026-12-08T17:39:24Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "mlops-info-rp57a2k2"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:39:24Z",
+      "lastTimestamp": "2026-12-08T17:39:24Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "mlops-info-rp57a2k2"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:39:25Z",
+      "lastTimestamp": "2026-12-08T17:39:25Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "mlops-info-rp57a2k2"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned mlops-core/open-pull-request-yramy7jr to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:00:43Z",
+      "lastTimestamp": "2026-12-08T17:00:43Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "open-pull-request-yramy7jr"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"mlops-training@sha256:8b967dd9ef64ff92bd5f685f7f3e0dc157ed6e52c17626534b14784ffe99835b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:00:43Z",
+      "lastTimestamp": "2026-12-08T17:00:43Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "open-pull-request-yramy7jr"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:00:44Z",
+      "lastTimestamp": "2026-12-08T17:00:44Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "open-pull-request-yramy7jr"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:00:44Z",
+      "lastTimestamp": "2026-12-08T17:00:44Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "open-pull-request-yramy7jr"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:00:44Z",
+      "lastTimestamp": "2026-12-08T17:00:44Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "open-pull-request-yramy7jr"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:00:44Z",
+      "lastTimestamp": "2026-12-08T17:00:44Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "open-pull-request-yramy7jr"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:00:45Z",
+      "lastTimestamp": "2026-12-08T17:00:45Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "open-pull-request-yramy7jr"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Killing",
+      "message": "Stopping container airflow-xcom-sidecar",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:00:51Z",
+      "lastTimestamp": "2026-12-08T17:00:51Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "open-pull-request-yramy7jr"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned mlops-core/plan-oarjeyaj to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:40:45Z",
+      "lastTimestamp": "2026-12-08T17:40:45Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "plan-oarjeyaj"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"mlops-training@sha256:8b967dd9ef64ff92bd5f685f7f3e0dc157ed6e52c17626534b14784ffe99835b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:40:46Z",
+      "lastTimestamp": "2026-12-08T17:40:46Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "plan-oarjeyaj"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:40:46Z",
+      "lastTimestamp": "2026-12-08T17:40:46Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "plan-oarjeyaj"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:40:46Z",
+      "lastTimestamp": "2026-12-08T17:40:46Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "plan-oarjeyaj"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:40:46Z",
+      "lastTimestamp": "2026-12-08T17:40:46Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "plan-oarjeyaj"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:40:46Z",
+      "lastTimestamp": "2026-12-08T17:40:46Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "plan-oarjeyaj"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:40:47Z",
+      "lastTimestamp": "2026-12-08T17:40:47Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "plan-oarjeyaj"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Killing",
+      "message": "Stopping container airflow-xcom-sidecar",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:40:54Z",
+      "lastTimestamp": "2026-12-08T17:40:54Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "plan-oarjeyaj"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned mlops-core/plan-r8ap2l3h to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:41:51Z",
+      "lastTimestamp": "2026-12-08T17:41:51Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "plan-r8ap2l3h"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"mlops-training@sha256:8b967dd9ef64ff92bd5f685f7f3e0dc157ed6e52c17626534b14784ffe99835b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:41:52Z",
+      "lastTimestamp": "2026-12-08T17:41:52Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "plan-r8ap2l3h"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:41:52Z",
+      "lastTimestamp": "2026-12-08T17:41:52Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "plan-r8ap2l3h"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:41:52Z",
+      "lastTimestamp": "2026-12-08T17:41:52Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "plan-r8ap2l3h"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:41:52Z",
+      "lastTimestamp": "2026-12-08T17:41:52Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "plan-r8ap2l3h"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:41:52Z",
+      "lastTimestamp": "2026-12-08T17:41:52Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "plan-r8ap2l3h"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:41:53Z",
+      "lastTimestamp": "2026-12-08T17:41:53Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "plan-r8ap2l3h"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Killing",
+      "message": "Stopping container airflow-xcom-sidecar",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:41:59Z",
+      "lastTimestamp": "2026-12-08T17:41:59Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "plan-r8ap2l3h"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned mlops-core/plan-sz94cjcz to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:53Z",
+      "lastTimestamp": "2026-12-08T17:42:53Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "plan-sz94cjcz"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"mlops-training@sha256:8b967dd9ef64ff92bd5f685f7f3e0dc157ed6e52c17626534b14784ffe99835b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:54Z",
+      "lastTimestamp": "2026-12-08T17:42:54Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "plan-sz94cjcz"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:54Z",
+      "lastTimestamp": "2026-12-08T17:42:54Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "plan-sz94cjcz"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:54Z",
+      "lastTimestamp": "2026-12-08T17:42:54Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "plan-sz94cjcz"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:54Z",
+      "lastTimestamp": "2026-12-08T17:42:54Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "plan-sz94cjcz"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:54Z",
+      "lastTimestamp": "2026-12-08T17:42:54Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "plan-sz94cjcz"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:55Z",
+      "lastTimestamp": "2026-12-08T17:42:55Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "plan-sz94cjcz"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Killing",
+      "message": "Stopping container airflow-xcom-sidecar",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:43:00Z",
+      "lastTimestamp": "2026-12-08T17:43:00Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "plan-sz94cjcz"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned mlops-core/publish-pointer-3pmp6b0e to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:36Z",
+      "lastTimestamp": "2026-12-08T17:42:36Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "publish-pointer-3pmp6b0e"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"mlops-training@sha256:8b967dd9ef64ff92bd5f685f7f3e0dc157ed6e52c17626534b14784ffe99835b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:36Z",
+      "lastTimestamp": "2026-12-08T17:42:36Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "publish-pointer-3pmp6b0e"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:36Z",
+      "lastTimestamp": "2026-12-08T17:42:36Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "publish-pointer-3pmp6b0e"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:36Z",
+      "lastTimestamp": "2026-12-08T17:42:36Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "publish-pointer-3pmp6b0e"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:36Z",
+      "lastTimestamp": "2026-12-08T17:42:36Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "publish-pointer-3pmp6b0e"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:36Z",
+      "lastTimestamp": "2026-12-08T17:42:36Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "publish-pointer-3pmp6b0e"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:37Z",
+      "lastTimestamp": "2026-12-08T17:42:37Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "publish-pointer-3pmp6b0e"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Killing",
+      "message": "Stopping container airflow-xcom-sidecar",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:43Z",
+      "lastTimestamp": "2026-12-08T17:42:43Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "publish-pointer-3pmp6b0e"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned mlops-core/service-health-5me2row7 to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:02Z",
+      "lastTimestamp": "2026-12-08T17:42:02Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "service-health-5me2row7"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"mlops-training@sha256:8b967dd9ef64ff92bd5f685f7f3e0dc157ed6e52c17626534b14784ffe99835b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:02Z",
+      "lastTimestamp": "2026-12-08T17:42:02Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "service-health-5me2row7"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:02Z",
+      "lastTimestamp": "2026-12-08T17:42:02Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "service-health-5me2row7"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:03Z",
+      "lastTimestamp": "2026-12-08T17:42:03Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "service-health-5me2row7"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:03Z",
+      "lastTimestamp": "2026-12-08T17:42:03Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "service-health-5me2row7"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:03Z",
+      "lastTimestamp": "2026-12-08T17:42:03Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "service-health-5me2row7"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:04Z",
+      "lastTimestamp": "2026-12-08T17:42:04Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "service-health-5me2row7"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned mlops-core/service-health-755eytbk to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:43:03Z",
+      "lastTimestamp": "2026-12-08T17:43:03Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "service-health-755eytbk"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"mlops-training@sha256:8b967dd9ef64ff92bd5f685f7f3e0dc157ed6e52c17626534b14784ffe99835b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:43:04Z",
+      "lastTimestamp": "2026-12-08T17:43:04Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "service-health-755eytbk"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:43:04Z",
+      "lastTimestamp": "2026-12-08T17:43:04Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "service-health-755eytbk"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:43:04Z",
+      "lastTimestamp": "2026-12-08T17:43:04Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "service-health-755eytbk"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:43:04Z",
+      "lastTimestamp": "2026-12-08T17:43:04Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "service-health-755eytbk"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:43:04Z",
+      "lastTimestamp": "2026-12-08T17:43:04Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "service-health-755eytbk"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:43:05Z",
+      "lastTimestamp": "2026-12-08T17:43:05Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "service-health-755eytbk"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned mlops-core/service-health-bqhb66p1 to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:40:57Z",
+      "lastTimestamp": "2026-12-08T17:40:57Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "service-health-bqhb66p1"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"mlops-training@sha256:8b967dd9ef64ff92bd5f685f7f3e0dc157ed6e52c17626534b14784ffe99835b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:40:58Z",
+      "lastTimestamp": "2026-12-08T17:40:58Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "service-health-bqhb66p1"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:40:58Z",
+      "lastTimestamp": "2026-12-08T17:40:58Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "service-health-bqhb66p1"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:40:58Z",
+      "lastTimestamp": "2026-12-08T17:40:58Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "service-health-bqhb66p1"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:40:58Z",
+      "lastTimestamp": "2026-12-08T17:40:58Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "service-health-bqhb66p1"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:40:58Z",
+      "lastTimestamp": "2026-12-08T17:40:58Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "service-health-bqhb66p1"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:40:59Z",
+      "lastTimestamp": "2026-12-08T17:40:59Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "service-health-bqhb66p1"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned mlops-core/validate-contract-em2989wa to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T16:55:21Z",
+      "lastTimestamp": "2026-12-08T16:55:21Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "validate-contract-em2989wa"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"mlops-training@sha256:8b967dd9ef64ff92bd5f685f7f3e0dc157ed6e52c17626534b14784ffe99835b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T16:55:22Z",
+      "lastTimestamp": "2026-12-08T16:55:22Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "validate-contract-em2989wa"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T16:55:22Z",
+      "lastTimestamp": "2026-12-08T16:55:22Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "validate-contract-em2989wa"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T16:55:22Z",
+      "lastTimestamp": "2026-12-08T16:55:22Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "validate-contract-em2989wa"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T16:55:22Z",
+      "lastTimestamp": "2026-12-08T16:55:22Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "validate-contract-em2989wa"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T16:55:22Z",
+      "lastTimestamp": "2026-12-08T16:55:22Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "validate-contract-em2989wa"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T16:55:24Z",
+      "lastTimestamp": "2026-12-08T16:55:24Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "validate-contract-em2989wa"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned mlops-core/validate-contract-hljdfq6g to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:34Z",
+      "lastTimestamp": "2026-12-08T17:42:34Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "validate-contract-hljdfq6g"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"mlops-training@sha256:8b967dd9ef64ff92bd5f685f7f3e0dc157ed6e52c17626534b14784ffe99835b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:35Z",
+      "lastTimestamp": "2026-12-08T17:42:35Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "validate-contract-hljdfq6g"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:35Z",
+      "lastTimestamp": "2026-12-08T17:42:35Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "validate-contract-hljdfq6g"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:35Z",
+      "lastTimestamp": "2026-12-08T17:42:35Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "validate-contract-hljdfq6g"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:35Z",
+      "lastTimestamp": "2026-12-08T17:42:35Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "validate-contract-hljdfq6g"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:35Z",
+      "lastTimestamp": "2026-12-08T17:42:35Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "validate-contract-hljdfq6g"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-08T17:42:36Z",
+      "lastTimestamp": "2026-12-08T17:42:36Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "mlops-core",
+        "name": "validate-contract-hljdfq6g"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    }
+  ]
+}

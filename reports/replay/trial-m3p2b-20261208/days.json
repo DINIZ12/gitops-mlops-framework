@@ -1,0 +1,86 @@
+{
+  "written_utc": "2026-12-08T17:43:26+00:00",
+  "started_utc": "2026-12-08T17:41:33+00:00",
+  "framework_version": "0.2.0",
+  "framework_source_sha256": "1fa26a1b33ab11d6d636d86bdb34499d303637e5d96452d7a28156a028e7db8a",
+  "harness_source_sha256": "b77ae7f1786b211db67fda72253e15395c3e52fd726b9c5704033b778583c711",
+  "git_commit": "48991cedf2e41422f15ade7ca7aaa6b3a0e251e7",
+  "git_dirty": false,
+  "options": {
+    "months": [
+      "2024-01"
+    ],
+    "mirror": "C:/Users/MSI/Desktop/Special Topics 1/tlc-mirror",
+    "out": "reports/replay/trial-m3p2b-20261208",
+    "scenario": null,
+    "scenario_month": null,
+    "api": "http://127.0.0.1:18000",
+    "airflow": "http://127.0.0.1:18081",
+    "object_store": "http://127.0.0.1:18333",
+    "source_in_cluster": "http://seaweedfs.mlops-core.svc.cluster.local:8333/tlc-mirror",
+    "env_file": "C:/Users/MSI/Desktop/Special Topics 1/mlops-framework/.claude/worktrees/m3-dags/deploy/.env",
+    "resume": false,
+    "days": [
+      1,
+      1
+    ],
+    "trips_per_request": 100,
+    "background_month": "2023-12",
+    "background_rate": 5.0,
+    "run_limit_s": 3600.0,
+    "wait_limit_s": 10800.0,
+    "poll_s": 5.0,
+    "settle_s": 12.0,
+    "asset_wait_s": 180.0,
+    "strict_counts": false
+  },
+  "days": [
+    {
+      "date": "2024-01-01",
+      "month": "2024-01",
+      "trips": 1189,
+      "requests": 24,
+      "refused_requests": 12,
+      "accepted": 1129,
+      "refused": 60,
+      "refused_reasons": {
+        "trip_distance:greater_than": 58,
+        "trip_distance:less_than_equal": 2
+      },
+      "send_seconds": 1.703,
+      "versions": {
+        "1": 1129
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-02",
+      "monitoring_run_id": "replay__monitoring__2024-01-01-monitor__20261208T174147Z_e0379c",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": false,
+      "drifted_features": [
+        "PULocationID",
+        "DOLocationID",
+        "pickup_hour"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.2342785911099564,
+        "DOLocationID": 0.2117389891543302,
+        "RatecodeID": 0.06258491766860441,
+        "trip_type": 0.06308580730875503,
+        "VendorID": 0.015074667663716151,
+        "trip_distance": 0.06802986726656043,
+        "pickup_hour": 0.48183023199769526,
+        "passenger_count": 0.042404129156254744
+      },
+      "trigger": "none",
+      "window_rows_reported": 1129,
+      "window_rows_expected": 1129,
+      "window_dates_replayed": [
+        "2024-01-01"
+      ],
+      "counts_match": true,
+      "runs_in_period": []
+    }
+  ]
+}

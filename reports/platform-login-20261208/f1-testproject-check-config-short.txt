@@ -1,0 +1,4 @@
+# docker compose -p mlops-logintest run --rm --no-deps check-config, MLFLOW_SERVICE_PASSWORD of 8 characters
+start_mlflow: MLFLOW_SERVICE_PASSWORD has fewer than 12 characters (minimum 12 characters)
+
+exit code 2

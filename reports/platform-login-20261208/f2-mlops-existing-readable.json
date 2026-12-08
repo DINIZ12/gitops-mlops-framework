@@ -1,0 +1,87 @@
+{
+  "as_user": "mlops-service",
+  "runs": {
+    "b8f8cdffd31845929d992ef640773c9d": {
+      "status": "FINISHED",
+      "name": "batch-2023-12-seed42",
+      "val_mae": 2.668716115371728,
+      "artifacts_top_level": [
+        "b0",
+        "config",
+        "cost",
+        "evaluation",
+        "gate",
+        "model_state",
+        "plan.json",
+        "search"
+      ]
+    },
+    "b4762fe673b4470b9502b78176a33151": {
+      "status": "FINISHED",
+      "name": "batch-2023-12-seed42-variant-b",
+      "val_mae": 3.384195994803117,
+      "artifacts_top_level": [
+        "evaluation",
+        "model_state",
+        "search"
+      ]
+    },
+    "26cb96a66b364789ae04fa525e49bcc3": {
+      "status": "FINISHED",
+      "name": "batch-2024-01-seed42",
+      "val_mae": 2.4436640029213934,
+      "artifacts_top_level": [
+        "b0",
+        "config",
+        "cost",
+        "evaluation",
+        "gate",
+        "model_state",
+        "plan.json",
+        "search"
+      ]
+    },
+    "cddf8a0acc34426f90f2395c40d35cb3": {
+      "status": "FINISHED",
+      "name": "batch-2024-01-seed42-variant-b",
+      "val_mae": 3.1638059491788457,
+      "artifacts_top_level": [
+        "evaluation",
+        "model_state",
+        "search"
+      ]
+    },
+    "361baf8f6e914d969d3bf9accd966f07": {
+      "status": "FINISHED",
+      "name": "batch-2023-12-seed42",
+      "val_mae": 2.668716115371728,
+      "artifacts_top_level": [
+        "b0",
+        "config",
+        "cost",
+        "evaluation",
+        "gate",
+        "model_state",
+        "plan.json",
+        "search"
+      ]
+    },
+    "74c94cf2aaee4698ac2ebc5931bd93d4": {
+      "status": "FINISHED",
+      "name": "batch-2023-12-seed42-variant-b",
+      "val_mae": 3.384195994803117,
+      "artifacts_top_level": [
+        "evaluation",
+        "model_state",
+        "search"
+      ]
+    }
+  },
+  "note": "2026-12-08, shared machine",
+  "champion": {
+    "version": "1",
+    "run_id": "b8f8cdffd31845929d992ef640773c9d",
+    "reference_mae_tag": "2.668716115371728"
+  },
+  "champion_run_artifacts_downloaded": 12
+}

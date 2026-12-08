@@ -3,8 +3,9 @@
 Milestone M3, work package P2a: Airflow runs in the kind cluster `mlops` and starts every
 pipeline step as a pod of the released training image. This file says what is deployed, how a
 DAG task becomes a pod, what is checked and what was measured. The cluster itself is described
-in `docs/cluster.md`, the monitoring stack in `docs/monitoring-stack.md`. Airflow on Compose
-(`docs/platform.md`) is unchanged.
+in `docs/cluster.md`, the monitoring stack in `docs/monitoring-stack.md`. Airflow runs only in
+the cluster: the Compose profile `airflow` and the Compose smoke DAG `dags/platform_smoke.py`
+were removed in work package P3a (decision D31, `docs/platform.md`).
 
 All timings below were taken on a shared machine: other agents worked on the same Docker
 Desktop and the same cluster at the same time (another work package changed the namespaces
@@ -135,10 +136,25 @@ lists pods and events to find and report them.
 --json` in a pod), `check_info` (an Airflow task: a framework version, storage kind `s3` at the
 in-cluster endpoint, the in-cluster MLflow URI), `list_raw_months` (`mlops ingestion list
 --json`, read-only listing of the raw stage with the pod's keys) and `mlflow_registry` (`mlops
-registry show`). `dags/platform_smoke.py` is unchanged and still the Compose smoke DAG; Compose
-mounts the whole `dags/` folder, so `cluster_smoke` is parsed there as well but its pods need the
-cluster. The cluster's `raw` bucket holds no month (the stored data is in the host's `data/`
-folder), so `list_raw_months` returns `[]`.
+registry show`). Its pods need the cluster. (When this was measured, `dags/platform_smoke.py`
+was still the Compose smoke DAG; it was removed with the Compose Airflow in P3a.) The cluster's `raw` bucket holds no month (the stored data is in the host's `data/`
+folder), so `list_raw_months` returns `[]`. (Since work package P2b the seed step of
+`scripts/cluster_bootstrap.py` stores 2023-09..2023-12 in the cluster's buckets.)
+
+**Pipeline DAGs** `ingestion`, `training`, `monitoring` and `promotion` (work package P2b): see
+`docs/dags.md`, with the cluster runs of 2026-12-08.
+
+**Test-cluster settings of P2b** (`deploy/kind/airflow-values.yaml`):
+- `MLOPS_DAG_TIME_SCHEDULES=off` (decision D44): the pipeline DAGs have no time schedule here;
+  asset events and manual runs start them (`docs/dags.md`).
+- `[core] dags_are_paused_at_creation = False`: new DAGs start unpaused after a rebuild.
+- `[core] hostname_callable = airflow.utils.net.get_host_ip_address`: a task records the
+  scheduler pod's IP as its host, so the API server can fetch the log from the scheduler's log
+  server (port 8793). Before, it recorded the pod name, which has no DNS record, and the API
+  answered "Could not read served logs". Logs are still lost when the scheduler pod is
+  replaced (no log volume). The same file can also be read directly: `kubectl -n mlops-core
+  exec deploy/airflow-scheduler -c scheduler -- cat
+  /opt/airflow/logs/dag_id=<dag>/run_id=<run>/task_id=<task>/attempt=<n>.log`.
 
 ## Checks
 
@@ -201,7 +217,7 @@ sync operation ran from 13:11:24 to 13:13:19 UTC; the migration Job took 67 s (1
 **Smoke checks**: all seven passed in three runs (`airflow-smoke-m3p2a-20261208.json`,
 `-run2.json`, `-run3.json`): unauthenticated 401, wrong password 401, login 201, Airflow
 `3.3.2`, metadatabase, scheduler and DAG processor `healthy`, DAG list `cluster_smoke`,
-`platform_smoke`, no import error, every pod on
+`platform_smoke` (removed later in P3a), no import error, every pod on
 `ghcr.io/diniz12/mlops-training@sha256:fd7e99f8...` with the same image ID, all 14 permission
 answers as expected, StatsD target up, `promotion disabled`. The XCom of `mlops_info` held
 `mlops_framework` `0.2.0`, storage `DataStore(s3:http://seaweedfs.mlops-core.svc.cluster.local:8333)`,

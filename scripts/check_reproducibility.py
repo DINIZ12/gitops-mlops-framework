@@ -19,7 +19,11 @@ Steps:
    difference; PR10 asks for |relative difference| <= 1 %) and the SHA-256 of the two
    LightGBM booster files.
 
-The tracking URI and storage come from ``configs/`` and the ``MLOPS_*`` environment.
+The tracking URI and storage come from ``configs/`` and the ``MLOPS_*`` environment. For an
+MLflow server with login (the Compose stack), the service login is read from ``--env-file``
+(default ``compose/.env``: ``MLFLOW_SERVICE_USER`` / ``MLFLOW_SERVICE_PASSWORD``) into this
+process's ``MLFLOW_TRACKING_USERNAME`` / ``MLFLOW_TRACKING_PASSWORD``; values already in the
+environment win, and nothing is set when the file has no service password.
 Exit code: 0 when every compared metric is within the tolerance, 1 otherwise, 2 on a
 lineage mismatch. The report is printed and, with ``--output``, written to that file in
 every case (on a lineage mismatch with ``pr10_met: null`` and ``result`` set).
@@ -28,11 +32,15 @@ every case (on a lineage mismatch with ``pr10_met: null`` and ``result`` set).
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import math
+import os
 import sys
 from pathlib import Path
 from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
 
 #: Run metrics that measure cost or depend on the registry state, not on the model.
 EXCLUDED_PREFIXES = ("cost_", "champion_val_", "gate_passed")
@@ -153,6 +161,26 @@ def compare_metrics(
     }
 
 
+def apply_mlflow_login(env_file: Path) -> list[str]:
+    """Put the service login of ``env_file`` into this process's environment (no override).
+
+    Returns the names of the variables that were set (never their values).
+    """
+    path = Path(__file__).resolve().parent / "compose_env.py"
+    spec = importlib.util.spec_from_file_location("_compose_env", path)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    login = module.mlflow_login_env(module.read_env_file(env_file))
+    if not login or "MLFLOW_TRACKING_USERNAME" in os.environ:
+        return []
+    for key, value in login.items():
+        os.environ.setdefault(key, value)
+    return sorted(login)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--version", required=True, help="Registered model version.")
@@ -164,7 +192,14 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--no-energy", action="store_true", help="Skip CodeCarbon.")
     parser.add_argument("--output", type=Path, help="Also write the report JSON here.")
+    parser.add_argument(
+        "--env-file",
+        type=Path,
+        default=REPO_ROOT / "compose" / ".env",
+        help="Compose env file with the MLflow service login (default compose/.env).",
+    )
     args = parser.parse_args(argv)
+    apply_mlflow_login(args.env_file)
 
     from mlops_framework.common.mlflow_env import prepare_mlflow_client_env
 

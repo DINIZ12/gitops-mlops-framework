@@ -1,4 +1,5 @@
-"""Command line: ``python -m harness list | run (--all | --only ID ...) [--force] | summary``."""
+"""Command line: ``python -m harness list | run (--all | --only ID ...) [--force] | summary``,
+``faults ...`` and ``replay run | dag-run`` (see ``docs/replay.md``)."""
 
 from __future__ import annotations
 
@@ -49,6 +50,9 @@ def _parser() -> argparse.ArgumentParser:
     rem = fsub.add_parser("remove", help="delete a faulty version (never the champion)")
     rem.add_argument("--version", type=int, required=True)
     rem.add_argument("--model", default=None)
+    from harness.replay.cli import add_parser as add_replay
+
+    add_replay(sub)
     return parser
 
 
@@ -81,6 +85,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     setup_logging()
     if args.command == "faults":
         return _faults(args)
+    if args.command == "replay":
+        from harness.replay.cli import main as replay_main
+
+        return replay_main(args)
     if args.command == "list":
         ctx = HarnessContext.default(reports_dir=args.reports_dir, data_dir=args.data_dir)
         for check in CHECKS:

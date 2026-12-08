@@ -14,6 +14,13 @@
 - Resolution: the statistics are implemented in `monitoring/stats.py` with NumPy and SciPy; Evidently runs only in a separate, hash-pinned environment (`tests/monitoring/evidently-requirements.txt`) in the CI job `drift-reference` and the local stage of the same name.
 - Verification: `uv run --isolated --no-project --python 3.13 --with-requirements tests/monitoring/evidently-requirements.txt python scripts/check_drift_reference.py` prints `"status":"pass"`; `uv run python scripts/ci_local.py --stages drift-reference` passes.
 
+### The health test expected an upper-case letter in a Windows error text
+- Stage: implementation / tests (`tests/monitoring/test_health.py::test_http_get_json`, P2b)
+- Detected: the full offline run failed with `AssertionError: Regex pattern did not match` for `pytest.raises(OSError, match=r"S")`.
+- Cause: the test assumed the text of the connection error; on Windows the text of a refused connection differs from the one the test was written against.
+- Resolution: the test only requires a non-empty message (`match=r".+"`); the status `unreachable` is tested separately.
+- Verification: `uv run pytest -q tests/monitoring/test_health.py` -> `12 passed`.
+
 ### The drift rule raises false alarms on unchanged data, mostly on `PULocationID` (PR7A)
 - Stage: experiment / monitoring.drift, harness check PR7A (M4, 2026-12-08)
 - Detected: `reports/detection-20261208/PR7A.json`: on the held-out halves of the champions' own training months the rule (limit 0.1, same feature drifted in two daily runs in a row, 7-day window) reports significant drift in 130 of 427 runs (30.4 %; per champion 8.1 % to 56.5 %), target at most 5 %. `PULocationID` alone is the persistent feature in 97 of the 130. Its median daily Jensen-Shannon distance on held-out data is 0.088 to 0.104 per champion, at the limit; `DOLocationID` is at 0.077 to 0.085. In every test month the unchanged control is significant at k = 1 and on 23 to 31 of 31 daily runs, so none of the 15 shifted runs is attributable (all have k\* = 1).

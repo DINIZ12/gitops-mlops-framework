@@ -1,0 +1,10 @@
+create-buckets: raw exists
+create-buckets: validated exists
+create-buckets: quarantine exists
+create-buckets: features exists
+create-buckets: reference exists
+create-buckets: predictions created
+create-buckets: monitoring created
+create-buckets: mlflow-artifacts exists
+create-buckets: dvc-store exists
+create-buckets: buckets now ['dvc-store', 'features', 'mlflow-artifacts', 'monitoring', 'predictions', 'quarantine', 'raw', 'reference', 'validated']

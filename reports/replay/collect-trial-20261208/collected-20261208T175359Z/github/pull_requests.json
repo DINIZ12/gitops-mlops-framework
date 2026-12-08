@@ -1,0 +1,130 @@
+{
+  "repo": "DINIZ12/gitops-mlops-framework",
+  "since": "2026-12-08T00:00:00+00:00",
+  "pull_requests": [
+    {
+      "number": 5,
+      "title": "Deploy model-api 2a175d1 by digest",
+      "head_branch": "release/model-api-digest",
+      "author": "app/gitops-mlops-bot",
+      "created": "2026-12-07T10:53:31Z",
+      "merged": "2026-12-07T10:57:17Z",
+      "closed": "2026-12-07T10:57:17Z",
+      "state": "MERGED",
+      "merge_commit": "08ff1cca0be04902996998768a83f87934db25c2",
+      "files": [
+        "deploy/kind/model-api-values.yaml"
+      ],
+      "since_match": false
+    },
+    {
+      "number": 7,
+      "title": "Deploy model-api 18a7e50 by digest",
+      "head_branch": "release/model-api-digest",
+      "author": "app/gitops-mlops-bot",
+      "created": "2026-12-07T11:05:37Z",
+      "merged": "2026-12-07T11:09:21Z",
+      "closed": "2026-12-07T11:09:21Z",
+      "state": "MERGED",
+      "merge_commit": "94fdbf037b25c8f4a5e416d9879e5a962b963cd0",
+      "files": [
+        "deploy/kind/model-api-values.yaml"
+      ],
+      "since_match": false
+    },
+    {
+      "number": 10,
+      "title": "Deploy model-api 4ef048e by digest",
+      "head_branch": "release/model-api-digest",
+      "author": "app/gitops-mlops-bot",
+      "created": "2026-12-07T12:18:46Z",
+      "merged": "2026-12-07T12:22:22Z",
+      "closed": "2026-12-07T12:22:22Z",
+      "state": "MERGED",
+      "merge_commit": "620d3a8bd2423336cc7d6934715c48783270c7d3",
+      "files": [
+        "deploy/kind/model-api-values.yaml"
+      ],
+      "since_match": false
+    },
+    {
+      "number": 13,
+      "title": "Deploy model-api d6592e8 by digest",
+      "head_branch": "release/model-api-digest",
+      "author": "app/gitops-mlops-bot",
+      "created": "2026-12-08T11:44:53Z",
+      "merged": "2026-12-08T11:48:21Z",
+      "closed": "2026-12-08T11:48:21Z",
+      "state": "MERGED",
+      "merge_commit": "f0bad29f11c6fd653485d564e5cd55079a3e6ac9",
+      "files": [
+        "deploy/kind/model-api-values.yaml"
+      ],
+      "since_match": true
+    },
+    {
+      "number": 17,
+      "title": "Deploy model-api a132827 by digest",
+      "head_branch": "release/model-api-digest",
+      "author": "app/gitops-mlops-bot",
+      "created": "2026-12-08T12:20:56Z",
+      "merged": "2026-12-08T12:24:42Z",
+      "closed": "2026-12-08T12:24:42Z",
+      "state": "MERGED",
+      "merge_commit": "5364bbc824a59f585964c2c8140e0386210320ca",
+      "files": [
+        "dags/pipeline_images.json",
+        "deploy/kind/model-api-values.yaml"
+      ],
+      "since_match": true
+    },
+    {
+      "number": 18,
+      "title": "Deploy model-api 3cf0bad by digest",
+      "head_branch": "release/model-api-digest",
+      "author": "app/gitops-mlops-bot",
+      "created": "2026-12-08T12:26:40Z",
+      "merged": "2026-12-08T12:42:42Z",
+      "closed": "2026-12-08T12:42:42Z",
+      "state": "MERGED",
+      "merge_commit": "4a176d3475fed0805747b4c000b26ce0aa039c84",
+      "files": [
+        "dags/pipeline_images.json",
+        "deploy/kind/model-api-values.yaml"
+      ],
+      "since_match": true
+    },
+    {
+      "number": 23,
+      "title": "Deploy model-api b4ca503 by digest",
+      "head_branch": "release/model-api-digest",
+      "author": "app/gitops-mlops-bot",
+      "created": "2026-12-08T13:00:38Z",
+      "merged": "2026-12-08T13:04:51Z",
+      "closed": "2026-12-08T13:04:51Z",
+      "state": "MERGED",
+      "merge_commit": "4d18e826c12f23989b06829f23671649505ef9ba",
+      "files": [
+        "dags/pipeline_images.json",
+        "deploy/kind/model-api-values.yaml"
+      ],
+      "since_match": true
+    },
+    {
+      "number": 25,
+      "title": "Deploy model-api 3f9c0a3 by digest",
+      "head_branch": "release/model-api-digest",
+      "author": "app/gitops-mlops-bot",
+      "created": "2026-12-08T13:11:25Z",
+      "merged": "2026-12-08T13:58:28Z",
+      "closed": "2026-12-08T13:58:28Z",
+      "state": "MERGED",
+      "merge_commit": "6bfe9459c41994d27817cecac2706fbf047547db",
+      "files": [
+        "dags/pipeline_images.json",
+        "deploy/kind/model-api-values.yaml"
+      ],
+      "since_match": true
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+# Alert rules of the releases of the model API: the canary Rollout (Argo Rollouts) and its
+# HorizontalPodAutoscaler. Deployed by the Argo CD Application "monitoring-config"
+# (monitoring/kustomization.yaml). Unit tests: monitoring/tests/releases.test.yaml (promtool).
+#
+# rollout_info comes from the Argo Rollouts controller (ServiceMonitor of the Application
+# argo-rollouts, job "argo-rollouts-metrics"); its target namespace is "argo-rollouts", so the
+# Rollout's own namespace is the label "exported_namespace". Its label "phase" is one of
+# Completed, Progressing, Paused, Abort, Timeout, Error (Abort: a failed analysis aborted the
+# release; Timeout: progressDeadlineSeconds passed; Error: invalid spec). The autoscaler metrics
+# come from kube-state-metrics.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: releases
+  labels:
+    app.kubernetes.io/part-of: mlops-framework
+    app.kubernetes.io/component: alert-rules
+spec:
+  groups:
+    - name: releases
+      rules:
+        - alert: ModelReleaseAborted
+          expr: |
+            max by (exported_namespace, name, phase) (
+              rollout_info{exported_namespace="serving", name="model-api", phase=~"Abort|Timeout|Error"}
+            ) == 1
+          labels:
+            severity: critical
+          annotations:
+            summary: Release of the model API aborted or degraded
+            description: >-
+              The Rollout {{ $labels.name }} in namespace {{ $labels.exported_namespace }} is in
+              phase {{ $labels.phase }}: the canary analysis failed, the release passed its
+              progress deadline or the spec is invalid. The stable pods keep serving; revert
+              the change in Git.
+
+        - alert: ModelApiReplicasAtMaximum
+          expr: |
+            kube_horizontalpodautoscaler_status_current_replicas{namespace="serving", horizontalpodautoscaler="model-api"}
+              >= on (namespace, horizontalpodautoscaler)
+            kube_horizontalpodautoscaler_spec_max_replicas{namespace="serving", horizontalpodautoscaler="model-api"}
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: Model API autoscaler at its maximum for 15 minutes
+            description: >-
+              The autoscaler {{ $labels.horizontalpodautoscaler }} has run the maximum number of
+              model API replicas (4) for 15 minutes; the load may need more capacity.

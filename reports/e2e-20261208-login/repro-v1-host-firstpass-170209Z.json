@@ -1,0 +1,108 @@
+{
+  "version": "1",
+  "batch": "2023-12",
+  "seed": "42",
+  "recorded_run_id": "b8f8cdffd31845929d992ef640773c9d",
+  "lineage": {
+    "git_commit": {
+      "recorded": "620d3a8bd2423336cc7d6934715c48783270c7d3",
+      "current": "a37d2a972009abc52863843e012ad169a536f19d",
+      "match": false
+    },
+    "lock_hash": {
+      "recorded": "e9280fa3106576d72daa6ee9605aeb828b69754dfc653a95287e4a6b1b61edc6",
+      "current": "ce7f7e3f7a787f9e13a2f11d1b2749e859034cb771d03abd44dc5a7a62956e97",
+      "match": false
+    },
+    "training_config_sha256": {
+      "recorded": "41b95b56e20260c74a51e9097233c820befd3430b4ae0ad150eb583409711354",
+      "current": "5ca8fd9b17fe0190d66377736a162b3cb5b4f698fa68ea1bde0ef95b69bb7b8c",
+      "match": false
+    },
+    "source_sha256": {
+      "recorded": "79b1335b2048bd976600422844d764e74fd0fd8bace3fe335d1f96415a37ce6c",
+      "current": "e22ad74ad2e0d52e59afb78b341230faa32e9422a0ecc89bc7c027dca446ec38",
+      "match": false
+    },
+    "data_hashes": {
+      "recorded": {
+        "2023-09": {
+          "dvc_md5": null,
+          "rows": 65471,
+          "sha256": "d5fa110f59c10387fc2e4d3bbc4edd572291392bc209f972ce52387a8dd81c90",
+          "version": "sha256-d5fa110f59c1"
+        },
+        "2023-10": {
+          "dvc_md5": null,
+          "rows": 66177,
+          "sha256": "2ef902d6c0aa5e17f2feb32e8356db9df7e8cd0110519bcd3bc31f4c35bf6a40",
+          "version": "sha256-2ef902d6c0aa"
+        },
+        "2023-11": {
+          "dvc_md5": null,
+          "rows": 64025,
+          "sha256": "5b117ff8ee0efe0cf532021588cad7d79c477e6fee3d3a6fb42b6140d4675fbf",
+          "version": "sha256-5b117ff8ee0e"
+        },
+        "2023-12": {
+          "dvc_md5": null,
+          "rows": 64215,
+          "sha256": "1c43ac95b8b416293ab0b2953824ee5321443fc4c47e4236f295424e48e7aea3",
+          "version": "sha256-1c43ac95b8b4"
+        }
+      },
+      "current": {
+        "2023-09": {
+          "sha256": null,
+          "dvc_md5": null,
+          "version": null,
+          "rows": null
+        },
+        "2023-10": {
+          "sha256": null,
+          "dvc_md5": null,
+          "version": null,
+          "rows": null
+        },
+        "2023-11": {
+          "sha256": null,
+          "dvc_md5": null,
+          "version": null,
+          "rows": null
+        },
+        "2023-12": {
+          "sha256": null,
+          "dvc_md5": null,
+          "version": null,
+          "rows": null
+        }
+      },
+      "sha256_match": {
+        "2023-09": false,
+        "2023-10": false,
+        "2023-11": false,
+        "2023-12": false
+      },
+      "chain": {
+        "ok": false,
+        "month": "2023-09",
+        "link": "raw",
+        "error": "data lineage of 2023-09 broken at raw: no raw file at raw/green/2023-09/green_tripdata_2023-09.parquet; run ingestion, validation and the feature step for 2023-09 again"
+      },
+      "match": false
+    },
+    "git_dirty": {
+      "recorded": "unknown",
+      "current": "false"
+    }
+  },
+  "lineage_mismatches": [
+    "git_commit",
+    "lock_hash",
+    "training_config_sha256",
+    "source_sha256",
+    "data_hashes"
+  ],
+  "result": "not retrained: lineage mismatch",
+  "pr10_met": null
+}

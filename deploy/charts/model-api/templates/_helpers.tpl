@@ -12,6 +12,21 @@ app.kubernetes.io/name: {{ .Chart.Name }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end -}}
 
+{{/* Pod label set by the Rollout controller (canaryMetadata / stableMetadata): canary | stable. */}}
+{{- define "model-api.trackLabel" -}}
+mlops-framework/track
+{{- end -}}
+
+{{/* Service that selects only the pods of the new ReplicaSet during a release. */}}
+{{- define "model-api.canaryName" -}}
+{{- printf "%s-canary" (include "model-api.fullname" .) | trunc 63 | trimSuffix "-" -}}
+{{- end -}}
+
+{{/* Label of the canary Service, so the ServiceMonitor does not scrape the canary pods twice. */}}
+{{- define "model-api.serviceRoleLabel" -}}
+mlops-framework/service-role
+{{- end -}}
+
 {{- define "model-api.labels" -}}
 {{ include "model-api.selectorLabels" . }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}

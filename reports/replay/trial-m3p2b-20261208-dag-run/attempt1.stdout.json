@@ -1,0 +1,313 @@
+{
+  "dag_id": "monitoring",
+  "run_id": "replay__monitoring__20261208T174042Z_b6c251",
+  "conf": {
+    "date": "2024-01-08",
+    "as_of": "2024-01-08"
+  },
+  "started_utc": "2026-12-08T17:40:42+00:00",
+  "waited": true,
+  "runs": [
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__20261208T174042Z_b6c251",
+      "conf": {
+        "date": "2024-01-08",
+        "as_of": "2024-01-08"
+      },
+      "state": "success",
+      "run_type": "manual",
+      "triggered_by": "rest_api",
+      "run_after": "2026-12-08T17:40:42.974157Z",
+      "start_date": "2026-12-08T17:40:43.097053Z",
+      "end_date": "2026-12-08T17:41:11.559127Z",
+      "seconds": 28.5,
+      "tasks": {
+        "resolve_date": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:40:43.148185Z",
+          "end_date": "2026-12-08T17:40:44.014828Z",
+          "seconds": 0.87
+        },
+        "plan": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:40:44.665374Z",
+          "end_date": "2026-12-08T17:40:54.766472Z",
+          "seconds": 10.1
+        },
+        "read_plan": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:40:55.364822Z",
+          "end_date": "2026-12-08T17:40:56.223168Z",
+          "seconds": 0.86
+        },
+        "performance": {
+          "state": "skipped",
+          "try_number": 0,
+          "start_date": "2026-12-08T17:40:56.215539Z",
+          "end_date": "2026-12-08T17:40:56.215539Z",
+          "seconds": null
+        },
+        "drift": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:40:56.491154Z",
+          "end_date": "2026-12-08T17:41:08.416228Z",
+          "seconds": 11.93
+        },
+        "service_health": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:40:56.491218Z",
+          "end_date": "2026-12-08T17:41:04.099413Z",
+          "seconds": 7.61
+        },
+        "decide_trigger": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:41:08.941019Z",
+          "end_date": "2026-12-08T17:41:10.180804Z",
+          "seconds": 1.24
+        },
+        "trigger_training": {
+          "state": "skipped",
+          "try_number": 0,
+          "start_date": "2026-12-08T17:41:10.173448Z",
+          "end_date": "2026-12-08T17:41:10.173448Z",
+          "seconds": null
+        },
+        "no_trigger": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T17:41:10.485590Z",
+          "end_date": "2026-12-08T17:41:10.485596Z",
+          "seconds": 0.0
+        }
+      },
+      "results": {
+        "resolve_date": {
+          "date": "2024-01-08",
+          "as_of": "2024-01-08"
+        },
+        "plan": {
+          "date": "2024-01-08",
+          "newest_batch": "2024-01",
+          "champion_version": "1",
+          "performance_month": null,
+          "drift_report_exists": true
+        },
+        "drift": {
+          "cost": {
+            "cpu_time_s": 1.1899999999999995,
+            "energy_kwh": 4.369158871500181e-06,
+            "rss_method": "sampled RSS every 0.1s in a background thread (peak_rss_mb); OS peak counter for the process lifetime (process_peak_rss_mb)",
+            "peak_rss_mb": 355.0,
+            "wall_time_s": 1.2117393410007935,
+            "energy_error": null,
+            "energy_detail": {
+              "pue": 1.0,
+              "cpu_model": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
+              "gpu_model": "",
+              "duration_s": 1.222686289002013,
+              "cpu_power_w": 1.480450236649027,
+              "gpu_power_w": 0.0,
+              "ram_power_w": 10.0,
+              "tracking_mode": "process",
+              "cpu_energy_kwh": 9.979712298178774e-07,
+              "gpu_energy_kwh": 0.0,
+              "ram_energy_kwh": 3.3711876416823036e-06,
+              "cpu_measurement": "cpu_load",
+              "codecarbon_version": "3.3.2"
+            },
+            "cpu_utilisation": 0.9820593915991543,
+            "country_iso_code": "TUR",
+            "emissions_kg_co2eq": 2.0298500434747827e-06,
+            "process_peak_rss_mb": 360.61328125
+          },
+          "date": "2024-01-08",
+          "status": "insufficient_data",
+          "window": {
+            "end": "2024-01-08",
+            "rows": 0,
+            "start": "2024-01-01",
+            "objects": 0,
+            "unparsed_records": 0,
+            "duplicates_dropped": 0,
+            "unreadable_objects": 0,
+            "warmup_rows_excluded": 0
+          },
+          "features": [
+            {
+              "kind": "categorical",
+              "name": "PULocationID",
+              "error": "the current sample has no usable value",
+              "score": null,
+              "drifted": false,
+              "n_current": 0,
+              "statistic": "jensen_shannon_distance",
+              "threshold": 0.1,
+              "persistent": false,
+              "n_reference": 180050,
+              "drifted_previous_days": []
+            },
+            {
+              "kind": "categorical",
+              "name": "DOLocationID",
+              "error": "the current sample has no usable value",
+              "score": null,
+              "drifted": false,
+              "n_current": 0,
+              "statistic": "jensen_shannon_distance",
+              "threshold": 0.1,
+              "persistent": false,
+              "n_reference": 180050,
+              "drifted_previous_days": []
+            },
+            {
+              "kind": "categorical",
+              "name": "RatecodeID",
+              "error": "the current sample has no usable value",
+              "score": null,
+              "drifted": false,
+              "n_current": 0,
+              "statistic": "jensen_shannon_distance",
+              "threshold": 0.1,
+              "persistent": false,
+              "n_reference": 180050,
+              "drifted_previous_days": []
+            },
+            {
+              "kind": "categorical",
+              "name": "trip_type",
+              "error": "the current sample has no usable value",
+              "score": null,
+              "drifted": false,
+              "n_current": 0,
+              "statistic": "jensen_shannon_distance",
+              "threshold": 0.1,
+              "persistent": false,
+              "n_reference": 180050,
+              "drifted_previous_days": []
+            },
+            {
+              "kind": "categorical",
+              "name": "VendorID",
+              "error": "the current sample has no usable value",
+              "score": null,
+              "drifted": false,
+              "n_current": 0,
+              "statistic": "jensen_shannon_distance",
+              "threshold": 0.1,
+              "persistent": false,
+              "n_reference": 180050,
+              "drifted_previous_days": []
+            },
+            {
+              "kind": "numerical",
+              "name": "trip_distance",
+              "error": "the current sample has no usable value",
+              "score": null,
+              "drifted": false,
+              "n_current": 0,
+              "statistic": "wasserstein_distance_normed",
+              "threshold": 0.1,
+              "persistent": false,
+              "n_reference": 180050,
+              "drifted_previous_days": []
+            },
+            {
+              "kind": "numerical",
+              "name": "pickup_hour",
+              "error": "the current sample has no usable value",
+              "score": null,
+              "drifted": false,
+              "n_current": 0,
+              "statistic": "wasserstein_distance_normed",
+              "threshold": 0.1,
+              "persistent": false,
+              "n_reference": 180050,
+              "drifted_previous_days": []
+            },
+            {
+              "kind": "numerical",
+              "name": "passenger_count",
+              "error": "the current sample has no usable value",
+              "score": null,
+              "drifted": false,
+              "n_current": 0,
+              "statistic": "wasserstein_distance_normed",
+              "threshold": 0.1,
+              "persistent": false,
+              "n_reference": 165522,
+              "drifted_previous_days": []
+            }
+          ],
+          "tracking": {
+            "run_id": "2f36e83ae8ed4572b2c8cac29558d4bd",
+            "experiment": "nyc-green-duration-monitoring"
+          },
+          "reference": {
+            "key": "nyc-green-duration/v1/reference.parquet",
+            "rows": 180050,
+            "months": [
+              "2023-09",
+              "2023-10",
+              "2023-11"
+            ]
+          },
+          "parameters": {
+            "threshold": 0.1,
+            "window_days": 7,
+            "min_window_rows": 1000,
+            "persistence_days": 2
+          },
+          "pushgateway": {
+            "job": "mlops_monitoring_drift",
+            "pushed": true,
+            "reason": null
+          },
+          "generated_at": "2026-12-08T17:41:03+00:00",
+          "champion_version": "1",
+          "drifted_features": [],
+          "previous_reports": [
+            {
+              "date": "2024-01-07",
+              "found": false,
+              "counts": false,
+              "reason": "missing"
+            }
+          ],
+          "significant_drift": false,
+          "persistent_features": []
+        },
+        "service_health": {
+          "error": null,
+          "ready": true,
+          "status": "ok",
+          "warnings": [],
+          "checked_at": "2026-12-08T17:41:00.719383+00:00",
+          "pushgateway": {
+            "job": "mlops_monitoring_health",
+            "pushed": true,
+            "reason": null
+          },
+          "model_api_url": "http://model-api.serving.svc.cluster.local:8000",
+          "served_version": "1",
+          "champion_version": "1",
+          "ready_http_status": 200,
+          "version_http_status": 200
+        }
+      }
+    }
+  ],
+  "background": [],
+  "finished_utc": "2026-12-08T17:41:18+00:00",
+  "failures": [],
+  "counts": {
+    "monitoring:success": 1
+  },
+  "rollout_task": "wait_rollout"
+}

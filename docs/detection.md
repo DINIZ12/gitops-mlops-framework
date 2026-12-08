@@ -132,6 +132,8 @@ is trained there first (about 5 minutes each). The unit tests are in
 
 ## Measured values (run of 2026-12-08, commit `4d3b287`, `git_dirty` false)
 
+Configuration of the run: the run of record was made at commit `4d3b287` with the `configs/monitoring.yaml` of that commit (`monitoring_config_sha256` `8931a399d51ed5e621fa5c613d6f31d24d0ace8a985200d9f204831e9af1f56f`); the block `health` added later on `main` (pull request #31) changes the hash to `cdb181f8456833afb444bc79da21589a4f2453e79b9413b65e7f8025b5e601cb` but does not enter the drift or performance computation (it is read only by `mlops monitoring health`; `monitoring/drift.py`, `performance.py`, `reference.py`, `predictions.py` and `stats.py` are unchanged between the two commits). The same merge changes `common/config.py`, so the fit-cache key of the five champions changes too (recorded `fit_code_sha256` `54be5042...`, after the merge `4e828913...`); a new run would fit the champions again. No result file was rewritten.
+
 Wall time on the shared laptop: PR7A 1,990.9 s, PR7B 308.3 s (38 min 24 s for both; the five
 champion fits had been added to the fit cache before, 153 to 552 s each, recorded in their
 `fit.json`). The champions: 2024-01 = batch 2023-12 (reference MAE 2.668716115371728, the

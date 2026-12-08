@@ -1,0 +1,227 @@
+{
+  "format": 1,
+  "folder": "collected-20261208T175359Z",
+  "started_utc": "2026-12-08T17:53:59+00:00",
+  "finished_utc": "2026-12-08T17:54:20+00:00",
+  "seconds": 20.76,
+  "framework_version": "0.2.0",
+  "framework_source_sha256": "e22ad74ad2e0d52e59afb78b341230faa32e9422a0ecc89bc7c027dca446ec38",
+  "harness_source_sha256": "0a7513ab98cd80fd04ab7200112b297803506cb047e10bdf5f6deea66f6caa94",
+  "git_commit": "2a58df4127e448d6c09aad6cd669368cf647c7d1",
+  "git_dirty": true,
+  "options": {
+    "run": "reports/replay/collect-trial-20261208",
+    "since": "2026-12-08T00:00:00+00:00",
+    "since_source": "option",
+    "env_file": "../../../deploy/.env",
+    "object_store": "http://127.0.0.1:18333",
+    "mlflow": "http://127.0.0.1:15000",
+    "airflow": "http://127.0.0.1:18081",
+    "mailpit": "http://127.0.0.1:18025",
+    "prometheus": "http://127.0.0.1:19090",
+    "repo": "DINIZ12/gitops-mlops-framework",
+    "skip": [],
+    "keep_predictions": false,
+    "kube_context": "kind-mlops"
+  },
+  "read_only": true,
+  "parts": {
+    "monitoring": {
+      "state": "ok",
+      "seconds": 1.03,
+      "counts": {
+        "objects": 9,
+        "bytes": 27122,
+        "decisions": 3,
+        "drift": 4,
+        "performance": 2
+      },
+      "files": [
+        "monitoring/objects/decisions/2024-01/20261208T164657Z.json",
+        "monitoring/objects/decisions/2024-01/20261208T165117Z.json",
+        "monitoring/objects/decisions/2024-01/20261208T174256Z.json",
+        "monitoring/objects/drift/dt=2024-01-02/report.json",
+        "monitoring/objects/drift/dt=2024-01-08/report.json",
+        "monitoring/objects/drift/dt=2024-02-01/report.json",
+        "monitoring/objects/drift/dt=2026-12-08/report.json",
+        "monitoring/objects/performance/2023-12/report.json",
+        "monitoring/objects/performance/2024-01/report.json",
+        "monitoring/index.csv"
+      ],
+      "redacted_objects": 0
+    },
+    "reference": {
+      "state": "ok",
+      "seconds": 0.01,
+      "counts": {
+        "objects": 2,
+        "bytes": 766280,
+        "meta_files": 1
+      },
+      "files": [
+        "reference/objects/nyc-green-duration/v1/reference_meta.json",
+        "reference/index.csv"
+      ],
+      "redacted_objects": 0
+    },
+    "predictions": {
+      "state": "ok",
+      "seconds": 9.99,
+      "counts": {
+        "objects": 2220,
+        "bytes": 2118117,
+        "records": 109698,
+        "records_by_class": {
+          "live": 103803,
+          "warmup": 5895
+        },
+        "pickup_dates": 2,
+        "bad_lines": 0,
+        "unreadable_objects": 0,
+        "objects_kept": 0
+      },
+      "files": [
+        "predictions/index.csv",
+        "predictions/counts.csv"
+      ],
+      "redacted_objects": 0
+    },
+    "stores": {
+      "state": "ok",
+      "seconds": 0.04,
+      "counts": {
+        "raw": 18,
+        "validated": 10,
+        "quarantine": 2,
+        "features": 10,
+        "tlc-mirror": 3
+      },
+      "files": [
+        "stores/raw.csv",
+        "stores/validated.csv",
+        "stores/quarantine.csv",
+        "stores/features.csv",
+        "stores/tlc-mirror.csv"
+      ],
+      "redacted_objects": 0
+    },
+    "mlflow": {
+      "state": "ok",
+      "seconds": 2.08,
+      "counts": {
+        "runs": 21,
+        "experiments": 3,
+        "runs_by_status": {
+          "FINISHED": 21
+        },
+        "versions": 1,
+        "aliases": {
+          "champion": "1"
+        }
+      },
+      "files": [
+        "mlflow/runs.json",
+        "mlflow/versions.json"
+      ],
+      "redacted_objects": 0
+    },
+    "airflow": {
+      "state": "ok",
+      "seconds": 1.96,
+      "counts": {
+        "dag_runs": 15,
+        "by_dag_state": {
+          "ingestion:success": 3,
+          "ingestion:failed": 1,
+          "training:success": 3,
+          "monitoring:success": 7,
+          "promotion:success": 1
+        },
+        "task_instances": 163,
+        "return_values": 69
+      },
+      "files": [
+        "airflow/dag_runs.json",
+        "airflow/task_instances.json"
+      ],
+      "redacted_objects": 0
+    },
+    "mail": {
+      "state": "ok",
+      "seconds": 0.23,
+      "counts": {
+        "messages": 30,
+        "firing": 15,
+        "resolved": 15
+      },
+      "files": [
+        "mail/messages.json"
+      ],
+      "redacted_objects": 0
+    },
+    "alerts": {
+      "state": "ok",
+      "seconds": 0.01,
+      "counts": {
+        "series": 23,
+        "firing_series": 7,
+        "alertnames": [
+          "AirflowDagRunFailed",
+          "ModelApiHighErrorRate",
+          "ModelApiHighLatency",
+          "ModelApiModelNotLoaded",
+          "ModelReleaseAborted"
+        ],
+        "chunks": 1
+      },
+      "files": [
+        "alerts/query_range.json",
+        "alerts/alerts.csv"
+      ],
+      "redacted_objects": 0
+    },
+    "github": {
+      "state": "ok",
+      "seconds": 2.81,
+      "counts": {
+        "pull_requests_listed": 31,
+        "pull_requests": 8,
+        "by_kind": {
+          "deploy": 8
+        }
+      },
+      "files": [
+        "github/pull_requests.json"
+      ],
+      "redacted_objects": 0
+    },
+    "cluster": {
+      "state": "ok",
+      "seconds": 2.37,
+      "counts": {
+        "rollout-model-api": 1,
+        "analysisruns-serving": 9,
+        "replicasets-serving": 4,
+        "hpa-serving": 1,
+        "applications-argocd": 8,
+        "pods-all": 39,
+        "events-serving": 160,
+        "events-mlops-core": 227
+      },
+      "files": [
+        "cluster/rollout-model-api.json",
+        "cluster/analysisruns-serving.json",
+        "cluster/replicasets-serving.json",
+        "cluster/hpa-serving.json",
+        "cluster/applications-argocd.json",
+        "cluster/pods-all.json",
+        "cluster/events-serving.json",
+        "cluster/events-mlops-core.json"
+      ],
+      "redacted_objects": 0
+    }
+  },
+  "failed_parts": [],
+  "files_redacted_after_parts": 0,
+  "exit_code": 0
+}

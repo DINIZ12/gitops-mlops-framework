@@ -1,0 +1,169 @@
+{
+  "command": "dag-run",
+  "started_utc": "2026-12-08T17:00:39.518086+00:00",
+  "finished_utc": "2026-12-08T17:01:00.476762+00:00",
+  "note": "timings taken on a shared machine while other jobs were running",
+  "dag_id": "promotion",
+  "conf": {
+    "version": 1
+  },
+  "triggered_utc": "2026-12-08T17:00:39.942852+00:00",
+  "seconds_trigger_to_final_state": 20.39,
+  "run": {
+    "dag_id": "promotion",
+    "run_id": "p2b__20261208T170039_285de7",
+    "run_type": "manual",
+    "state": "success",
+    "conf": {
+      "version": 1
+    },
+    "triggered_by": "rest_api",
+    "run_after": "2026-12-08T17:00:39.954031Z",
+    "start_date": "2026-12-08T17:00:40.187663Z",
+    "end_date": "2026-12-08T17:00:59.352923Z",
+    "run_duration_s": 19.16526,
+    "tasks": {
+      "resolve_version": {
+        "state": "success",
+        "try_number": 1,
+        "start_date": "2026-12-08T17:00:40.282239Z",
+        "end_date": "2026-12-08T17:00:41.543838Z",
+        "duration_s": 1.26,
+        "operator": "_PythonDecoratedOperator"
+      },
+      "open_pull_request": {
+        "state": "success",
+        "try_number": 1,
+        "start_date": "2026-12-08T17:00:42.107224Z",
+        "end_date": "2026-12-08T17:00:51.188339Z",
+        "duration_s": 9.08,
+        "operator": "KubernetesPodOperator"
+      },
+      "after_open": {
+        "state": "success",
+        "try_number": 1,
+        "start_date": "2026-12-08T17:00:52.269320Z",
+        "end_date": "2026-12-08T17:00:53.573471Z",
+        "duration_s": 1.3,
+        "operator": "_BranchPythonDecoratedOperator"
+      },
+      "wait_merge": {
+        "state": "skipped",
+        "try_number": 0,
+        "start_date": "2026-12-08T17:00:53.564123Z",
+        "end_date": "2026-12-08T17:00:53.564123Z",
+        "duration_s": null,
+        "operator": "KubernetesPodOperator"
+      },
+      "after_merge": {
+        "state": "skipped",
+        "try_number": 0,
+        "start_date": "2026-12-08T17:00:54.461873Z",
+        "end_date": "2026-12-08T17:00:54.461873Z",
+        "duration_s": 0.0,
+        "operator": "_BranchPythonDecoratedOperator"
+      },
+      "already_deployed": {
+        "state": "success",
+        "try_number": 1,
+        "start_date": "2026-12-08T17:00:54.477651Z",
+        "end_date": "2026-12-08T17:00:54.477658Z",
+        "duration_s": 0.0,
+        "operator": "EmptyOperator"
+      },
+      "not_merged": {
+        "state": "skipped",
+        "try_number": 0,
+        "start_date": "2026-12-08T17:00:55.558408Z",
+        "end_date": "2026-12-08T17:00:55.558408Z",
+        "duration_s": 0.0,
+        "operator": "_PythonDecoratedOperator"
+      },
+      "wait_rollout": {
+        "state": "skipped",
+        "try_number": 0,
+        "start_date": "2026-12-08T17:00:55.563309Z",
+        "end_date": "2026-12-08T17:00:55.563309Z",
+        "duration_s": 0.0,
+        "operator": "KubernetesPodOperator"
+      },
+      "after_rollout": {
+        "state": "success",
+        "try_number": 1,
+        "start_date": "2026-12-08T17:00:56.258755Z",
+        "end_date": "2026-12-08T17:00:57.503747Z",
+        "duration_s": 1.24,
+        "operator": "_BranchPythonDecoratedOperator"
+      },
+      "finalize": {
+        "state": "skipped",
+        "try_number": 0,
+        "start_date": "2026-12-08T17:00:57.494917Z",
+        "end_date": "2026-12-08T17:00:57.494917Z",
+        "duration_s": null,
+        "operator": "KubernetesPodOperator"
+      },
+      "revert": {
+        "state": "skipped",
+        "try_number": 0,
+        "start_date": "2026-12-08T17:00:57.494917Z",
+        "end_date": "2026-12-08T17:00:57.494917Z",
+        "duration_s": null,
+        "operator": "KubernetesPodOperator"
+      },
+      "release_failed": {
+        "state": "skipped",
+        "try_number": 1,
+        "start_date": "2026-12-08T17:00:58.255052Z",
+        "end_date": "2026-12-08T17:00:59.225978Z",
+        "duration_s": 0.97,
+        "operator": "_PythonDecoratedOperator"
+      }
+    },
+    "xcom_return_values": {
+      "open_pull_request": {
+        "status": "already_deployed",
+        "version": 1,
+        "base_sha": "6bfe9459c41994d27817cecac2706fbf047547db",
+        "values_file": "deploy/kind/model-api-values.yaml",
+        "previous_version": 1,
+        "checked_before_registry": true
+      },
+      "resolve_version": {
+        "mode": "auto",
+        "version": 1
+      }
+    },
+    "failed_task_log_tails": {}
+  },
+  "asset_events": [],
+  "followed_runs": {},
+  "guards": [],
+  "pods": [
+    {
+      "pod": "open-pull-request-yramy7jr",
+      "task_id": "open_pull_request",
+      "try_number": "1",
+      "phase": "Running",
+      "image": "mlops-training@sha256:8b967dd9ef64ff92bd5f685f7f3e0dc157ed6e52c17626534b14784ffe99835b",
+      "image_id": "docker.io/library/import-2026-12-08@sha256:6be518de7f41476c08e140ebd081c84a4de89e78b5bd94b16121dcdcfcbd911c",
+      "created": "2026-12-08T17:00:43Z",
+      "scheduled": "2026-12-08T17:00:43Z",
+      "base_started": "2026-12-08T17:00:44Z",
+      "base_finished": "2026-12-08T17:00:48Z",
+      "exit_code": 0,
+      "created_to_base_started_s": 1.0,
+      "base_run_s": 4.0,
+      "dag_id": "promotion"
+    }
+  ],
+  "memory_peak_mib": {
+    "open-pull-request-yramy7jr": {
+      "pod": 101.5,
+      "base": 100.7,
+      "task_id": "open_pull_request",
+      "dag_id": "promotion"
+    }
+  },
+  "pod_watch_errors": []
+}

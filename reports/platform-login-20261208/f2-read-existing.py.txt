@@ -1,0 +1,38 @@
+"""F2: read the runs and model versions that existed before the login, as the service user."""
+
+import importlib.util
+import json
+import os
+import sys
+from pathlib import Path
+
+repo = Path(sys.argv[1])
+spec = importlib.util.spec_from_file_location("ce", repo / "scripts" / "compose_env.py")
+m = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(m)
+for k, v in m.mlflow_login_env(m.read_env_file(repo / "compose" / ".env")).items():
+    os.environ[k] = v
+os.environ["MLFLOW_ENABLE_PROXY_MULTIPART_DOWNLOAD"] = "false"
+
+from mlflow import MlflowClient  # noqa: E402
+
+client = MlflowClient("http://127.0.0.1:5000")
+run_ids = sys.argv[2].split(",")
+out = {"as_user": os.environ["MLFLOW_TRACKING_USERNAME"], "runs": {}, "note": "2026-12-08, shared machine"}
+for rid in run_ids:
+    r = client.get_run(rid)
+    out["runs"][rid] = {
+        "status": r.info.status,
+        "name": r.info.run_name,
+        "val_mae": r.data.metrics.get("val_mae"),
+        "artifacts_top_level": sorted(a.path for a in client.list_artifacts(rid)),
+    }
+mv = client.get_model_version_by_alias("nyc-green-duration", "champion")
+out["champion"] = {
+    "version": str(mv.version),
+    "run_id": mv.run_id,
+    "reference_mae_tag": mv.tags.get("reference_mae"),
+}
+local = client.download_artifacts(mv.run_id, "", dst_path=str(Path(sys.argv[3])))
+out["champion_run_artifacts_downloaded"] = sum(1 for p in Path(local).rglob("*") if p.is_file())
+print(json.dumps(out, indent=2))

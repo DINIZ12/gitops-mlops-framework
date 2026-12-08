@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import argparse
-import ast
 import importlib.util
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -22,9 +22,12 @@ BUCKETS = {
     "quarantine",
     "features",
     "reference",
+    "predictions",
+    "monitoring",
     "mlflow-artifacts",
     "dvc-store",
 }
+ONE_SHOT = {"check-config", "create-buckets", "mlflow-init-users"}
 
 
 def _load_script(name: str) -> ModuleType:
@@ -57,19 +60,27 @@ def smoke() -> ModuleType:
 def test_compose_project_name_and_services(compose: dict) -> None:
     assert compose["name"] == "mlops"
     expected = {
+        "check-config",
         "postgres",
         "seaweedfs",
         "create-buckets",
         "mlflow",
-        "airflow-init",
-        "airflow-apiserver",
-        "airflow-scheduler",
-        "airflow-dag-processor",
-        "airflow-triggerer",
+        "mlflow-init-users",
         "trainer",
         "model-api",
     }
     assert set(compose["services"]) == expected
+
+
+def test_compose_has_no_airflow() -> None:
+    """D31: Airflow exists only in the cluster; nothing of it is left in the Compose files."""
+    for name in ("compose/docker-compose.yaml", "compose/.env.example"):
+        assert "airflow" not in (REPO / name).read_text(encoding="utf-8").lower().replace(
+            "airflow runs only in the kind cluster (docs/airflow.md)", ""
+        ), name
+    init = (REPO / "compose" / "postgres" / "init-databases.sh").read_text(encoding="utf-8")
+    assert "AIRFLOW" not in init
+    assert not (REPO / "dags" / "platform_smoke.py").exists()
 
 
 def test_every_service_has_limits_and_restart_policy(compose: dict) -> None:
@@ -92,11 +103,10 @@ def test_long_running_memory_limits_fit_the_budget(compose: dict) -> None:
         value, unit = float(text[:-1]), text[-1].upper()
         return value * {"M": 1, "G": 1024}[unit]
 
-    one_shot = {"create-buckets", "airflow-init"}
     total = sum(
         mib(svc["deploy"]["resources"]["limits"]["memory"])
         for name, svc in compose["services"].items()
-        if name not in one_shot
+        if name not in ONE_SHOT
     )
     assert total <= 12 * 1024
 
@@ -113,15 +123,95 @@ def test_model_api_build_passes_the_provenance_args(compose: dict) -> None:
         assert f"ARG {arg}=" in dockerfile
 
 
-def test_env_examples_document_the_password_character_set() -> None:
+def test_password_character_limit_only_left_for_the_cluster() -> None:
+    """D25: Compose no longer limits the characters; the cluster (deploy/) still does until P3b."""
+    counts = {}
     for name in ("compose/.env.example", "deploy/.env.example"):
         text = (REPO / name).read_text(encoding="utf-8")
-        assert " ".join(text.replace("# ", " ").split()).count("digits, '-' and '_'") == 1, name
+        counts[name] = " ".join(text.replace("# ", " ").split()).count("digits, '-' and '_'")
+    assert counts == {"compose/.env.example": 0, "deploy/.env.example": 1}
+
+
+SECRET_NAME = re.compile(r"\$\{([A-Z0-9_]*(?:PASSWORD|SECRET|KEY|TOKEN)[A-Z0-9_]*)[^}]*\}")
+
+
+def _strings(node: object, path: tuple[str, ...] = ()) -> list[tuple[tuple[str, ...], str]]:
+    if isinstance(node, dict):
+        return [s for k, v in node.items() for s in _strings(v, (*path, str(k)))]
+    if isinstance(node, list):
+        return [s for i, v in enumerate(node) for s in _strings(v, (*path, str(i)))]
+    return [(path, node)] if isinstance(node, str) else []
+
+
+def test_no_secret_is_interpolated_into_a_larger_string(compose: dict) -> None:
+    """D25: a password, key or token is only ever the whole value of an environment entry."""
+    found = []
+    for path, value in _strings(compose):
+        for match in SECRET_NAME.finditer(value):
+            found.append(match.group(1))
+            assert match.group(0) == value, (path, match.group(1))
+            # environment entries, or the x-s3-env anchor merged into them
+            assert "environment" in path or path[0] == "x-s3-env", (path, match.group(1))
+    assert {"MLFLOW_DB_PASSWORD", "MLFLOW_ADMIN_PASSWORD", "MLFLOW_SERVICE_PASSWORD"} <= set(found)
+    assert {"S3_SECRET_ACCESS_KEY", "POSTGRES_SUPERUSER_PASSWORD"} <= set(found)
+
+
+def test_env_example_has_the_login_keys() -> None:
+    env = (REPO / "compose" / ".env.example").read_text(encoding="utf-8")
+    for key in (
+        "MLFLOW_ADMIN_USER=admin",
+        "MLFLOW_ADMIN_PASSWORD=",
+        "MLFLOW_SERVICE_USER=mlops-service",
+        "MLFLOW_SERVICE_PASSWORD=",
+        "MLFLOW_FLASK_SECRET_KEY=",
+    ):
+        assert f"\n{key}" in env, key
 
 
 def test_bucket_job_creates_all_buckets(compose: dict) -> None:
     env = compose["services"]["create-buckets"]["environment"]
     assert set(env["MLOPS_BUCKETS"].split(",")) == BUCKETS
+
+
+def test_mlflow_runs_with_login_and_no_secret_on_the_command_line(compose: dict) -> None:
+    mlflow = compose["services"]["mlflow"]
+    assert mlflow["entrypoint"] == ["python", "/opt/mlops/start_mlflow.py"]
+    command = mlflow["command"]
+    assert command[0] == "server"
+    assert "--app-name=basic-auth" in command
+    assert not any("backend-store-uri" in c or "@" in c for c in command)
+    env = mlflow["environment"]
+    assert env["MLFLOW_DB_PASSWORD"] == "${MLFLOW_DB_PASSWORD:?set in compose/.env}"
+    assert env["MLFLOW_AUTH_ADMIN_USERNAME"] == "${MLFLOW_ADMIN_USER:-admin}"
+    # every other service waits for the length check; clients wait for the service user
+    for name in ("postgres", "seaweedfs"):
+        deps = compose["services"][name]["depends_on"]
+        assert deps["check-config"]["condition"] == "service_completed_successfully"
+    for name in ("trainer", "model-api"):
+        svc = compose["services"][name]
+        assert (
+            svc["environment"]["MLFLOW_TRACKING_USERNAME"]
+            == "${MLFLOW_SERVICE_USER:-mlops-service}"
+        )
+        assert svc["environment"]["MLFLOW_TRACKING_PASSWORD"].startswith(
+            "${MLFLOW_SERVICE_PASSWORD"
+        )
+        assert svc["depends_on"]["mlflow-init-users"]["condition"] == (
+            "service_completed_successfully"
+        )
+    keys = compose["services"]["check-config"]["environment"]["MLOPS_MIN_LENGTH_KEYS"]
+    assert set(keys.split(",")) == {
+        "MLFLOW_ADMIN_PASSWORD",
+        "MLFLOW_SERVICE_PASSWORD",
+        "MLFLOW_FLASK_SECRET_KEY",
+    }
+
+
+def test_postgres_init_reads_secrets_from_the_environment() -> None:
+    text = (REPO / "compose" / "postgres" / "init-databases.sh").read_text(encoding="utf-8")
+    assert "\\getenv db_password MLFLOW_DB_PASSWORD" in text
+    assert "PASSWORD :'db_password'" in text
+    assert "-v db_password" not in text  # nothing on the psql command line
 
 
 def test_mlflow_serves_artifacts_from_the_bucket(compose: dict) -> None:
@@ -131,26 +221,6 @@ def test_mlflow_serves_artifacts_from_the_bucket(compose: dict) -> None:
     hosts = next(c for c in command if c.startswith("--allowed-hosts="))
     assert "mlflow:*" in hosts
     assert "localhost:*" in hosts
-
-
-def test_airflow_s3_connection_is_valid_json(compose: dict) -> None:
-    env = compose["services"]["airflow-scheduler"]["environment"]
-    assert env["AIRFLOW__CORE__EXECUTOR"] == "LocalExecutor"
-    conn = json.loads(env["AIRFLOW_CONN_MLOPS_S3"])
-    assert conn["conn_type"] == "aws"
-    assert conn["extra"]["endpoint_url"] == "http://seaweedfs:8333"
-
-
-def test_smoke_dag_is_valid_python_without_pipeline_imports() -> None:
-    tree = ast.parse((REPO / "dags" / "platform_smoke.py").read_text(encoding="utf-8"))
-    imported = {
-        alias.name.split(".")[0]
-        for node in ast.walk(tree)
-        if isinstance(node, ast.Import | ast.ImportFrom)
-        for alias in (node.names if isinstance(node, ast.Import) else [ast.alias(node.module)])
-    }
-    assert "mlops_framework" not in imported
-    assert imported <= {"__future__", "os", "pendulum", "airflow", "requests"}
 
 
 # --------------------------------------------------------------------------- measure_footprint
@@ -311,6 +381,10 @@ def test_read_env_file(smoke: ModuleType, tmp_path: Path) -> None:
     assert smoke.read_env_file(tmp_path / "missing") == {}
 
 
+def test_smoke_lists_the_compose_buckets(smoke: ModuleType, compose: dict) -> None:
+    assert set(smoke.BUCKETS) == BUCKETS
+
+
 def test_resolve_settings_precedence(smoke: ModuleType, monkeypatch: pytest.MonkeyPatch) -> None:
     for var in (
         "MLFLOW_TRACKING_URI",
@@ -326,6 +400,9 @@ def test_resolve_settings_precedence(smoke: ModuleType, monkeypatch: pytest.Monk
     assert cfg["s3_endpoint"] == "http://localhost:9000"
     assert cfg["mlflow_uri"] == "http://localhost:5000"
     assert cfg["key"] == "file-key"
+    assert cfg["service_user"] == "mlops-service"
+    assert cfg["admin_user"] == "admin"
+    assert cfg["api_url"] == "http://127.0.0.1:8000"
     monkeypatch.setenv("MLOPS_S3_ACCESS_KEY_ID", "env-key")
     args = argparse.Namespace(mlflow_uri="http://m:1", s3_endpoint=None)
     cfg = smoke.resolve_settings(args, env)

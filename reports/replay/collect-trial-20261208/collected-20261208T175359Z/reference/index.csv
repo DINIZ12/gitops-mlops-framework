@@ -1,0 +1,3 @@
+key,size,last_modified,etag
+nyc-green-duration/v1/reference.parquet,764860,2026-12-08T16:40:10+00:00,275d070e4cd790f09ec3fbaa7f9cb776
+nyc-green-duration/v1/reference_meta.json,1420,2026-12-08T16:40:10+00:00,eb7ca5a43deed9cd691dc376070fe11d

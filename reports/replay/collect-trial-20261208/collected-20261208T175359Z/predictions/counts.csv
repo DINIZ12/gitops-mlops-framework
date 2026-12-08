@@ -1,0 +1,6 @@
+pickup_date,model_version,traffic_class,records
+2023-12-14,1,live,102423
+2023-12-14,1,warmup,5695
+2023-12-14,8,live,251
+2023-12-14,8,warmup,200
+2024-01-01,1,live,1129

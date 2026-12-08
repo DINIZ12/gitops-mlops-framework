@@ -1,0 +1,87 @@
+{
+  "label": "train-2024-01",
+  "started_at": "2026-12-08T17:04:50.918+00:00",
+  "finished_at": "2026-12-08T17:21:40.044+00:00",
+  "host": {
+    "host_os": "Windows-11-10.0.26300-SP0",
+    "docker_server_version": "29.1.3",
+    "docker_os": "Docker Desktop",
+    "docker_ncpu": 16,
+    "docker_mem_total_mib": 15844.2
+  },
+  "settings": {
+    "project": "mlops",
+    "extra": [],
+    "duration_s": 1011.8,
+    "interval_s": 5.0,
+    "elapsed_s": 1011.8,
+    "source": "docker stats --no-stream (scripts/measure_footprint.py functions, sampled for the whole training container run)"
+  },
+  "summary": {
+    "containers": {
+      "mlops-mlflow-1": {
+        "service": "mlflow",
+        "samples": 202,
+        "mem_mean_mib": 447.1,
+        "mem_peak_mib": 510.0,
+        "mem_limit_mib": 1024.0,
+        "cpu_mean_pct": 14.98,
+        "cpu_peak_pct": 102.6
+      },
+      "mlops-mlflow-init-users-1": {
+        "service": "mlflow-init-users",
+        "samples": 2,
+        "mem_mean_mib": 174.6,
+        "mem_peak_mib": 179.7,
+        "mem_limit_mib": 384.0,
+        "cpu_mean_pct": 25.77,
+        "cpu_peak_pct": 50.71
+      },
+      "mlops-model-api-1": {
+        "service": "model-api",
+        "samples": 202,
+        "mem_mean_mib": 209.7,
+        "mem_peak_mib": 214.0,
+        "mem_limit_mib": 1024.0,
+        "cpu_mean_pct": 1.42,
+        "cpu_peak_pct": 27.93
+      },
+      "mlops-postgres-1": {
+        "service": "postgres",
+        "samples": 202,
+        "mem_mean_mib": 53.3,
+        "mem_peak_mib": 55.2,
+        "mem_limit_mib": 768.0,
+        "cpu_mean_pct": 0.94,
+        "cpu_peak_pct": 18.15
+      },
+      "mlops-seaweedfs-1": {
+        "service": "seaweedfs",
+        "samples": 202,
+        "mem_mean_mib": 260.4,
+        "mem_peak_mib": 430.3,
+        "mem_limit_mib": 768.0,
+        "cpu_mean_pct": 1.83,
+        "cpu_peak_pct": 57.46
+      },
+      "mlops-trainer-run-fcbc10f4223b": {
+        "service": "trainer",
+        "samples": 197,
+        "mem_mean_mib": 674.1,
+        "mem_peak_mib": 747.7,
+        "mem_limit_mib": 1536.0,
+        "cpu_mean_pct": 312.76,
+        "cpu_peak_pct": 447.89
+      }
+    },
+    "totals": {
+      "sample_rounds": 202,
+      "mem_mean_mib": 1629.7,
+      "mem_peak_mib": 1882.2,
+      "mem_limit_sum_mib": 5504.0,
+      "containers_without_limit": 0,
+      "cpu_mean_pct": 324.45,
+      "cpu_peak_pct": 453.42
+    }
+  }
+}

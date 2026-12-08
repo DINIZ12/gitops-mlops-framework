@@ -164,6 +164,14 @@ def open_cmd(
     version: Annotated[
         int, typer.Option("--version", help="Registered model version (@challenger).")
     ],
+    check_deployed_first: Annotated[
+        bool,
+        typer.Option(
+            "--check-deployed-first",
+            help="Read the values file on the base branch before the registry: a version it "
+            "already serves gives status already_deployed (exit 0) even without @challenger.",
+        ),
+    ] = False,
 ) -> None:
     """Open the pull request that sets model.version to VERSION (or report already_deployed)."""
     from mlops_framework.common.config import Settings
@@ -171,10 +179,32 @@ def open_cmd(
     errors = expected_errors()
     settings = Settings()
     try:
+        if check_deployed_first:
+            deployed = deployed_document(promoter(settings), version)
+            if deployed is not None:
+                emit(deployed)
+                return
         facts = _version_facts(settings, version)
         emit(promoter(settings).open(facts))
     except errors as exc:
         fail(exc)
+
+
+def deployed_document(p: Promoter, version: int) -> dict[str, Any] | None:
+    """The ``already_deployed`` document of ``open`` when the values file at the head of the
+    base branch already holds ``version``; otherwise ``None`` (reads only)."""
+    base_sha = p._base()
+    _, _, current = p._values_at(base_sha)
+    if current != version:
+        return None
+    return {
+        "status": "already_deployed",
+        "version": version,
+        "previous_version": current,
+        "base_sha": base_sha,
+        "values_file": p.cfg.values_file,
+        "checked_before_registry": True,
+    }
 
 
 @app.command("wait-merge")

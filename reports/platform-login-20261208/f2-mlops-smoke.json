@@ -1,0 +1,89 @@
+{
+  "ok": true,
+  "checks": {
+    "mlflow_http": {
+      "status": "pass",
+      "seconds": 0.5,
+      "uri": "http://localhost:5000",
+      "health": "OK",
+      "server_version": "3.18.0"
+    },
+    "login_required": {
+      "status": "pass",
+      "seconds": 0.31,
+      "api_without_login": 401,
+      "ui_without_login": 401,
+      "api_wrong_password": 401,
+      "ui_with_login": 200
+    },
+    "mlflow_run_artifact_proxy": {
+      "status": "pass",
+      "seconds": 9.03,
+      "experiment_id": "2",
+      "run_id": "4ba19c647b68447a8df0e0a3c9da4876",
+      "artifact_uri": "mlflow-artifacts:/2/4ba19c647b68447a8df0e0a3c9da4876/artifacts",
+      "artifact_bytes": 48
+    },
+    "artifact_in_bucket": {
+      "status": "pass",
+      "seconds": 0.56,
+      "bucket": "mlflow-artifacts",
+      "key": "2/4ba19c647b68447a8df0e0a3c9da4876/artifacts/smoke/hello.txt",
+      "bytes": 48
+    },
+    "service_user_not_admin": {
+      "status": "pass",
+      "seconds": 0.82,
+      "users_delete": 403,
+      "users_create": 403,
+      "users_update_admin": 403
+    },
+    "admin_user": {
+      "status": "pass",
+      "seconds": 1.21,
+      "users": [
+        "admin",
+        "mlops-service"
+      ],
+      "service_user_is_admin": false,
+      "admin_create_user": 200,
+      "admin_delete_user": 200
+    },
+    "buckets": {
+      "status": "pass",
+      "seconds": 0.02,
+      "buckets": [
+        "dvc-store",
+        "features",
+        "mlflow-artifacts",
+        "monitoring",
+        "predictions",
+        "quarantine",
+        "raw",
+        "reference",
+        "validated"
+      ]
+    },
+    "datastore_s3_roundtrip": {
+      "status": "pass",
+      "seconds": 0.94,
+      "store": "DataStore(s3:http://localhost:8333)",
+      "key": "_smoke/host/5402132a62e048b0837a226dc2a4ac42.json",
+      "listed": true,
+      "deleted": true
+    },
+    "model_api_ready": {
+      "status": "pass",
+      "seconds": 0.0,
+      "url": "http://127.0.0.1:8000",
+      "ready": {
+        "status": "ready",
+        "model": {
+          "name": "nyc-green-duration",
+          "version": "1"
+        },
+        "detail": null
+      }
+    }
+  }
+}

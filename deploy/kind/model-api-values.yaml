@@ -11,10 +11,19 @@ service:
 image:
   pullPolicy: IfNotPresent # a digest reference is immutable: pulled from GHCR once per node
   repository: ghcr.io/diniz12/mlops-model-api
-  digest: sha256:bd2dad01413bb0c66eae04d0873b92184112e2ab03a6f47a39f2499c80491a91
+  digest: sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde
 model:
   version: 1
 mlflow:
   trackingUri: http://mlflow.mlops-core.svc.cluster.local:5000
 serviceMonitor:
   enabled: true # Prometheus (kube-prometheus-stack) scrapes /metrics every 15 s
+# Prediction log to the bucket "predictions" of the in-cluster object store (brief D12, 3.2),
+# with the key of the Secret predictions-writer (write and list in "predictions" only).
+predictionLogSink: s3
+predictionLogS3:
+  endpointUrl: http://seaweedfs.mlops-core.svc.cluster.local:8333
+  credentialsSecret: predictions-writer
+# The HorizontalPodAutoscaler owns the replica count (1 to 4 on CPU, FR12, brief D6).
+autoscaling:
+  enabled: true

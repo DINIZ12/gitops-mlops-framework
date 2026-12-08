@@ -8,7 +8,9 @@ useDefault = true
 [[allowlists]]
 description = """compose/.env.example: AIRFLOW_FERNET_KEY is a documented, deliberately fake dev
 value (urlsafe base64 of "dev-only-fernet-key-not-secret!!"). Matched by rule generic-api-key.
-Real keys live only in the git-ignored compose/.env. Reviewed 2026-11-12; review again 2027-02-12."""
+Real keys live only in the git-ignored compose/.env. Reviewed 2026-11-12; review again 2027-02-12.
+The key left the file on 2026-12-08 (Compose without Airflow), but the CI stage scans the git
+history, where the value stays: the entry is still needed."""
 condition = "AND"
 paths = ['''^compose/\.env\.example$''']
 regexTarget = "match"

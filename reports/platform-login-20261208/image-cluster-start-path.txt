@@ -1,0 +1,4 @@
+# The image started like deploy/core/mlops-core/mlflow.yaml starts it (default entrypoint 'mlflow', args 'server ...', read-only root, uid 10001), 2026-12-08.
+# Backend store sqlite in /tmp instead of the cluster's Postgres (the cluster is not touched).
+entrypoint=["mlflow"] cmd=["server","--host=0.0.0.0","--port=5000","--workers=1","--backend-store-uri=sqlite:////tmp/check.db","--serve-artifacts","--artifacts-destination=/tmp/artifacts","--allowed-hosts=localhost,localhost:*,127.0.0.1,127.0.0.1:*"] user=mlflow readonly=true
+health=200 version=3.18.0 experiments_search_without_login=200

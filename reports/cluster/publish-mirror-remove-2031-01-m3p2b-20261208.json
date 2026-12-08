@@ -1,0 +1,16 @@
+{
+  "bucket": "tlc-mirror",
+  "endpoint": "http://127.0.0.1:18333",
+  "mirror": "C:\\Users\\MSI\\AppData\\Local\\Temp\\claude\\s\\018024906409\\scratchpad\\qmirror",
+  "started_utc": "2026-12-08T17:00:20.941965+00:00",
+  "finished_utc": "2026-12-08T17:00:20.968437+00:00",
+  "published": [],
+  "removed": [
+    {
+      "month": "2031-01",
+      "key": "trip-data/green_tripdata_2031-01.parquet",
+      "status": "removed"
+    }
+  ],
+  "uploaded_bytes": 0
+}
