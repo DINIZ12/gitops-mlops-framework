@@ -26,6 +26,7 @@ Definitions (report Section 5, Eq. (14) to (16), Table 21; M4 brief 7):
 
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
 import io
@@ -1900,14 +1901,19 @@ def add_analyse_parser(rsub: Any) -> None:
         "--data-dir",
         dest="data_dir",
         type=Path,
-        required=True,
-        help="stored data of the main checkout (its data/ folder)",
+        default=argparse.SUPPRESS,  # also given before the command: python -m harness --data-dir
+        help="stored data of the main checkout (its data/ folder; required here or as the "
+        "harness option)",
     )
 
 
 def main(args: Any) -> int:
     """``replay analyse``: exit code 0, 1 (a month or version not analysed), 2 (inputs)."""
-    options = AnalyseOptions(run=Path(args.run), collected=args.collected, data=args.data_dir)
+    data_dir = getattr(args, "data_dir", None)
+    if data_dir is None:
+        log.error("replay analyse needs --data-dir (the data/ folder of the main checkout)")
+        return 2
+    options = AnalyseOptions(run=Path(args.run), collected=args.collected, data=Path(data_dir))
     try:
         analysis, inputs, work = build_analysis(options)
         with work:

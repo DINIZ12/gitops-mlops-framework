@@ -1003,3 +1003,14 @@ def test_gate_failures_of_a_passed_gate_are_empty() -> None:
     }
     assert an._gate_failures(passed) == []
     assert an._gate_failures({"passed": False, "reasons": ["(i) FAILED"]}) == ["(i) FAILED"]
+
+
+def test_data_dir_before_or_after_the_command(tmp_path: Path) -> None:
+    from harness.__main__ import _parser
+
+    before = _parser().parse_args(["--data-dir", "d1", "replay", "analyse", "--run", "r"])
+    after = _parser().parse_args(["replay", "analyse", "--run", "r", "--data-dir", "d2"])
+    assert before.data_dir == Path("d1")
+    assert after.data_dir == Path("d2")
+    none = _parser().parse_args(["replay", "analyse", "--run", str(tmp_path)])
+    assert an.main(none) == 2
