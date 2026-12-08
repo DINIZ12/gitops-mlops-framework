@@ -1,7 +1,7 @@
 """Rebuild the local kind cluster "mlops" from nothing, or delete it.
 
-The model API is deployed by Argo CD from Git (deploy/argocd/model-api-application.yaml), not
-by this script. Steps (each one is timed; the report goes to
+The model API and the monitoring platform are deployed by Argo CD from Git (the Applications in
+deploy/argocd/apps), not by this script. Steps (each one is timed; the report goes to
 ``reports/cluster/bootstrap-<UTC>.json``):
 
 1. ``preflight``   -- docker, kind, kubectl, helm and git are found; ``deploy/.env`` exists (it
@@ -12,20 +12,27 @@ by this script. Steps (each one is timed; the report goes to
 3. ``images``      -- build ``mlops-mlflow:kind-<sha>`` (docker/mlflow) and ``kind load`` it
    (skipped when the node already has the same image id). The model API image is NOT built
    here: the pod pulls the released image from GHCR by digest.
-4. ``secrets``     -- namespaces, then the Secrets ``postgres-credentials`` and
-   ``s3-credentials`` (namespace mlops-core) from ``deploy/.env``.
+4. ``secrets``     -- namespaces, then the Secrets from ``deploy/.env``: ``postgres-credentials``,
+   ``s3-credentials`` and ``seaweedfs-s3-config`` (the identity file of the object store) in
+   mlops-core, ``predictions-writer`` in serving, ``grafana-admin`` in monitoring. A missing key
+   stops the step with a message that names every missing key.
 5. ``core``        -- ``kubectl apply -k`` on a temporary overlay of ``deploy/core`` that sets the
-   mlflow image tag; wait for PostgreSQL, SeaweedFS, the bucket job and MLflow.
+   mlflow image tag and stamps the sha256 of the identity file on the SeaweedFS pod template;
+   wait for PostgreSQL, SeaweedFS, the bucket job and MLflow.
 6. ``seed``        -- unless the registry already has ``@champion``: on the host,
    ``mlops training run --batch 2023-12`` against the in-cluster MLflow with the local data/,
    then ``mlops registry bootstrap-champion --version <registered version>``.
 7. ``argocd``      -- ``helm upgrade --install argocd`` (chart ARGOCD_CHART_VERSION, values
    deploy/argocd/values.yaml); wait until every Argo CD workload and the web UI are ready.
-8. ``application`` -- read the values file at ``--revision`` from GitHub; its ``model.version``
+8. ``platform-apps`` -- apply the Applications metrics-server, kube-prometheus-stack,
+   pushgateway, mailpit and monitoring-config in this order, each with ``targetRevision:
+   <--revision>`` for every source in this repository; wait until each is ``Synced`` and
+   ``Healthy`` at the head commit of that revision before the next one.
+9. ``application`` -- read the values file at ``--revision`` from GitHub; its ``model.version``
    must exist in the registry (not being ``@champion`` is a warning); apply the Application
    with ``targetRevision: <--revision>``, request a refresh, wait until it is ``Synced`` and
    ``Healthy`` at the head commit of that revision and the Deployment is rolled out.
-9. ``smoke``       -- ``scripts/cluster_smoke.py smoke --expect-version <n>``.
+10. ``smoke``      -- ``scripts/cluster_smoke.py smoke --expect-version <n>``.
 
 Usage (repository root)::
 
@@ -39,6 +46,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import importlib.util
 import json
 import os
@@ -61,7 +69,8 @@ KIND_CONFIG = DEPLOY / "kind" / "cluster.yaml"
 CORE_DIR = DEPLOY / "core"
 ARGOCD_DIR = DEPLOY / "argocd"
 ARGOCD_VALUES = ARGOCD_DIR / "values.yaml"
-APPLICATION_FILE = ARGOCD_DIR / "model-api-application.yaml"
+APPS_DIR = ARGOCD_DIR / "apps"
+APPLICATION_FILE = APPS_DIR / "model-api.yaml"
 ENV_FILE = DEPLOY / ".env"
 ENV_EXAMPLE = DEPLOY / ".env.example"
 REPORT_DIR = REPO_ROOT / "reports" / "cluster"
@@ -72,6 +81,7 @@ CONTEXT = f"kind-{CLUSTER}"
 NODE_CONTAINER = f"{CLUSTER}-control-plane"
 CORE_NS = "mlops-core"
 SERVING_NS = "serving"
+MONITORING_NS = "monitoring"
 ARGOCD_NS = "argocd"
 APP_NAME = "model-api"
 MLFLOW_HOST_URI = "http://127.0.0.1:15000"
@@ -87,10 +97,24 @@ ARGOCD_CHART_VERSION = "10.20.2"
 DEFAULT_REVISION = "main"
 APPLICATION_TIMEOUT_S = 900  # GHCR pull + model download (startup probe allows 5 min)
 
+# This repository: every Application source with this URL follows --revision.
+REPO_URL = "https://github.com/DINIZ12/gitops-mlops-framework.git"
+# Applied in this order before the model API (its ServiceMonitor needs the CRD of
+# kube-prometheus-stack; the rules of monitoring-config need it too). No app-of-apps.
+PLATFORM_APPS = (
+    "metrics-server",
+    "kube-prometheus-stack",
+    "pushgateway",
+    "mailpit",
+    "monitoring-config",
+)
+PLATFORM_APP_TIMEOUT_S = 900  # first pulls of the Prometheus, Grafana and operator images
+
 # BuildKit adds a provenance attestation with build timestamps by default, so every build,
 # even a full cache hit, gets a new image id and would be loaded into the node again.
 NO_ATTESTATIONS = ("--provenance=false", "--sbom=false")
 
+# Secrets of namespace mlops-core whose keys are the deploy/.env keys themselves.
 SECRET_KEYS: dict[str, tuple[str, ...]] = {
     "postgres-credentials": (
         "POSTGRES_SUPERUSER",
@@ -101,6 +125,33 @@ SECRET_KEYS: dict[str, tuple[str, ...]] = {
     ),
     "s3-credentials": ("S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY", "S3_REGION"),
 }
+# Secrets in other namespaces: (namespace, name) -> {key in the Secret: key in deploy/.env}.
+MAPPED_SECRETS: dict[tuple[str, str], dict[str, str]] = {
+    # The model API's object-store key: write and list in bucket "predictions" only. Keys
+    # named for envFrom / secretKeyRef as the AWS SDK variables.
+    (SERVING_NS, "predictions-writer"): {
+        "AWS_ACCESS_KEY_ID": "PREDICTIONS_WRITER_ACCESS_KEY_ID",
+        "AWS_SECRET_ACCESS_KEY": "PREDICTIONS_WRITER_SECRET_ACCESS_KEY",
+        "AWS_DEFAULT_REGION": "S3_REGION",
+    },
+    # Grafana admin login (kube-prometheus-stack values: grafana.admin.existingSecret).
+    (MONITORING_NS, "grafana-admin"): {
+        "admin-user": "GRAFANA_ADMIN_USER",
+        "admin-password": "GRAFANA_ADMIN_PASSWORD",
+    },
+}
+# The identity file of the SeaweedFS S3 gateway (mounted by deploy/core/mlops-core/seaweedfs.yaml).
+S3_CONFIG_SECRET = "seaweedfs-s3-config"
+S3_CONFIG_KEY = "s3.json"
+S3_CONFIG_ANNOTATION = "mlops-framework/s3-config-sha256"
+PREDICTIONS_BUCKET = "predictions"
+MIRROR_BUCKET = "tlc-mirror"
+REQUIRED_ENV_KEYS: tuple[str, ...] = tuple(
+    dict.fromkeys(
+        [k for keys in SECRET_KEYS.values() for k in keys]
+        + [k for mapping in MAPPED_SECRETS.values() for k in mapping.values()]
+    )
+)
 
 ADMIN_PASSWORD_HINT = (
     f"kubectl --context {CONTEXT} -n {ARGOCD_NS} get secret argocd-initial-admin-secret "
@@ -125,26 +176,82 @@ def read_env_file(path: Path) -> dict[str, str]:
     return values
 
 
-def build_secrets(env: dict[str, str], namespace: str = CORE_NS) -> list[dict[str, Any]]:
-    """The two Secret manifests of the core services, from the env-file values."""
-    secrets = []
-    for name, keys in SECRET_KEYS.items():
-        missing = [k for k in keys if not env.get(k)]
-        if missing:
-            raise StepError(f"{ENV_FILE.name}: missing values for {', '.join(missing)}")
-        secrets.append(
-            {
-                "apiVersion": "v1",
-                "kind": "Secret",
-                "type": "Opaque",
-                "metadata": {
-                    "name": name,
-                    "namespace": namespace,
-                    "labels": {"app.kubernetes.io/part-of": "mlops-framework"},
-                },
-                "stringData": {k: env[k] for k in keys},
-            }
+def missing_env_keys(env: dict[str, str]) -> list[str]:
+    """Required ``deploy/.env`` keys that are absent or empty, in a stable order."""
+    return [k for k in REQUIRED_ENV_KEYS if not env.get(k)]
+
+
+def secret_manifest(name: str, namespace: str, data: dict[str, str]) -> dict[str, Any]:
+    """An Opaque Secret with ``stringData``."""
+    return {
+        "apiVersion": "v1",
+        "kind": "Secret",
+        "type": "Opaque",
+        "metadata": {
+            "name": name,
+            "namespace": namespace,
+            "labels": {"app.kubernetes.io/part-of": "mlops-framework"},
+        },
+        "stringData": data,
+    }
+
+
+def seaweedfs_identities(env: dict[str, str]) -> str:
+    """``s3.json`` of the S3 gateway: the predictions writer and anonymous mirror reads.
+
+    The full-access identity is not in the file: SeaweedFS adds it from the
+    ``AWS_ACCESS_KEY_ID`` / ``AWS_SECRET_ACCESS_KEY`` of the Secret ``s3-credentials``.
+    """
+    if env["PREDICTIONS_WRITER_ACCESS_KEY_ID"] == env["S3_ACCESS_KEY_ID"]:
+        raise StepError(
+            f"{ENV_FILE.name}: PREDICTIONS_WRITER_ACCESS_KEY_ID must differ from S3_ACCESS_KEY_ID"
         )
+    config = {
+        "identities": [
+            {
+                "name": "predictions-writer",
+                "credentials": [
+                    {
+                        "accessKey": env["PREDICTIONS_WRITER_ACCESS_KEY_ID"],
+                        "secretKey": env["PREDICTIONS_WRITER_SECRET_ACCESS_KEY"],
+                    }
+                ],
+                "actions": [f"Write:{PREDICTIONS_BUCKET}", f"List:{PREDICTIONS_BUCKET}"],
+            },
+            {
+                "name": "anonymous",
+                "actions": [f"Read:{MIRROR_BUCKET}", f"List:{MIRROR_BUCKET}"],
+            },
+        ]
+    }
+    return json.dumps(config, indent=2) + "\n"
+
+
+def s3_config_sha256(env: dict[str, str]) -> str:
+    """sha256 of the identity file (stamped on the SeaweedFS pod template)."""
+    return hashlib.sha256(seaweedfs_identities(env).encode("utf-8")).hexdigest()
+
+
+def build_secrets(env: dict[str, str], namespace: str = CORE_NS) -> list[dict[str, Any]]:
+    """Every Secret the cluster needs, from the env-file values.
+
+    Raises :class:`StepError` naming all missing keys at once.
+    """
+    missing = missing_env_keys(env)
+    if missing:
+        raise StepError(
+            f"{ENV_FILE.name}: missing values for {', '.join(missing)} "
+            f"(add them; template {ENV_EXAMPLE.name})"
+        )
+    secrets = [
+        secret_manifest(name, namespace, {k: env[k] for k in keys})
+        for name, keys in SECRET_KEYS.items()
+    ]
+    secrets.append(
+        secret_manifest(S3_CONFIG_SECRET, namespace, {S3_CONFIG_KEY: seaweedfs_identities(env)})
+    )
+    for (ns, name), mapping in MAPPED_SECRETS.items():
+        secrets.append(secret_manifest(name, ns, {key: env[src] for key, src in mapping.items()}))
     return secrets
 
 
@@ -153,18 +260,37 @@ def image_tag(short_sha: str) -> str:
     return f"kind-{short_sha}"
 
 
-def overlay_kustomization(core_dir: Path, overlay_dir: Path, mlflow_tag: str) -> str:
-    """kustomization.yaml of a temporary overlay that only sets the mlflow image tag."""
+def overlay_kustomization(
+    core_dir: Path, overlay_dir: Path, mlflow_tag: str, s3_config_sha: str | None = None
+) -> str:
+    """kustomization.yaml of a temporary overlay: the mlflow image tag and, when given, the
+    sha256 of the SeaweedFS identity file as a pod-template annotation (a changed file
+    restarts the pod, which reads it only at start-up)."""
     try:
         base = Path(os.path.relpath(core_dir, overlay_dir)).as_posix()
     except ValueError:  # different drives on Windows
         base = core_dir.as_posix()
-    return (
+    text = (
         "apiVersion: kustomize.config.k8s.io/v1beta1\n"
         "kind: Kustomization\n"
         f"resources:\n  - {json.dumps(base)}\n"
         f"images:\n  - name: {MLFLOW_IMAGE}\n    newTag: {json.dumps(mlflow_tag)}\n"
     )
+    if s3_config_sha:
+        patch = {
+            "apiVersion": "apps/v1",
+            "kind": "StatefulSet",
+            "metadata": {"name": "seaweedfs"},
+            "spec": {
+                "template": {"metadata": {"annotations": {S3_CONFIG_ANNOTATION: s3_config_sha}}}
+            },
+        }
+        text += (
+            "patches:\n"
+            "  - target: { kind: StatefulSet, name: seaweedfs }\n"
+            f"    patch: {json.dumps(json.dumps(patch))}\n"
+        )
+    return text
 
 
 def argocd_helm_args() -> list[str]:
@@ -197,6 +323,48 @@ def parse_parameters(items: Sequence[str]) -> dict[str, str]:
             raise StepError(f"expected NAME=VALUE, got {item!r}")
         params[name.strip()] = value.strip()
     return params
+
+
+def platform_application_manifest(
+    base: dict[str, Any], revision: str, repo_url: str = REPO_URL
+) -> dict[str, Any]:
+    """A committed Application with ``targetRevision`` set on every source of this repository.
+
+    Chart sources from other Helm repositories keep their pinned chart version.
+    """
+    doc = copy.deepcopy(base)
+    spec = doc["spec"]
+    sources = spec["sources"] if "sources" in spec else [spec["source"]]
+    if not any(s.get("repoURL") == repo_url for s in sources):
+        raise StepError(f"Application {doc['metadata']['name']} has no source in {repo_url}")
+    for source in sources:
+        if source.get("repoURL") == repo_url:
+            source["targetRevision"] = revision
+    return doc
+
+
+def application_versions(doc: dict[str, Any], repo_url: str = REPO_URL) -> dict[str, Any]:
+    """Chart (name, repository, version) and repository revision of an Application."""
+    spec = doc["spec"]
+    sources = spec["sources"] if "sources" in spec else [spec["source"]]
+    chart_sources = [
+        {"chart": s["chart"], "repo_url": s["repoURL"], "version": s["targetRevision"]}
+        for s in sources
+        if s.get("chart")
+    ]
+    own = [s for s in sources if s.get("repoURL") == repo_url]
+    return {
+        "chart_sources": chart_sources,
+        "repository_paths": [s["path"] for s in own if s.get("path")],
+        "target_revision": own[0]["targetRevision"] if own else None,
+    }
+
+
+def read_application() -> dict[str, Any]:
+    """The committed Application of the model API (deploy/argocd/apps/model-api.yaml)."""
+    import yaml
+
+    return yaml.safe_load(APPLICATION_FILE.read_text(encoding="utf-8"))
 
 
 def application_manifest(
@@ -523,11 +691,11 @@ def step_images(tools: Tools, tag: str, build: bool) -> dict[str, Any]:
 
 
 def step_secrets(tools: Tools) -> dict[str, Any]:
+    secrets = build_secrets(read_env_file(ENV_FILE))  # fails before touching the cluster
     tools.kc("apply", "-f", str(CORE_DIR / "namespaces.yaml"))
-    secrets = build_secrets(read_env_file(ENV_FILE))
     manifest = json.dumps({"apiVersion": "v1", "kind": "List", "items": secrets})
     tools.kc("apply", "-f", "-", input_text=manifest)
-    return {"secrets": [s["metadata"]["name"] for s in secrets], "namespace": CORE_NS}
+    return {"secrets": [f"{s['metadata']['namespace']}/{s['metadata']['name']}" for s in secrets]}
 
 
 def wait_http(url: str, timeout_s: float) -> float:
@@ -550,7 +718,10 @@ def step_core(tools: Tools, tag: str) -> dict[str, Any]:
     with tempfile.TemporaryDirectory(prefix="mlops-kind-overlay-") as tmp:
         overlay = Path(tmp)
         (overlay / "kustomization.yaml").write_text(
-            overlay_kustomization(CORE_DIR, overlay, tag), encoding="utf-8"
+            overlay_kustomization(
+                CORE_DIR, overlay, tag, s3_config_sha256(read_env_file(ENV_FILE))
+            ),
+            encoding="utf-8",
         )
         applied = tools.kc("apply", "-k", str(overlay)).stdout.strip().splitlines()
     waits = {}
@@ -731,12 +902,64 @@ def step_argocd(tools: Tools) -> dict[str, Any]:
     }
 
 
+def step_platform_apps(tools: Tools, smoke: ModuleType, revision: str) -> dict[str, Any]:
+    """Apply the platform Applications in PLATFORM_APPS order; each must be Synced and Healthy
+    at the head commit of ``revision`` (sources of this repository) before the next one."""
+    import yaml
+
+    try:
+        sha = smoke.remote_head(REPO_URL, revision)
+    except Exception as exc:
+        raise StepError(f"cannot resolve {revision} in {REPO_URL}: {exc}") from exc
+    apps: dict[str, Any] = {}
+    for name in PLATFORM_APPS:
+        base = yaml.safe_load((APPS_DIR / f"{name}.yaml").read_text(encoding="utf-8"))
+        doc = platform_application_manifest(base, revision)
+        tools.kc("apply", "-f", "-", input_text=json.dumps(doc))
+        applied = time.perf_counter()
+        tools.kc(
+            "-n",
+            ARGOCD_NS,
+            "annotate",
+            "application",
+            name,
+            "argocd.argoproj.io/refresh=normal",
+            "--overwrite",
+        )
+        last: dict[str, Any] = {}
+
+        def done(name: str = name, last: dict[str, Any] = last) -> bool:
+            app = json.loads(
+                tools.kc("-n", ARGOCD_NS, "get", "application", name, "-o", "json").stdout
+            )
+            last["app"] = smoke.app_overview(app)
+            return smoke.synced_at(app, REPO_URL, sha)
+
+        try:
+            wait_for(done, PLATFORM_APP_TIMEOUT_S, f"Application {name} to be Synced and Healthy")
+        except StepError as exc:
+            raise StepError(f"{exc}; last state: {last.get('app')}") from exc
+        seconds = round(time.perf_counter() - applied, 2)
+        log(f"   {name}: Synced and Healthy after {seconds} s")
+        apps[name] = {
+            **application_versions(doc),
+            "sync_status": last["app"]["sync_status"],
+            "health_status": last["app"]["health_status"],
+            "synced_revisions": last["app"]["revisions"],
+            "seconds_applied_to_synced_healthy": seconds,
+        }
+    return {
+        "repo_url": REPO_URL,
+        "target_revision": revision,
+        "head_sha": sha,
+        "applications": apps,
+    }
+
+
 def step_application(
     tools: Tools, smoke: ModuleType, revision: str, test_params: dict[str, str]
 ) -> dict[str, Any]:
-    import yaml
-
-    base = yaml.safe_load(APPLICATION_FILE.read_text(encoding="utf-8"))
+    base = read_application()
     source = base["spec"]["source"]
     repo = source["repoURL"]
     try:
@@ -944,7 +1167,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         else:
             rec.run("seed", lambda: step_seed(args.batch, stamp, args.retrain, args.reference))
         if args.skip_deploy:
-            for name in ("argocd", "application", "smoke"):
+            for name in ("argocd", "platform-apps", "application", "smoke"):
                 rec.skip(name, "--skip-deploy")
         else:
             argo = rec.run("argocd", lambda: step_argocd(tools))
@@ -952,6 +1175,23 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "chart_version": argo["chart_version"],
                 "app_version": argo["release"]["app_version"],
                 "ui": argo["ui"],
+            }
+            platform = rec.run(
+                "platform-apps", lambda: step_platform_apps(tools, smoke, args.revision)
+            )
+            state["applications"] = {
+                name: {
+                    k: info[k]
+                    for k in (
+                        "chart_sources",
+                        "repository_paths",
+                        "target_revision",
+                        "sync_status",
+                        "health_status",
+                        "seconds_applied_to_synced_healthy",
+                    )
+                }
+                for name, info in platform["applications"].items()
             }
             app = rec.run(
                 "application", lambda: step_application(tools, smoke, args.revision, test_params)
@@ -969,6 +1209,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "model_version",
                     "model_version_source",
                 )
+            }
+            state["applications"]["model-api"] = {
+                **application_versions(application_manifest(read_application(), args.revision)),
+                "sync_status": app["sync_status"],
+                "health_status": app["health_status"],
+                "seconds_applied_to_synced_healthy": app["seconds_applied_to_synced_healthy_ready"],
             }
             if args.skip_smoke:
                 rec.skip("smoke", "--skip-smoke")

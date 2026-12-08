@@ -1,6 +1,6 @@
 # Desired state of the model API in the kind cluster (Helm release "model-api", namespace
-# "serving"). Argo CD renders deploy/charts/model-api with this file (deploy/argocd/
-# model-api-application.yaml); nothing else sets values, and the bootstrap adds nothing.
+# "serving"). Argo CD renders deploy/charts/model-api with this file (deploy/argocd/apps/
+# model-api.yaml); nothing else sets values, and the bootstrap adds nothing.
 #
 # image.repository and image.digest are written by the release workflow
 # (.github/workflows/release.yml, with yq) through a pull request. The pod pulls the public
@@ -16,3 +16,5 @@ model:
   version: 1
 mlflow:
   trackingUri: http://mlflow.mlops-core.svc.cluster.local:5000
+serviceMonitor:
+  enabled: true # Prometheus (kube-prometheus-stack) scrapes /metrics every 15 s

@@ -1,0 +1,60 @@
+# promtool unit tests of monitoring/rules/platform.yaml (see model-api.test.yaml for how the
+# PrometheusRule "spec" becomes platform.rules.yaml).
+rule_files:
+  - platform.rules.yaml
+evaluation_interval: 30s
+
+tests:
+  - name: Pushgateway down for 2 minutes fires
+    interval: 30s
+    input_series:
+      - series: 'up{namespace="monitoring", job="pushgateway", instance="10.0.0.9:9091"}'
+        values: "1x2 0x10"
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: PushgatewayDown
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: PushgatewayDown
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations:
+              summary: Pushgateway is not reachable
+              description: >-
+                Prometheus has not scraped the Pushgateway successfully for 2 minutes; results
+                pushed by batch steps are not collected.
+
+  - name: Pushgateway up does not fire
+    interval: 30s
+    input_series:
+      - series: 'up{namespace="monitoring", job="pushgateway", instance="10.0.0.9:9091"}'
+        values: "1x10"
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: PushgatewayDown
+        exp_alerts: []
+
+  - name: any target down for 5 minutes fires with its labels
+    interval: 30s
+    input_series:
+      - series: 'up{namespace="mlops-core", job="statsd-exporter", instance="10.0.0.7:9102"}'
+        values: "0x12"
+      - series: 'up{namespace="serving", job="model-api", instance="10.0.0.8:8000"}'
+        values: "1x12"
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: MonitoringTargetDown
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: MonitoringTargetDown
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              namespace: mlops-core
+              job: statsd-exporter
+              instance: 10.0.0.7:9102
+            exp_annotations:
+              summary: Scrape target statsd-exporter is down
+              description: >-
+                Target 10.0.0.7:9102 of job statsd-exporter in namespace mlops-core has failed
+                every scrape for 5 minutes.

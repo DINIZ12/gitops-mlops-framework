@@ -1,0 +1,30 @@
+# Monitoring as code: the project's alert rules and Grafana dashboards. Deployed to namespace
+# "monitoring" by the Argo CD Application "monitoring-config" (deploy/argocd/apps/
+# monitoring-config.yaml), which renders this folder with kustomize; a change is deployed by a
+# merge to main.
+#
+#   rules/*.yaml           PrometheusRule objects (Prometheus loads rules of every namespace)
+#   dashboards/*.json      Grafana dashboards, one ConfigMap each with the label
+#                          grafana_dashboard: "1" (loaded by the Grafana sidecar)
+#   tests/*.test.yaml      promtool unit tests (not deployed; tests/deploy/test_monitoring.py)
+#
+# Check offline:  kubectl kustomize monitoring   and   uv run pytest -q tests/deploy
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: monitoring
+labels:
+  - pairs: { app.kubernetes.io/part-of: mlops-framework }
+resources:
+  - rules/model-api.yaml
+  - rules/platform.yaml
+generatorOptions:
+  disableNameSuffixHash: true # stable names; the sidecar reloads a changed ConfigMap itself
+  labels:
+    grafana_dashboard: "1"
+configMapGenerator:
+  - name: dashboard-model-api
+    files:
+      - dashboards/model-api.json
+  - name: dashboard-cluster-resources
+    files:
+      - dashboards/cluster-resources.json

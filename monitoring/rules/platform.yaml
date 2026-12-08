@@ -1,0 +1,37 @@
+# Alert rules of the monitoring platform itself. Deployed by the Argo CD Application
+# "monitoring-config"; unit tests: monitoring/tests/platform.test.yaml (promtool).
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: platform
+  labels:
+    app.kubernetes.io/part-of: mlops-framework
+    app.kubernetes.io/component: alert-rules
+spec:
+  groups:
+    - name: platform
+      rules:
+        - alert: PushgatewayDown
+          # Batch results (drift, performance, training decision, promotion) are pushed here.
+          expr: absent(up{namespace="monitoring", job="pushgateway"} == 1)
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: Pushgateway is not reachable
+            description: >-
+              Prometheus has not scraped the Pushgateway successfully for 2 minutes; results
+              pushed by batch steps are not collected.
+
+        - alert: MonitoringTargetDown
+          # Every scrape target of this cluster belongs to the project (the control-plane
+          # scrapes are switched off in deploy/kind/kube-prometheus-stack-values.yaml).
+          expr: up == 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Scrape target {{ $labels.job }} is down
+            description: >-
+              Target {{ $labels.instance }} of job {{ $labels.job }} in namespace
+              {{ $labels.namespace }} has failed every scrape for 5 minutes.

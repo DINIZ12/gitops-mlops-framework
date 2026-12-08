@@ -1,6 +1,6 @@
 # Core of the kind cluster:  kubectl apply -k deploy/core
 #
-# namespaces.yaml creates all four namespaces (cluster-scoped, so it sits outside the
+# namespaces.yaml creates all five namespaces (cluster-scoped, so it sits outside the
 # "namespace: mlops-core" transformer of ./mlops-core, which would rename them). The Secrets
 # "postgres-credentials" and "s3-credentials" are not part of this kustomization:
 # scripts/cluster_bootstrap.py creates them from the git-ignored deploy/.env. The bootstrap

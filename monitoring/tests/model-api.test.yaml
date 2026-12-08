@@ -1,0 +1,194 @@
+# promtool unit tests of monitoring/rules/model-api.yaml. promtool reads plain rule files, so
+# tests/deploy/test_monitoring.py writes the "spec" of each PrometheusRule to <name>.rules.yaml
+# next to a copy of this file and runs `promtool test rules` in the pinned Prometheus image.
+rule_files:
+  - model-api.rules.yaml
+evaluation_interval: 30s
+
+tests:
+  # ---------------------------------------------------------------- ModelApiDown
+  - name: down after 2 minutes without a ready, scraped pod
+    interval: 30s
+    input_series:
+      - series: 'up{namespace="serving", job="model-api", pod="model-api-a"}'
+        values: "1x3 0x12"
+      - series: 'kube_pod_status_ready{namespace="serving", pod="model-api-a", condition="true"}'
+        values: "1x15"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ModelApiDown
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: ModelApiDown
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: ModelApiDown
+        exp_alerts:
+          - exp_labels: { severity: critical }
+            exp_annotations:
+              summary: Model API has no ready pod
+              description: >-
+                For 2 minutes no model API pod in namespace serving has been both Ready and
+                scraped successfully; predictions are not being served.
+
+  - name: a scraped pod that is not Ready does not count
+    interval: 30s
+    input_series:
+      - series: 'up{namespace="serving", job="model-api", pod="model-api-a"}'
+        values: "1x10"
+      - series: 'kube_pod_status_ready{namespace="serving", pod="model-api-a", condition="true"}'
+        values: "0x10"
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: ModelApiDown
+        exp_alerts:
+          - exp_labels: { severity: critical }
+            exp_annotations:
+              summary: Model API has no ready pod
+              description: >-
+                For 2 minutes no model API pod in namespace serving has been both Ready and
+                scraped successfully; predictions are not being served.
+
+  - name: one ready pod of two is enough
+    interval: 30s
+    input_series:
+      - series: 'up{namespace="serving", job="model-api", pod="model-api-a"}'
+        values: "0x10"
+      - series: 'up{namespace="serving", job="model-api", pod="model-api-b"}'
+        values: "1x10"
+      - series: 'kube_pod_status_ready{namespace="serving", pod="model-api-b", condition="true"}'
+        values: "1x10"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: ModelApiDown
+        exp_alerts: []
+
+  # ---------------------------------------------------------------- ModelApiHighErrorRate
+  - name: 2 % HTTP 5xx on /v1/predict fires
+    interval: 30s
+    input_series:
+      - series: 'model_api_http_requests_total{namespace="serving", pod="model-api-a", endpoint="/v1/predict", method="POST", status="200"}'
+        values: "0+98x20"
+      - series: 'model_api_http_requests_total{namespace="serving", pod="model-api-a", endpoint="/v1/predict", method="POST", status="500"}'
+        values: "0+2x20"
+      - series: 'model_api_http_requests_total{namespace="serving", pod="model-api-a", endpoint="/health", method="GET", status="200"}'
+        values: "0+1000x20"
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: ModelApiHighErrorRate
+        exp_alerts:
+          - exp_labels: { severity: critical }
+            exp_annotations:
+              summary: Model API returns HTTP 5xx on /v1/predict
+              description: >-
+                2% of the /v1/predict requests of the last 5 minutes ended with HTTP 5xx
+                (limit 1 %).
+
+  - name: 0.5 % HTTP 5xx and 4xx errors do not fire
+    interval: 30s
+    input_series:
+      - series: 'model_api_http_requests_total{namespace="serving", pod="model-api-a", endpoint="/v1/predict", method="POST", status="200"}'
+        values: "0+190x20"
+      - series: 'model_api_http_requests_total{namespace="serving", pod="model-api-a", endpoint="/v1/predict", method="POST", status="422"}'
+        values: "0+9x20"
+      - series: 'model_api_http_requests_total{namespace="serving", pod="model-api-a", endpoint="/v1/predict", method="POST", status="503"}'
+        values: "0+1x20"
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: ModelApiHighErrorRate
+        exp_alerts: []
+
+  # ---------------------------------------------------------------- ModelApiHighLatency
+  - name: p95 of 175 ms fires
+    interval: 30s
+    input_series:
+      - series: 'model_api_http_request_duration_seconds_bucket{namespace="serving", pod="model-api-a", endpoint="/v1/predict", method="POST", le="0.05"}'
+        values: "0+50x20"
+      - series: 'model_api_http_request_duration_seconds_bucket{namespace="serving", pod="model-api-a", endpoint="/v1/predict", method="POST", le="0.1"}'
+        values: "0+80x20"
+      - series: 'model_api_http_request_duration_seconds_bucket{namespace="serving", pod="model-api-a", endpoint="/v1/predict", method="POST", le="0.2"}'
+        values: "0+100x20"
+      - series: 'model_api_http_request_duration_seconds_bucket{namespace="serving", pod="model-api-a", endpoint="/v1/predict", method="POST", le="+Inf"}'
+        values: "0+100x20"
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: ModelApiHighLatency
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations:
+              summary: Model API p95 latency above 100 ms
+              description: >-
+                The 95th percentile of the /v1/predict latency over the last 5 minutes is
+                175ms (limit 100 ms).
+
+  - name: p95 within 50 ms does not fire
+    interval: 30s
+    input_series:
+      - series: 'model_api_http_request_duration_seconds_bucket{namespace="serving", pod="model-api-a", endpoint="/v1/predict", method="POST", le="0.05"}'
+        values: "0+99x20"
+      - series: 'model_api_http_request_duration_seconds_bucket{namespace="serving", pod="model-api-a", endpoint="/v1/predict", method="POST", le="0.1"}'
+        values: "0+100x20"
+      - series: 'model_api_http_request_duration_seconds_bucket{namespace="serving", pod="model-api-a", endpoint="/v1/predict", method="POST", le="+Inf"}'
+        values: "0+100x20"
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: ModelApiHighLatency
+        exp_alerts: []
+
+  # ---------------------------------------------------------------- ModelApiModelNotLoaded
+  - name: no model for 2 minutes fires per pod
+    interval: 30s
+    input_series:
+      - series: 'model_api_model_loaded{namespace="serving", job="model-api", pod="model-api-a"}'
+        values: "0x10"
+      - series: 'model_api_model_loaded{namespace="serving", job="model-api", pod="model-api-b"}'
+        values: "1x10"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ModelApiModelNotLoaded
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: ModelApiModelNotLoaded
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              namespace: serving
+              job: model-api
+              pod: model-api-a
+            exp_annotations:
+              summary: Model API pod has no model loaded
+              description: >-
+                Pod model-api-a has not had a loaded model for 2 minutes (/ready is 503);
+                check the MLflow registry and the pod log.
+
+  # ---------------------------------------------------------------- PredictionLogUploadFailing
+  - name: silent while the upload-failure counter does not exist
+    interval: 30s
+    input_series:
+      - series: 'model_api_prediction_log_dropped_total{namespace="serving", pod="model-api-a"}'
+        values: "0x30"
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: PredictionLogUploadFailing
+        exp_alerts: []
+
+  - name: rising upload failures fire, a flat counter does not
+    interval: 30s
+    input_series:
+      - series: 'model_api_prediction_log_upload_failures_total{namespace="serving", pod="model-api-a"}'
+        values: "0+1x30"
+      - series: 'model_api_prediction_log_upload_failures_total{namespace="serving", pod="model-api-b"}'
+        values: "3x30"
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: PredictionLogUploadFailing
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              namespace: serving
+              pod: model-api-a
+            exp_annotations:
+              summary: Prediction-log uploads are failing
+              description: >-
+                Pod model-api-a failed 20 uploads of prediction-log files to the bucket
+                "predictions" in the last 10 minutes.

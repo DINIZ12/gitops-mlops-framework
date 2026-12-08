@@ -1,0 +1,15 @@
+# Values of metrics-server 3.14.0 in the kind cluster "mlops" (namespace "kube-system", Helm
+# release "metrics-server"). Argo CD renders the chart from its Helm repository with this file
+# (deploy/argocd/apps/metrics-server.yaml). It serves the resource-metrics API used by
+# `kubectl top` and, later, by the HorizontalPodAutoscaler of the model API.
+#
+# The kubelet serving certificate of a kind node is self-signed, so metrics-server is started
+# with --kubelet-insecure-tls (acceptable on a throw-away local cluster only).
+args:
+  - --kubelet-insecure-tls
+
+replicas: 1
+
+resources:
+  requests: { cpu: 50m, memory: 64Mi }
+  limits: { cpu: 200m, memory: 256Mi }

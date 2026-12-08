@@ -1,0 +1,37 @@
+# Defaults of the Mailpit chart. The kind cluster's settings are in
+# deploy/kind/mailpit-values.yaml (Application deploy/argocd/apps/mailpit.yaml).
+image:
+  repository: axllent/mailpit
+  tag: v1.34.1
+  # Index digest of axllent/mailpit:v1.34.1 on Docker Hub; the pod pulls tag@digest.
+  digest: sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
+  pullPolicy: IfNotPresent
+
+# Messages kept before the oldest are deleted (MP_MAX_MESSAGES). The store is a SQLite file in
+# the pod's /tmp (emptyDir), so it is lost when the pod restarts.
+maxMessages: 500
+
+smtp:
+  port: 1025 # plain SMTP, no TLS, no authentication (in-cluster only)
+web:
+  port: 8025 # web UI and REST API (/api/v1/...), no authentication
+  nodePort: null # set => an extra NodePort Service "<release>-web" for the host
+
+resources:
+  requests: { cpu: 10m, memory: 32Mi }
+  limits: { cpu: 200m, memory: 128Mi }
+
+tmpSizeLimit: 256Mi
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65534
+  runAsGroup: 65534
+  fsGroup: 65534
+  seccompProfile: { type: RuntimeDefault }
+
+securityContext:
+  runAsNonRoot: true
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities: { drop: [ALL] }

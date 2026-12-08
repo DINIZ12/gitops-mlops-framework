@@ -1,0 +1,36 @@
+# Argo CD Application of Mailpit (SMTP sink of the Alertmanager e-mails; brief D7) in namespace
+# monitoring. Chart deploy/charts/mailpit of this repository with deploy/kind/mailpit-values.yaml.
+# Applied by scripts/cluster_bootstrap.py (step "platform-apps", fourth); --revision sets
+# targetRevision. This file always says "main".
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: mailpit
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: mlops-framework
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/DINIZ12/gitops-mlops-framework.git # public, no credentials
+    targetRevision: main
+    path: deploy/charts/mailpit
+    helm:
+      releaseName: mailpit
+      valueFiles:
+        - ../../kind/mailpit-values.yaml # relative to path
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=false
+    retry:
+      limit: 3
+      backoff: { duration: 10s, factor: 2, maxDuration: 2m }
+  revisionHistoryLimit: 10

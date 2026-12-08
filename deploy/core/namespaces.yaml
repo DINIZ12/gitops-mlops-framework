@@ -1,8 +1,11 @@
 # Namespaces of the kind cluster. "serving" and "argocd" (Argo CD, installed by the bootstrap
 # with deploy/argocd/values.yaml) enforce the Pod Security Standard "restricted";
 # "mlops-core" runs the upstream PostgreSQL and SeaweedFS images (root entrypoints), so it
-# enforces "baseline" and only warns about "restricted". "monitoring" is empty and reserved
-# for the next milestone.
+# enforces "baseline" and only warns about "restricted". "monitoring" (kube-prometheus-stack,
+# Pushgateway, Mailpit; Argo CD Applications in deploy/argocd/apps) enforces "baseline".
+# "argo-rollouts" is for the Argo Rollouts controller (chart 2.43.12): its controller pod
+# (runAsNonRoot, no privilege escalation, all capabilities dropped, seccomp RuntimeDefault)
+# meets "restricted", so the namespace enforces it; it stays empty until the canary package.
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -33,7 +36,6 @@ metadata:
   name: monitoring
   labels:
     app.kubernetes.io/part-of: mlops-framework
-    mlops-framework/reserved-for: next-milestone
     pod-security.kubernetes.io/enforce: baseline
     pod-security.kubernetes.io/enforce-version: latest
 ---
@@ -41,6 +43,19 @@ apiVersion: v1
 kind: Namespace
 metadata:
   name: argocd
+  labels:
+    app.kubernetes.io/part-of: mlops-framework
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/audit-version: latest
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/warn-version: latest
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: argo-rollouts
   labels:
     app.kubernetes.io/part-of: mlops-framework
     pod-security.kubernetes.io/enforce: restricted

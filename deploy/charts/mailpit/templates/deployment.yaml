@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "mailpit.fullname" . }}
+  labels:
+    {{- include "mailpit.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: Recreate # one SQLite store; never two pods at once
+  selector:
+    matchLabels:
+      {{- include "mailpit.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "mailpit.labels" . | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: mailpit
+          image: {{ include "mailpit.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - { name: MP_SMTP_BIND_ADDR, value: {{ printf "0.0.0.0:%v" .Values.smtp.port | quote }} }
+            - { name: MP_UI_BIND_ADDR, value: {{ printf "0.0.0.0:%v" .Values.web.port | quote }} }
+            - { name: MP_MAX_MESSAGES, value: {{ .Values.maxMessages | quote }} }
+            - { name: MP_DISABLE_VERSION_CHECK, value: "true" }
+            - { name: TMPDIR, value: /tmp }
+          ports:
+            - { name: smtp, containerPort: {{ .Values.smtp.port }}, protocol: TCP }
+            - { name: http, containerPort: {{ .Values.web.port }}, protocol: TCP }
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 10
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: { path: /livez, port: http }
+            periodSeconds: 20
+            timeoutSeconds: 3
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: tmp
+          emptyDir: { sizeLimit: {{ .Values.tmpSizeLimit }} }

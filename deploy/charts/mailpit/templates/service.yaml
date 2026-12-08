@@ -1,0 +1,34 @@
+# In-cluster Service: SMTP for Alertmanager (mailpit.<namespace>.svc:1025) and the web API.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "mailpit.fullname" . }}
+  labels:
+    {{- include "mailpit.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "mailpit.selectorLabels" . | nindent 4 }}
+  ports:
+    - { name: smtp, port: {{ .Values.smtp.port }}, targetPort: smtp, protocol: TCP }
+    - { name: http, port: {{ .Values.web.port }}, targetPort: http, protocol: TCP }
+{{- if .Values.web.nodePort }}
+---
+# Web UI and API on the host (only the HTTP port; SMTP stays inside the cluster).
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "mailpit.fullname" . }}-web
+  labels:
+    {{- include "mailpit.labels" . | nindent 4 }}
+spec:
+  type: NodePort
+  selector:
+    {{- include "mailpit.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ .Values.web.port }}
+      targetPort: http
+      nodePort: {{ .Values.web.nodePort }}
+      protocol: TCP
+{{- end }}

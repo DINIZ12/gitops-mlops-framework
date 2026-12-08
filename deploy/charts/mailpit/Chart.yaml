@@ -1,0 +1,9 @@
+apiVersion: v2
+name: mailpit
+description: >-
+  Mailpit, a local SMTP sink with web UI and API, receiving the Alertmanager e-mails of the
+  kind cluster (no real mailbox; brief D7). Deployment + Services, restricted security context.
+type: application
+version: 0.1.0
+appVersion: "v1.34.1"
+keywords: [mailpit, smtp, alertmanager]

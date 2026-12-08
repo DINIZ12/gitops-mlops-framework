@@ -10,6 +10,13 @@
 #   S3 gateway  http://127.0.0.1:18333  -> NodePort 30833 (mlops-core/seaweedfs)
 #   model API   http://127.0.0.1:18000  -> NodePort 30800 (serving/model-api)
 #   Argo CD UI  http://127.0.0.1:18080  -> NodePort 30880 (argocd/argocd-server, plain HTTP)
+#   Airflow     http://127.0.0.1:18081  -> NodePort 30881 (reserved for the Airflow API server)
+#   Grafana     http://127.0.0.1:13000  -> NodePort 30300 (monitoring/kube-prometheus-stack-grafana)
+#   Prometheus  http://127.0.0.1:19090  -> NodePort 30990 (monitoring/kube-prometheus-stack-prometheus)
+#   Mailpit     http://127.0.0.1:18025  -> NodePort 30825 (monitoring/mailpit-web, web UI and API)
+#
+# Port mappings are fixed when the cluster is created: a change here needs a rebuild
+# (scripts/cluster_bootstrap.py --destroy, then a full bootstrap).
 #
 # Use 127.0.0.1 in URLs, not "localhost": Windows tries ::1 first and the ports are not bound
 # there, which costs about 2 s per new connection (docs/issues/platform.md).
@@ -65,5 +72,21 @@ nodes:
         protocol: TCP
       - containerPort: 30880
         hostPort: 18080
+        listenAddress: "127.0.0.1"
+        protocol: TCP
+      - containerPort: 30881
+        hostPort: 18081
+        listenAddress: "127.0.0.1"
+        protocol: TCP
+      - containerPort: 30300
+        hostPort: 13000
+        listenAddress: "127.0.0.1"
+        protocol: TCP
+      - containerPort: 30990
+        hostPort: 19090
+        listenAddress: "127.0.0.1"
+        protocol: TCP
+      - containerPort: 30825
+        hostPort: 18025
         listenAddress: "127.0.0.1"
         protocol: TCP

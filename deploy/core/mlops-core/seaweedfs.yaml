@@ -1,6 +1,12 @@
 # SeaweedFS (same image, digest and flags as Compose): master + volume + filer + S3 gateway in
 # one process. The S3 gateway registers the AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY pair of
-# the Secret "s3-credentials" as its admin identity; anonymous requests are rejected.
+# the Secret "s3-credentials" as its admin identity (full access). The identity file s3.json of
+# the Secret "seaweedfs-s3-config" (built by scripts/cluster_bootstrap.py from deploy/.env, read
+# at start-up) adds two more:
+#   predictions-writer  Write and List on bucket "predictions" only (the model API's key)
+#   anonymous           Read and List on bucket "tlc-mirror" only (plain HTTP GET/HEAD)
+# Every other anonymous request is rejected. The bootstrap stamps the sha256 of s3.json on the
+# pod template, so a changed identity file restarts the pod.
 # In-cluster endpoint: http://seaweedfs.mlops-core:8333; host: http://127.0.0.1:18333.
 apiVersion: v1
 kind: Service
@@ -59,6 +65,7 @@ spec:
             - -s3.port=8333
             - -s3.port.iceberg=0
             - -s3.port.lance=0
+            - -s3.config=/etc/seaweedfs/s3.json
           env:
             - name: POD_IP
               valueFrom: { fieldRef: { fieldPath: status.podIP } }
@@ -72,6 +79,7 @@ spec:
             - { name: s3, containerPort: 8333 }
           volumeMounts:
             - { name: data, mountPath: /data }
+            - { name: s3-config, mountPath: /etc/seaweedfs, readOnly: true }
           startupProbe:
             httpGet: { path: /healthz, port: s3 }
             periodSeconds: 3
@@ -91,6 +99,11 @@ spec:
             limits: { cpu: "1", memory: 768Mi }
           securityContext:
             allowPrivilegeEscalation: false
+      volumes:
+        - name: s3-config
+          secret:
+            secretName: seaweedfs-s3-config
+            items: [{ key: s3.json, path: s3.json }]
   volumeClaimTemplates:
     - metadata:
         name: data

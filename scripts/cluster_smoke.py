@@ -9,7 +9,13 @@ The model API is deployed by Argo CD (Application ``argocd/model-api``) from Git
                revision on GitHub), every API pod runs ``<image.repository>@<image.digest>`` of
                the values file at that revision, ``/health``, ``/ready``, ``/version`` and one
                prediction serve ``model.version`` of that file (and ``--expect-version``), time
-               from pod creation to ready, Pod Security admission of ``serving`` and ``argocd``.
+               from pod creation to ready, Pod Security admission of ``serving`` and ``argocd``;
+               then the platform: the other Applications, Prometheus (model API target up),
+               Alertmanager, Grafana (login required), Pushgateway (a pushed metric reaches
+               Prometheus and is deleted again), Mailpit, ``kubectl top``, the predictions-writer
+               key, anonymous reads of ``tlc-mirror`` from a pod, Pod Security of ``monitoring``.
+``alert-mail`` post a test alert to Alertmanager, wait for its e-mail (and the "resolved" one)
+               in Mailpit, check subject, sender and recipient, delete the test messages.
 ``self-heal``  with ``--replicas N``: delete one API pod while a client sends one request
                every 100 ms; seconds until the Deployment is fully ready again, failed requests.
 ``rollout``    with 2 replicas: a harmless change (log level) and back, the same client
@@ -18,7 +24,8 @@ The model API is deployed by Argo CD (Application ``argocd/model-api``) from Git
                Argo CD has restored the state in Git; the same client running throughout.
 ``control-plane``  etcd "took too long" warnings and kube-system restarts (health of the node).
 ``footprint``  memory and CPU of the node container (``docker stats``) and of every pod
-               container (``crictl stats`` inside the node) for ``--duration`` seconds.
+               container (``crictl stats`` inside the node) for ``--duration`` seconds, with
+               totals per namespace.
 
 With ``selfHeal: true`` Argo CD reverts any change made to the release outside Git, so
 ``self-heal`` and ``rollout`` set a TEMPORARY Helm parameter override on the Application
@@ -45,9 +52,11 @@ import shutil
 import statistics
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.request
+import uuid
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -60,6 +69,8 @@ CONTEXT = "kind-mlops"
 NODE_CONTAINER = "mlops-control-plane"
 SERVING_NS = "serving"
 ARGOCD_NS = "argocd"
+MONITORING_NS = "monitoring"
+CORE_NS = "mlops-core"
 APP_NAME = "model-api"  # Argo CD Application = Helm release = Deployment name
 RELEASE = "model-api"
 API_SELECTOR = "app.kubernetes.io/name=model-api"
@@ -67,6 +78,26 @@ MLFLOW_URI = "http://127.0.0.1:15000"
 S3_URI = "http://127.0.0.1:18333"
 API_URI = "http://127.0.0.1:18000"
 ARGOCD_URI = "http://127.0.0.1:18080"
+PROMETHEUS_URI = "http://127.0.0.1:19090"
+GRAFANA_URI = "http://127.0.0.1:13000"
+MAILPIT_URI = "http://127.0.0.1:18025"
+# In-cluster services reached through the API server's service proxy (no host port).
+SERVICE_PROXY = f"/api/v1/namespaces/{MONITORING_NS}/services"
+ALERTMANAGER_PROXY = f"{SERVICE_PROXY}/http:kube-prometheus-stack-alertmanager:9093/proxy"
+PUSHGATEWAY_PROXY = f"{SERVICE_PROXY}/http:pushgateway:9091/proxy"
+S3_IN_CLUSTER = f"http://seaweedfs.{CORE_NS}.svc.cluster.local:8333"
+# The Applications next to model-api (scripts/cluster_bootstrap.py applies them in this order).
+PLATFORM_APPS = (
+    "metrics-server",
+    "kube-prometheus-stack",
+    "pushgateway",
+    "mailpit",
+    "monitoring-config",
+)
+DASHBOARD_UIDS = ("mlops-model-api", "mlops-cluster-resources")
+ALERT_FROM = "alertmanager@mlops.local"
+ALERT_TO = "operator@mlops.local"
+ALERT_MAIL_LIMIT_S = 180.0
 MODEL_NAME = "nyc-green-duration"
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
@@ -77,6 +108,9 @@ BUCKETS = (
     "quarantine",
     "features",
     "reference",
+    "predictions",
+    "monitoring",
+    "tlc-mirror",
     "mlflow-artifacts",
     "dvc-store",
 )
@@ -357,6 +391,114 @@ def container_env(dep: dict[str, Any], name: str) -> str | None:
     return None
 
 
+def app_sources(app: dict[str, Any]) -> list[dict[str, Any]]:
+    """The sources of an Application (``spec.sources``, or the single ``spec.source``)."""
+    spec = app.get("spec") or {}
+    if spec.get("sources"):
+        return list(spec["sources"])
+    return [spec["source"]] if spec.get("source") else []
+
+
+def app_revisions(app: dict[str, Any]) -> list[str | None]:
+    """Synced revision per source, in source order (multi-source: ``status.sync.revisions``)."""
+    sync = (app.get("status") or {}).get("sync") or {}
+    if sync.get("revisions"):
+        return list(sync["revisions"])
+    return [sync.get("revision")]
+
+
+def app_overview(app: dict[str, Any]) -> dict[str, Any]:
+    """Sync, health and revisions of any Application (one or several sources)."""
+    status = app.get("status") or {}
+    op = status.get("operationState") or {}
+    return {
+        "name": (app.get("metadata") or {}).get("name"),
+        "sync_status": (status.get("sync") or {}).get("status"),
+        "health_status": (status.get("health") or {}).get("status"),
+        "revisions": app_revisions(app),
+        "target_revisions": [s.get("targetRevision") for s in app_sources(app)],
+        "operation_phase": op.get("phase"),
+        "operation_message": (op.get("message") or "")[:300],
+        "conditions": [
+            f"{c.get('type')}: {c.get('message', '')[:200]}" for c in status.get("conditions", [])
+        ],
+    }
+
+
+def synced_at(app: dict[str, Any], repo_url: str, sha: str) -> bool:
+    """Synced and Healthy, and every source of ``repo_url`` synced at commit ``sha``."""
+    overview = app_overview(app)
+    if overview["sync_status"] != "Synced" or overview["health_status"] != "Healthy":
+        return False
+    revisions = overview["revisions"]
+    own = [i for i, s in enumerate(app_sources(app)) if s.get("repoURL") == repo_url]
+    return bool(own) and all(i < len(revisions) and revisions[i] == sha for i in own)
+
+
+def namespace_totals(containers: Sequence[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Sum of the mean working set (MiB) and mean CPU (% of one core) per namespace."""
+    totals: dict[str, dict[str, Any]] = {}
+    for c in containers:
+        ns = c.get("namespace") or "unknown"
+        entry = totals.setdefault(ns, {"mem_mib_mean": 0.0, "cpu_pct_mean": 0.0, "containers": 0})
+        entry["containers"] += 1
+        entry["mem_mib_mean"] += (c.get("mem_mib") or {}).get("mean") or 0.0
+        entry["cpu_pct_mean"] += (c.get("cpu_pct") or {}).get("mean") or 0.0
+    return {
+        ns: {
+            **v,
+            "mem_mib_mean": round(v["mem_mib_mean"], 1),
+            "cpu_pct_mean": round(v["cpu_pct_mean"], 2),
+        }
+        for ns, v in sorted(totals.items())
+    }
+
+
+def target_summary(targets: Sequence[dict[str, Any]]) -> dict[str, dict[str, int]]:
+    """Active Prometheus targets counted by job and health (``/api/v1/targets``)."""
+    out: dict[str, dict[str, int]] = {}
+    for t in targets:
+        job = (t.get("labels") or {}).get("job", "?")
+        health = t.get("health", "unknown")
+        out.setdefault(job, {})
+        out[job][health] = out[job].get(health, 0) + 1
+    return dict(sorted(out.items()))
+
+
+def mail_matches(message: dict[str, Any], alertname: str) -> bool:
+    """A Mailpit message summary whose subject names ``alertname``."""
+    return alertname in (message.get("Subject") or "")
+
+
+def mail_check(message: dict[str, Any], status: str) -> list[str]:
+    """Problems of an alert e-mail (Mailpit message summary): subject status, from, to."""
+    problems = []
+    subject = message.get("Subject") or ""
+    if f"[{status}" not in subject:
+        problems.append(f"subject {subject!r} does not start with [{status}")
+    sender = (message.get("From") or {}).get("Address")
+    if sender != ALERT_FROM:
+        problems.append(f"from {sender!r}, expected {ALERT_FROM}")
+    recipients = [r.get("Address") for r in message.get("To") or []]
+    if recipients != [ALERT_TO]:
+        problems.append(f"to {recipients}, expected [{ALERT_TO}]")
+    return problems
+
+
+def test_alert(alertname: str, drill_id: str, starts: datetime, ends: datetime) -> dict[str, Any]:
+    """One alert for Alertmanager's ``POST /api/v2/alerts``."""
+    return {
+        "labels": {"alertname": alertname, "severity": "info", "drill_id": drill_id},
+        "annotations": {
+            "summary": "Alert e-mail drill (test alert, no action needed)",
+            "description": f"Posted by scripts/cluster_smoke.py alert-mail, drill {drill_id}.",
+        },
+        "startsAt": starts.isoformat().replace("+00:00", "Z"),
+        "endsAt": ends.isoformat().replace("+00:00", "Z"),
+        "generatorURL": "http://127.0.0.1/cluster_smoke/alert-mail",
+    }
+
+
 # --------------------------------------------------------------------------- process helpers
 def log(message: str) -> None:
     """Progress line on stderr."""
@@ -375,11 +517,12 @@ def find_tool(name: str) -> str:
 
 
 def sh(
-    cmd: Sequence[str], *, check: bool = True, timeout: float = 900
+    cmd: Sequence[str], *, check: bool = True, timeout: float = 900, input_text: str | None = None
 ) -> subprocess.CompletedProcess[str]:
     """Run a command without a shell and capture text output."""
     proc = subprocess.run(
         list(cmd),
+        input=input_text,
         text=True,
         encoding="utf-8",
         errors="replace",
@@ -399,6 +542,48 @@ def sh(
 def kubectl(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
     """kubectl pinned to the kind context."""
     return sh([find_tool("kubectl"), "--context", CONTEXT, *args], check=check)
+
+
+def kube_raw(verb: str, path: str, body: bytes | None = None) -> str:
+    """``kubectl get|create|delete --raw <path>`` (API server, e.g. a service proxy path)."""
+    if body is None:
+        return kubectl(verb, "--raw", path).stdout
+    with tempfile.TemporaryDirectory(prefix="mlops-smoke-") as tmp:
+        payload = Path(tmp) / "body"
+        payload.write_bytes(body)
+        return kubectl(verb, "--raw", path, "-f", str(payload)).stdout
+
+
+def get_app(name: str) -> dict[str, Any]:
+    """An Argo CD Application object by name."""
+    return json.loads(kubectl("-n", ARGOCD_NS, "get", "application", name, "-o", "json").stdout)
+
+
+def s3_client(access_key: str, secret_key: str, region: str = "us-east-1") -> Any:
+    """boto3 S3 client for the object store's host port (path-style addressing)."""
+    import boto3
+    from botocore.config import Config
+
+    return boto3.client(
+        "s3",
+        endpoint_url=S3_URI,
+        aws_access_key_id=access_key,
+        aws_secret_access_key=secret_key,
+        region_name=region,
+        config=Config(s3={"addressing_style": "path"}, retries={"max_attempts": 2}),
+    )
+
+
+def prom_query(expr: str) -> list[dict[str, Any]]:
+    """Instant query against Prometheus on its host port; the result vector."""
+    import requests
+
+    resp = requests.get(f"{PROMETHEUS_URI}/api/v1/query", params={"query": expr}, timeout=10)
+    resp.raise_for_status()
+    body = resp.json()
+    if body.get("status") != "success":
+        raise RuntimeError(f"Prometheus query failed: {body}")
+    return body["data"]["result"]
 
 
 def get_application() -> dict[str, Any]:
@@ -621,6 +806,7 @@ class Sampler(threading.Thread):
                 "mem_mib": summarise_series([s["mem_mib"] for s in self.node]),
                 "cpu_pct": summarise_series([s["cpu_pct"] for s in self.node]),
             },
+            "namespaces": namespace_totals(per_container),
             "containers": per_container,
             "errors": self.errors[:5],
             "units": "memory MiB (node: docker stats; containers: working set); CPU % of one core",
@@ -639,6 +825,330 @@ def check(name: str, fn: Callable[[], dict[str, Any]]) -> dict[str, Any]:
     result["seconds"] = round(time.perf_counter() - started, 3)
     log(f"{'PASS' if result['ok'] else 'FAIL'} {name}")
     return result
+
+
+# --------------------------------------------------------------------------- platform checks
+def poll(fn: Callable[[], Any], timeout: float, poll_s: float = 2.0) -> tuple[Any, float]:
+    """Call ``fn`` until it returns a truthy value; (value, seconds). TimeoutError otherwise."""
+    started = time.perf_counter()
+    last_error = ""
+    while time.perf_counter() - started < timeout:
+        try:
+            value = fn()
+            if value:
+                return value, round(time.perf_counter() - started, 2)
+        except Exception as exc:  # retried until the timeout
+            last_error = f"{type(exc).__name__}: {exc}"[:300]
+        time.sleep(poll_s)
+    raise TimeoutError(f"not reached within {timeout} s {last_error}".strip())
+
+
+def check_platform_applications(want: dict[str, Any]) -> dict[str, Any]:
+    """Every platform Application is Synced and Healthy at the head the model API tracks."""
+    repo, sha = want["repo_url"], want["head_sha"]
+    apps, bad = {}, []
+    for name in PLATFORM_APPS:
+        app = get_app(name)
+        apps[name] = app_overview(app)
+        if not synced_at(app, repo, sha):
+            bad.append(name)
+    if bad:
+        raise AssertionError(f"not Synced/Healthy at {sha[:7]}: {[apps[n] for n in bad]}")
+    return {"head_sha": sha, "applications": apps}
+
+
+def check_prometheus() -> dict[str, Any]:
+    """Prometheus is ready and scrapes every model API pod (target health "up")."""
+    import requests
+
+    ready = requests.get(f"{PROMETHEUS_URI}/-/ready", timeout=10)
+    ready.raise_for_status()
+
+    def api_targets() -> list[dict[str, Any]] | None:
+        resp = requests.get(f"{PROMETHEUS_URI}/api/v1/targets?state=active", timeout=10)
+        resp.raise_for_status()
+        active = resp.json()["data"]["activeTargets"]
+        api = [
+            t
+            for t in active
+            if t["labels"].get("job") == "model-api" and t["labels"].get("namespace") == SERVING_NS
+        ]
+        state["targets"] = active
+        return api if api and all(t["health"] == "up" for t in api) else None
+
+    state: dict[str, Any] = {}
+    api, seconds = poll(api_targets, 240, 5)
+    return {
+        "ready": ready.text.strip(),
+        "model_api_targets": [
+            {k: t["labels"].get(k) for k in ("pod", "instance", "mlops_framework_model_version")}
+            | {"health": t["health"]}
+            for t in api
+        ],
+        "seconds_until_model_api_up": seconds,
+        "targets_by_job": target_summary(state["targets"]),
+    }
+
+
+def check_alertmanager() -> dict[str, Any]:
+    """Alertmanager answers /-/ready (service proxy) and Prometheus sends alerts to it."""
+    import requests
+
+    ready = kube_raw("get", f"{ALERTMANAGER_PROXY}/-/ready").strip()
+    resp = requests.get(f"{PROMETHEUS_URI}/api/v1/alertmanagers", timeout=10)
+    resp.raise_for_status()
+    active = resp.json()["data"]["activeAlertmanagers"]
+    if not active:
+        raise AssertionError("Prometheus has no active Alertmanager")
+    return {"ready": ready, "prometheus_alertmanagers": [a["url"] for a in active]}
+
+
+def check_grafana() -> dict[str, Any]:
+    """Grafana is healthy, refuses anonymous API calls, and the admin login sees the dashboards."""
+    import requests
+
+    env = read_env(ENV_FILE)
+    health = requests.get(f"{GRAFANA_URI}/api/health", timeout=10)
+    health.raise_for_status()
+    anonymous = requests.get(f"{GRAFANA_URI}/api/search", timeout=10)
+    if anonymous.status_code != 401:
+        raise AssertionError(f"anonymous /api/search answered {anonymous.status_code}, not 401")
+    auth = (env["GRAFANA_ADMIN_USER"], env["GRAFANA_ADMIN_PASSWORD"])
+    wrong = requests.get(f"{GRAFANA_URI}/api/search", auth=(auth[0], "wrong-password"), timeout=10)
+    if wrong.status_code != 401:
+        raise AssertionError(f"a wrong password answered {wrong.status_code}, not 401")
+
+    def dashboards() -> list[str] | None:
+        resp = requests.get(f"{GRAFANA_URI}/api/search?type=dash-db", auth=auth, timeout=10)
+        resp.raise_for_status()
+        uids = sorted(d["uid"] for d in resp.json())
+        return uids if set(DASHBOARD_UIDS) <= set(uids) else None
+
+    uids, seconds = poll(dashboards, 180, 5)
+    return {
+        "health": health.json(),
+        "anonymous_status": anonymous.status_code,
+        "wrong_password_status": wrong.status_code,
+        "admin_login": "ok",
+        "dashboards": uids,
+        "seconds_until_dashboards": seconds,
+    }
+
+
+def check_pushgateway() -> dict[str, Any]:
+    """A metric pushed to the Pushgateway shows up in Prometheus and is deleted again."""
+    ready = kube_raw("get", f"{PUSHGATEWAY_PROXY}/-/ready").strip()
+    job, instance = "mlops_smoke_test", f"smoke-{uuid.uuid4().hex[:8]}"
+    group = f"{PUSHGATEWAY_PROXY}/metrics/job/{job}/instance/{instance}"
+    value = int(time.time())
+    body = (
+        "# TYPE mlops_smoke_test_pushed gauge\n"
+        f'mlops_smoke_test_pushed{{check="pushgateway"}} {value}\n'
+    ).encode()
+    query = f'mlops_smoke_test_pushed{{job="{job}", instance="{instance}"}}'
+    kube_raw("create", group, body)
+    try:
+        found, seen_s = poll(lambda: prom_query(query), 120, 2)
+    finally:
+        kube_raw("delete", group)
+    groups = json.loads(kube_raw("get", f"{PUSHGATEWAY_PROXY}/api/v1/metrics"))["data"]
+    left = [g for g in groups if g.get("labels", {}).get("instance") == instance]
+    if left:
+        raise AssertionError(f"the test group is still on the Pushgateway: {left}")
+    _, gone_s = poll(lambda: not prom_query(query), 120, 2)
+    return {
+        "ready": ready,
+        "pushed": {"job": job, "instance": instance, "value": value},
+        "seen_in_prometheus": [r["value"][1] for r in found],
+        "seconds_push_to_prometheus": seen_s,
+        "deleted_from_pushgateway": True,
+        "seconds_delete_to_gone_in_prometheus": gone_s,
+    }
+
+
+def check_mailpit() -> dict[str, Any]:
+    """The Mailpit API answers on its host port (no login)."""
+    import requests
+
+    info = requests.get(f"{MAILPIT_URI}/api/v1/info", timeout=10)
+    info.raise_for_status()
+    body = info.json()
+    messages = requests.get(f"{MAILPIT_URI}/api/v1/messages?limit=1", timeout=10)
+    messages.raise_for_status()
+    return {"version": body.get("Version"), "messages_total": messages.json().get("total")}
+
+
+def check_metrics_server() -> dict[str, Any]:
+    """``kubectl top`` works (metrics-server serves the resource-metrics API)."""
+
+    def top() -> list[str] | None:
+        out = kubectl("top", "pods", "-n", SERVING_NS, "--no-headers", check=False)
+        lines = [ln for ln in out.stdout.splitlines() if ln.strip()]
+        return lines if out.returncode == 0 and lines else None
+
+    pods, seconds = poll(top, 180, 5)
+    node = kubectl("top", "node", "--no-headers").stdout.split()
+    return {"top_pods_serving": pods, "top_node": node, "seconds_until_available": seconds}
+
+
+def check_predictions_writer() -> dict[str, Any]:
+    """The predictions-writer key may write and list in "predictions" and nothing else."""
+    from botocore.exceptions import ClientError
+
+    env = read_env(ENV_FILE)
+    writer = s3_client(
+        env["PREDICTIONS_WRITER_ACCESS_KEY_ID"],
+        env["PREDICTIONS_WRITER_SECRET_ACCESS_KEY"],
+        env.get("S3_REGION", "us-east-1"),
+    )
+    key = f"_smoke/{datetime.now(UTC).strftime('%Y%m%dT%H%M%S%fZ')}.txt"
+    writer.put_object(Bucket="predictions", Key=key, Body=b"cluster smoke test\n")
+    listed = [
+        o["Key"]
+        for o in writer.list_objects_v2(Bucket="predictions", Prefix="_smoke/").get("Contents", [])
+    ]
+    if key not in listed:
+        raise AssertionError(f"{key} not listed in predictions: {listed}")
+    refused = {}
+    for name, call in (
+        ("put raw", lambda: writer.put_object(Bucket="raw", Key=key, Body=b"x")),
+        ("list raw", lambda: writer.list_objects_v2(Bucket="raw", MaxKeys=1)),
+        ("put tlc-mirror", lambda: writer.put_object(Bucket="tlc-mirror", Key=key, Body=b"x")),
+        ("get predictions", lambda: writer.get_object(Bucket="predictions", Key=key)),
+    ):
+        try:
+            call()
+            refused[name] = None
+        except ClientError as exc:
+            refused[name] = exc.response["Error"]["Code"]
+    writer.delete_object(Bucket="predictions", Key=key)
+    allowed = [n for n, code in refused.items() if code is None]
+    if allowed:
+        raise AssertionError(f"the predictions-writer key was allowed: {allowed}")
+    return {"written_and_listed": key, "refused": refused, "test_object_deleted": True}
+
+
+PROBE_SCRIPT = """
+import json, urllib.error, urllib.request
+base = {base!r}
+
+def call(method, path):
+    req = urllib.request.Request(base + path, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            body = resp.read().decode("utf-8", "replace") if method == "GET" else None
+            return {{"status": resp.status, "length": resp.headers.get("Content-Length"),
+                    "etag": resp.headers.get("ETag"),
+                    "last_modified": resp.headers.get("Last-Modified"), "body": body}}
+    except urllib.error.HTTPError as exc:
+        return {{"status": exc.code}}
+
+print(json.dumps({{
+    "head": call("HEAD", {mirror_path!r}),
+    "get": call("GET", {mirror_path!r}),
+    "list_mirror": {{"status": call("GET", "/tlc-mirror/?list-type=2&max-keys=1")["status"]}},
+    "get_other": call("GET", "/raw/_smoke/probe.txt"),
+    "list_other": call("GET", "/raw/?list-type=2&max-keys=1"),
+    "put_mirror": call("PUT", "/tlc-mirror/_smoke/anonymous-put.txt"),
+}}))
+"""
+
+
+def probe_pod(name: str, image: str, script: str) -> dict[str, Any]:
+    """A short-lived pod (namespace mlops-core, restricted security context) running Python."""
+    return {
+        "apiVersion": "v1",
+        "kind": "Pod",
+        "metadata": {
+            "name": name,
+            "namespace": CORE_NS,
+            "labels": {
+                "app.kubernetes.io/name": "smoke-probe",
+                "app.kubernetes.io/part-of": "mlops-framework",
+            },
+        },
+        "spec": {
+            "restartPolicy": "Never",
+            "activeDeadlineSeconds": 180,
+            "automountServiceAccountToken": False,
+            "securityContext": {
+                "runAsNonRoot": True,
+                "runAsUser": 10001,
+                "runAsGroup": 10001,
+                "seccompProfile": {"type": "RuntimeDefault"},
+            },
+            "containers": [
+                {
+                    "name": "probe",
+                    "image": image,
+                    "imagePullPolicy": "IfNotPresent",
+                    "command": ["python", "-c", script],
+                    "resources": {
+                        "requests": {"cpu": "10m", "memory": "32Mi"},
+                        "limits": {"cpu": "200m", "memory": "128Mi"},
+                    },
+                    "securityContext": {
+                        "allowPrivilegeEscalation": False,
+                        "readOnlyRootFilesystem": True,
+                        "capabilities": {"drop": ["ALL"]},
+                    },
+                }
+            ],
+        },
+    }
+
+
+def check_tlc_mirror_anonymous() -> dict[str, Any]:
+    """Anonymous HTTP HEAD and GET on "tlc-mirror" work from a pod; other buckets refuse."""
+    env = read_env(ENV_FILE)
+    admin = s3_client(
+        env["S3_ACCESS_KEY_ID"], env["S3_SECRET_ACCESS_KEY"], env.get("S3_REGION", "us-east-1")
+    )
+    key = "_smoke/probe.txt"
+    content = f"tlc-mirror smoke probe {datetime.now(UTC).isoformat()}\n"
+    admin.put_object(Bucket="tlc-mirror", Key=key, Body=content.encode())
+    image = json.loads(kubectl("-n", CORE_NS, "get", "deployment", "mlflow", "-o", "json").stdout)[
+        "spec"
+    ]["template"]["spec"]["containers"][0]["image"]
+    name = f"tlc-mirror-probe-{uuid.uuid4().hex[:6]}"
+    script = PROBE_SCRIPT.format(base=S3_IN_CLUSTER, mirror_path=f"/tlc-mirror/{key}")
+    manifest = json.dumps(probe_pod(name, image, script))
+    try:
+        sh([find_tool("kubectl"), "--context", CONTEXT, "apply", "-f", "-"], input_text=manifest)
+        kubectl(
+            "-n",
+            CORE_NS,
+            "wait",
+            "--for=jsonpath={.status.phase}=Succeeded",
+            f"pod/{name}",
+            "--timeout=150s",
+        )
+        result = json.loads(kubectl("-n", CORE_NS, "logs", name).stdout.strip().splitlines()[-1])
+    finally:
+        kubectl(
+            "-n", CORE_NS, "delete", "pod", name, "--ignore-not-found", "--wait=false", check=False
+        )
+        admin.delete_object(Bucket="tlc-mirror", Key=key)
+    problems = []
+    if result["head"].get("status") != 200 or result["head"].get("length") != str(len(content)):
+        problems.append(f"HEAD {result['head']}")
+    if result["get"].get("status") != 200 or result["get"].get("body") != content:
+        problems.append(f"GET {result['get']}")
+    if result["list_mirror"]["status"] != 200:
+        problems.append(f"list tlc-mirror {result['list_mirror']}")
+    for refused in ("get_other", "list_other", "put_mirror"):
+        if result[refused].get("status") != 403:
+            problems.append(f"{refused} not refused: {result[refused]}")
+    if problems:
+        raise AssertionError("; ".join(problems))
+    result["get"]["body"] = result["get"]["body"].strip()
+    return {
+        "pod": name,
+        "namespace": CORE_NS,
+        "image": image,
+        "in_cluster_url": S3_IN_CLUSTER,
+        **result,
+    }
 
 
 def smoke(expect_version: int | None) -> dict[str, Any]:
@@ -789,13 +1299,13 @@ def smoke(expect_version: int | None) -> dict[str, Any]:
             ],
         }
 
-    def pod_security(namespace: str) -> Callable[[], dict[str, Any]]:
+    def pod_security(namespace: str, level: str = "restricted") -> Callable[[], dict[str, Any]]:
         def run_check() -> dict[str, Any]:
             labels = json.loads(kubectl("get", "ns", namespace, "-o", "json").stdout)["metadata"][
                 "labels"
             ]
             enforce = labels.get("pod-security.kubernetes.io/enforce")
-            if enforce != "restricted":
+            if enforce != level:
                 raise AssertionError(f"{namespace} namespace enforce label is {enforce}")
             relabel = kubectl(
                 "label",
@@ -803,13 +1313,13 @@ def smoke(expect_version: int | None) -> dict[str, Any]:
                 "--overwrite",
                 "ns",
                 namespace,
-                "pod-security.kubernetes.io/enforce=restricted",
+                f"pod-security.kubernetes.io/enforce={level}",
             )
             violations = [
                 ln for ln in relabel.stderr.splitlines() if "violate" in ln or "Warning" in ln
             ]
             if violations:
-                raise AssertionError(f"running pods violate 'restricted': {violations}")
+                raise AssertionError(f"running pods violate '{level}': {violations}")
             bad = kubectl(
                 "-n",
                 namespace,
@@ -850,6 +1360,17 @@ def smoke(expect_version: int | None) -> dict[str, Any]:
         check("api_pods", pods),
         check("pod_security", pod_security(SERVING_NS)),
         check("pod_security_argocd", pod_security(ARGOCD_NS)),
+        # ---- platform of M3 (monitoring stack, object-store identities)
+        check("platform_applications", lambda: check_platform_applications(desired())),
+        check("prometheus", check_prometheus),
+        check("alertmanager", check_alertmanager),
+        check("grafana", check_grafana),
+        check("pushgateway", check_pushgateway),
+        check("mailpit_api", check_mailpit),
+        check("metrics_server", check_metrics_server),
+        check("predictions_writer", check_predictions_writer),
+        check("tlc_mirror_anonymous", check_tlc_mirror_anonymous),
+        check("pod_security_monitoring", pod_security(MONITORING_NS, "baseline")),
     ]
     desired_info = state.get("desired")
     return {
@@ -1210,6 +1731,98 @@ def control_plane() -> dict[str, Any]:
     }
 
 
+def mailpit_messages() -> list[dict[str, Any]]:
+    """Summaries of the messages in Mailpit (newest first)."""
+    import requests
+
+    resp = requests.get(f"{MAILPIT_URI}/api/v1/messages?limit=200", timeout=10)
+    resp.raise_for_status()
+    return resp.json().get("messages") or []
+
+
+def post_alerts(alerts: list[dict[str, Any]]) -> None:
+    """POST alerts to Alertmanager's v2 API through the API server's service proxy."""
+    kube_raw("create", f"{ALERTMANAGER_PROXY}/api/v2/alerts", json.dumps(alerts).encode())
+
+
+def alert_mail(limit: float) -> dict[str, Any]:
+    """Post a test alert; seconds until its e-mail (and the "resolved" e-mail) is in Mailpit."""
+    from datetime import timedelta
+
+    import requests
+
+    drill_id = uuid.uuid4().hex[:12]
+    alertname = f"MlopsAlertMailDrill{drill_id}"
+    before = {m["ID"] for m in mailpit_messages()}
+    result: dict[str, Any] = {
+        "alertname": alertname,
+        "drill_id": drill_id,
+        "route": {"from": ALERT_FROM, "to": ALERT_TO, "smarthost": "mailpit.monitoring.svc:1025"},
+        "limit_s": limit,
+    }
+    found: dict[str, dict[str, Any]] = {}
+
+    def wait_mail(status: str) -> tuple[dict[str, Any], float]:
+        def look() -> dict[str, Any] | None:
+            for m in mailpit_messages():
+                if m["ID"] in before or m["ID"] in {f["ID"] for f in found.values()}:
+                    continue
+                if mail_matches(m, alertname) and f"[{status}" in (m.get("Subject") or ""):
+                    return m
+            return None
+
+        return poll(look, limit, 0.5)
+
+    starts = datetime.now(UTC)
+    posted = time.perf_counter()
+    post_alerts([test_alert(alertname, drill_id, starts, starts + timedelta(minutes=10))])
+    try:
+        message, seconds = wait_mail("FIRING")
+        found["firing"] = message
+        result["firing"] = {
+            "posted_utc": starts.isoformat(),
+            "seconds_alert_to_email": round(time.perf_counter() - posted, 2),
+            "poll_seconds": seconds,
+            "mail_created": message.get("Created"),
+            "subject": message.get("Subject"),
+            "from": (message.get("From") or {}).get("Address"),
+            "to": [r.get("Address") for r in message.get("To") or []],
+            "problems": mail_check(message, "FIRING"),
+        }
+        resolved_at = datetime.now(UTC)
+        resolved = time.perf_counter()
+        post_alerts([test_alert(alertname, drill_id, starts, resolved_at)])
+        message, seconds = wait_mail("RESOLVED")
+        found["resolved"] = message
+        result["resolved"] = {
+            "resolved_utc": resolved_at.isoformat(),
+            "seconds_resolve_to_email": round(time.perf_counter() - resolved, 2),
+            "mail_created": message.get("Created"),
+            "subject": message.get("Subject"),
+            "problems": mail_check(message, "RESOLVED"),
+        }
+        detail = requests.get(f"{MAILPIT_URI}/api/v1/message/{found['firing']['ID']}", timeout=10)
+        detail.raise_for_status()
+        result["firing"]["body_names_drill"] = drill_id in (detail.json().get("Text") or "") + (
+            detail.json().get("HTML") or ""
+        )
+        result["ok"] = not (
+            result["firing"]["problems"]
+            or result["resolved"]["problems"]
+            or not result["firing"]["body_names_drill"]
+        )
+    except TimeoutError as exc:
+        result["ok"] = False
+        result["error"] = f"no e-mail within {limit} s: {exc}"
+    finally:
+        ids = [m["ID"] for m in found.values()]
+        if ids:
+            requests.delete(f"{MAILPIT_URI}/api/v1/messages", json={"IDs": ids}, timeout=10)
+        left = [m["ID"] for m in mailpit_messages() if m["ID"] in ids]
+        result["test_messages_deleted"] = {"ids": ids, "left": left}
+    return result
+
+
 # --------------------------------------------------------------------------- main
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     """Command-line interface."""
@@ -1235,7 +1848,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     f.add_argument("--interval", type=float, default=5.0)
     f.add_argument("--label", default="idle")
     c = sub.add_parser("control-plane")
-    for parser in (s, h, r, d, f, c):
+    a = sub.add_parser("alert-mail")
+    a.add_argument(
+        "--limit", type=float, default=ALERT_MAIL_LIMIT_S, help="fail after this many s per mail"
+    )
+    for parser in (s, h, r, d, f, c, a):
         parser.add_argument("--out", type=Path, help="write the JSON result here")
     return p.parse_args(argv)
 
@@ -1254,6 +1871,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         result = gitops_drift(args.delta, args.limit, args.settle)
     elif args.command == "control-plane":
         result = control_plane()
+    elif args.command == "alert-mail":
+        result = alert_mail(args.limit)
     else:
         result = {"label": args.label, **footprint(args.duration, args.interval)}
     result = {

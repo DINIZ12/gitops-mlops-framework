@@ -1,0 +1,42 @@
+# Argo CD Application of kube-prometheus-stack (Prometheus Operator, Prometheus, Alertmanager,
+# Grafana, kube-state-metrics) in namespace monitoring. Two sources: the chart from its Helm
+# repository, pinned to one version, and this repository (ref "values") for the values file.
+# ServerSideApply: the operator CRDs are larger than the 256 KiB limit of the client-side
+# last-applied annotation (chart README, "Argo CD"). Applied by scripts/cluster_bootstrap.py
+# (step "platform-apps", second); --revision sets targetRevision of the repository source only.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kube-prometheus-stack
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: mlops-framework
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    - repoURL: https://prometheus-community.github.io/helm-charts
+      chart: kube-prometheus-stack
+      targetRevision: 94.4.0
+      helm:
+        releaseName: kube-prometheus-stack
+        valueFiles:
+          - $values/deploy/kind/kube-prometheus-stack-values.yaml
+    - repoURL: https://github.com/DINIZ12/gitops-mlops-framework.git # public, no credentials
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=false # "monitoring" carries the Pod Security labels; created by deploy/core
+      - ServerSideApply=true
+    retry:
+      limit: 3
+      backoff: { duration: 10s, factor: 2, maxDuration: 2m }
+  revisionHistoryLimit: 10
