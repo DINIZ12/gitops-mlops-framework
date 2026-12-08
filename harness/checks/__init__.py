@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from harness import REFERENCE_BATCH, REFERENCE_SEED
-from harness.checks import contract, inputs, shift, training
+from harness.checks import contract, detection, inputs, shift, training
 from harness.results import Check
 
 CHECKS: tuple[Check, ...] = (
@@ -83,6 +83,20 @@ CHECKS: tuple[Check, ...] = (
         contract.R7_SEED,
         {"month": REFERENCE_BATCH, "faults": [f.id for f in contract.FAULTS]},
         contract.run_r7,
+    ),
+    Check(
+        "PR7A",
+        "Offline drift detection: S1-S3 in five test months, paired controls, false alarms",
+        REFERENCE_SEED,
+        detection.PR7A_PARAMETERS,
+        detection.run_pr7a,
+    ),
+    Check(
+        "PR7B",
+        "Offline performance check: concept shift S4 in five test months, paired controls",
+        REFERENCE_SEED,
+        detection.PR7B_PARAMETERS,
+        detection.run_pr7b,
     ),
 )
 

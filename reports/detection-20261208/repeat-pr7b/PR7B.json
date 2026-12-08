@@ -1,0 +1,1485 @@
+{
+  "check": "PR7B",
+  "title": "Offline performance check: concept shift S4 in five test months, paired controls",
+  "fingerprint": "60975f331726be95b702ea1415f822641e891cc785dfed5a22ebc5a2c58460dd",
+  "created_at": "2026-12-08T18:19:54+00:00",
+  "git_commit": "4d3b287dabd3a8563cadd5555a637e54edc3aae2",
+  "git_dirty": true,
+  "framework_source_sha256": "e22ad74ad2e0d52e59afb78b341230faa32e9422a0ecc89bc7c027dca446ec38",
+  "fit_code_sha256": "54be504206345d2a97760afe44f21132c81aab879394f21760b559a382c677c6",
+  "harness_source_sha256": "930b4b080e2153dc46cb4fe02620095a3b3f51f494ea5300763e9e14cabf2807",
+  "training_config_sha256": "5ca8fd9b17fe0190d66377736a162b3cb5b4f698fa68ea1bde0ef95b69bb7b8c",
+  "contract_sha256": "6084d0c34a11d38ed840bc3acefc1e34cc84da814caebf0da096fe142c20a628",
+  "monitoring_config_sha256": "8931a399d51ed5e621fa5c613d6f31d24d0ace8a985200d9f204831e9af1f56f",
+  "seed": 42,
+  "wall_time_s": 298.33640510000987,
+  "timing_note": "wall times were taken on a shared 8-core laptop while other jobs (Docker services, other engineers' builds and tests) were running; treat them as indicative only",
+  "parameters": {
+    "test_months": [
+      "2024-01",
+      "2024-07",
+      "2025-01",
+      "2025-07",
+      "2026-01"
+    ],
+    "champion": "variant (a) of batch m-1, seed 42, production training configuration",
+    "S4": {
+      "coverage": 0.5,
+      "factor": 1.25
+    },
+    "label_variants": [
+      "control",
+      "S4",
+      "S4_with_over_60"
+    ],
+    "targets": {
+      "detected": 4
+    }
+  },
+  "results": {
+    "method": {
+      "requests": "The requests of a month are the rows of its validated batch (stage validated, canonical schema) whose pick-up time lies in the month; rows with a pick-up time outside the month are not sent and are counted. Each row becomes the JSON body of one trip (the eight request fields, pick-up time as naive ISO 8601) and is checked with the service's request model (model_api.schemas.build_request_models with configs/serving.yaml); refused trips are counted by reason. An accepted trip is logged as the API logs it (trip_record), with the champion's raw and clipped prediction, in one prediction-log object per pick-up date, traffic class live.",
+      "day_of_a_request": "The pick-up date of the trip as sent (date part of pickup_datetime); this is the partition the API writes and the drift window reads.",
+      "S4": "Labels only: the durations of the trips of month m's feature table that start in the busiest pick-up zones (smallest set covering >= 50% of the trips of that table, harness.scenarios.busiest_zones) are multiplied by 1.25 (harness.scenarios.concept_shift). Primary variant 'S4': trips whose shifted duration exceeds the record rule's maximum (max_duration_min of the data contract) are dropped, as the feature stage would drop them; variant 'S4_with_over_60' keeps them."
+    },
+    "config": {
+      "monitoring": {
+        "drift": {
+          "window_days": 7,
+          "threshold": 0.1,
+          "persistence_days": 2,
+          "min_window_rows": 1000,
+          "features": [
+            {
+              "name": "PULocationID",
+              "kind": "categorical"
+            },
+            {
+              "name": "DOLocationID",
+              "kind": "categorical"
+            },
+            {
+              "name": "RatecodeID",
+              "kind": "categorical"
+            },
+            {
+              "name": "trip_type",
+              "kind": "categorical"
+            },
+            {
+              "name": "VendorID",
+              "kind": "categorical"
+            },
+            {
+              "name": "trip_distance",
+              "kind": "numerical"
+            },
+            {
+              "name": "pickup_hour",
+              "kind": "numerical"
+            },
+            {
+              "name": "passenger_count",
+              "kind": "numerical"
+            }
+          ]
+        },
+        "performance": {
+          "margin": 0.1
+        },
+        "prediction_log": {
+          "prefix": "green"
+        },
+        "tracking": {
+          "experiment_name": "nyc-green-duration-monitoring"
+        },
+        "pushgateway": {
+          "url": null
+        }
+      },
+      "monitoring_sha256": "8931a399d51ed5e621fa5c613d6f31d24d0ace8a985200d9f204831e9af1f56f",
+      "request_limits": {
+        "min_batch_size": 1,
+        "max_batch_size": 100,
+        "zone_id_min": 1,
+        "zone_id_max": 265,
+        "max_trip_distance": 100.0
+      },
+      "clip": {
+        "min_minutes": 1.0,
+        "max_minutes": 60.0
+      },
+      "max_duration_min": 60.0
+    },
+    "versions": {
+      "python": "3.13.15",
+      "mlops-framework": "0.2.0",
+      "model-api": "0.3.1",
+      "lightgbm": "4.7.0",
+      "numpy": "2.5.4",
+      "pandas": "3.1.1",
+      "scipy": "1.18.1",
+      "pydantic": "2.14.3"
+    },
+    "champions": [
+      {
+        "test_month": "2024-01",
+        "batch": "2023-12",
+        "seed": 42,
+        "training_window": [
+          "2023-09",
+          "2023-10",
+          "2023-11"
+        ],
+        "validation_month": "2023-12",
+        "reference_mae": 2.668716115371728,
+        "n_trees": 2996,
+        "fit_dir": "2023-12_seed42_54206cfe81de",
+        "fit_key": "54206cfe81def4b9b31cefa9aecfe63864b6b6d866c0dfcc80f0f5e5af35cd57",
+        "from_cache": true,
+        "fit_wall_s": 371.8773191000073,
+        "training_config_sha256": "5ca8fd9b17fe0190d66377736a162b3cb5b4f698fa68ea1bde0ef95b69bb7b8c",
+        "fit_code_sha256": "54be504206345d2a97760afe44f21132c81aab879394f21760b559a382c677c6",
+        "version_label": "harness-2023-12"
+      },
+      {
+        "test_month": "2024-07",
+        "batch": "2024-06",
+        "seed": 42,
+        "training_window": [
+          "2024-03",
+          "2024-04",
+          "2024-05"
+        ],
+        "validation_month": "2024-06",
+        "reference_mae": 2.6144885415924546,
+        "n_trees": 3000,
+        "fit_dir": "2024-06_seed42_8a4dc2be852d",
+        "fit_key": "8a4dc2be852de139581278cd359b1924e8f1d792afcb20293e960433d74511f5",
+        "from_cache": true,
+        "fit_wall_s": 552.1471046000079,
+        "training_config_sha256": "5ca8fd9b17fe0190d66377736a162b3cb5b4f698fa68ea1bde0ef95b69bb7b8c",
+        "fit_code_sha256": "54be504206345d2a97760afe44f21132c81aab879394f21760b559a382c677c6",
+        "version_label": "harness-2024-06"
+      },
+      {
+        "test_month": "2025-01",
+        "batch": "2024-12",
+        "seed": 42,
+        "training_window": [
+          "2024-09",
+          "2024-10",
+          "2024-11"
+        ],
+        "validation_month": "2024-12",
+        "reference_mae": 2.652356023224381,
+        "n_trees": 2960,
+        "fit_dir": "2024-12_seed42_5f5459872be6",
+        "fit_key": "5f5459872be6400b7c01c4a3ee78961181ed6f4fb8b2b45de2260eaaa1f177a8",
+        "from_cache": true,
+        "fit_wall_s": 214.46339600000647,
+        "training_config_sha256": "5ca8fd9b17fe0190d66377736a162b3cb5b4f698fa68ea1bde0ef95b69bb7b8c",
+        "fit_code_sha256": "54be504206345d2a97760afe44f21132c81aab879394f21760b559a382c677c6",
+        "version_label": "harness-2024-12"
+      },
+      {
+        "test_month": "2025-07",
+        "batch": "2025-06",
+        "seed": 42,
+        "training_window": [
+          "2025-03",
+          "2025-04",
+          "2025-05"
+        ],
+        "validation_month": "2025-06",
+        "reference_mae": 2.930435475171612,
+        "n_trees": 3000,
+        "fit_dir": "2025-06_seed42_5be64c959f0d",
+        "fit_key": "5be64c959f0ddf1c0bc2a8a8f1ab2087102d5e47290abd2fc4dbbb7b67376829",
+        "from_cache": true,
+        "fit_wall_s": 202.02895259999787,
+        "training_config_sha256": "5ca8fd9b17fe0190d66377736a162b3cb5b4f698fa68ea1bde0ef95b69bb7b8c",
+        "fit_code_sha256": "54be504206345d2a97760afe44f21132c81aab879394f21760b559a382c677c6",
+        "version_label": "harness-2025-06"
+      },
+      {
+        "test_month": "2026-01",
+        "batch": "2025-12",
+        "seed": 42,
+        "training_window": [
+          "2025-09",
+          "2025-10",
+          "2025-11"
+        ],
+        "validation_month": "2025-12",
+        "reference_mae": 2.8931648210052803,
+        "n_trees": 2999,
+        "fit_dir": "2025-12_seed42_f98374769f8e",
+        "fit_key": "f98374769f8ef2b695eb0cad408f765d4d9ecc0e6fe343cf2630d8fe413f3f49",
+        "from_cache": true,
+        "fit_wall_s": 153.35572170000523,
+        "training_config_sha256": "5ca8fd9b17fe0190d66377736a162b3cb5b4f698fa68ea1bde0ef95b69bb7b8c",
+        "fit_code_sha256": "54be504206345d2a97760afe44f21132c81aab879394f21760b559a382c677c6",
+        "version_label": "harness-2025-12"
+      }
+    ],
+    "requests": [
+      {
+        "month": "2024-01",
+        "sent": 56549,
+        "accepted": 53633,
+        "refused": 2916,
+        "refused_reasons": {
+          "trip_distance:greater_than": 2870,
+          "trip_distance:less_than_equal": 46
+        }
+      },
+      {
+        "month": "2024-07",
+        "sent": 51811,
+        "accepted": 48813,
+        "refused": 2998,
+        "refused_reasons": {
+          "trip_distance:greater_than": 2986,
+          "trip_distance:less_than_equal": 12
+        }
+      },
+      {
+        "month": "2025-01",
+        "sent": 48283,
+        "accepted": 45592,
+        "refused": 2691,
+        "refused_reasons": {
+          "trip_distance:greater_than": 2669,
+          "trip_distance:less_than_equal": 22
+        }
+      },
+      {
+        "month": "2025-07",
+        "sent": 48192,
+        "accepted": 46664,
+        "refused": 1528,
+        "refused_reasons": {
+          "trip_distance:greater_than": 1513,
+          "trip_distance:less_than_equal": 15
+        }
+      },
+      {
+        "month": "2026-01",
+        "sent": 40250,
+        "accepted": 38955,
+        "refused": 1295,
+        "refused_reasons": {
+          "trip_distance:greater_than": 1288,
+          "trip_distance:less_than_equal": 7
+        }
+      }
+    ],
+    "s4": [
+      {
+        "month": "2024-01",
+        "zones": [
+          "74",
+          "75",
+          "95",
+          "43",
+          "166"
+        ],
+        "trip_share_in_zones": 0.5366002246463724,
+        "shifted_trips": 28186,
+        "over_max_after_shift": 110,
+        "max_duration_min": 60.0,
+        "rows_control": 52527
+      },
+      {
+        "month": "2024-07",
+        "zones": [
+          "74",
+          "75",
+          "43",
+          "82"
+        ],
+        "trip_share_in_zones": 0.5035327169423653,
+        "shifted_trips": 24017,
+        "over_max_after_shift": 76,
+        "max_duration_min": 60.0,
+        "rows_control": 47697
+      },
+      {
+        "month": "2025-01",
+        "zones": [
+          "74",
+          "75",
+          "43",
+          "95"
+        ],
+        "trip_share_in_zones": 0.5405405405405406,
+        "shifted_trips": 24100,
+        "over_max_after_shift": 69,
+        "max_duration_min": 60.0,
+        "rows_control": 44585
+      },
+      {
+        "month": "2025-07",
+        "zones": [
+          "74",
+          "75",
+          "43",
+          "95"
+        ],
+        "trip_share_in_zones": 0.5005421913382168,
+        "shifted_trips": 22618,
+        "over_max_after_shift": 111,
+        "max_duration_min": 60.0,
+        "rows_control": 45187
+      },
+      {
+        "month": "2026-01",
+        "zones": [
+          "74",
+          "75",
+          "95",
+          "43"
+        ],
+        "trip_share_in_zones": 0.5041185722282941,
+        "shifted_trips": 18911,
+        "over_max_after_shift": 91,
+        "max_duration_min": 60.0,
+        "rows_control": 37513
+      }
+    ],
+    "rows": [
+      {
+        "month": "2024-01",
+        "labels": "control",
+        "status": "ok",
+        "champion_mae": 2.4665886441499443,
+        "reference_mae": 2.668716115371728,
+        "ratio": 0.9242604074455371,
+        "margin": 0.1,
+        "limit": 2.935587726908901,
+        "performance_condition": false,
+        "label_rows": 52527,
+        "log_records": 53633,
+        "rows_joined": 52527,
+        "unmatched_log": 1106,
+        "unmatched_labels": 0,
+        "excluded_records": 0,
+        "online_mae": 2.4665042941964583
+      },
+      {
+        "month": "2024-01",
+        "labels": "S4",
+        "status": "ok",
+        "champion_mae": 3.0644710328449505,
+        "reference_mae": 2.668716115371728,
+        "ratio": 1.1482941236026138,
+        "margin": 0.1,
+        "limit": 2.935587726908901,
+        "performance_condition": true,
+        "label_rows": 52417,
+        "log_records": 53633,
+        "rows_joined": 52417,
+        "unmatched_log": 1216,
+        "unmatched_labels": 0,
+        "excluded_records": 0,
+        "online_mae": 3.06438650587838
+      },
+      {
+        "month": "2024-01",
+        "labels": "S4_with_over_60",
+        "status": "ok",
+        "champion_mae": 3.1075162846524136,
+        "reference_mae": 2.668716115371728,
+        "ratio": 1.164423696755608,
+        "margin": 0.1,
+        "limit": 2.935587726908901,
+        "performance_condition": true,
+        "label_rows": 52527,
+        "log_records": 53633,
+        "rows_joined": 52527,
+        "unmatched_log": 1106,
+        "unmatched_labels": 0,
+        "excluded_records": 0,
+        "online_mae": 3.1074319346989276
+      },
+      {
+        "month": "2024-07",
+        "labels": "control",
+        "status": "ok",
+        "champion_mae": 2.5389970585508665,
+        "reference_mae": 2.6144885415924546,
+        "ratio": 0.9711257166208092,
+        "margin": 0.1,
+        "limit": 2.8759373957517003,
+        "performance_condition": false,
+        "label_rows": 47697,
+        "log_records": 48813,
+        "rows_joined": 47697,
+        "unmatched_log": 1116,
+        "unmatched_labels": 0,
+        "excluded_records": 0,
+        "online_mae": 2.538984628438177
+      },
+      {
+        "month": "2024-07",
+        "labels": "S4",
+        "status": "ok",
+        "champion_mae": 3.1176939214419366,
+        "reference_mae": 2.6144885415924546,
+        "ratio": 1.1924679997040588,
+        "margin": 0.1,
+        "limit": 2.8759373957517003,
+        "performance_condition": true,
+        "label_rows": 47621,
+        "log_records": 48813,
+        "rows_joined": 47621,
+        "unmatched_log": 1192,
+        "unmatched_labels": 0,
+        "excluded_records": 0,
+        "online_mae": 3.117681471491601
+      },
+      {
+        "month": "2024-07",
+        "labels": "S4_with_over_60",
+        "status": "ok",
+        "champion_mae": 3.155621134330069,
+        "reference_mae": 2.6144885415924546,
+        "ratio": 1.2069745512856662,
+        "margin": 0.1,
+        "limit": 2.8759373957517003,
+        "performance_condition": true,
+        "label_rows": 47697,
+        "log_records": 48813,
+        "rows_joined": 47697,
+        "unmatched_log": 1116,
+        "unmatched_labels": 0,
+        "excluded_records": 0,
+        "online_mae": 3.1556087042173795
+      },
+      {
+        "month": "2025-01",
+        "labels": "control",
+        "status": "ok",
+        "champion_mae": 2.449593110631868,
+        "reference_mae": 2.652356023224381,
+        "ratio": 0.9235536591554474,
+        "margin": 0.1,
+        "limit": 2.917591625546819,
+        "performance_condition": false,
+        "label_rows": 44585,
+        "log_records": 45592,
+        "rows_joined": 44585,
+        "unmatched_log": 1007,
+        "unmatched_labels": 0,
+        "excluded_records": 0,
+        "online_mae": 2.4495734619243805
+      },
+      {
+        "month": "2025-01",
+        "labels": "S4",
+        "status": "ok",
+        "champion_mae": 3.014561779315652,
+        "reference_mae": 2.652356023224381,
+        "ratio": 1.1365600066204347,
+        "margin": 0.1,
+        "limit": 2.917591625546819,
+        "performance_condition": true,
+        "label_rows": 44516,
+        "log_records": 45592,
+        "rows_joined": 44516,
+        "unmatched_log": 1076,
+        "unmatched_labels": 0,
+        "excluded_records": 0,
+        "online_mae": 3.01454210015258
+      },
+      {
+        "month": "2025-01",
+        "labels": "S4_with_over_60",
+        "status": "ok",
+        "champion_mae": 3.0447763933095,
+        "reference_mae": 2.652356023224381,
+        "ratio": 1.147951619861374,
+        "margin": 0.1,
+        "limit": 2.917591625546819,
+        "performance_condition": true,
+        "label_rows": 44585,
+        "log_records": 45592,
+        "rows_joined": 44585,
+        "unmatched_log": 1007,
+        "unmatched_labels": 0,
+        "excluded_records": 0,
+        "online_mae": 3.044756744602014
+      },
+      {
+        "month": "2025-07",
+        "labels": "control",
+        "status": "ok",
+        "champion_mae": 4.246640714736091,
+        "reference_mae": 2.930435475171612,
+        "ratio": 1.4491500497848018,
+        "margin": 0.1,
+        "limit": 3.2234790226887733,
+        "performance_condition": true,
+        "label_rows": 45187,
+        "log_records": 46664,
+        "rows_joined": 45187,
+        "unmatched_log": 1477,
+        "unmatched_labels": 0,
+        "excluded_records": 0,
+        "online_mae": 4.207105795536672
+      },
+      {
+        "month": "2025-07",
+        "labels": "S4",
+        "status": "ok",
+        "champion_mae": 4.968261596694994,
+        "reference_mae": 2.930435475171612,
+        "ratio": 1.695400440920489,
+        "margin": 0.1,
+        "limit": 3.2234790226887733,
+        "performance_condition": true,
+        "label_rows": 45076,
+        "log_records": 46664,
+        "rows_joined": 45076,
+        "unmatched_log": 1588,
+        "unmatched_labels": 0,
+        "excluded_records": 0,
+        "online_mae": 4.928838584256301
+      },
+      {
+        "month": "2025-07",
+        "labels": "S4_with_over_60",
+        "status": "ok",
+        "champion_mae": 5.01276686548249,
+        "reference_mae": 2.930435475171612,
+        "ratio": 1.7105876952260595,
+        "margin": 0.1,
+        "limit": 3.2234790226887733,
+        "performance_condition": true,
+        "label_rows": 45187,
+        "log_records": 46664,
+        "rows_joined": 45187,
+        "unmatched_log": 1477,
+        "unmatched_labels": 0,
+        "excluded_records": 0,
+        "online_mae": 4.9736494418095525
+      },
+      {
+        "month": "2026-01",
+        "labels": "control",
+        "status": "ok",
+        "champion_mae": 3.1313665097638967,
+        "reference_mae": 2.8931648210052803,
+        "ratio": 1.0823325677919204,
+        "margin": 0.1,
+        "limit": 3.1824813031058086,
+        "performance_condition": false,
+        "label_rows": 37513,
+        "log_records": 38955,
+        "rows_joined": 37513,
+        "unmatched_log": 1442,
+        "unmatched_labels": 0,
+        "excluded_records": 0,
+        "online_mae": 3.131090238152178
+      },
+      {
+        "month": "2026-01",
+        "labels": "S4",
+        "status": "ok",
+        "champion_mae": 3.969355366200336,
+        "reference_mae": 2.8931648210052803,
+        "ratio": 1.37197692208255,
+        "margin": 0.1,
+        "limit": 3.1824813031058086,
+        "performance_condition": true,
+        "label_rows": 37422,
+        "log_records": 38955,
+        "rows_joined": 37422,
+        "unmatched_log": 1533,
+        "unmatched_labels": 0,
+        "excluded_records": 0,
+        "online_mae": 3.9690784227721285
+      },
+      {
+        "month": "2026-01",
+        "labels": "S4_with_over_60",
+        "status": "ok",
+        "champion_mae": 4.028140723518295,
+        "reference_mae": 2.8931648210052803,
+        "ratio": 1.3922956252864458,
+        "margin": 0.1,
+        "limit": 3.1824813031058086,
+        "performance_condition": true,
+        "label_rows": 37513,
+        "log_records": 38955,
+        "rows_joined": 37513,
+        "unmatched_log": 1442,
+        "unmatched_labels": 0,
+        "excluded_records": 0,
+        "online_mae": 4.027864451906575
+      }
+    ],
+    "reports": {
+      "2024-01|control": {
+        "month": "2024-01",
+        "generated_at": "2024-02-01T02:00:00+00:00",
+        "champion_version": "harness-2023-12",
+        "reference_mae": 2.668716115371728,
+        "reference_validation_month": "2023-12",
+        "champion_mae": 2.4665886441499443,
+        "ratio": 0.9242604074455371,
+        "margin": 0.1,
+        "performance_condition": false,
+        "rows": 52527,
+        "online": {
+          "mae": 2.4665042941964583,
+          "per_version": {
+            "harness-2023-12": {
+              "mae": 2.4665042941964583,
+              "matched": 52527
+            }
+          },
+          "matched": 52527,
+          "unmatched_log": 1106,
+          "unmatched_labels": 0,
+          "excluded_keys": 0,
+          "excluded_records": 0
+        },
+        "prediction_log": {
+          "start": "2024-01-01",
+          "end": "2024-02-01",
+          "objects": 31,
+          "records": 53633,
+          "live_records": 53633,
+          "warmup_records_excluded": 0,
+          "unparsed_records": 0,
+          "unreadable_objects": 0,
+          "duplicates_dropped": 0
+        },
+        "status": "ok"
+      },
+      "2024-01|S4": {
+        "month": "2024-01",
+        "generated_at": "2024-02-01T02:00:00+00:00",
+        "champion_version": "harness-2023-12",
+        "reference_mae": 2.668716115371728,
+        "reference_validation_month": "2023-12",
+        "champion_mae": 3.0644710328449505,
+        "ratio": 1.1482941236026138,
+        "margin": 0.1,
+        "performance_condition": true,
+        "rows": 52417,
+        "online": {
+          "mae": 3.06438650587838,
+          "per_version": {
+            "harness-2023-12": {
+              "mae": 3.06438650587838,
+              "matched": 52417
+            }
+          },
+          "matched": 52417,
+          "unmatched_log": 1216,
+          "unmatched_labels": 0,
+          "excluded_keys": 0,
+          "excluded_records": 0
+        },
+        "prediction_log": {
+          "start": "2024-01-01",
+          "end": "2024-02-01",
+          "objects": 31,
+          "records": 53633,
+          "live_records": 53633,
+          "warmup_records_excluded": 0,
+          "unparsed_records": 0,
+          "unreadable_objects": 0,
+          "duplicates_dropped": 0
+        },
+        "status": "ok"
+      },
+      "2024-01|S4_with_over_60": {
+        "month": "2024-01",
+        "generated_at": "2024-02-01T02:00:00+00:00",
+        "champion_version": "harness-2023-12",
+        "reference_mae": 2.668716115371728,
+        "reference_validation_month": "2023-12",
+        "champion_mae": 3.1075162846524136,
+        "ratio": 1.164423696755608,
+        "margin": 0.1,
+        "performance_condition": true,
+        "rows": 52527,
+        "online": {
+          "mae": 3.1074319346989276,
+          "per_version": {
+            "harness-2023-12": {
+              "mae": 3.1074319346989276,
+              "matched": 52527
+            }
+          },
+          "matched": 52527,
+          "unmatched_log": 1106,
+          "unmatched_labels": 0,
+          "excluded_keys": 0,
+          "excluded_records": 0
+        },
+        "prediction_log": {
+          "start": "2024-01-01",
+          "end": "2024-02-01",
+          "objects": 31,
+          "records": 53633,
+          "live_records": 53633,
+          "warmup_records_excluded": 0,
+          "unparsed_records": 0,
+          "unreadable_objects": 0,
+          "duplicates_dropped": 0
+        },
+        "status": "ok"
+      },
+      "2024-07|control": {
+        "month": "2024-07",
+        "generated_at": "2024-08-01T02:00:00+00:00",
+        "champion_version": "harness-2024-06",
+        "reference_mae": 2.6144885415924546,
+        "reference_validation_month": "2024-06",
+        "champion_mae": 2.5389970585508665,
+        "ratio": 0.9711257166208092,
+        "margin": 0.1,
+        "performance_condition": false,
+        "rows": 47697,
+        "online": {
+          "mae": 2.538984628438177,
+          "per_version": {
+            "harness-2024-06": {
+              "mae": 2.538984628438177,
+              "matched": 47697
+            }
+          },
+          "matched": 47697,
+          "unmatched_log": 1116,
+          "unmatched_labels": 0,
+          "excluded_keys": 0,
+          "excluded_records": 0
+        },
+        "prediction_log": {
+          "start": "2024-07-01",
+          "end": "2024-08-01",
+          "objects": 31,
+          "records": 48813,
+          "live_records": 48813,
+          "warmup_records_excluded": 0,
+          "unparsed_records": 0,
+          "unreadable_objects": 0,
+          "duplicates_dropped": 0
+        },
+        "status": "ok"
+      },
+      "2024-07|S4": {
+        "month": "2024-07",
+        "generated_at": "2024-08-01T02:00:00+00:00",
+        "champion_version": "harness-2024-06",
+        "reference_mae": 2.6144885415924546,
+        "reference_validation_month": "2024-06",
+        "champion_mae": 3.1176939214419366,
+        "ratio": 1.1924679997040588,
+        "margin": 0.1,
+        "performance_condition": true,
+        "rows": 47621,
+        "online": {
+          "mae": 3.117681471491601,
+          "per_version": {
+            "harness-2024-06": {
+              "mae": 3.117681471491601,
+              "matched": 47621
+            }
+          },
+          "matched": 47621,
+          "unmatched_log": 1192,
+          "unmatched_labels": 0,
+          "excluded_keys": 0,
+          "excluded_records": 0
+        },
+        "prediction_log": {
+          "start": "2024-07-01",
+          "end": "2024-08-01",
+          "objects": 31,
+          "records": 48813,
+          "live_records": 48813,
+          "warmup_records_excluded": 0,
+          "unparsed_records": 0,
+          "unreadable_objects": 0,
+          "duplicates_dropped": 0
+        },
+        "status": "ok"
+      },
+      "2024-07|S4_with_over_60": {
+        "month": "2024-07",
+        "generated_at": "2024-08-01T02:00:00+00:00",
+        "champion_version": "harness-2024-06",
+        "reference_mae": 2.6144885415924546,
+        "reference_validation_month": "2024-06",
+        "champion_mae": 3.155621134330069,
+        "ratio": 1.2069745512856662,
+        "margin": 0.1,
+        "performance_condition": true,
+        "rows": 47697,
+        "online": {
+          "mae": 3.1556087042173795,
+          "per_version": {
+            "harness-2024-06": {
+              "mae": 3.1556087042173795,
+              "matched": 47697
+            }
+          },
+          "matched": 47697,
+          "unmatched_log": 1116,
+          "unmatched_labels": 0,
+          "excluded_keys": 0,
+          "excluded_records": 0
+        },
+        "prediction_log": {
+          "start": "2024-07-01",
+          "end": "2024-08-01",
+          "objects": 31,
+          "records": 48813,
+          "live_records": 48813,
+          "warmup_records_excluded": 0,
+          "unparsed_records": 0,
+          "unreadable_objects": 0,
+          "duplicates_dropped": 0
+        },
+        "status": "ok"
+      },
+      "2025-01|control": {
+        "month": "2025-01",
+        "generated_at": "2025-02-01T02:00:00+00:00",
+        "champion_version": "harness-2024-12",
+        "reference_mae": 2.652356023224381,
+        "reference_validation_month": "2024-12",
+        "champion_mae": 2.449593110631868,
+        "ratio": 0.9235536591554474,
+        "margin": 0.1,
+        "performance_condition": false,
+        "rows": 44585,
+        "online": {
+          "mae": 2.4495734619243805,
+          "per_version": {
+            "harness-2024-12": {
+              "mae": 2.4495734619243805,
+              "matched": 44585
+            }
+          },
+          "matched": 44585,
+          "unmatched_log": 1007,
+          "unmatched_labels": 0,
+          "excluded_keys": 0,
+          "excluded_records": 0
+        },
+        "prediction_log": {
+          "start": "2025-01-01",
+          "end": "2025-02-01",
+          "objects": 31,
+          "records": 45592,
+          "live_records": 45592,
+          "warmup_records_excluded": 0,
+          "unparsed_records": 0,
+          "unreadable_objects": 0,
+          "duplicates_dropped": 0
+        },
+        "status": "ok"
+      },
+      "2025-01|S4": {
+        "month": "2025-01",
+        "generated_at": "2025-02-01T02:00:00+00:00",
+        "champion_version": "harness-2024-12",
+        "reference_mae": 2.652356023224381,
+        "reference_validation_month": "2024-12",
+        "champion_mae": 3.014561779315652,
+        "ratio": 1.1365600066204347,
+        "margin": 0.1,
+        "performance_condition": true,
+        "rows": 44516,
+        "online": {
+          "mae": 3.01454210015258,
+          "per_version": {
+            "harness-2024-12": {
+              "mae": 3.01454210015258,
+              "matched": 44516
+            }
+          },
+          "matched": 44516,
+          "unmatched_log": 1076,
+          "unmatched_labels": 0,
+          "excluded_keys": 0,
+          "excluded_records": 0
+        },
+        "prediction_log": {
+          "start": "2025-01-01",
+          "end": "2025-02-01",
+          "objects": 31,
+          "records": 45592,
+          "live_records": 45592,
+          "warmup_records_excluded": 0,
+          "unparsed_records": 0,
+          "unreadable_objects": 0,
+          "duplicates_dropped": 0
+        },
+        "status": "ok"
+      },
+      "2025-01|S4_with_over_60": {
+        "month": "2025-01",
+        "generated_at": "2025-02-01T02:00:00+00:00",
+        "champion_version": "harness-2024-12",
+        "reference_mae": 2.652356023224381,
+        "reference_validation_month": "2024-12",
+        "champion_mae": 3.0447763933095,
+        "ratio": 1.147951619861374,
+        "margin": 0.1,
+        "performance_condition": true,
+        "rows": 44585,
+        "online": {
+          "mae": 3.044756744602014,
+          "per_version": {
+            "harness-2024-12": {
+              "mae": 3.044756744602014,
+              "matched": 44585
+            }
+          },
+          "matched": 44585,
+          "unmatched_log": 1007,
+          "unmatched_labels": 0,
+          "excluded_keys": 0,
+          "excluded_records": 0
+        },
+        "prediction_log": {
+          "start": "2025-01-01",
+          "end": "2025-02-01",
+          "objects": 31,
+          "records": 45592,
+          "live_records": 45592,
+          "warmup_records_excluded": 0,
+          "unparsed_records": 0,
+          "unreadable_objects": 0,
+          "duplicates_dropped": 0
+        },
+        "status": "ok"
+      },
+      "2025-07|control": {
+        "month": "2025-07",
+        "generated_at": "2025-08-01T02:00:00+00:00",
+        "champion_version": "harness-2025-06",
+        "reference_mae": 2.930435475171612,
+        "reference_validation_month": "2025-06",
+        "champion_mae": 4.246640714736091,
+        "ratio": 1.4491500497848018,
+        "margin": 0.1,
+        "performance_condition": true,
+        "rows": 45187,
+        "online": {
+          "mae": 4.207105795536672,
+          "per_version": {
+            "harness-2025-06": {
+              "mae": 4.207105795536672,
+              "matched": 45187
+            }
+          },
+          "matched": 45187,
+          "unmatched_log": 1477,
+          "unmatched_labels": 0,
+          "excluded_keys": 0,
+          "excluded_records": 0
+        },
+        "prediction_log": {
+          "start": "2025-07-01",
+          "end": "2025-08-01",
+          "objects": 31,
+          "records": 46664,
+          "live_records": 46664,
+          "warmup_records_excluded": 0,
+          "unparsed_records": 0,
+          "unreadable_objects": 0,
+          "duplicates_dropped": 0
+        },
+        "status": "ok"
+      },
+      "2025-07|S4": {
+        "month": "2025-07",
+        "generated_at": "2025-08-01T02:00:00+00:00",
+        "champion_version": "harness-2025-06",
+        "reference_mae": 2.930435475171612,
+        "reference_validation_month": "2025-06",
+        "champion_mae": 4.968261596694994,
+        "ratio": 1.695400440920489,
+        "margin": 0.1,
+        "performance_condition": true,
+        "rows": 45076,
+        "online": {
+          "mae": 4.928838584256301,
+          "per_version": {
+            "harness-2025-06": {
+              "mae": 4.928838584256301,
+              "matched": 45076
+            }
+          },
+          "matched": 45076,
+          "unmatched_log": 1588,
+          "unmatched_labels": 0,
+          "excluded_keys": 0,
+          "excluded_records": 0
+        },
+        "prediction_log": {
+          "start": "2025-07-01",
+          "end": "2025-08-01",
+          "objects": 31,
+          "records": 46664,
+          "live_records": 46664,
+          "warmup_records_excluded": 0,
+          "unparsed_records": 0,
+          "unreadable_objects": 0,
+          "duplicates_dropped": 0
+        },
+        "status": "ok"
+      },
+      "2025-07|S4_with_over_60": {
+        "month": "2025-07",
+        "generated_at": "2025-08-01T02:00:00+00:00",
+        "champion_version": "harness-2025-06",
+        "reference_mae": 2.930435475171612,
+        "reference_validation_month": "2025-06",
+        "champion_mae": 5.01276686548249,
+        "ratio": 1.7105876952260595,
+        "margin": 0.1,
+        "performance_condition": true,
+        "rows": 45187,
+        "online": {
+          "mae": 4.9736494418095525,
+          "per_version": {
+            "harness-2025-06": {
+              "mae": 4.9736494418095525,
+              "matched": 45187
+            }
+          },
+          "matched": 45187,
+          "unmatched_log": 1477,
+          "unmatched_labels": 0,
+          "excluded_keys": 0,
+          "excluded_records": 0
+        },
+        "prediction_log": {
+          "start": "2025-07-01",
+          "end": "2025-08-01",
+          "objects": 31,
+          "records": 46664,
+          "live_records": 46664,
+          "warmup_records_excluded": 0,
+          "unparsed_records": 0,
+          "unreadable_objects": 0,
+          "duplicates_dropped": 0
+        },
+        "status": "ok"
+      },
+      "2026-01|control": {
+        "month": "2026-01",
+        "generated_at": "2026-02-01T02:00:00+00:00",
+        "champion_version": "harness-2025-12",
+        "reference_mae": 2.8931648210052803,
+        "reference_validation_month": "2025-12",
+        "champion_mae": 3.1313665097638967,
+        "ratio": 1.0823325677919204,
+        "margin": 0.1,
+        "performance_condition": false,
+        "rows": 37513,
+        "online": {
+          "mae": 3.131090238152178,
+          "per_version": {
+            "harness-2025-12": {
+              "mae": 3.131090238152178,
+              "matched": 37513
+            }
+          },
+          "matched": 37513,
+          "unmatched_log": 1442,
+          "unmatched_labels": 0,
+          "excluded_keys": 0,
+          "excluded_records": 0
+        },
+        "prediction_log": {
+          "start": "2026-01-01",
+          "end": "2026-02-01",
+          "objects": 31,
+          "records": 38955,
+          "live_records": 38955,
+          "warmup_records_excluded": 0,
+          "unparsed_records": 0,
+          "unreadable_objects": 0,
+          "duplicates_dropped": 0
+        },
+        "status": "ok"
+      },
+      "2026-01|S4": {
+        "month": "2026-01",
+        "generated_at": "2026-02-01T02:00:00+00:00",
+        "champion_version": "harness-2025-12",
+        "reference_mae": 2.8931648210052803,
+        "reference_validation_month": "2025-12",
+        "champion_mae": 3.969355366200336,
+        "ratio": 1.37197692208255,
+        "margin": 0.1,
+        "performance_condition": true,
+        "rows": 37422,
+        "online": {
+          "mae": 3.9690784227721285,
+          "per_version": {
+            "harness-2025-12": {
+              "mae": 3.9690784227721285,
+              "matched": 37422
+            }
+          },
+          "matched": 37422,
+          "unmatched_log": 1533,
+          "unmatched_labels": 0,
+          "excluded_keys": 0,
+          "excluded_records": 0
+        },
+        "prediction_log": {
+          "start": "2026-01-01",
+          "end": "2026-02-01",
+          "objects": 31,
+          "records": 38955,
+          "live_records": 38955,
+          "warmup_records_excluded": 0,
+          "unparsed_records": 0,
+          "unreadable_objects": 0,
+          "duplicates_dropped": 0
+        },
+        "status": "ok"
+      },
+      "2026-01|S4_with_over_60": {
+        "month": "2026-01",
+        "generated_at": "2026-02-01T02:00:00+00:00",
+        "champion_version": "harness-2025-12",
+        "reference_mae": 2.8931648210052803,
+        "reference_validation_month": "2025-12",
+        "champion_mae": 4.028140723518295,
+        "ratio": 1.3922956252864458,
+        "margin": 0.1,
+        "performance_condition": true,
+        "rows": 37513,
+        "online": {
+          "mae": 4.027864451906575,
+          "per_version": {
+            "harness-2025-12": {
+              "mae": 4.027864451906575,
+              "matched": 37513
+            }
+          },
+          "matched": 37513,
+          "unmatched_log": 1442,
+          "unmatched_labels": 0,
+          "excluded_keys": 0,
+          "excluded_records": 0
+        },
+        "prediction_log": {
+          "start": "2026-01-01",
+          "end": "2026-02-01",
+          "objects": 31,
+          "records": 38955,
+          "live_records": 38955,
+          "warmup_records_excluded": 0,
+          "unparsed_records": 0,
+          "unreadable_objects": 0,
+          "duplicates_dropped": 0
+        },
+        "status": "ok"
+      }
+    },
+    "summary": {
+      "months": 5,
+      "detected": {
+        "control": 1,
+        "S4": 5,
+        "S4_with_over_60": 5
+      }
+    },
+    "target": {
+      "target": ">= 4 of 5",
+      "value": 5,
+      "met": true
+    }
+  },
+  "table": [
+    {
+      "month": "2024-01",
+      "labels": "control",
+      "status": "ok",
+      "champion_mae": 2.4665886441499443,
+      "reference_mae": 2.668716115371728,
+      "ratio": 0.9242604074455371,
+      "margin": 0.1,
+      "limit": 2.935587726908901,
+      "performance_condition": false,
+      "label_rows": 52527,
+      "log_records": 53633,
+      "rows_joined": 52527,
+      "unmatched_log": 1106,
+      "unmatched_labels": 0,
+      "excluded_records": 0,
+      "online_mae": 2.4665042941964583
+    },
+    {
+      "month": "2024-01",
+      "labels": "S4",
+      "status": "ok",
+      "champion_mae": 3.0644710328449505,
+      "reference_mae": 2.668716115371728,
+      "ratio": 1.1482941236026138,
+      "margin": 0.1,
+      "limit": 2.935587726908901,
+      "performance_condition": true,
+      "label_rows": 52417,
+      "log_records": 53633,
+      "rows_joined": 52417,
+      "unmatched_log": 1216,
+      "unmatched_labels": 0,
+      "excluded_records": 0,
+      "online_mae": 3.06438650587838
+    },
+    {
+      "month": "2024-01",
+      "labels": "S4_with_over_60",
+      "status": "ok",
+      "champion_mae": 3.1075162846524136,
+      "reference_mae": 2.668716115371728,
+      "ratio": 1.164423696755608,
+      "margin": 0.1,
+      "limit": 2.935587726908901,
+      "performance_condition": true,
+      "label_rows": 52527,
+      "log_records": 53633,
+      "rows_joined": 52527,
+      "unmatched_log": 1106,
+      "unmatched_labels": 0,
+      "excluded_records": 0,
+      "online_mae": 3.1074319346989276
+    },
+    {
+      "month": "2024-07",
+      "labels": "control",
+      "status": "ok",
+      "champion_mae": 2.5389970585508665,
+      "reference_mae": 2.6144885415924546,
+      "ratio": 0.9711257166208092,
+      "margin": 0.1,
+      "limit": 2.8759373957517003,
+      "performance_condition": false,
+      "label_rows": 47697,
+      "log_records": 48813,
+      "rows_joined": 47697,
+      "unmatched_log": 1116,
+      "unmatched_labels": 0,
+      "excluded_records": 0,
+      "online_mae": 2.538984628438177
+    },
+    {
+      "month": "2024-07",
+      "labels": "S4",
+      "status": "ok",
+      "champion_mae": 3.1176939214419366,
+      "reference_mae": 2.6144885415924546,
+      "ratio": 1.1924679997040588,
+      "margin": 0.1,
+      "limit": 2.8759373957517003,
+      "performance_condition": true,
+      "label_rows": 47621,
+      "log_records": 48813,
+      "rows_joined": 47621,
+      "unmatched_log": 1192,
+      "unmatched_labels": 0,
+      "excluded_records": 0,
+      "online_mae": 3.117681471491601
+    },
+    {
+      "month": "2024-07",
+      "labels": "S4_with_over_60",
+      "status": "ok",
+      "champion_mae": 3.155621134330069,
+      "reference_mae": 2.6144885415924546,
+      "ratio": 1.2069745512856662,
+      "margin": 0.1,
+      "limit": 2.8759373957517003,
+      "performance_condition": true,
+      "label_rows": 47697,
+      "log_records": 48813,
+      "rows_joined": 47697,
+      "unmatched_log": 1116,
+      "unmatched_labels": 0,
+      "excluded_records": 0,
+      "online_mae": 3.1556087042173795
+    },
+    {
+      "month": "2025-01",
+      "labels": "control",
+      "status": "ok",
+      "champion_mae": 2.449593110631868,
+      "reference_mae": 2.652356023224381,
+      "ratio": 0.9235536591554474,
+      "margin": 0.1,
+      "limit": 2.917591625546819,
+      "performance_condition": false,
+      "label_rows": 44585,
+      "log_records": 45592,
+      "rows_joined": 44585,
+      "unmatched_log": 1007,
+      "unmatched_labels": 0,
+      "excluded_records": 0,
+      "online_mae": 2.4495734619243805
+    },
+    {
+      "month": "2025-01",
+      "labels": "S4",
+      "status": "ok",
+      "champion_mae": 3.014561779315652,
+      "reference_mae": 2.652356023224381,
+      "ratio": 1.1365600066204347,
+      "margin": 0.1,
+      "limit": 2.917591625546819,
+      "performance_condition": true,
+      "label_rows": 44516,
+      "log_records": 45592,
+      "rows_joined": 44516,
+      "unmatched_log": 1076,
+      "unmatched_labels": 0,
+      "excluded_records": 0,
+      "online_mae": 3.01454210015258
+    },
+    {
+      "month": "2025-01",
+      "labels": "S4_with_over_60",
+      "status": "ok",
+      "champion_mae": 3.0447763933095,
+      "reference_mae": 2.652356023224381,
+      "ratio": 1.147951619861374,
+      "margin": 0.1,
+      "limit": 2.917591625546819,
+      "performance_condition": true,
+      "label_rows": 44585,
+      "log_records": 45592,
+      "rows_joined": 44585,
+      "unmatched_log": 1007,
+      "unmatched_labels": 0,
+      "excluded_records": 0,
+      "online_mae": 3.044756744602014
+    },
+    {
+      "month": "2025-07",
+      "labels": "control",
+      "status": "ok",
+      "champion_mae": 4.246640714736091,
+      "reference_mae": 2.930435475171612,
+      "ratio": 1.4491500497848018,
+      "margin": 0.1,
+      "limit": 3.2234790226887733,
+      "performance_condition": true,
+      "label_rows": 45187,
+      "log_records": 46664,
+      "rows_joined": 45187,
+      "unmatched_log": 1477,
+      "unmatched_labels": 0,
+      "excluded_records": 0,
+      "online_mae": 4.207105795536672
+    },
+    {
+      "month": "2025-07",
+      "labels": "S4",
+      "status": "ok",
+      "champion_mae": 4.968261596694994,
+      "reference_mae": 2.930435475171612,
+      "ratio": 1.695400440920489,
+      "margin": 0.1,
+      "limit": 3.2234790226887733,
+      "performance_condition": true,
+      "label_rows": 45076,
+      "log_records": 46664,
+      "rows_joined": 45076,
+      "unmatched_log": 1588,
+      "unmatched_labels": 0,
+      "excluded_records": 0,
+      "online_mae": 4.928838584256301
+    },
+    {
+      "month": "2025-07",
+      "labels": "S4_with_over_60",
+      "status": "ok",
+      "champion_mae": 5.01276686548249,
+      "reference_mae": 2.930435475171612,
+      "ratio": 1.7105876952260595,
+      "margin": 0.1,
+      "limit": 3.2234790226887733,
+      "performance_condition": true,
+      "label_rows": 45187,
+      "log_records": 46664,
+      "rows_joined": 45187,
+      "unmatched_log": 1477,
+      "unmatched_labels": 0,
+      "excluded_records": 0,
+      "online_mae": 4.9736494418095525
+    },
+    {
+      "month": "2026-01",
+      "labels": "control",
+      "status": "ok",
+      "champion_mae": 3.1313665097638967,
+      "reference_mae": 2.8931648210052803,
+      "ratio": 1.0823325677919204,
+      "margin": 0.1,
+      "limit": 3.1824813031058086,
+      "performance_condition": false,
+      "label_rows": 37513,
+      "log_records": 38955,
+      "rows_joined": 37513,
+      "unmatched_log": 1442,
+      "unmatched_labels": 0,
+      "excluded_records": 0,
+      "online_mae": 3.131090238152178
+    },
+    {
+      "month": "2026-01",
+      "labels": "S4",
+      "status": "ok",
+      "champion_mae": 3.969355366200336,
+      "reference_mae": 2.8931648210052803,
+      "ratio": 1.37197692208255,
+      "margin": 0.1,
+      "limit": 3.1824813031058086,
+      "performance_condition": true,
+      "label_rows": 37422,
+      "log_records": 38955,
+      "rows_joined": 37422,
+      "unmatched_log": 1533,
+      "unmatched_labels": 0,
+      "excluded_records": 0,
+      "online_mae": 3.9690784227721285
+    },
+    {
+      "month": "2026-01",
+      "labels": "S4_with_over_60",
+      "status": "ok",
+      "champion_mae": 4.028140723518295,
+      "reference_mae": 2.8931648210052803,
+      "ratio": 1.3922956252864458,
+      "margin": 0.1,
+      "limit": 3.1824813031058086,
+      "performance_condition": true,
+      "label_rows": 37513,
+      "log_records": 38955,
+      "rows_joined": 37513,
+      "unmatched_log": 1442,
+      "unmatched_labels": 0,
+      "excluded_records": 0,
+      "online_mae": 4.027864451906575
+    }
+  ],
+  "notes": [
+    "Labels only: the durations of the trips of month m's feature table that start in the busiest pick-up zones (smallest set covering >= 50% of the trips of that table, harness.scenarios.busiest_zones) are multiplied by 1.25 (harness.scenarios.concept_shift). Primary variant 'S4': trips whose shifted duration exceeds the record rule's maximum (max_duration_min of the data contract) are dropped, as the feature stage would drop them; variant 'S4_with_over_60' keeps them."
+  ],
+  "csv": "PR7B.csv"
+}

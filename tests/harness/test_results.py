@@ -81,7 +81,8 @@ def test_to_jsonable_and_size_limit(tmp_path) -> None:
 
 
 def test_registry_has_the_fixed_ids() -> None:
-    assert [c.id for c in CHECKS] == ["M0", "V1", "V2", "R1", "R2", "R3", "R4", "R5", "R6", "R7"]
+    ids = ["M0", "V1", "V2", "R1", "R2", "R3", "R4", "R5", "R6", "R7", "PR7A", "PR7B"]
+    assert [c.id for c in CHECKS] == ids
     assert by_id("r5").id == "R5"
     with pytest.raises(KeyError):
         by_id("X9")

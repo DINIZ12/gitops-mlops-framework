@@ -1,0 +1,55 @@
+$ uv run python -m harness --reports-dir reports/detection-20261208 --data-dir "C:/Users/MSI/Desktop/Special Topics 1/mlops-framework/data" run --only PR7A PR7B
+started 2026-12-08T17:36:15Z, commit 4d3b287dabd3a8563cadd5555a637e54edc3aae2
+2026-12-08 20:36:18,539 INFO    harness: check PR7A: Offline drift detection: S1-S3 in five test months, paired controls, false alarms
+2026-12-08 20:36:33,154 INFO    harness.detection: champion of 2024-07: fit of batch 2024-06 (cache or new fit)
+2026-12-08 20:36:33,316 INFO    harness.detection: champion of 2025-01: fit of batch 2024-12 (cache or new fit)
+2026-12-08 20:36:33,484 INFO    harness.detection: champion of 2025-07: fit of batch 2025-06 (cache or new fit)
+2026-12-08 20:36:33,653 INFO    harness.detection: champion of 2026-01: fit of batch 2025-12 (cache or new fit)
+2026-12-08 20:36:33,829 INFO    harness.detection: PR7A 2024-01 control
+2026-12-08 20:38:33,522 INFO    harness.detection: PR7A 2024-01 S1
+2026-12-08 20:40:18,797 INFO    harness.detection: PR7A 2024-01 S2
+2026-12-08 20:41:43,160 INFO    harness.detection: PR7A 2024-01 S3
+2026-12-08 20:42:58,951 INFO    harness.detection: PR7A 2024-07 control
+2026-12-08 20:44:24,067 INFO    harness.detection: PR7A 2024-07 S1
+2026-12-08 20:45:41,276 INFO    harness.detection: PR7A 2024-07 S2
+2026-12-08 20:47:16,009 INFO    harness.detection: PR7A 2024-07 S3
+2026-12-08 20:48:31,796 INFO    harness.detection: PR7A 2025-01 control
+2026-12-08 20:49:52,542 INFO    harness.detection: PR7A 2025-01 S1
+2026-12-08 20:51:05,511 INFO    harness.detection: PR7A 2025-01 S2
+2026-12-08 20:52:05,124 INFO    harness.detection: PR7A 2025-01 S3
+2026-12-08 20:53:03,889 INFO    harness.detection: PR7A 2025-07 control
+2026-12-08 20:54:24,493 INFO    harness.detection: PR7A 2025-07 S1
+2026-12-08 20:55:22,433 INFO    harness.detection: PR7A 2025-07 S2
+2026-12-08 20:56:19,319 INFO    harness.detection: PR7A 2025-07 S3
+2026-12-08 20:57:15,663 INFO    harness.detection: PR7A 2026-01 control
+2026-12-08 20:58:16,876 INFO    harness.detection: PR7A 2026-01 S1
+2026-12-08 20:59:10,078 INFO    harness.detection: PR7A 2026-01 S2
+2026-12-08 21:00:01,154 INFO    harness.detection: PR7A 2026-01 S3
+2026-12-08 21:01:00,182 INFO    harness.detection: PR7A false alarms, champion of 2024-01
+2026-12-08 21:03:03,455 INFO    harness.detection: PR7A false alarms, champion of 2024-07
+2026-12-08 21:04:40,049 INFO    harness.detection: PR7A false alarms, champion of 2025-01
+2026-12-08 21:06:18,114 INFO    harness.detection: PR7A false alarms, champion of 2025-07
+2026-12-08 21:07:55,740 INFO    harness.detection: PR7A false alarms, champion of 2026-01
+2026-12-08 21:09:29,890 INFO    harness: check PR7B: Offline performance check: concept shift S4 in five test months, paired controls
+2026-12-08 21:09:30,016 INFO    harness.detection: PR7B 2024-01 control
+2026-12-08 21:09:54,441 INFO    harness.detection: PR7B 2024-01 S4
+2026-12-08 21:10:24,429 INFO    harness.detection: PR7B 2024-01 S4_with_over_60
+2026-12-08 21:10:46,454 INFO    harness.detection: PR7B 2024-07 control
+2026-12-08 21:11:16,088 INFO    harness.detection: PR7B 2024-07 S4
+2026-12-08 21:11:37,897 INFO    harness.detection: PR7B 2024-07 S4_with_over_60
+2026-12-08 21:12:01,926 INFO    harness.detection: PR7B 2025-01 control
+2026-12-08 21:12:19,336 INFO    harness.detection: PR7B 2025-01 S4
+2026-12-08 21:12:37,836 INFO    harness.detection: PR7B 2025-01 S4_with_over_60
+2026-12-08 21:13:02,741 INFO    harness.detection: PR7B 2025-07 control
+2026-12-08 21:13:23,078 INFO    harness.detection: PR7B 2025-07 S4
+2026-12-08 21:13:39,025 INFO    harness.detection: PR7B 2025-07 S4_with_over_60
+2026-12-08 21:13:56,506 INFO    harness.detection: PR7B 2026-01 control
+2026-12-08 21:14:12,217 INFO    harness.detection: PR7B 2026-01 S4
+2026-12-08 21:14:25,538 INFO    harness.detection: PR7B 2026-01 S4_with_over_60
+PR7A: computed, wall time 1990.9 s
+PR7B: computed, wall time 308.3 s
+
+real	38m23.636s
+user	0m0.030s
+sys	0m0.000s
+finished 2026-12-08T18:14:39Z, exit code 0

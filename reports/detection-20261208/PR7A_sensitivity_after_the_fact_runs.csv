@@ -1,0 +1,151 @@
+label,variant,month,scenario,k_star,detected_within_7,attributable,control_k_star
+"analysis after the fact, not the test of record","limit 0.10, all eight",2024-01,S1,1,True,False,1
+"analysis after the fact, not the test of record","limit 0.10, all eight",2024-01,S2,1,True,False,1
+"analysis after the fact, not the test of record","limit 0.10, all eight",2024-01,S3,1,True,False,1
+"analysis after the fact, not the test of record","limit 0.10, all eight",2024-07,S1,1,True,False,1
+"analysis after the fact, not the test of record","limit 0.10, all eight",2024-07,S2,1,True,False,1
+"analysis after the fact, not the test of record","limit 0.10, all eight",2024-07,S3,1,True,False,1
+"analysis after the fact, not the test of record","limit 0.10, all eight",2025-01,S1,1,True,False,1
+"analysis after the fact, not the test of record","limit 0.10, all eight",2025-01,S2,1,True,False,1
+"analysis after the fact, not the test of record","limit 0.10, all eight",2025-01,S3,1,True,False,1
+"analysis after the fact, not the test of record","limit 0.10, all eight",2025-07,S1,1,True,False,1
+"analysis after the fact, not the test of record","limit 0.10, all eight",2025-07,S2,1,True,False,1
+"analysis after the fact, not the test of record","limit 0.10, all eight",2025-07,S3,1,True,False,1
+"analysis after the fact, not the test of record","limit 0.10, all eight",2026-01,S1,1,True,False,1
+"analysis after the fact, not the test of record","limit 0.10, all eight",2026-01,S2,1,True,False,1
+"analysis after the fact, not the test of record","limit 0.10, all eight",2026-01,S3,1,True,False,1
+"analysis after the fact, not the test of record","limit 0.10, six without PULocationID and DOLocationID",2024-01,S1,6,True,True,10
+"analysis after the fact, not the test of record","limit 0.10, six without PULocationID and DOLocationID",2024-01,S2,,False,,10
+"analysis after the fact, not the test of record","limit 0.10, six without PULocationID and DOLocationID",2024-01,S3,2,True,True,10
+"analysis after the fact, not the test of record","limit 0.10, six without PULocationID and DOLocationID",2024-07,S1,1,True,False,1
+"analysis after the fact, not the test of record","limit 0.10, six without PULocationID and DOLocationID",2024-07,S2,1,True,False,1
+"analysis after the fact, not the test of record","limit 0.10, six without PULocationID and DOLocationID",2024-07,S3,1,True,False,1
+"analysis after the fact, not the test of record","limit 0.10, six without PULocationID and DOLocationID",2025-01,S1,6,True,True,15
+"analysis after the fact, not the test of record","limit 0.10, six without PULocationID and DOLocationID",2025-01,S2,,False,,15
+"analysis after the fact, not the test of record","limit 0.10, six without PULocationID and DOLocationID",2025-01,S3,2,True,True,15
+"analysis after the fact, not the test of record","limit 0.10, six without PULocationID and DOLocationID",2025-07,S1,1,True,False,1
+"analysis after the fact, not the test of record","limit 0.10, six without PULocationID and DOLocationID",2025-07,S2,1,True,False,1
+"analysis after the fact, not the test of record","limit 0.10, six without PULocationID and DOLocationID",2025-07,S3,1,True,False,1
+"analysis after the fact, not the test of record","limit 0.10, six without PULocationID and DOLocationID",2026-01,S1,4,True,True,30
+"analysis after the fact, not the test of record","limit 0.10, six without PULocationID and DOLocationID",2026-01,S2,6,True,True,30
+"analysis after the fact, not the test of record","limit 0.10, six without PULocationID and DOLocationID",2026-01,S3,2,True,True,30
+"analysis after the fact, not the test of record","limit 0.15, all eight",2024-01,S1,,False,,
+"analysis after the fact, not the test of record","limit 0.15, all eight",2024-01,S2,5,True,True,
+"analysis after the fact, not the test of record","limit 0.15, all eight",2024-01,S3,3,True,True,
+"analysis after the fact, not the test of record","limit 0.15, all eight",2024-07,S1,2,True,True,
+"analysis after the fact, not the test of record","limit 0.15, all eight",2024-07,S2,2,True,True,
+"analysis after the fact, not the test of record","limit 0.15, all eight",2024-07,S3,2,True,True,
+"analysis after the fact, not the test of record","limit 0.15, all eight",2025-01,S1,,False,,
+"analysis after the fact, not the test of record","limit 0.15, all eight",2025-01,S2,5,True,True,
+"analysis after the fact, not the test of record","limit 0.15, all eight",2025-01,S3,4,True,True,
+"analysis after the fact, not the test of record","limit 0.15, all eight",2025-07,S1,1,True,False,1
+"analysis after the fact, not the test of record","limit 0.15, all eight",2025-07,S2,1,True,False,1
+"analysis after the fact, not the test of record","limit 0.15, all eight",2025-07,S3,1,True,False,1
+"analysis after the fact, not the test of record","limit 0.15, all eight",2026-01,S1,6,True,True,
+"analysis after the fact, not the test of record","limit 0.15, all eight",2026-01,S2,6,True,True,
+"analysis after the fact, not the test of record","limit 0.15, all eight",2026-01,S3,2,True,True,
+"analysis after the fact, not the test of record","limit 0.15, six without PULocationID and DOLocationID",2024-01,S1,,False,,
+"analysis after the fact, not the test of record","limit 0.15, six without PULocationID and DOLocationID",2024-01,S2,,False,,
+"analysis after the fact, not the test of record","limit 0.15, six without PULocationID and DOLocationID",2024-01,S3,3,True,True,
+"analysis after the fact, not the test of record","limit 0.15, six without PULocationID and DOLocationID",2024-07,S1,2,True,True,
+"analysis after the fact, not the test of record","limit 0.15, six without PULocationID and DOLocationID",2024-07,S2,2,True,True,
+"analysis after the fact, not the test of record","limit 0.15, six without PULocationID and DOLocationID",2024-07,S3,2,True,True,
+"analysis after the fact, not the test of record","limit 0.15, six without PULocationID and DOLocationID",2025-01,S1,,False,,
+"analysis after the fact, not the test of record","limit 0.15, six without PULocationID and DOLocationID",2025-01,S2,,False,,
+"analysis after the fact, not the test of record","limit 0.15, six without PULocationID and DOLocationID",2025-01,S3,4,True,True,
+"analysis after the fact, not the test of record","limit 0.15, six without PULocationID and DOLocationID",2025-07,S1,1,True,False,1
+"analysis after the fact, not the test of record","limit 0.15, six without PULocationID and DOLocationID",2025-07,S2,1,True,False,1
+"analysis after the fact, not the test of record","limit 0.15, six without PULocationID and DOLocationID",2025-07,S3,1,True,False,1
+"analysis after the fact, not the test of record","limit 0.15, six without PULocationID and DOLocationID",2026-01,S1,6,True,True,
+"analysis after the fact, not the test of record","limit 0.15, six without PULocationID and DOLocationID",2026-01,S2,,False,,
+"analysis after the fact, not the test of record","limit 0.15, six without PULocationID and DOLocationID",2026-01,S3,2,True,True,
+"analysis after the fact, not the test of record","limit 0.20, all eight",2024-01,S1,,False,,
+"analysis after the fact, not the test of record","limit 0.20, all eight",2024-01,S2,8,False,True,
+"analysis after the fact, not the test of record","limit 0.20, all eight",2024-01,S3,6,True,True,
+"analysis after the fact, not the test of record","limit 0.20, all eight",2024-07,S1,4,True,True,
+"analysis after the fact, not the test of record","limit 0.20, all eight",2024-07,S2,8,False,True,
+"analysis after the fact, not the test of record","limit 0.20, all eight",2024-07,S3,7,True,True,
+"analysis after the fact, not the test of record","limit 0.20, all eight",2025-01,S1,,False,,
+"analysis after the fact, not the test of record","limit 0.20, all eight",2025-01,S2,8,False,True,
+"analysis after the fact, not the test of record","limit 0.20, all eight",2025-01,S3,6,True,True,
+"analysis after the fact, not the test of record","limit 0.20, all eight",2025-07,S1,3,True,True,22
+"analysis after the fact, not the test of record","limit 0.20, all eight",2025-07,S2,5,True,True,22
+"analysis after the fact, not the test of record","limit 0.20, all eight",2025-07,S3,6,True,True,22
+"analysis after the fact, not the test of record","limit 0.20, all eight",2026-01,S1,7,True,True,
+"analysis after the fact, not the test of record","limit 0.20, all eight",2026-01,S2,8,False,True,
+"analysis after the fact, not the test of record","limit 0.20, all eight",2026-01,S3,4,True,True,
+"analysis after the fact, not the test of record","limit 0.20, six without PULocationID and DOLocationID",2024-01,S1,,False,,
+"analysis after the fact, not the test of record","limit 0.20, six without PULocationID and DOLocationID",2024-01,S2,,False,,
+"analysis after the fact, not the test of record","limit 0.20, six without PULocationID and DOLocationID",2024-01,S3,6,True,True,
+"analysis after the fact, not the test of record","limit 0.20, six without PULocationID and DOLocationID",2024-07,S1,4,True,True,
+"analysis after the fact, not the test of record","limit 0.20, six without PULocationID and DOLocationID",2024-07,S2,11,False,True,
+"analysis after the fact, not the test of record","limit 0.20, six without PULocationID and DOLocationID",2024-07,S3,7,True,True,
+"analysis after the fact, not the test of record","limit 0.20, six without PULocationID and DOLocationID",2025-01,S1,,False,,
+"analysis after the fact, not the test of record","limit 0.20, six without PULocationID and DOLocationID",2025-01,S2,,False,,
+"analysis after the fact, not the test of record","limit 0.20, six without PULocationID and DOLocationID",2025-01,S3,6,True,True,
+"analysis after the fact, not the test of record","limit 0.20, six without PULocationID and DOLocationID",2025-07,S1,3,True,True,22
+"analysis after the fact, not the test of record","limit 0.20, six without PULocationID and DOLocationID",2025-07,S2,5,True,True,22
+"analysis after the fact, not the test of record","limit 0.20, six without PULocationID and DOLocationID",2025-07,S3,6,True,True,22
+"analysis after the fact, not the test of record","limit 0.20, six without PULocationID and DOLocationID",2026-01,S1,7,True,True,
+"analysis after the fact, not the test of record","limit 0.20, six without PULocationID and DOLocationID",2026-01,S2,,False,,
+"analysis after the fact, not the test of record","limit 0.20, six without PULocationID and DOLocationID",2026-01,S3,4,True,True,
+"analysis after the fact, not the test of record","limit 0.25, all eight",2024-01,S1,,False,,
+"analysis after the fact, not the test of record","limit 0.25, all eight",2024-01,S2,,False,,
+"analysis after the fact, not the test of record","limit 0.25, all eight",2024-01,S3,7,True,True,
+"analysis after the fact, not the test of record","limit 0.25, all eight",2024-07,S1,5,True,True,
+"analysis after the fact, not the test of record","limit 0.25, all eight",2024-07,S2,,False,,
+"analysis after the fact, not the test of record","limit 0.25, all eight",2024-07,S3,,False,,
+"analysis after the fact, not the test of record","limit 0.25, all eight",2025-01,S1,,False,,
+"analysis after the fact, not the test of record","limit 0.25, all eight",2025-01,S2,,False,,
+"analysis after the fact, not the test of record","limit 0.25, all eight",2025-01,S3,,False,,
+"analysis after the fact, not the test of record","limit 0.25, all eight",2025-07,S1,4,True,True,
+"analysis after the fact, not the test of record","limit 0.25, all eight",2025-07,S2,7,True,True,
+"analysis after the fact, not the test of record","limit 0.25, all eight",2025-07,S3,20,False,True,
+"analysis after the fact, not the test of record","limit 0.25, all eight",2026-01,S1,18,False,True,
+"analysis after the fact, not the test of record","limit 0.25, all eight",2026-01,S2,,False,,
+"analysis after the fact, not the test of record","limit 0.25, all eight",2026-01,S3,5,True,True,
+"analysis after the fact, not the test of record","limit 0.25, six without PULocationID and DOLocationID",2024-01,S1,,False,,
+"analysis after the fact, not the test of record","limit 0.25, six without PULocationID and DOLocationID",2024-01,S2,,False,,
+"analysis after the fact, not the test of record","limit 0.25, six without PULocationID and DOLocationID",2024-01,S3,7,True,True,
+"analysis after the fact, not the test of record","limit 0.25, six without PULocationID and DOLocationID",2024-07,S1,5,True,True,
+"analysis after the fact, not the test of record","limit 0.25, six without PULocationID and DOLocationID",2024-07,S2,,False,,
+"analysis after the fact, not the test of record","limit 0.25, six without PULocationID and DOLocationID",2024-07,S3,,False,,
+"analysis after the fact, not the test of record","limit 0.25, six without PULocationID and DOLocationID",2025-01,S1,,False,,
+"analysis after the fact, not the test of record","limit 0.25, six without PULocationID and DOLocationID",2025-01,S2,,False,,
+"analysis after the fact, not the test of record","limit 0.25, six without PULocationID and DOLocationID",2025-01,S3,,False,,
+"analysis after the fact, not the test of record","limit 0.25, six without PULocationID and DOLocationID",2025-07,S1,4,True,True,
+"analysis after the fact, not the test of record","limit 0.25, six without PULocationID and DOLocationID",2025-07,S2,7,True,True,
+"analysis after the fact, not the test of record","limit 0.25, six without PULocationID and DOLocationID",2025-07,S3,20,False,True,
+"analysis after the fact, not the test of record","limit 0.25, six without PULocationID and DOLocationID",2026-01,S1,18,False,True,
+"analysis after the fact, not the test of record","limit 0.25, six without PULocationID and DOLocationID",2026-01,S2,,False,,
+"analysis after the fact, not the test of record","limit 0.25, six without PULocationID and DOLocationID",2026-01,S3,5,True,True,
+"analysis after the fact, not the test of record","limit 0.30, all eight",2024-01,S1,,False,,
+"analysis after the fact, not the test of record","limit 0.30, all eight",2024-01,S2,,False,,
+"analysis after the fact, not the test of record","limit 0.30, all eight",2024-01,S3,,False,,
+"analysis after the fact, not the test of record","limit 0.30, all eight",2024-07,S1,7,True,True,
+"analysis after the fact, not the test of record","limit 0.30, all eight",2024-07,S2,,False,,
+"analysis after the fact, not the test of record","limit 0.30, all eight",2024-07,S3,,False,,
+"analysis after the fact, not the test of record","limit 0.30, all eight",2025-01,S1,,False,,
+"analysis after the fact, not the test of record","limit 0.30, all eight",2025-01,S2,,False,,
+"analysis after the fact, not the test of record","limit 0.30, all eight",2025-01,S3,,False,,
+"analysis after the fact, not the test of record","limit 0.30, all eight",2025-07,S1,6,True,True,
+"analysis after the fact, not the test of record","limit 0.30, all eight",2025-07,S2,22,False,True,
+"analysis after the fact, not the test of record","limit 0.30, all eight",2025-07,S3,,False,,
+"analysis after the fact, not the test of record","limit 0.30, all eight",2026-01,S1,,False,,
+"analysis after the fact, not the test of record","limit 0.30, all eight",2026-01,S2,,False,,
+"analysis after the fact, not the test of record","limit 0.30, all eight",2026-01,S3,6,True,True,
+"analysis after the fact, not the test of record","limit 0.30, six without PULocationID and DOLocationID",2024-01,S1,,False,,
+"analysis after the fact, not the test of record","limit 0.30, six without PULocationID and DOLocationID",2024-01,S2,,False,,
+"analysis after the fact, not the test of record","limit 0.30, six without PULocationID and DOLocationID",2024-01,S3,,False,,
+"analysis after the fact, not the test of record","limit 0.30, six without PULocationID and DOLocationID",2024-07,S1,7,True,True,
+"analysis after the fact, not the test of record","limit 0.30, six without PULocationID and DOLocationID",2024-07,S2,,False,,
+"analysis after the fact, not the test of record","limit 0.30, six without PULocationID and DOLocationID",2024-07,S3,,False,,
+"analysis after the fact, not the test of record","limit 0.30, six without PULocationID and DOLocationID",2025-01,S1,,False,,
+"analysis after the fact, not the test of record","limit 0.30, six without PULocationID and DOLocationID",2025-01,S2,,False,,
+"analysis after the fact, not the test of record","limit 0.30, six without PULocationID and DOLocationID",2025-01,S3,,False,,
+"analysis after the fact, not the test of record","limit 0.30, six without PULocationID and DOLocationID",2025-07,S1,6,True,True,
+"analysis after the fact, not the test of record","limit 0.30, six without PULocationID and DOLocationID",2025-07,S2,22,False,True,
+"analysis after the fact, not the test of record","limit 0.30, six without PULocationID and DOLocationID",2025-07,S3,,False,,
+"analysis after the fact, not the test of record","limit 0.30, six without PULocationID and DOLocationID",2026-01,S1,,False,,
+"analysis after the fact, not the test of record","limit 0.30, six without PULocationID and DOLocationID",2026-01,S2,,False,,
+"analysis after the fact, not the test of record","limit 0.30, six without PULocationID and DOLocationID",2026-01,S3,6,True,True,
