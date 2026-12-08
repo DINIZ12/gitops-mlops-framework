@@ -21,7 +21,7 @@ as the workflow. What is and is not exercised is listed at the end.
 | `tests/dags/check_dags.py` | DAG integrity checker, runs inside the pinned Airflow image |
 | `tests/dags/test_check_dags.py` | Unit tests of the checker + static checks of `dags/` (no Airflow needed) |
 | `tests/ci/test_ci_local.py` | Unit tests of the runner, the workflow files and the fault definitions |
-| `tests/ci/test_release_workflow.py` | Guards of `release.yml`: trigger paths, App token, permissions, scan order |
+| `tests/ci/test_release_workflow.py` | Guards of `release.yml`: trigger paths, App token, permissions, scan order, `dags/pipeline_images.json` |
 | `.gitleaks.toml`, `.hadolint.yaml`, `.trivyignore` | Scanner configuration (every exception has a reason and a review date) |
 | `.pre-commit-config.yaml` | Local hooks: ruff, hygiene, gitleaks, actionlint, hadolint |
 | `reports/ci/` | Raw outputs of the local runs (JSON, CSV) |
@@ -100,8 +100,9 @@ It starts on a push to `main` that changes an image input, or by hand (`workflow
    (`src/**`, `configs/**`, `services/model-api/Dockerfile`, `services/model-api/pyproject.toml`,
    `services/model-api/src/**`, `docker/training/Dockerfile`, `pyproject.toml`,
    `uv.lock`, `README.md`, `.python-version`), plus `.dockerignore` and the workflow itself.
-   `deploy/**`, `docs/**` and `tests/**` are not inputs: the digest pull request (step 4)
-   changes only the values file, so it cannot start another release.
+   `deploy/**`, `dags/**`, `docs/**` and `tests/**` are not inputs: the digest pull request
+   (step 4) changes only the values file and `dags/pipeline_images.json`, so it cannot start
+   another release.
 2. **Build and push** (job `images`, one leg per image). Each image goes to
    `ghcr.io/<lower-case owner>/mlops-<image>:<commit SHA>` with provenance (`mode=max`), an
    SBOM and the OCI labels `source`, `revision` and `licenses`. The MLflow server image is not
@@ -110,7 +111,11 @@ It starts on a push to `main` that changes an image input, or by hand (`workflow
    and the same gate as the `scan` job there (fixable CRITICAL/HIGH fail, `.trivyignore`
    honoured). The digest is exported only after the scan.
 4. **Digest pull request** (job `helm-digest-pr`, only if both legs succeeded). `yq` writes
-   `image.repository` and `image.digest` into `deploy/kind/model-api-values.yaml`; the pull
+   `image.repository` and `image.digest` into `deploy/kind/model-api-values.yaml`, and `jq`
+   writes the training image reference (`ghcr.io/...@sha256:<64 hex>`, validated like the
+   model-api one) into `dags/pipeline_images.json`, whose only key is `training`. The file is
+   delivered to Airflow together with the DAG files, so the pipeline pods run the training
+   image by digest (SR2.2). Both files are in one commit. The pull
    request on the fixed branch `release/model-api-digest` (updated in place by a newer release)
    is opened as a GitHub App, so that `ci.yml` runs on it, and `gh pr merge --auto --squash`
    enables auto-merge: it merges when `CI result` is green. `GITHUB_TOKEN` has `contents: read`
