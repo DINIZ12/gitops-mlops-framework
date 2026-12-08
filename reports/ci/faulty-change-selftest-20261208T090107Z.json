@@ -1,0 +1,60 @@
+{
+  "kind": "faulty-change-selftest",
+  "started_utc": "2026-12-08T09:01:07+00:00",
+  "source_commit": "1bf3eb6326394f6e357d065d58da603a08fe4ed0",
+  "copy": "git archive HEAD + CI files from the working tree: .github, scripts/ci_local.py, tests/dags, tests/ci, .gitleaks.toml, .hadolint.yaml, .trivyignore, .pre-commit-config.yaml",
+  "note": "shared machine: other jobs may have been running during this run",
+  "control_run": {
+    "status": "pass",
+    "stages": {
+      "dockerfile-lint": "pass",
+      "build:model-api": "pass",
+      "scan:model-api": "pass"
+    },
+    "summaries": {
+      "dockerfile-lint": "hadolint {'training': {'info': 1}, 'model-api': {}, 'mlflow': {'info': 1}}; trivy config HIGH/CRITICAL failures {'training': {}, 'model-api': {}, 'mlflow': {}}",
+      "build:model-api": "mlops-model-api:ci content 251.6 MB, on disk 1.08GB",
+      "scan:model-api": "mlops-model-api:ci: fixable CRITICAL/HIGH 0; with fix {'CRITICAL': 0, 'HIGH': 0, 'MEDIUM': 0, 'LOW': 0, 'UNKNOWN': 0}; without fix {'CRITICAL': 0, 'HIGH': 47, 'MEDIUM': 70, 'LOW': 73, 'UNKNOWN': 12}"
+    }
+  },
+  "results": [
+    {
+      "fault": "7b-vulnerable-package",
+      "title": "model-api image gets a known-vulnerable package (urllib3 1.26.4, CVE-2021-33503)",
+      "expected_stage": "scan:model-api",
+      "failed_stages": [
+        "scan:model-api"
+      ],
+      "new_failures": [
+        "scan:model-api"
+      ],
+      "new_blocking_vulnerabilities": {},
+      "caught": true,
+      "caught_by_expected_stage": true,
+      "stages_run": [
+        "dockerfile-lint",
+        "build:model-api",
+        "scan:model-api"
+      ],
+      "duration_s": 67.3,
+      "stage_summaries": {
+        "scan:model-api": "mlops-model-api:ci: fixable CRITICAL/HIGH 8; with fix {'CRITICAL': 0, 'HIGH': 8, 'MEDIUM': 3, 'LOW': 0, 'UNKNOWN': 0}; without fix {'CRITICAL': 0, 'HIGH': 47, 'MEDIUM': 70, 'LOW': 73, 'UNKNOWN': 12}"
+      },
+      "failing_checks": {
+        "scan:model-api": [
+          "CVE-2021-33503 urllib3 1.26.4",
+          "CVE-2023-43804 urllib3 1.26.4",
+          "CVE-2025-66418 urllib3 1.26.4",
+          "CVE-2025-66471 urllib3 1.26.4",
+          "CVE-2026-21441 urllib3 1.26.4",
+          "CVE-2026-44431 urllib3 1.26.4",
+          "CVE-2026-97687 urllib3 1.26.4",
+          "CVE-2026-97689 urllib3 1.26.4"
+        ]
+      }
+    }
+  ],
+  "caught": 1,
+  "caught_by_expected_stage": 1,
+  "faults": 1
+}

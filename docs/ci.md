@@ -178,11 +178,88 @@ reverts the fault, and records which stages went red **compared with the control
 a scan stage that is already red: which new fixable CRITICAL/HIGH findings appeared). Report:
 `reports/ci/faulty-change-selftest-<UTC>.json`.
 
-SELFTEST_RESULTS
+### Run of 2026-12-08
+
+Raw files: `reports/ci/faulty-change-selftest-20261208T083054Z.json` (all 11 faults, source
+commit `620d3a8`), `reports/ci/faulty-change-selftest-20261208T090107Z.json` (fault 7b again
+after its repair, source commit `1bf3eb6`), console logs `reports/ci/ci-local-20261208-log.txt`
+and `reports/ci/faulty-change-selftest-7b-20261208-log.txt`.
+
+The control run on the unmodified copy passed all 10 relevant stages. Every planted fault turned
+the pipeline red (11 of 11); 10 of 11 were caught by the stage that is meant to catch them:
+
+| Fault | Planted change | Expected stage | Stages that went red | Expected stage red | seconds |
+|---|---|---|---|---|---:|
+| 1-lint | lint error: unused import added to common/months.py | `lint` | `lint` | yes | 150.3 |
+| 2a-record-rule-config | record rule: max_duration_min 60 -> 90 in configs/data_contract.yaml | `unit:data-contract` | `unit:data-contract`, `unit:features-common` | yes | 164.5 |
+| 2b-record-rule-default | record rule: RecordRules.max_duration_min default 60 -> 90 in common/config.py | `unit:features-common` | `unit:features-common` | yes | 147.2 |
+| 3a-tolerance-fail | contract tolerance: non_positive_duration fail 0.01 -> 0.10 | `unit:data-contract` | `unit:data-contract`, `unit:features-common`, `unit:model-behaviour` | yes | 144.3 |
+| 3b-tolerance-warn | contract tolerance: duration_over_60min warn 0.03 -> 0.05 | `unit:data-contract` | `unit:data-contract`, `unit:features-common` | yes | 145.0 |
+| 4a-api-distance | API validation removed: trip_distance gt=0 | `unit:api` | `unit:api` | yes | 145.6 |
+| 4b-api-batch-size | API validation removed: max trips per request | `unit:api` | `unit:api` | yes | 144.2 |
+| 5-dag-import-error | DAG file with an import error (dags/selftest_broken.py) | `dag-integrity` | `lint`, `dag-integrity` | yes | 143.8 |
+| 6-gate-operator | gate condition (i): <= flipped to >= | `unit:model-behaviour` | `unit:model-behaviour` | yes | 148.5 |
+| 7a-dockerfile-root | model-api Dockerfile runs as root (USER line removed) | `dockerfile-lint` | `dockerfile-lint` | yes | 20.8 |
+| 7b-vulnerable-package | model-api image gets a known-vulnerable package (urllib3 1.26.4, CVE-2021-33503) | `scan:model-api` | `build:model-api` | **no** | 21.5 |
+
+The times are the whole run for one fault (all relevant stages), 1375.7 s in total; the
+complete self-test with the control run took 27 min 54 s (08:30:54Z to 08:58:48Z, console log).
+Inside the self-test `unit:other` counts 276 passed tests against 287 in the repository,
+because the guard test of the 11 fault definitions is skipped while a fault is planted.
+
+**Fault 7b did not reach the scan.** The fault added `RUN pip install urllib3==1.26.4` to the
+runtime stage of the model-api Dockerfile. Since the image hardening that stage has no pip, so
+the build failed (`pip: not found`) and `scan:model-api` had nothing to scan. The change was
+still stopped, but not by the vulnerability gate. The fault now installs the package with
+`uv pip install` in the builder stage (`docs/issues/ci.md`). Run again on its own at commit
+`1bf3eb6`: control run passed (3 stages); with the fault `dockerfile-lint` and `build:model-api`
+passed and `scan:model-api` failed with 8 fixable HIGH findings, all in urllib3 1.26.4
+(CVE-2021-33503, CVE-2023-43804, CVE-2025-66418, CVE-2025-66471, CVE-2026-21441, CVE-2026-44431, CVE-2026-97687, CVE-2026-97689); 67.3 s. With this, each of the 11 faults is caught by its expected stage.
+
+The run of 2026-11-12 (`faulty-change-selftest-20261112T185810Z.json`, source commit `210c5df`)
+caught 11 of 11 by the expected stage; its control run already had `scan:model-api` red, so
+fault 7b was judged there by the new findings it added.
 
 ## Measured results (this machine)
 
-MEASURED_RESULTS
+Raw files: `reports/ci/ci-local-20261208T082646Z.json` and the console log
+`reports/ci/ci-local-20261208-log.txt`. `uv run python scripts/ci_local.py` ran all 18 stages on
+2026-12-08 at commit `620d3a8` (the head of `main`): status `pass`, 246.4 s, 791 unit tests
+passed. The kind cluster was running idle, the Compose stack was stopped and nothing else of the
+project ran. Two fields of the report need a remark: `git.dirty` is `true` only because the
+script counts untracked files and the new result files under `reports/` were not committed yet
+(no tracked file was changed); the `note` field ("shared machine") is a fixed text of the script.
+
+| Stage | Result | seconds | Detail |
+|---|---|---:|---|
+| `lint` | pass | 0.3 | ruff check 0 findings; format 0 files to reformat |
+| `secrets` | pass | 3.3 | gitleaks (git mode) 0 findings |
+| `unit:data-contract` | pass | 10.8 | 68 passed |
+| `unit:features-common` | pass | 14.3 | 234 passed |
+| `unit:model-behaviour` | pass | 75.0 | 105 passed |
+| `unit:api` | pass | 18.9 | 97 passed |
+| `unit:other` | pass | 23.3 | 287 passed |
+| `coverage` | pass | 1.0 | combined branch coverage 95.45 % over 5 groups (minimum 85 %) |
+| `dag-integrity` | pass | 5.5 | 1 file, 1 DAG, 3 tasks, 0 problems |
+| `workflow-lint` | pass | 0.7 | actionlint 0 findings in 2 workflows |
+| `dockerfile-lint` | pass | 22.8 | hadolint: 1 info for training, 1 info for mlflow, none for model-api; trivy config: 0 HIGH/CRITICAL failures in the three Dockerfiles |
+| `helm-lint` | pass | 0.3 | 1 chart (model-api) linted |
+| `build:training` | pass | 2.5 | content 383.7 MB, 1.66 GB on disk |
+| `build:model-api` | pass | 2.6 | content 251.6 MB, 1.08 GB on disk |
+| `build:mlflow` | pass | 1.3 | content 315.6 MB, 1.36 GB on disk |
+| `scan:training` | pass | 41.8 | fixable CRITICAL/HIGH 0; with a fix: 11 MEDIUM, 29 LOW; without a fix: 47 HIGH, 71 MEDIUM, 73 LOW, 12 UNKNOWN |
+| `scan:model-api` | pass | 10.0 | fixable CRITICAL/HIGH 0; with a fix: none; without a fix: 47 HIGH, 70 MEDIUM, 73 LOW, 12 UNKNOWN |
+| `scan:mlflow` | pass | 11.9 | fixable CRITICAL/HIGH 0; with a fix: none; without a fix: 47 HIGH, 64 MEDIUM, 72 LOW, 12 UNKNOWN |
+
+The stages run one after the other, so their times add up (246.3 s). The build stages are not
+cold build times: the same Dockerfiles had been built on this machine earlier that day. On
+GitHub the jobs run in parallel on fresh runners: the 20 successful `ci` runs up to pull request
+#10 took 193 to 314 s (median 239.5 s), see "What has run on GitHub, and what has not".
+
+The last local run before the image hardening (`ci-local-20261112T193656Z.json`, 2026-11-12,
+commit `210c5df`, 16 stages, 162.3 s) had the status `fail`: `scan:training` and
+`scan:model-api` each reported 7 fixable HIGH findings (see "Vulnerability findings and fix").
+All other stages passed then as well.
 
 ## Vulnerability findings and fix
 

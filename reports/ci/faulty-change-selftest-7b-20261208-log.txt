@@ -1,0 +1,20 @@
+start 2026-12-08T09:01:06Z commit 1bf3eb6326394f6e357d065d58da603a08fe4ed0 tracked changes 0
+selftest: copying HEAD of C:\Users\MSI\Desktop\Special Topics 1\mlops-framework\.claude\worktrees\evidence to C:\Users\MSI\AppData\Local\Temp\claude\s\018024906409\scratchpad\ci-selftest-20261208-7b\tree
+selftest: control run on the unmodified copy (3 stages)
+ci-local: 3 stages on C:\Users\MSI\AppData\Local\Temp\claude\s\018024906409\scratchpad\ci-selftest-20261208-7b\tree (commit 8cd9cd612668)
+PASS dockerfile-lint           18.2s  hadolint {'training': {'info': 1}, 'model-api': {}, 'mlflow': {'info': 1}}; trivy config HIGH/CRITICAL failures {'training': {}, 'model-api': {}, 'mlflow': {}}
+PASS build:model-api            2.6s  mlops-model-api:ci content 251.6 MB, on disk 1.08GB
+PASS scan:model-api             1.2s  mlops-model-api:ci: fixable CRITICAL/HIGH 0; with fix {'CRITICAL': 0, 'HIGH': 0, 'MEDIUM': 0, 'LOW': 0, 'UNKNOWN': 0}; without fix {'CRITICAL': 0, 'HIGH': 47, 'MEDIUM': 70, 'LOW': 73, 'UNKNOWN': 12}
+report: C:\Users\MSI\AppData\Local\Temp\claude\s\018024906409\scratchpad\ci-selftest-20261208-7b\reports\ci-local-20261208T090129Z.json
+ci-local: PASS in 21.9 s
+selftest: fault 7b-vulnerable-package: model-api image gets a known-vulnerable package (urllib3 1.26.4, CVE-2021-33503)
+ci-local: 3 stages on C:\Users\MSI\AppData\Local\Temp\claude\s\018024906409\scratchpad\ci-selftest-20261208-7b\tree (commit 8cd9cd612668)
+PASS dockerfile-lint           20.9s  hadolint {'training': {'info': 1}, 'model-api': {}, 'mlflow': {'info': 1}}; trivy config HIGH/CRITICAL failures {'training': {}, 'model-api': {}, 'mlflow': {}}
+PASS build:model-api           34.6s  mlops-model-api:ci content 251.6 MB, on disk 1.08GB
+FAIL scan:model-api            11.5s  mlops-model-api:ci: fixable CRITICAL/HIGH 8; with fix {'CRITICAL': 0, 'HIGH': 8, 'MEDIUM': 3, 'LOW': 0, 'UNKNOWN': 0}; without fix {'CRITICAL': 0, 'HIGH': 47, 'MEDIUM': 70, 'LOW': 73, 'UNKNOWN': 12}
+report: C:\Users\MSI\AppData\Local\Temp\claude\s\018024906409\scratchpad\ci-selftest-20261208-7b\reports\ci-local-20261208T090151Z.json
+ci-local: FAIL in 67.0 s
+  expected scan:model-api, new failures ['scan:model-api'], caught=True
+report: C:\Users\MSI\Desktop\Special Topics 1\mlops-framework\.claude\worktrees\evidence\reports\ci\faulty-change-selftest-20261208T090107Z.json
+selftest exit 0
+end 2026-12-08T09:03:05Z
