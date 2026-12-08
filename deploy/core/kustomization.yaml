@@ -13,6 +13,7 @@ labels:
 resources:
   - namespaces.yaml
   - mlops-core
+  - pipeline-serving-rbac.yaml # Role in "serving" for mlops-core/pipeline (outside ./mlops-core)
 images:
   - name: mlops-mlflow
     newTag: kind-local

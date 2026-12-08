@@ -1,0 +1,34 @@
+# The only rights of the service account mlops-core/pipeline (pipeline pods, brief D1 and
+# D30 (7)): read the Argo Rollouts "Rollout" model-api and list ReplicaSets, both in namespace
+# serving (the promotion step watches a release). Outside ./mlops-core because that
+# kustomization moves every object into mlops-core. A Role may name a resource type whose CRD
+# is not installed yet, so this applies before Argo Rollouts exists.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pipeline-rollout-reader
+  namespace: serving
+  labels: { app.kubernetes.io/name: pipeline, app.kubernetes.io/part-of: mlops-framework }
+rules:
+  - apiGroups: [argoproj.io]
+    resources: [rollouts]
+    resourceNames: [model-api]
+    verbs: [get]
+  - apiGroups: [apps]
+    resources: [replicasets]
+    verbs: [list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: pipeline-rollout-reader
+  namespace: serving
+  labels: { app.kubernetes.io/name: pipeline, app.kubernetes.io/part-of: mlops-framework }
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: pipeline-rollout-reader
+subjects:
+  - kind: ServiceAccount
+    name: pipeline
+    namespace: mlops-core

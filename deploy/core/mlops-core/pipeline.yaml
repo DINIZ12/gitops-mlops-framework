@@ -1,0 +1,33 @@
+# Identity and settings of the pipeline pods (brief D1): every DAG step is a pod of the training
+# image started by Airflow's KubernetesPodOperator (dags/mlops_pod.py) in namespace mlops-core.
+#
+# ServiceAccount "pipeline": its only rights are in ../pipeline-serving-rbac.yaml (read the
+# Rollout "model-api" and list ReplicaSets in namespace serving). Nothing in mlops-core.
+#
+# ConfigMap "pipeline-env": the non-secret settings of the framework, as the MLOPS_* variables
+# of mlops_framework.common.config.EnvOverrides (storage kind and endpoint, MLflow address,
+# Pushgateway address) plus the MLflow artefact-download setting of common/mlflow_env.py and
+# the S3 endpoint for DVC (ingestion/dvc.py reads AWS_ENDPOINT_URL). The bucket names have no
+# environment override in the framework: they come from configs/base.yaml in the image
+# (storage.s3.buckets), which uses the bucket names of the cluster. The keys come from the
+# Secret "s3-credentials"; the pod helper maps them.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: pipeline
+  labels: { app.kubernetes.io/name: pipeline, app.kubernetes.io/part-of: mlops-framework }
+automountServiceAccountToken: true # the promotion step reads the Rollout through the API
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pipeline-env
+  labels: { app.kubernetes.io/name: pipeline, app.kubernetes.io/part-of: mlops-framework }
+data:
+  MLOPS_STORAGE_KIND: s3
+  MLOPS_S3_ENDPOINT_URL: http://seaweedfs.mlops-core.svc.cluster.local:8333
+  MLOPS_MLFLOW_TRACKING_URI: http://mlflow.mlops-core.svc.cluster.local:5000
+  MLOPS_PUSHGATEWAY_URL: http://pushgateway.monitoring.svc.cluster.local:9091
+  MLOPS_LOG_LEVEL: INFO
+  MLFLOW_ENABLE_PROXY_MULTIPART_DOWNLOAD: "false"
+  AWS_ENDPOINT_URL: http://seaweedfs.mlops-core.svc.cluster.local:8333

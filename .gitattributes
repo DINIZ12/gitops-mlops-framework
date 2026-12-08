@@ -12,6 +12,8 @@ Dockerfile.* text eol=lf
 *.Dockerfile text eol=lf
 uv.lock text eol=lf
 *.tpl text eol=lf
+*.sql text eol=lf
+dags/*.json text eol=lf
 monitoring/**/*.json text eol=lf
 
 # The TLC original (CRLF) whose SHA-256 is recorded in zone_reference.json: keep its bytes.

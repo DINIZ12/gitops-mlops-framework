@@ -1,0 +1,49 @@
+# Alert rules of Airflow (StatsD exporter scraped through monitoring/targets/airflow.yaml).
+# Deployed by the Argo CD Application "monitoring-config"; unit tests:
+# monitoring/tests/airflow.test.yaml (promtool).
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: airflow
+  labels:
+    app.kubernetes.io/part-of: mlops-framework
+    app.kubernetes.io/component: alert-rules
+spec:
+  groups:
+    - name: airflow
+      rules:
+        - alert: AirflowDagRunFailed
+          # airflow_dagrun_failed: StatsD timer "dagrun.duration.failed.<dag_id>", one
+          # observation per failed run. A series that appears with its first failure has no
+          # earlier sample, so increase() alone would miss it: the second term catches series
+          # that did not exist 15 minutes ago ("> 0" inside: "or" ignores the metric name, so a
+          # zero increase would hide the second term). Fires for 15 minutes after the last
+          # failure.
+          expr: >-
+            sum by (dag_id) (
+              (increase(airflow_dagrun_failed_count[15m]) > 0)
+              or (airflow_dagrun_failed_count unless airflow_dagrun_failed_count offset 15m)
+            ) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: Airflow DAG {{ $labels.dag_id }} has a failed run
+            description: >-
+              At least one run of DAG {{ $labels.dag_id }} ended in state "failed" in the last
+              15 minutes. See the run in the Airflow UI (http://127.0.0.1:18081) and its task
+              logs.
+
+        - alert: AirflowSchedulerDown
+          # The scheduler sends "scheduler_heartbeat" on every loop (a few seconds apart).
+          expr: >-
+            sum(rate(airflow_scheduler_heartbeat[3m])) == 0
+            or absent(airflow_scheduler_heartbeat)
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: Airflow scheduler sends no heartbeat
+            description: >-
+              No scheduler heartbeat has reached the StatsD exporter for 5 minutes: no DAG run
+              or task is started. Check the pod airflow-scheduler in namespace mlops-core (if
+              the exporter itself is down, MonitoringTargetDown fires as well).

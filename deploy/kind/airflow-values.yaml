@@ -1,0 +1,193 @@
+# Values of the official Apache Airflow chart 1.22.0 for the kind cluster "mlops" (Argo CD
+# Application deploy/argocd/apps/airflow.yaml, namespace mlops-core; brief D1, D2, D4).
+#
+# - Airflow 3.3.2, stock image apache/airflow:3.3.2-python3.13 pinned by tag and digest (the
+#   framework is never installed in Airflow: every pipeline step is a pod, dags/mlops_pod.py).
+# - LocalExecutor (tasks run as processes of the scheduler pod), standalone DAG processor, API
+#   server on NodePort 30881 (host http://127.0.0.1:18081). Triggerer off: nothing defers.
+# - Metadata database "airflow" in the PostgreSQL of mlops-core (Job airflow-db-init of
+#   deploy/core). No password is in this file: the connection URI, the Fernet key, the API secret
+#   key, the JWT secret and the admin login are Secrets that scripts/cluster_bootstrap.py builds
+#   from deploy/.env (names below).
+# - No persistent volume: DAG files come from Git (git-sync), task logs live in the scheduler
+#   pod and are lost when it restarts (docs/airflow.md).
+# - The migration and the admin user are Argo CD Sync / PostSync hook Jobs, not Helm hooks
+#   (chart docs, "Installing the Helm Chart with Argo CD").
+# - git-sync revision: set by the Application (helm parameters dags.gitSync.ref and
+#   dags.gitSync.branch, both equal to targetRevision), so this file does not name a branch.
+# - Every container has CPU and memory requests and limits (tests/deploy/test_airflow.py).
+
+defaultAirflowRepository: apache/airflow
+# tag and digest: the chart prints "<repository>:<tag>", which keeps both (defaultAirflowDigest
+# would drop the tag). Same image as the CI stage dag-integrity.
+defaultAirflowTag: "3.3.2-python3.13@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371"
+airflowVersion: "3.3.2"
+
+images:
+  statsd:
+    repository: quay.io/prometheus/statsd-exporter
+    tag: "v0.30.0@sha256:378cb79c4ac7d6941e5ed71b1f3cd6f4707cf42c72c104ffe81fa4d9026ef659"
+  gitSync:
+    repository: registry.k8s.io/git-sync/git-sync
+    tag: "v4.4.2@sha256:3089d9787b89bdc5af01d9f6e8d515aefb9672e8aea3972d7ff67478112bacb3"
+
+executor: LocalExecutor
+# The scheduler's service account may create, watch, read logs of, exec into and delete pods in
+# its own namespace only (chart Role "pod-launcher", no ClusterRole).
+multiNamespaceMode: false
+rbac:
+  create: true
+
+# Bundled services of the chart that the project does not use.
+postgresql: { enabled: false }
+redis: { enabled: false }
+pgbouncer: { enabled: false }
+flower: { enabled: false }
+triggerer: { enabled: false }
+cleanup: { enabled: false }
+databaseCleanup: { enabled: false }
+
+# ---------------------------------------------------------------- Secrets (from deploy/.env)
+data:
+  metadataSecretName: airflow-metadata # key "connection"; URI built and escaped in Python
+  # Unused under LocalExecutor. Naming an existing Secret stops the chart from rendering its
+  # "pre-install" hook Secret with an empty Celery broker URL (Argo CD would run it as PreSync).
+  brokerUrlSecretName: airflow-metadata
+fernetKeySecretName: airflow-fernet-key # key "fernet-key"
+apiSecretKeySecretName: airflow-api-secret-key # key "api-secret-key"
+jwtSecretName: airflow-jwt-secret # key "jwt-secret"
+
+# ---------------------------------------------------------------- configuration
+config:
+  core:
+    load_examples: "False"
+    parallelism: 4 # LocalExecutor worker processes = concurrent tasks
+    max_active_tasks_per_dag: 4
+  dag_processor:
+    refresh_interval: 60 # look for new DAG files every 60 s (git-sync period is 60 s too)
+  scheduler:
+    enable_health_check: "True"
+  api:
+    expose_config: "False"
+  metrics:
+    statsd_on: "True"
+
+# Connection "mlops_kubernetes" for the pipeline pods (dags/mlops_pod.py): in-cluster
+# configuration, namespace mlops-core, the XCom sidecar image pinned by tag and digest, its
+# resources. No secret in it.
+env:
+  - name: AIRFLOW_CONN_MLOPS_KUBERNETES
+    value: >-
+      {"conn_type": "kubernetes", "extra": {"in_cluster": true, "namespace": "mlops-core",
+      "xcom_sidecar_container_image": "alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b",
+      "xcom_sidecar_container_resources": "{\"requests\": {\"cpu\": \"5m\", \"memory\": \"8Mi\"}, \"limits\": {\"cpu\": \"50m\", \"memory\": \"32Mi\"}}"}}
+
+# ---------------------------------------------------------------- DAG files (git-sync)
+dags:
+  persistence: { enabled: false }
+  gitSync:
+    enabled: true
+    repo: https://github.com/DINIZ12/gitops-mlops-framework.git # public, no credentials
+    # ref and branch: helm parameters of the Application (= its targetRevision)
+    rev: HEAD
+    subPath: dags
+    depth: 1
+    period: 60s
+    maxFailures: 3
+    resources:
+      requests: { cpu: 10m, memory: 32Mi }
+      limits: { cpu: 200m, memory: 128Mi }
+
+logs:
+  persistence: { enabled: false }
+
+# ---------------------------------------------------------------- components
+workers:
+  persistence: { enabled: false } # LocalExecutor: no StatefulSet, no PVC for the scheduler
+  celery:
+    persistence: { enabled: false }
+
+scheduler:
+  replicas: 1
+  resources:
+    requests: { cpu: 200m, memory: 512Mi }
+    limits: { cpu: 1500m, memory: 1536Mi }
+  logGroomerSidecar:
+    resources:
+      requests: { cpu: 10m, memory: 32Mi }
+      limits: { cpu: 100m, memory: 128Mi }
+
+dagProcessor:
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { cpu: "1", memory: 768Mi }
+  logGroomerSidecar:
+    resources:
+      requests: { cpu: 10m, memory: 32Mi }
+      limits: { cpu: 100m, memory: 128Mi }
+
+apiServer:
+  replicas: 1
+  allowPodLogReading: false # task logs come from the scheduler (LocalExecutor), not from pods
+  resources:
+    requests: { cpu: 200m, memory: 512Mi }
+    limits: { cpu: "1", memory: 1Gi }
+  service:
+    type: NodePort
+    ports:
+      - name: api-server
+        port: 8080
+        nodePort: 30881 # host 127.0.0.1:18081 (deploy/kind/cluster.yaml)
+
+statsd:
+  resources:
+    requests: { cpu: 10m, memory: 32Mi }
+    limits: { cpu: 200m, memory: 128Mi }
+  # Added to the chart's defaults (defaults keep priority): task-instance ends by state, the
+  # source of task failures (Airflow 3.3 sends "ti.finish.<dag_id>.<task_id>.<state>" and no
+  # "ti_failures" counter any more). The DAG-run names of the defaults are
+  # airflow_dagrun_duration (success) and airflow_dagrun_failed (failed), both with dag_id.
+  extraMappings:
+    - match: airflow.ti.finish.*.*.*
+      name: airflow_ti_finish
+      labels:
+        dag_id: "$1"
+        task_id: "$2"
+        state: "$3"
+
+# ---------------------------------------------------------------- jobs under Argo CD
+migrateDatabaseJob:
+  useHelmHooks: false
+  applyCustomEnv: false
+  ttlSecondsAfterFinished: ~ # an Argo CD hook Job is replaced at the next sync instead
+  jobAnnotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+  resources:
+    requests: { cpu: 200m, memory: 512Mi }
+    limits: { cpu: "1", memory: 1Gi }
+
+createUserJob:
+  useHelmHooks: false
+  applyCustomEnv: false
+  ttlSecondsAfterFinished: ~
+  jobAnnotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+  # Admin login from the Secret "airflow-admin" (deploy/.env). The shell text is constant; the
+  # values arrive as environment variables. An existing user is left as it is ("already exist").
+  args:
+    - bash
+    - -c
+    - >-
+      exec airflow users create --role Admin --username "$AIRFLOW_ADMIN_USER"
+      --email admin@mlops.local --firstname Airflow --lastname Admin
+      --password "$AIRFLOW_ADMIN_PASSWORD"
+  env:
+    - name: AIRFLOW_ADMIN_USER
+      valueFrom: { secretKeyRef: { name: airflow-admin, key: username } }
+    - name: AIRFLOW_ADMIN_PASSWORD
+      valueFrom: { secretKeyRef: { name: airflow-admin, key: password } }
+  resources:
+    requests: { cpu: 200m, memory: 512Mi }
+    limits: { cpu: "1", memory: 1Gi }

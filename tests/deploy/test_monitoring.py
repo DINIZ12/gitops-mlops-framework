@@ -35,6 +35,8 @@ EXPECTED_ALERTS = {
     "PredictionLogUploadFailing",
     "PushgatewayDown",
     "MonitoringTargetDown",
+    "AirflowDagRunFailed",
+    "AirflowSchedulerDown",
 }
 
 
@@ -52,6 +54,10 @@ def _resources_ok(res: dict[str, Any]) -> bool:
 # --------------------------------------------------------------------------- monitoring/
 def _rule_files() -> list[Path]:
     return sorted((MONITORING / "rules").glob("*.yaml"))
+
+
+def _targets() -> list[Path]:
+    return sorted((MONITORING / "targets").glob("*.yaml"))
 
 
 def _dashboards() -> list[Path]:
@@ -113,7 +119,7 @@ def test_every_dashboard_has_a_title_and_a_unique_uid() -> None:
             assert panel["targets"]
             assert all(t["expr"].strip() for t in panel["targets"])
     assert len(uids) == len(set(uids))
-    assert {"mlops-model-api", "mlops-cluster-resources"} <= set(uids)
+    assert {"mlops-model-api", "mlops-cluster-resources", "mlops-airflow"} <= set(uids)
 
 
 def test_dashboards_use_no_metric_that_does_not_exist_yet() -> None:
@@ -125,10 +131,26 @@ def test_dashboards_use_no_metric_that_does_not_exist_yet() -> None:
 def test_kustomization_deploys_every_rule_and_dashboard() -> None:
     kust = _yaml(MONITORING / "kustomization.yaml")
     assert kust["namespace"] == "monitoring"
-    assert sorted(kust["resources"]) == sorted(f"rules/{p.name}" for p in _rule_files())
+    assert sorted(kust["resources"]) == sorted(
+        [f"rules/{p.name}" for p in _rule_files()] + [f"targets/{p.name}" for p in _targets()]
+    )
     files = [f for gen in kust["configMapGenerator"] for f in gen["files"]]
     assert sorted(files) == sorted(f"dashboards/{p.name}" for p in _dashboards())
     assert kust["generatorOptions"]["labels"] == {"grafana_dashboard": "1"}
+
+
+def test_airflow_target_selects_the_statsd_service_of_the_chart() -> None:
+    (path,) = _targets()
+    doc = _yaml(path)
+    assert doc["kind"] == "ServiceMonitor"
+    assert doc["spec"]["namespaceSelector"] == {"matchNames": ["mlops-core"]}
+    assert doc["spec"]["selector"]["matchLabels"] == {
+        "tier": "airflow",
+        "component": "statsd",
+        "release": "airflow",
+    }
+    (endpoint,) = doc["spec"]["endpoints"]
+    assert endpoint["port"] == "statsd-scrape"
 
 
 @pytest.fixture(scope="module")
@@ -147,7 +169,11 @@ def test_monitoring_renders_into_the_monitoring_namespace(
     rendered_monitoring: list[dict[str, Any]],
 ) -> None:
     kinds = sorted(d["kind"] for d in rendered_monitoring)
-    assert kinds == sorted(["PrometheusRule"] * len(_rule_files()) + ["ConfigMap"] * 2)
+    assert kinds == sorted(
+        ["PrometheusRule"] * len(_rule_files())
+        + ["ServiceMonitor"] * len(_targets())
+        + ["ConfigMap"] * len(_dashboards())
+    )
     for doc in rendered_monitoring:
         assert doc["metadata"]["namespace"] == "monitoring"
         if doc["kind"] == "ConfigMap":
