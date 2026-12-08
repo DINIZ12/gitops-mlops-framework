@@ -61,6 +61,27 @@ def test_behaviour_non_positive_prediction_fails(behaviour_settings: BehaviourSe
     assert not result.passed
 
 
+@pytest.mark.parametrize(
+    ("n_non_positive", "all_positive"), [(0, True), (1, True), (2, False)], ids=["0", "1", "2"]
+)
+def test_behaviour_non_positive_share_boundary(
+    behaviour_settings: BehaviourSettings, n_non_positive: int, all_positive: bool
+) -> None:
+    """The limit is 1 of 10,000 (0.01 %): equal passes, above fails."""
+    n = 10_000
+    distance = np.linspace(1, 10, n)
+    pred = 5 + distance
+    pred[:n_non_positive] = 0.0
+    result = behaviour_tests(pred, distance, behaviour_settings)
+    assert result.n_non_positive == n_non_positive
+    assert result.non_positive_share == n_non_positive / n
+    assert result.max_non_positive_share == 0.0001
+    assert result.all_positive is all_positive
+    assert result.to_dict()["non_positive_share"] == n_non_positive / n
+    if not all_positive:
+        assert "0.0200%" in result.reasons[0]
+
+
 def test_behaviour_range_share_boundary(behaviour_settings: BehaviourSettings) -> None:
     distance = np.linspace(1, 10, 1000)
     pred = np.sort(np.full(1000, 5.0) + distance)

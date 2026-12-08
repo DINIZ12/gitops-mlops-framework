@@ -46,6 +46,7 @@ gate:
   champion_margin: 0.01       # delta: MAE_c <= (1 - delta) * MAE_champion
   slice_tolerance: 0.05       # epsilon: MAE_c(s) <= (1 + epsilon) * MAE_champion(s)
   behaviour:
+    max_non_positive_share: 0.0001   # at most this share of raw predictions may be <= 0 (equal passes)
     min_prediction: 1.0
     max_prediction: 60.0
     min_within_range_share: 0.999

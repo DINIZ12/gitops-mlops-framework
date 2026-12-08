@@ -10,6 +10,7 @@ from pydantic import ValidationError
 from mlops_framework.common import schema
 from mlops_framework.common.config import (
     CHECK_NAMES,
+    BehaviourSettings,
     CostSettings,
     EnvOverrides,
     RecordRules,
@@ -145,6 +146,7 @@ def test_training_config_values(training_config) -> None:
     assert t.gate.slice_tolerance == 0.05
     assert t.evaluation.min_slice_size == 250
     assert t.gate.behaviour.min_within_range_share == 0.999
+    assert t.gate.behaviour.max_non_positive_share == 0.0001
     assert t.lightgbm.fixed_params["objective"] == "l1"
     assert t.lightgbm.fixed_params["max_bin"] == 255
     assert t.lightgbm.fixed_params["deterministic"] is True
@@ -217,3 +219,18 @@ def test_non_mapping_yaml_is_rejected(tmp_path: Path) -> None:
     (tmp_path / "base.yaml").write_text("- just\n- a list\n", encoding="utf-8")
     with pytest.raises(ValueError, match="mapping"):
         load_base_config(tmp_path)
+
+
+@pytest.mark.parametrize("bad", [None, -0.1, 1.0, 2.0], ids=["missing", "negative", "one", "above"])
+def test_max_non_positive_share_is_required_and_in_range(bad) -> None:
+    base = {
+        "min_prediction": 1.0,
+        "max_prediction": 60.0,
+        "min_within_range_share": 0.999,
+        "distance_deciles": 10,
+    }
+    if bad is not None:
+        base["max_non_positive_share"] = bad
+    with pytest.raises(ValidationError):
+        BehaviourSettings(**base)
+    assert BehaviourSettings(**{**base, "max_non_positive_share": 0.0}).max_non_positive_share == 0
