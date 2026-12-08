@@ -163,6 +163,7 @@ def test_warmup_job_is_restricted_and_uses_the_release_image() -> None:
     env = env_of(c)
     assert env["WARMUP_URL"] == "http://model-api-canary.serving.svc:8000/v1/predict"
     assert env["WARMUP_REQUESTS"] == "200"
+    assert env["WARMUP_READY_TIMEOUT_SECONDS"] == "120"
     assert env["CANARY_HASH"] == "{{args.canary-hash}}"
     (volume,) = pod["volumes"]
     script = by_name(docs, "ConfigMap", volume["configMap"]["name"])["data"]["warmup.py"]

@@ -6,7 +6,9 @@ WARMUP_URL (the canary Service: only the pods of the new ReplicaSet) with the he
 ``X-Traffic-Class: warmup`` and a fixed, valid body. HTTP error answers are counted, not
 judged: the Prometheus readings of the analysis judge them. The Job fails (exit 1) only when a
 request got no HTTP answer at all after WARMUP_ATTEMPTS attempts (connection refused or reset,
-timeout). One JSON summary line goes to stdout.
+timeout). Before the first request it waits (at most WARMUP_READY_TIMEOUT_SECONDS) until the
+canary Service answers ``/ready`` with 200, so that endpoints of pods that are still starting or
+already stopping do not count as unanswered requests. One JSON summary line goes to stdout.
 """
 
 import json
@@ -22,6 +24,8 @@ INTERVAL = float(os.environ["WARMUP_INTERVAL_SECONDS"])
 TIMEOUT = float(os.environ["WARMUP_TIMEOUT_SECONDS"])
 ATTEMPTS = int(os.environ["WARMUP_ATTEMPTS"])
 CANARY_HASH = os.environ.get("CANARY_HASH", "")
+READY_TIMEOUT = float(os.environ.get("WARMUP_READY_TIMEOUT_SECONDS", "120"))
+READY_URL = URL.rsplit("/v1/", 1)[0] + "/ready"
 BODY = json.dumps(
     {
         "trips": [
@@ -64,7 +68,23 @@ def send(index: int) -> tuple[int | None, str | None]:
     return None, error
 
 
+def wait_ready() -> tuple[float, int]:
+    """Poll /ready of the canary Service until it answers 200 (or the time-out); (s, polls)."""
+    started, polls = time.monotonic(), 0
+    while time.monotonic() - started < READY_TIMEOUT:
+        polls += 1
+        try:
+            with urllib.request.urlopen(READY_URL, timeout=TIMEOUT) as response:
+                if response.status == 200:
+                    break
+        except (urllib.error.URLError, OSError):
+            pass
+        time.sleep(1.0)
+    return round(time.monotonic() - started, 2), polls
+
+
 def main() -> int:
+    ready_wait_s, ready_polls = wait_ready()
     started = time.monotonic()
     statuses: dict[str, int] = {}
     unanswered = 0
@@ -86,6 +106,8 @@ def main() -> int:
         "unanswered": unanswered,
         "statuses": statuses,
         "seconds": round(time.monotonic() - started, 2),
+        "ready_wait_seconds": ready_wait_s,
+        "ready_polls": ready_polls,
         "last_error": last_error,
     }
     print(json.dumps(summary), flush=True)

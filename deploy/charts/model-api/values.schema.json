@@ -290,6 +290,7 @@
                 "intervalSeconds",
                 "timeoutSeconds",
                 "attempts",
+                "readyTimeoutSeconds",
                 "activeDeadlineSeconds",
                 "resources"
               ],
@@ -309,6 +310,10 @@
                 "attempts": {
                   "type": "integer",
                   "minimum": 1
+                },
+                "readyTimeoutSeconds": {
+                  "type": "number",
+                  "minimum": 0
                 },
                 "activeDeadlineSeconds": {
                   "type": "integer",

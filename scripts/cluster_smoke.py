@@ -3103,6 +3103,7 @@ def _canary_abort(
             k: state["rollout"].get(k) for k in ("phase", "abort", "message", "currentStepIndex")
         }
         abort_clock = time.perf_counter()
+        result["new_pods_at_abort"] = new_pod_state(result["new_hash"])
         wait_until(only_stable, ROLLBACK_LIMIT_S * 2, poll=0.5)
         t_stable = client.now()
         result["seconds_abort_to_only_stable"] = round(time.perf_counter() - abort_clock, 2)
@@ -3121,8 +3122,9 @@ def _canary_abort(
     runs = watch.runs_of(new_hash)
     failed = failed_readings(runs)
     canary_phase = [p for p in probes if t_start <= p.t <= t_stable]
+    # ready pods of the stable ReplicaSet (they count as "new" while no other hash is current)
     stable_ready = [
-        s["old_ready"]
+        s["new_ready"] if s["current_hash"] == stable_hash else s["old_ready"]
         for s in watch.samples
         if s["stable_hash"] == stable_hash and s["t"] >= t_start
     ]
@@ -3173,6 +3175,28 @@ def _canary_abort(
         and (result["stable_pods"]["min_ready_during_drill"] or 0) >= 1
     )
     return result
+
+
+def new_pod_state(pod_hash: str | None) -> list[dict[str, Any]]:
+    """Ready state and the last log lines of the pods of ``pod_hash`` (diagnosis of an abort)."""
+    out = []
+    for p in api_pods(include_terminating=True):
+        if (p["metadata"].get("labels") or {}).get(HASH_LABEL) != pod_hash:
+            continue
+        name = p["metadata"]["name"]
+        logs = kubectl("-n", SERVING_NS, "logs", name, "--tail", "8", check=False).stdout
+        out.append(
+            {
+                "pod": name,
+                "ready": is_ready(p),
+                "restarts": sum(
+                    c.get("restartCount", 0)
+                    for c in (p.get("status") or {}).get("containerStatuses") or []
+                ),
+                "log_tail": [ln[:400] for ln in logs.splitlines()],
+            }
+        )
+    return out
 
 
 def wait_alert(alertname: str, timeout: float) -> dict[str, Any]:

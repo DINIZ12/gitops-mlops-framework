@@ -45,6 +45,7 @@ canary:
       intervalSeconds: 0.2
       timeoutSeconds: 10   # per request
       attempts: 3          # per request, on connection errors only
+      readyTimeoutSeconds: 120 # first wait until the canary Service answers /ready with 200
       activeDeadlineSeconds: 600
       resources:
         requests: { cpu: 20m, memory: 32Mi }

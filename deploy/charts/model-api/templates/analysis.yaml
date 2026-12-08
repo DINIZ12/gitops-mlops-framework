@@ -61,6 +61,7 @@ spec:
                       - { name: WARMUP_INTERVAL_SECONDS, value: {{ $a.warmup.intervalSeconds | quote }} }
                       - { name: WARMUP_TIMEOUT_SECONDS, value: {{ $a.warmup.timeoutSeconds | quote }} }
                       - { name: WARMUP_ATTEMPTS, value: {{ $a.warmup.attempts | quote }} }
+                      - { name: WARMUP_READY_TIMEOUT_SECONDS, value: {{ $a.warmup.readyTimeoutSeconds | quote }} }
                       - { name: CANARY_HASH, value: {{ $hash | quote }} }
                     resources:
                       {{- toYaml $a.warmup.resources | nindent 22 }}
