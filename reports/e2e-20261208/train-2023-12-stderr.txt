@@ -1,0 +1,118 @@
+ Container mlops-seaweedfs-1  Running
+ Container mlops-postgres-1  Running
+ Container mlops-mlflow-1  Running
+ Container mlops-seaweedfs-1  Waiting
+ Container mlops-seaweedfs-1  Healthy
+ Container mlops-create-buckets-1  Starting
+ Container mlops-create-buckets-1  Started
+ Container mlops-create-buckets-1  Waiting
+ Container mlops-postgres-1  Waiting
+ Container mlops-postgres-1  Healthy
+ Container mlops-create-buckets-1  Exited
+2026-12-08 07:20:01,692 INFO    mlops_framework.training.pipeline: batch 2023-12 variant a: search (10 configs)
+2026-12-08 07:22:33,618 INFO    mlops_framework.training.pipeline: batch 2023-12 variant a: theta*={'bagging_fraction': 0.957248448528879, 'bagging_freq': 1, 'cat_smooth': 21.011168876407453, 'feature_fraction': 0.677855483140787, 'lambda_l2': 0.07360105081983725, 'learning_rate': 0.022122477468539417, 'min_data_in_leaf': 33, 'num_leaves': 104} K*=2996 inner MAE 2.7337; refit on 180050 rows
+2026-12-08 07:23:09,199 INFO    mlops_framework.training.pipeline: batch 2023-12 variant b: search (10 configs)
+2026-12-08 07:24:48,144 INFO    mlops_framework.training.pipeline: batch 2023-12 variant b: theta*={'bagging_fraction': 0.957248448528879, 'bagging_freq': 1, 'cat_smooth': 21.011168876407453, 'feature_fraction': 0.677855483140787, 'lambda_l2': 0.07360105081983725, 'learning_rate': 0.022122477468539417, 'min_data_in_leaf': 33, 'num_leaves': 104} K*=2029 inner MAE 3.4723; refit on 180050 rows
+2026-12-08 07:25:12,229 INFO    mlops_framework.training.pipeline: batch 2023-12: gate pass
+2026/12/08 07:25:12 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git SHA is not available. Error: Failed to initialize: Bad git executable.
+The git executable must be specified in one of the following ways:
+    - be included in your $PATH
+    - be set via $GIT_PYTHON_GIT_EXECUTABLE
+    - explicitly set via git.refresh(<full-path-to-git-executable>)
+
+All git commands will error until this is rectified.
+
+This initial message can be silenced or aggravated in the future by setting the
+$GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+    - quiet|q|silence|s|silent|none|n|0: for no message or exception
+    - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+    - error|e|exception|raise|r|2: for a raised exception
+
+Example:
+    export GIT_PYTHON_REFRESH=quiet
+
+2026/12/08 07:25:12 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git branch is not available. Error: Failed to initialize: Bad git executable.
+The git executable must be specified in one of the following ways:
+    - be included in your $PATH
+    - be set via $GIT_PYTHON_GIT_EXECUTABLE
+    - explicitly set via git.refresh(<full-path-to-git-executable>)
+
+All git commands will error until this is rectified.
+
+This initial message can be silenced or aggravated in the future by setting the
+$GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+    - quiet|q|silence|s|silent|none|n|0: for no message or exception
+    - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+    - error|e|exception|raise|r|2: for a raised exception
+
+Example:
+    export GIT_PYTHON_REFRESH=quiet
+
+2026/12/08 07:25:12 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git repository URL is not available. Error: Failed to initialize: Bad git executable.
+The git executable must be specified in one of the following ways:
+    - be included in your $PATH
+    - be set via $GIT_PYTHON_GIT_EXECUTABLE
+    - explicitly set via git.refresh(<full-path-to-git-executable>)
+
+All git commands will error until this is rectified.
+
+This initial message can be silenced or aggravated in the future by setting the
+$GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+    - quiet|q|silence|s|silent|none|n|0: for no message or exception
+    - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+    - error|e|exception|raise|r|2: for a raised exception
+
+Example:
+    export GIT_PYTHON_REFRESH=quiet
+
+/opt/venv/lib/python3.13/site-packages/mlflow/data/dataset_source_registry.py:148: UserWarning: The specified dataset source can be interpreted in multiple ways: LocalArtifactDatasetSource, LocalArtifactDatasetSource. MLflow will assume that this is a LocalArtifactDatasetSource source.
+  return _dataset_source_registry.resolve(
+/opt/venv/lib/python3.13/site-packages/mlflow/data/dataset_source_registry.py:148: UserWarning: The specified dataset source can be interpreted in multiple ways: LocalArtifactDatasetSource, LocalArtifactDatasetSource. MLflow will assume that this is a LocalArtifactDatasetSource source.
+  return _dataset_source_registry.resolve(
+/opt/venv/lib/python3.13/site-packages/mlflow/data/dataset_source_registry.py:148: UserWarning: The specified dataset source can be interpreted in multiple ways: LocalArtifactDatasetSource, LocalArtifactDatasetSource. MLflow will assume that this is a LocalArtifactDatasetSource source.
+  return _dataset_source_registry.resolve(
+/opt/venv/lib/python3.13/site-packages/mlflow/data/dataset_source_registry.py:148: UserWarning: The specified dataset source can be interpreted in multiple ways: LocalArtifactDatasetSource, LocalArtifactDatasetSource. MLflow will assume that this is a LocalArtifactDatasetSource source.
+  return _dataset_source_registry.resolve(
+2026/12/08 07:25:20 INFO mlflow.utils.uv_utils: Detected uv project: found uv.lock and pyproject.toml in /app
+2026/12/08 07:25:21 WARNING mlflow.pyfunc: Passing a Python object as `python_model` causes it to be serialized using CloudPickle, it requires exercising caution as Python object serialization mechanisms may execute arbitrary code during deserialization.Consider using a file path (str or Path) instead. See https://mlflow.org/docs/latest/ml/model/models-from-code/ for details.
+2026/12/08 07:25:21 INFO mlflow.pyfunc: Validating input example against model signature
+
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 37.54it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 37.27it/s]
+
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 2624.72it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 2103.46it/s]
+
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 4804.47it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 3243.85it/s]
+2026/12/08 07:25:21 WARNING mlflow.utils.environment: Failed to resolve installed pip version. ``pip`` will be added to conda.yaml environment spec without a version specifier.
+2026/12/08 07:25:21 INFO mlflow.utils.uv_utils: Detected uv project: found uv.lock and pyproject.toml in /app
+2026/12/08 07:25:21 INFO mlflow.utils.uv_utils: Copied uv.lock to model artifacts
+2026/12/08 07:25:21 INFO mlflow.utils.uv_utils: Copied pyproject.toml to model artifacts
+2026/12/08 07:25:23 INFO mlflow.utils.uv_utils: Detected uv project: found uv.lock and pyproject.toml in /app
+2026/12/08 07:25:24 WARNING mlflow.pyfunc: Passing a Python object as `python_model` causes it to be serialized using CloudPickle, it requires exercising caution as Python object serialization mechanisms may execute arbitrary code during deserialization.Consider using a file path (str or Path) instead. See https://mlflow.org/docs/latest/ml/model/models-from-code/ for details.
+2026/12/08 07:25:24 INFO mlflow.pyfunc: Validating input example against model signature
+
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 47.10it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 46.75it/s]
+
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 2752.17it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 2045.00it/s]
+
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 3093.14it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 2327.58it/s]
+2026/12/08 07:25:24 WARNING mlflow.utils.environment: Failed to resolve installed pip version. ``pip`` will be added to conda.yaml environment spec without a version specifier.
+2026/12/08 07:25:24 INFO mlflow.utils.uv_utils: Detected uv project: found uv.lock and pyproject.toml in /app
+2026/12/08 07:25:24 INFO mlflow.utils.uv_utils: Copied uv.lock to model artifacts
+2026/12/08 07:25:24 INFO mlflow.utils.uv_utils: Copied pyproject.toml to model artifacts
+Successfully registered model 'nyc-green-duration'.
+2026/12/08 07:25:25 INFO mlflow.store.model_registry.abstract_store: Waiting up to 300 seconds for model version to finish creation. Model name: nyc-green-duration, version 1
+Created version '1' of model 'nyc-green-duration'.
+2026-12-08 07:25:25,743 INFO    mlops_framework.training.pipeline: registered nyc-green-duration version 1 as @challenger
+2026-12-08 07:25:25,756 INFO    mlops_framework.training.pipeline: MLflow run: http://mlflow:5000/#/experiments/1/runs/5f04b582404143798d9c7feb2c3555a3

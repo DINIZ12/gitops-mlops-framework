@@ -1,0 +1,365 @@
+{
+  "what": "one deployment through CI/CD and Argo CD, from the merge of a source pull request to the new pod serving",
+  "manual_steps_between_merge_and_new_pod": 0,
+  "source_pull_request": {
+    "number": 9,
+    "merge_commit": "4ef048e38dd7c02f4648a510a51091723684183b",
+    "merged_at": "2026-12-07T12:16:23Z"
+  },
+  "release_run": {
+    "id": 47818352255,
+    "created_at": "2026-12-07T12:16:25Z",
+    "updated_at": "2026-12-07T12:18:51Z",
+    "conclusion": "success"
+  },
+  "digest_pull_request": {
+    "number": 10,
+    "author": "app/gitops-mlops-bot",
+    "created_at": "2026-12-07T12:18:46Z",
+    "merged_at": "2026-12-07T12:22:22Z",
+    "merged_by": "app/gitops-mlops-bot",
+    "merge_commit": "620d3a8bd2423336cc7d6934715c48783270c7d3",
+    "checks": 21
+  },
+  "events": [
+    {
+      "event": "source pull request #9 merged (commit 4ef048e)",
+      "at": "2026-12-07T12:16:23Z",
+      "seconds_after_source_merge": 0.0
+    },
+    {
+      "event": "release run started",
+      "at": "2026-12-07T12:16:25Z",
+      "seconds_after_source_merge": 2.0
+    },
+    {
+      "event": "digest pull request #10 opened by app/gitops-mlops-bot",
+      "at": "2026-12-07T12:18:46Z",
+      "seconds_after_source_merge": 143.0
+    },
+    {
+      "event": "release run finished (success)",
+      "at": "2026-12-07T12:18:51Z",
+      "seconds_after_source_merge": 148.0
+    },
+    {
+      "event": "CI on the digest pull request finished (success)",
+      "at": "2026-12-07T12:22:18Z",
+      "seconds_after_source_merge": 355.0
+    },
+    {
+      "event": "digest pull request merged by app/gitops-mlops-bot (commit 620d3a8)",
+      "at": "2026-12-07T12:22:22Z",
+      "seconds_after_source_merge": 359.0
+    },
+    {
+      "event": "new pod created (Kubernetes timestamp)",
+      "at": "2026-12-07T12:23:20Z",
+      "seconds_after_source_merge": 417.0
+    },
+    {
+      "event": "argocd saw digest commit",
+      "at": "2026-12-07T12:23:20.772+00:00",
+      "seconds_after_source_merge": 417.8
+    },
+    {
+      "event": "application synced at digest commit",
+      "at": "2026-12-07T12:23:22.140+00:00",
+      "seconds_after_source_merge": 419.1
+    },
+    {
+      "event": "new pod ready application healthy",
+      "at": "2026-12-07T12:23:51.527+00:00",
+      "seconds_after_source_merge": 448.5
+    },
+    {
+      "event": "service reports new build",
+      "at": "2026-12-07T12:23:52.915+00:00",
+      "seconds_after_source_merge": 449.9
+    },
+    {
+      "event": "old pod gone",
+      "at": "2026-12-07T12:23:59.796+00:00",
+      "seconds_after_source_merge": 456.8
+    }
+  ],
+  "summary": {
+    "seconds_source_merge_to_digest_merge": 359.0,
+    "seconds_digest_merge_to_argocd_saw_it": 58.8,
+    "seconds_digest_merge_to_new_pod_ready": 89.5,
+    "seconds_source_merge_to_service_reports_new_build": 449.9,
+    "seconds_source_merge_to_old_pod_gone": 456.8,
+    "release_jobs_seconds": {
+      "build and push (model-api)": 93,
+      "build and push (training)": 122,
+      "pull request with the model-api digest": 19
+    }
+  },
+  "github_sources": "GitHub REST API through gh (pull requests 9 and 10, release run, run list); second resolution",
+  "watch": {
+    "what": "one GitOps deployment of the model API watched from the host (measurement only)",
+    "method": {
+      "poll_interval_s": 1.0,
+      "sources": [
+        "kubectl get application model-api -n argocd",
+        "kubectl get pods -n serving -l app.kubernetes.io/name=model-api",
+        "GET /version of the service through 127.0.0.1:18000"
+      ],
+      "client": "one POST /v1/predict every 100 ms on a new connection, 2 s timeout (Client of scripts/cluster_smoke.py)",
+      "time_resolution": "changes are seen at the next 1 s poll; Kubernetes timestamps have 1 s resolution"
+    },
+    "result": "rolled_out",
+    "started_at": "2026-12-07T12:16:00.849+00:00",
+    "client_started_at": "2026-12-07T12:16:00.848+00:00",
+    "finished_at": "2026-12-07T12:24:20.492+00:00",
+    "start": {
+      "images": [
+        "ghcr.io/diniz12/mlops-model-api@sha256:1c82574bf39edcfe14f972a7599bd838ab0944d11f54556bb9c455ecc01dd9d2"
+      ],
+      "build_git_commit": "18a7e50aa4f4ee0085974bfd852d8a327772f06f"
+    },
+    "end": {
+      "sync_status": "Synced",
+      "health_status": "Healthy",
+      "synced_revision": "620d3a8bd2423336cc7d6934715c48783270c7d3",
+      "operation_phase": "Succeeded",
+      "operation_started": "2026-12-07T12:23:20Z",
+      "pods": [
+        {
+          "name": "model-api-7697687789-wwkxk",
+          "image": "ghcr.io/diniz12/mlops-model-api@sha256:d8d6d62498f8c8a833f4b1e3d0e177d10ed2ce45f73469dfd5b95bd4358fb4bf",
+          "created": "2026-12-07T12:23:20Z",
+          "ready": true,
+          "terminating": false
+        }
+      ],
+      "version": {
+        "git_commit": "4ef048e38dd7c02f4648a510a51091723684183b",
+        "build_date": "2026-12-07T15:16:22+03:00",
+        "image_tag": "4ef048e38dd7c02f4648a510a51091723684183b",
+        "model_version": "1"
+      }
+    },
+    "first_pod_with_new_image_created": "2026-12-07T12:23:20Z",
+    "timeline": [
+      {
+        "at": "2026-12-07T12:16:00.849+00:00",
+        "client_s": 0.0,
+        "sync_status": "Synced",
+        "health_status": "Healthy",
+        "synced_revision": "1886a8c930ecc2b29534cac0e684d58b291d4f17",
+        "operation_phase": "Succeeded",
+        "operation_started": "2026-12-07T11:50:18Z",
+        "pods": [
+          {
+            "name": "model-api-5bd8f4b84b-z42hb",
+            "image": "ghcr.io/diniz12/mlops-model-api@sha256:1c82574bf39edcfe14f972a7599bd838ab0944d11f54556bb9c455ecc01dd9d2",
+            "created": "2026-12-07T11:49:04Z",
+            "ready": true,
+            "terminating": false
+          }
+        ],
+        "version": {
+          "git_commit": "18a7e50aa4f4ee0085974bfd852d8a327772f06f",
+          "build_date": "unknown",
+          "image_tag": "dev",
+          "model_version": "1"
+        }
+      },
+      {
+        "at": "2026-12-07T12:17:21.401+00:00",
+        "client_s": 80.553,
+        "sync_status": "Synced",
+        "health_status": "Healthy",
+        "synced_revision": "4ef048e38dd7c02f4648a510a51091723684183b",
+        "operation_phase": "Succeeded",
+        "operation_started": "2026-12-07T11:50:18Z",
+        "pods": [
+          {
+            "name": "model-api-5bd8f4b84b-z42hb",
+            "image": "ghcr.io/diniz12/mlops-model-api@sha256:1c82574bf39edcfe14f972a7599bd838ab0944d11f54556bb9c455ecc01dd9d2",
+            "created": "2026-12-07T11:49:04Z",
+            "ready": true,
+            "terminating": false
+          }
+        ],
+        "version": {
+          "git_commit": "18a7e50aa4f4ee0085974bfd852d8a327772f06f",
+          "build_date": "unknown",
+          "image_tag": "dev",
+          "model_version": "1"
+        }
+      },
+      {
+        "at": "2026-12-07T12:23:20.772+00:00",
+        "client_s": 439.924,
+        "sync_status": "OutOfSync",
+        "health_status": "Healthy",
+        "synced_revision": "620d3a8bd2423336cc7d6934715c48783270c7d3",
+        "operation_phase": "Running",
+        "operation_started": "2026-12-07T12:23:20Z",
+        "pods": [
+          {
+            "name": "model-api-5bd8f4b84b-z42hb",
+            "image": "ghcr.io/diniz12/mlops-model-api@sha256:1c82574bf39edcfe14f972a7599bd838ab0944d11f54556bb9c455ecc01dd9d2",
+            "created": "2026-12-07T11:49:04Z",
+            "ready": true,
+            "terminating": false
+          },
+          {
+            "name": "model-api-7697687789-wwkxk",
+            "image": "ghcr.io/diniz12/mlops-model-api@sha256:d8d6d62498f8c8a833f4b1e3d0e177d10ed2ce45f73469dfd5b95bd4358fb4bf",
+            "created": "2026-12-07T12:23:20Z",
+            "ready": false,
+            "terminating": false
+          }
+        ],
+        "version": {
+          "git_commit": "18a7e50aa4f4ee0085974bfd852d8a327772f06f",
+          "build_date": "unknown",
+          "image_tag": "dev",
+          "model_version": "1"
+        }
+      },
+      {
+        "at": "2026-12-07T12:23:22.140+00:00",
+        "client_s": 441.292,
+        "sync_status": "Synced",
+        "health_status": "Progressing",
+        "synced_revision": "620d3a8bd2423336cc7d6934715c48783270c7d3",
+        "operation_phase": "Succeeded",
+        "operation_started": "2026-12-07T12:23:20Z",
+        "pods": [
+          {
+            "name": "model-api-5bd8f4b84b-z42hb",
+            "image": "ghcr.io/diniz12/mlops-model-api@sha256:1c82574bf39edcfe14f972a7599bd838ab0944d11f54556bb9c455ecc01dd9d2",
+            "created": "2026-12-07T11:49:04Z",
+            "ready": true,
+            "terminating": false
+          },
+          {
+            "name": "model-api-7697687789-wwkxk",
+            "image": "ghcr.io/diniz12/mlops-model-api@sha256:d8d6d62498f8c8a833f4b1e3d0e177d10ed2ce45f73469dfd5b95bd4358fb4bf",
+            "created": "2026-12-07T12:23:20Z",
+            "ready": false,
+            "terminating": false
+          }
+        ],
+        "version": {
+          "git_commit": "18a7e50aa4f4ee0085974bfd852d8a327772f06f",
+          "build_date": "unknown",
+          "image_tag": "dev",
+          "model_version": "1"
+        }
+      },
+      {
+        "at": "2026-12-07T12:23:51.527+00:00",
+        "client_s": 470.679,
+        "sync_status": "Synced",
+        "health_status": "Healthy",
+        "synced_revision": "620d3a8bd2423336cc7d6934715c48783270c7d3",
+        "operation_phase": "Succeeded",
+        "operation_started": "2026-12-07T12:23:20Z",
+        "pods": [
+          {
+            "name": "model-api-5bd8f4b84b-z42hb",
+            "image": "ghcr.io/diniz12/mlops-model-api@sha256:1c82574bf39edcfe14f972a7599bd838ab0944d11f54556bb9c455ecc01dd9d2",
+            "created": "2026-12-07T11:49:04Z",
+            "ready": false,
+            "terminating": true
+          },
+          {
+            "name": "model-api-7697687789-wwkxk",
+            "image": "ghcr.io/diniz12/mlops-model-api@sha256:d8d6d62498f8c8a833f4b1e3d0e177d10ed2ce45f73469dfd5b95bd4358fb4bf",
+            "created": "2026-12-07T12:23:20Z",
+            "ready": true,
+            "terminating": false
+          }
+        ],
+        "version": {
+          "git_commit": "18a7e50aa4f4ee0085974bfd852d8a327772f06f",
+          "build_date": "unknown",
+          "image_tag": "dev",
+          "model_version": "1"
+        }
+      },
+      {
+        "at": "2026-12-07T12:23:52.915+00:00",
+        "client_s": 472.066,
+        "sync_status": "Synced",
+        "health_status": "Healthy",
+        "synced_revision": "620d3a8bd2423336cc7d6934715c48783270c7d3",
+        "operation_phase": "Succeeded",
+        "operation_started": "2026-12-07T12:23:20Z",
+        "pods": [
+          {
+            "name": "model-api-5bd8f4b84b-z42hb",
+            "image": "ghcr.io/diniz12/mlops-model-api@sha256:1c82574bf39edcfe14f972a7599bd838ab0944d11f54556bb9c455ecc01dd9d2",
+            "created": "2026-12-07T11:49:04Z",
+            "ready": false,
+            "terminating": true
+          },
+          {
+            "name": "model-api-7697687789-wwkxk",
+            "image": "ghcr.io/diniz12/mlops-model-api@sha256:d8d6d62498f8c8a833f4b1e3d0e177d10ed2ce45f73469dfd5b95bd4358fb4bf",
+            "created": "2026-12-07T12:23:20Z",
+            "ready": true,
+            "terminating": false
+          }
+        ],
+        "version": {
+          "git_commit": "4ef048e38dd7c02f4648a510a51091723684183b",
+          "build_date": "2026-12-07T15:16:22+03:00",
+          "image_tag": "4ef048e38dd7c02f4648a510a51091723684183b",
+          "model_version": "1"
+        }
+      },
+      {
+        "at": "2026-12-07T12:23:59.796+00:00",
+        "client_s": 478.948,
+        "sync_status": "Synced",
+        "health_status": "Healthy",
+        "synced_revision": "620d3a8bd2423336cc7d6934715c48783270c7d3",
+        "operation_phase": "Succeeded",
+        "operation_started": "2026-12-07T12:23:20Z",
+        "pods": [
+          {
+            "name": "model-api-7697687789-wwkxk",
+            "image": "ghcr.io/diniz12/mlops-model-api@sha256:d8d6d62498f8c8a833f4b1e3d0e177d10ed2ce45f73469dfd5b95bd4358fb4bf",
+            "created": "2026-12-07T12:23:20Z",
+            "ready": true,
+            "terminating": false
+          }
+        ],
+        "version": {
+          "git_commit": "4ef048e38dd7c02f4648a510a51091723684183b",
+          "build_date": "2026-12-07T15:16:22+03:00",
+          "image_tag": "4ef048e38dd7c02f4648a510a51091723684183b",
+          "model_version": "1"
+        }
+      },
+      {
+        "at": "2026-12-07T12:23:59.797+00:00",
+        "client_s": 478.948,
+        "event": "rolled_out"
+      }
+    ],
+    "client": {
+      "interval_s": 0.1,
+      "timeout_s": 2.0,
+      "sent": 4997,
+      "ok": 4997,
+      "failed": 0,
+      "failure_windows": [],
+      "errors": {},
+      "versions_served": [
+        "1"
+      ],
+      "latency_ms": {
+        "p50": 33.78,
+        "p95": 46.89,
+        "max": 156.86
+      }
+    }
+  }
+}

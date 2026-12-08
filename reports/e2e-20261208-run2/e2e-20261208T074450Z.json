@@ -1,0 +1,2314 @@
+{
+  "report": "reports/e2e-20261208-run2/e2e-20261208T074450Z.json",
+  "started_at": "2026-12-08T07:44:50.369+00:00",
+  "git": {
+    "commit": "620d3a8bd2423336cc7d6934715c48783270c7d3",
+    "dirty": false
+  },
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.15"
+  },
+  "note": "timings were taken on a shared machine while other jobs were running",
+  "settings": {
+    "months": [
+      "2023-09",
+      "2023-10",
+      "2023-11",
+      "2023-12",
+      "2024-01"
+    ],
+    "initial_batch": "2023-12",
+    "second_batch": "2024-01",
+    "seed": 42,
+    "parity_n": 2000,
+    "latency_n": 500,
+    "warmup_n": 50
+  },
+  "steps": {
+    "stack": {
+      "status": "passed",
+      "started_at": "2026-12-08T07:44:50.438+00:00",
+      "finished_at": "2026-12-08T07:45:48.170+00:00",
+      "duration_s": 57.7,
+      "checks": [
+        {
+          "name": "compose_up_airflow",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "all_healthy",
+          "passed": true,
+          "detail": {
+            "mlops-postgres-1": "healthy",
+            "mlops-seaweedfs-1": "healthy",
+            "mlops-mlflow-1": "healthy",
+            "mlops-airflow-apiserver-1": "healthy",
+            "mlops-airflow-scheduler-1": "healthy",
+            "mlops-airflow-dag-processor-1": "healthy",
+            "mlops-airflow-triggerer-1": "healthy"
+          }
+        }
+      ],
+      "data": {
+        "env_file_created_from_template": false,
+        "up_seconds": 55.3,
+        "health": {
+          "mlops-postgres-1": "healthy",
+          "mlops-seaweedfs-1": "healthy",
+          "mlops-mlflow-1": "healthy",
+          "mlops-airflow-apiserver-1": "healthy",
+          "mlops-airflow-scheduler-1": "healthy",
+          "mlops-airflow-dag-processor-1": "healthy",
+          "mlops-airflow-triggerer-1": "healthy"
+        },
+        "versions": {
+          "docker": "29.1.3",
+          "compose": "2.40.3-desktop.1",
+          "mlflow_image": "sha256:81403538b7a789dd12c6be48c477d974860adefdab7f916afb1cc6c27990df84"
+        }
+      },
+      "error": null
+    },
+    "build-trainer": {
+      "status": "passed",
+      "started_at": "2026-12-08T07:45:48.170+00:00",
+      "finished_at": "2026-12-08T07:45:52.696+00:00",
+      "duration_s": 4.5,
+      "checks": [
+        {
+          "name": "build_ok",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "revision_is_head",
+          "passed": true,
+          "detail": "620d3a8bd2423336cc7d6934715c48783270c7d3"
+        }
+      ],
+      "data": {
+        "build_seconds": 4.1,
+        "cached_layers": 10,
+        "image": {
+          "image": "mlops-training:0.2.0",
+          "exists": true,
+          "id": "sha256:fec6c363d5742d4941f396274e6c31d1ce024d4224b0833d9a25c5c64fc336ef",
+          "created": "2026-12-08T07:18:33.298854111Z",
+          "content_size_bytes": 383712016,
+          "docker_images_size": "1.66GB",
+          "revision": "620d3a8bd2423336cc7d6934715c48783270c7d3"
+        }
+      },
+      "error": null
+    },
+    "pipeline": {
+      "status": "passed",
+      "started_at": "2026-12-08T07:45:52.697+00:00",
+      "finished_at": "2026-12-08T07:46:10.376+00:00",
+      "duration_s": 17.7,
+      "checks": [
+        {
+          "name": "ingest_exit_0",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "validation_exit_0",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "features_exit_0",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "features_all_months",
+          "passed": true,
+          "detail": null
+        }
+      ],
+      "data": {
+        "ingest_seconds": 5.4,
+        "ingest": [
+          {
+            "month": "2023-09",
+            "status": "new",
+            "version": "sha256-d5fa110f59c1",
+            "rows": 65471
+          },
+          {
+            "month": "2023-10",
+            "status": "new",
+            "version": "sha256-2ef902d6c0aa",
+            "rows": 66177
+          },
+          {
+            "month": "2023-11",
+            "status": "new",
+            "version": "sha256-5b117ff8ee0e",
+            "rows": 64025
+          },
+          {
+            "month": "2023-12",
+            "status": "new",
+            "version": "sha256-1c43ac95b8b4",
+            "rows": 64215
+          },
+          {
+            "month": "2024-01",
+            "status": "new",
+            "version": "sha256-1512a953bed5",
+            "rows": 56551
+          }
+        ],
+        "validation_seconds": 6.2,
+        "validation_table": [
+          "month    status    rows joint_miss  routed_to   notes",
+          "2023-09  pass     65471      7.05%  validated   -",
+          "2023-10  pass     66177      7.07%  validated   -",
+          "2023-11  pass     64025      7.36%  validated   -",
+          "2023-12  pass     64215      7.65%  validated   -",
+          "2024-01  pass     56551      6.04%  validated   -"
+        ],
+        "features_seconds": 6.1,
+        "features": [
+          {
+            "month": "2023-09",
+            "rows_in": 65471,
+            "rows_out": 60336,
+            "retained_share": 0.9215683279619984
+          },
+          {
+            "month": "2023-10",
+            "rows_in": 66177,
+            "rows_out": 60797,
+            "retained_share": 0.9187028725992414
+          },
+          {
+            "month": "2023-11",
+            "rows_in": 64025,
+            "rows_out": 58917,
+            "retained_share": 0.9202186645841468
+          },
+          {
+            "month": "2023-12",
+            "rows_in": 64215,
+            "rows_out": 59061,
+            "retained_share": 0.9197383788834385
+          },
+          {
+            "month": "2024-01",
+            "rows_in": 56551,
+            "rows_out": 52527,
+            "retained_share": 0.9288429912822055
+          }
+        ]
+      },
+      "error": null
+    },
+    "s3-parity": {
+      "status": "passed",
+      "started_at": "2026-12-08T07:46:10.377+00:00",
+      "finished_at": "2026-12-08T07:46:12.874+00:00",
+      "duration_s": 2.5,
+      "checks": [
+        {
+          "name": "raw_sha256_2023-09",
+          "passed": true,
+          "detail": "d5fa110f59c10387"
+        },
+        {
+          "name": "features_equal_2023-09",
+          "passed": true,
+          "detail": {
+            "rows": [
+              60336,
+              60336
+            ],
+            "columns_equal": true,
+            "dtype_mismatches": {},
+            "differing_cells": 0,
+            "differing_columns": {},
+            "equal": true,
+            "equal_within_tolerance": true
+          }
+        },
+        {
+          "name": "validated_equal_2023-09",
+          "passed": true,
+          "detail": {
+            "rows": [
+              65471,
+              65471
+            ],
+            "columns_equal": true,
+            "dtype_mismatches": {},
+            "differing_cells": 0,
+            "differing_columns": {},
+            "equal": true,
+            "equal_within_tolerance": true
+          }
+        },
+        {
+          "name": "raw_sha256_2023-10",
+          "passed": true,
+          "detail": "2ef902d6c0aa5e17"
+        },
+        {
+          "name": "features_equal_2023-10",
+          "passed": true,
+          "detail": {
+            "rows": [
+              60797,
+              60797
+            ],
+            "columns_equal": true,
+            "dtype_mismatches": {},
+            "differing_cells": 0,
+            "differing_columns": {},
+            "equal": true,
+            "equal_within_tolerance": true
+          }
+        },
+        {
+          "name": "validated_equal_2023-10",
+          "passed": true,
+          "detail": {
+            "rows": [
+              66177,
+              66177
+            ],
+            "columns_equal": true,
+            "dtype_mismatches": {},
+            "differing_cells": 0,
+            "differing_columns": {},
+            "equal": true,
+            "equal_within_tolerance": true
+          }
+        },
+        {
+          "name": "raw_sha256_2023-11",
+          "passed": true,
+          "detail": "5b117ff8ee0efe0c"
+        },
+        {
+          "name": "features_equal_2023-11",
+          "passed": true,
+          "detail": {
+            "rows": [
+              58917,
+              58917
+            ],
+            "columns_equal": true,
+            "dtype_mismatches": {},
+            "differing_cells": 0,
+            "differing_columns": {},
+            "equal": true,
+            "equal_within_tolerance": true
+          }
+        },
+        {
+          "name": "validated_equal_2023-11",
+          "passed": true,
+          "detail": {
+            "rows": [
+              64025,
+              64025
+            ],
+            "columns_equal": true,
+            "dtype_mismatches": {},
+            "differing_cells": 0,
+            "differing_columns": {},
+            "equal": true,
+            "equal_within_tolerance": true
+          }
+        },
+        {
+          "name": "raw_sha256_2023-12",
+          "passed": true,
+          "detail": "1c43ac95b8b41629"
+        },
+        {
+          "name": "features_equal_2023-12",
+          "passed": true,
+          "detail": {
+            "rows": [
+              59061,
+              59061
+            ],
+            "columns_equal": true,
+            "dtype_mismatches": {},
+            "differing_cells": 0,
+            "differing_columns": {},
+            "equal": true,
+            "equal_within_tolerance": true
+          }
+        },
+        {
+          "name": "validated_equal_2023-12",
+          "passed": true,
+          "detail": {
+            "rows": [
+              64215,
+              64215
+            ],
+            "columns_equal": true,
+            "dtype_mismatches": {},
+            "differing_cells": 0,
+            "differing_columns": {},
+            "equal": true,
+            "equal_within_tolerance": true
+          }
+        },
+        {
+          "name": "raw_sha256_2024-01",
+          "passed": true,
+          "detail": "1512a953bed564ac"
+        },
+        {
+          "name": "features_equal_2024-01",
+          "passed": true,
+          "detail": {
+            "rows": [
+              52527,
+              52527
+            ],
+            "columns_equal": true,
+            "dtype_mismatches": {},
+            "differing_cells": 0,
+            "differing_columns": {},
+            "equal": true,
+            "equal_within_tolerance": true
+          }
+        },
+        {
+          "name": "validated_equal_2024-01",
+          "passed": true,
+          "detail": {
+            "rows": [
+              56551,
+              56551
+            ],
+            "columns_equal": true,
+            "dtype_mismatches": {},
+            "differing_cells": 0,
+            "differing_columns": {},
+            "equal": true,
+            "equal_within_tolerance": true
+          }
+        }
+      ],
+      "data": {
+        "months": [
+          {
+            "month": "2023-09",
+            "raw_sha256_s3": "d5fa110f59c10387fc2e4d3bbc4edd572291392bc209f972ce52387a8dd81c90",
+            "raw_sha256_local": "d5fa110f59c10387fc2e4d3bbc4edd572291392bc209f972ce52387a8dd81c90",
+            "raw_sha256_equal": true,
+            "validated": {
+              "rows": [
+                65471,
+                65471
+              ],
+              "columns_equal": true,
+              "dtype_mismatches": {},
+              "differing_cells": 0,
+              "differing_columns": {},
+              "equal": true,
+              "equal_within_tolerance": true
+            },
+            "features": {
+              "rows": [
+                60336,
+                60336
+              ],
+              "columns_equal": true,
+              "dtype_mismatches": {},
+              "differing_cells": 0,
+              "differing_columns": {},
+              "equal": true,
+              "equal_within_tolerance": true
+            }
+          },
+          {
+            "month": "2023-10",
+            "raw_sha256_s3": "2ef902d6c0aa5e17f2feb32e8356db9df7e8cd0110519bcd3bc31f4c35bf6a40",
+            "raw_sha256_local": "2ef902d6c0aa5e17f2feb32e8356db9df7e8cd0110519bcd3bc31f4c35bf6a40",
+            "raw_sha256_equal": true,
+            "validated": {
+              "rows": [
+                66177,
+                66177
+              ],
+              "columns_equal": true,
+              "dtype_mismatches": {},
+              "differing_cells": 0,
+              "differing_columns": {},
+              "equal": true,
+              "equal_within_tolerance": true
+            },
+            "features": {
+              "rows": [
+                60797,
+                60797
+              ],
+              "columns_equal": true,
+              "dtype_mismatches": {},
+              "differing_cells": 0,
+              "differing_columns": {},
+              "equal": true,
+              "equal_within_tolerance": true
+            }
+          },
+          {
+            "month": "2023-11",
+            "raw_sha256_s3": "5b117ff8ee0efe0cf532021588cad7d79c477e6fee3d3a6fb42b6140d4675fbf",
+            "raw_sha256_local": "5b117ff8ee0efe0cf532021588cad7d79c477e6fee3d3a6fb42b6140d4675fbf",
+            "raw_sha256_equal": true,
+            "validated": {
+              "rows": [
+                64025,
+                64025
+              ],
+              "columns_equal": true,
+              "dtype_mismatches": {},
+              "differing_cells": 0,
+              "differing_columns": {},
+              "equal": true,
+              "equal_within_tolerance": true
+            },
+            "features": {
+              "rows": [
+                58917,
+                58917
+              ],
+              "columns_equal": true,
+              "dtype_mismatches": {},
+              "differing_cells": 0,
+              "differing_columns": {},
+              "equal": true,
+              "equal_within_tolerance": true
+            }
+          },
+          {
+            "month": "2023-12",
+            "raw_sha256_s3": "1c43ac95b8b416293ab0b2953824ee5321443fc4c47e4236f295424e48e7aea3",
+            "raw_sha256_local": "1c43ac95b8b416293ab0b2953824ee5321443fc4c47e4236f295424e48e7aea3",
+            "raw_sha256_equal": true,
+            "validated": {
+              "rows": [
+                64215,
+                64215
+              ],
+              "columns_equal": true,
+              "dtype_mismatches": {},
+              "differing_cells": 0,
+              "differing_columns": {},
+              "equal": true,
+              "equal_within_tolerance": true
+            },
+            "features": {
+              "rows": [
+                59061,
+                59061
+              ],
+              "columns_equal": true,
+              "dtype_mismatches": {},
+              "differing_cells": 0,
+              "differing_columns": {},
+              "equal": true,
+              "equal_within_tolerance": true
+            }
+          },
+          {
+            "month": "2024-01",
+            "raw_sha256_s3": "1512a953bed564ac68dcb622827424dfb4f68ad93c2a4572e50ef6ab0b09c1ad",
+            "raw_sha256_local": "1512a953bed564ac68dcb622827424dfb4f68ad93c2a4572e50ef6ab0b09c1ad",
+            "raw_sha256_equal": true,
+            "validated": {
+              "rows": [
+                56551,
+                56551
+              ],
+              "columns_equal": true,
+              "dtype_mismatches": {},
+              "differing_cells": 0,
+              "differing_columns": {},
+              "equal": true,
+              "equal_within_tolerance": true
+            },
+            "features": {
+              "rows": [
+                52527,
+                52527
+              ],
+              "columns_equal": true,
+              "dtype_mismatches": {},
+              "differing_cells": 0,
+              "differing_columns": {},
+              "equal": true,
+              "equal_within_tolerance": true
+            }
+          }
+        ]
+      },
+      "error": null
+    },
+    "train-initial": {
+      "status": "passed",
+      "started_at": "2026-12-08T07:46:12.875+00:00",
+      "finished_at": "2026-12-08T07:51:51.372+00:00",
+      "duration_s": 338.5,
+      "checks": [
+        {
+          "name": "no_champion_before",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "training_exit_0",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "footprint_trainer_sampled",
+          "passed": true,
+          "detail": [
+            "mlops-trainer-run-27314bac8942"
+          ]
+        },
+        {
+          "name": "pr13_memory_le_12gib",
+          "passed": true,
+          "detail": 2592.6
+        },
+        {
+          "name": "pr13_cpu_mean_le_4_cores",
+          "passed": true,
+          "detail": 398.22
+        },
+        {
+          "name": "gate_passed",
+          "passed": true,
+          "detail": [
+            "no champion: only conditions (ii) and (iv) apply",
+            "(ii) passed: challenger MAE < B0 MAE -- 2.6687 vs B0 4.1132",
+            "(iv) passed: behaviour tests on raw predictions -- all behaviour tests pass"
+          ]
+        },
+        {
+          "name": "no_champion_in_gate",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "registered",
+          "passed": true,
+          "detail": "1"
+        },
+        {
+          "name": "alias_challenger",
+          "passed": true,
+          "detail": "1"
+        },
+        {
+          "name": "pr10_host_vs_container_within_1pct",
+          "passed": true,
+          "detail": 0.0
+        },
+        {
+          "name": "same_gate_verdict_as_host",
+          "passed": true,
+          "detail": {
+            "host": "pass",
+            "container": "pass"
+          }
+        }
+      ],
+      "data": {
+        "reused_existing_version": false,
+        "container_wall_s": 335.0,
+        "started_at": "2026-12-08T07:46:14.770+00:00",
+        "stderr_log": "reports/e2e-20261208-run2/train-2023-12-stderr.txt",
+        "summary_file": "reports/e2e-20261208-run2/train-2023-12-summary.json",
+        "run_id": "b8f8cdffd31845929d992ef640773c9d",
+        "registered_version": "1",
+        "champion_version": null,
+        "gate": {
+          "verdict": "pass",
+          "passed": true,
+          "champion_present": false,
+          "applicable_conditions": [
+            "ii",
+            "iv"
+          ],
+          "parameters": {
+            "delta": 0.01,
+            "epsilon": 0.05,
+            "min_slice_size": 250
+          },
+          "conditions": [
+            {
+              "id": "i",
+              "name": "challenger MAE <= (1 - delta) * champion MAE",
+              "applies": false,
+              "verdict": "n/a",
+              "passed": null,
+              "values": {
+                "challenger_mae": 2.668716115371728
+              },
+              "margin": null,
+              "detail": "not applicable: no champion (initial model)"
+            },
+            {
+              "id": "ii",
+              "name": "challenger MAE < B0 MAE",
+              "applies": true,
+              "verdict": "pass",
+              "passed": true,
+              "values": {
+                "challenger_mae": 2.668716115371728,
+                "b0_mae": 4.113162097943934
+              },
+              "margin": 1.4444459825722058,
+              "detail": "2.6687 vs B0 4.1132"
+            },
+            {
+              "id": "iii",
+              "name": "challenger slice MAE <= (1 + epsilon) * champion slice MAE",
+              "applies": false,
+              "verdict": "n/a",
+              "passed": null,
+              "values": {},
+              "margin": null,
+              "detail": "not applicable: no champion (initial model)"
+            },
+            {
+              "id": "iv",
+              "name": "behaviour tests on raw predictions",
+              "applies": true,
+              "verdict": "pass",
+              "passed": true,
+              "values": {
+                "passed": true,
+                "n": 59061,
+                "all_positive": true,
+                "n_non_positive": 0,
+                "min_prediction": 0.45828548576985734,
+                "max_prediction": 61.10809513476463,
+                "range": [
+                  1.0,
+                  60.0
+                ],
+                "share_within_range": 0.9997629569428218,
+                "min_within_range_share": 0.999,
+                "within_range_ok": true,
+                "decile_mean_predictions": [
+                  4.600809786671681,
+                  6.743400862079498,
+                  8.280703491067076,
+                  9.712245813457722,
+                  11.42465608178521,
+                  13.459620234042214,
+                  15.71890287858506,
+                  18.388113005575825,
+                  22.137620220452508,
+                  30.581660018878974
+                ],
+                "decile_distance_bounds": [
+                  [
+                    0.01,
+                    0.81
+                  ],
+                  [
+                    0.81,
+                    1.1
+                  ],
+                  [
+                    1.1,
+                    1.36
+                  ],
+                  [
+                    1.36,
+                    1.61
+                  ],
+                  [
+                    1.61,
+                    1.95
+                  ],
+                  [
+                    1.95,
+                    2.37
+                  ],
+                  [
+                    2.37,
+                    2.91
+                  ],
+                  [
+                    2.91,
+                    3.81
+                  ],
+                  [
+                    3.81,
+                    6.07
+                  ],
+                  [
+                    6.07,
+                    46.61
+                  ]
+                ],
+                "min_decile_step": 1.431542322390646,
+                "monotone_ok": true,
+                "reasons": []
+              },
+              "margin": 0.0007629569428218019,
+              "detail": "all behaviour tests pass"
+            }
+          ],
+          "reasons": [
+            "no champion: only conditions (ii) and (iv) apply",
+            "(ii) passed: challenger MAE < B0 MAE -- 2.6687 vs B0 4.1132",
+            "(iv) passed: behaviour tests on raw predictions -- all behaviour tests pass"
+          ]
+        },
+        "metrics_main": {
+          "challenger": {
+            "mae": 2.668716115371728,
+            "rmse": 4.312259049044433
+          },
+          "variant_b": {
+            "mae": 3.384195994803117,
+            "rmse": 5.318766172109435
+          },
+          "b0": {
+            "mae": 4.113162097943934,
+            "rmse": 6.682132784930896
+          }
+        },
+        "n_trees": {
+          "a": 2996,
+          "b": 2029
+        },
+        "booster_sha256": {
+          "a": "62cfe5cfc22105e3425ef8cab8308c55b2a038e776f9654df63b8513955179af",
+          "b": "b50f1a0e37783a5c2875ec75fd982f993f2d3e97d8e7e47ed8fe05cdbaf9c084"
+        },
+        "cost": {
+          "wall_time_s": 315.35285467799986,
+          "cpu_time_s": 1244.64,
+          "cpu_utilisation": 3.9468169751336983,
+          "peak_rss_mb": 811.4140625,
+          "process_peak_rss_mb": 854.78515625,
+          "rss_method": "sampled RSS every 0.1s in a background thread (peak_rss_mb); OS peak counter for the process lifetime (process_peak_rss_mb)",
+          "energy_kwh": 0.0018481993501095592,
+          "emissions_kg_co2eq": 0.0008586475432699997,
+          "energy_detail": {
+            "codecarbon_version": "3.3.2",
+            "tracking_mode": "process",
+            "cpu_energy_kwh": 0.0009723569851484489,
+            "ram_energy_kwh": 0.0008758423649611106,
+            "gpu_energy_kwh": 0.0,
+            "cpu_power_w": 10.831235442273828,
+            "ram_power_w": 10.0,
+            "gpu_power_w": 0.0,
+            "cpu_model": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
+            "gpu_model": "",
+            "cpu_measurement": "cpu_load",
+            "duration_s": 315.3622343520001,
+            "pue": 1.0
+          },
+          "energy_error": null,
+          "country_iso_code": "TUR"
+        },
+        "lineage": {
+          "git_commit": "620d3a8bd2423336cc7d6934715c48783270c7d3",
+          "git_dirty": "unknown",
+          "train_window": "2023-09..2023-11",
+          "validation_month": "2023-12",
+          "contract_version": "1.1.0",
+          "lock_hash": "e9280fa3106576d72daa6ee9605aeb828b69754dfc653a95287e4a6b1b61edc6",
+          "variant": "a",
+          "seed": "42",
+          "feature_set_version": "1.0.1",
+          "batch": "2023-12",
+          "training_config_sha256": "41b95b56e20260c74a51e9097233c820befd3430b4ae0ad150eb583409711354",
+          "source_sha256": "79b1335b2048bd976600422844d764e74fd0fd8bace3fe335d1f96415a37ce6c"
+        },
+        "footprint": {
+          "file": "reports/e2e-20261208-run2/footprint-train-2023-12-20261208T075151Z.json",
+          "totals": {
+            "sample_rounds": 67,
+            "mem_mean_mib": 2222.5,
+            "mem_peak_mib": 2592.6,
+            "mem_limit_sum_mib": 7680.0,
+            "containers_without_limit": 0,
+            "cpu_mean_pct": 398.22,
+            "cpu_peak_pct": 507.56
+          },
+          "trainer": {
+            "mlops-trainer-run-27314bac8942": {
+              "service": "trainer",
+              "samples": 66,
+              "mem_mean_mib": 617.4,
+              "mem_peak_mib": 669.0,
+              "mem_limit_mib": 1536.0,
+              "cpu_mean_pct": 384.36,
+              "cpu_peak_pct": 407.69
+            }
+          },
+          "mem_total_peak_gib": 2.532,
+          "cpu_mean_cores": 3.982
+        },
+        "host_vs_container": {
+          "metrics": {
+            "challenger.mae": {
+              "host": 2.668716115371728,
+              "container": 2.668716115371728,
+              "abs_diff": 0.0,
+              "rel_diff": 0.0,
+              "identical": true
+            },
+            "challenger.rmse": {
+              "host": 4.312259049044433,
+              "container": 4.312259049044433,
+              "abs_diff": 0.0,
+              "rel_diff": 0.0,
+              "identical": true
+            },
+            "variant_b.mae": {
+              "host": 3.384195994803117,
+              "container": 3.384195994803117,
+              "abs_diff": 0.0,
+              "rel_diff": 0.0,
+              "identical": true
+            },
+            "variant_b.rmse": {
+              "host": 5.318766172109435,
+              "container": 5.318766172109435,
+              "abs_diff": 0.0,
+              "rel_diff": 0.0,
+              "identical": true
+            },
+            "b0.mae": {
+              "host": 4.113162097943934,
+              "container": 4.113162097943934,
+              "abs_diff": 0.0,
+              "rel_diff": 0.0,
+              "identical": true
+            },
+            "b0.rmse": {
+              "host": 6.682132784930896,
+              "container": 6.682132784930896,
+              "abs_diff": 0.0,
+              "rel_diff": 0.0,
+              "identical": true
+            }
+          },
+          "all_metrics_identical": true,
+          "max_abs_rel_diff": 0.0,
+          "within_tolerance": true,
+          "tolerance": 0.01,
+          "booster_sha256": {
+            "a": {
+              "host": "62cfe5cfc22105e3425ef8cab8308c55b2a038e776f9654df63b8513955179af",
+              "container": "62cfe5cfc22105e3425ef8cab8308c55b2a038e776f9654df63b8513955179af",
+              "identical": true
+            },
+            "b": {
+              "host": "b50f1a0e37783a5c2875ec75fd982f993f2d3e97d8e7e47ed8fe05cdbaf9c084",
+              "container": "b50f1a0e37783a5c2875ec75fd982f993f2d3e97d8e7e47ed8fe05cdbaf9c084",
+              "identical": true
+            }
+          },
+          "booster_hash_basis": "lf-normalised model text",
+          "n_trees": {
+            "a": {
+              "host": 2996,
+              "container": 2996
+            },
+            "b": {
+              "host": 2029,
+              "container": 2029
+            }
+          },
+          "boosters_identical": true
+        },
+        "host_reference_gate_verdict": "pass"
+      },
+      "error": null
+    },
+    "bootstrap": {
+      "status": "passed",
+      "started_at": "2026-12-08T07:51:51.373+00:00",
+      "finished_at": "2026-12-08T07:51:56.917+00:00",
+      "duration_s": 5.5,
+      "checks": [
+        {
+          "name": "initial_version_known",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "bootstrap_exit_0",
+          "passed": true,
+          "detail": " Container mlops-seaweedfs-1  Running\n Container mlops-postgres-1  Running\n Container mlops-mlflow-1  Running\n Container mlops-seaweedfs-1  Waiting\n Container mlops-seaweedfs-1  Healthy\n Container mlops-create-buckets-1  Starting\n Container mlops-create-buckets-1  Started\n Container mlops-create-buckets-1  Waiting\n Container mlops-postgres-1  Waiting\n Container mlops-postgres-1  Healthy\n Container mlops-create-buckets-1  Exited\n"
+        }
+      ],
+      "data": {
+        "champion_before": null,
+        "result": {
+          "name": "nyc-green-duration",
+          "version": "1",
+          "alias": "champion",
+          "previous_champion": null,
+          "reference_mae": 2.668716115371728,
+          "reference_validation_month": "2023-12",
+          "removed_challenger_alias": true
+        }
+      },
+      "error": null
+    },
+    "train-second": {
+      "status": "passed",
+      "started_at": "2026-12-08T07:51:56.918+00:00",
+      "finished_at": "2026-12-08T07:57:20.912+00:00",
+      "duration_s": 324.0,
+      "checks": [
+        {
+          "name": "training_exit_0",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "footprint_trainer_sampled",
+          "passed": true,
+          "detail": [
+            "mlops-trainer-run-e1f6ebad5c65"
+          ]
+        },
+        {
+          "name": "pr13_memory_le_12gib",
+          "passed": true,
+          "detail": 2819.2
+        },
+        {
+          "name": "pr13_cpu_mean_le_4_cores",
+          "passed": true,
+          "detail": 372.67
+        },
+        {
+          "name": "champion_compared",
+          "passed": true,
+          "detail": "1"
+        },
+        {
+          "name": "pr10_host_vs_container_within_1pct",
+          "passed": true,
+          "detail": 0.0
+        },
+        {
+          "name": "same_gate_verdict_as_host",
+          "passed": true,
+          "detail": {
+            "host": "reject",
+            "container": "reject"
+          }
+        }
+      ],
+      "data": {
+        "container_wall_s": 323.5,
+        "started_at": "2026-12-08T07:51:56.922+00:00",
+        "stderr_log": "reports/e2e-20261208-run2/train-2024-01-stderr.txt",
+        "summary_file": "reports/e2e-20261208-run2/train-2024-01-summary.json",
+        "run_id": "26cb96a66b364789ae04fa525e49bcc3",
+        "registered_version": null,
+        "champion_version": "1",
+        "gate": {
+          "verdict": "reject",
+          "passed": false,
+          "champion_present": true,
+          "applicable_conditions": [
+            "i",
+            "ii",
+            "iii",
+            "iv"
+          ],
+          "parameters": {
+            "delta": 0.01,
+            "epsilon": 0.05,
+            "min_slice_size": 250
+          },
+          "conditions": [
+            {
+              "id": "i",
+              "name": "challenger MAE <= (1 - delta) * champion MAE",
+              "applies": true,
+              "verdict": "fail",
+              "passed": false,
+              "values": {
+                "challenger_mae": 2.4436640029213934,
+                "champion_mae": 2.4665886441499443,
+                "delta": 0.01,
+                "limit": 2.441922757708445
+              },
+              "margin": -0.0017412452129486056,
+              "detail": "2.4437 vs limit 2.4419"
+            },
+            {
+              "id": "ii",
+              "name": "challenger MAE < B0 MAE",
+              "applies": true,
+              "verdict": "pass",
+              "passed": true,
+              "values": {
+                "challenger_mae": 2.4436640029213934,
+                "b0_mae": 3.719862959366929
+              },
+              "margin": 1.2761989564455356,
+              "detail": "2.4437 vs B0 3.7199"
+            },
+            {
+              "id": "iii",
+              "name": "challenger slice MAE <= (1 + epsilon) * champion slice MAE",
+              "applies": true,
+              "verdict": "pass",
+              "passed": true,
+              "values": {
+                "epsilon": 0.05,
+                "min_slice_size": 250,
+                "eligible_slices": [
+                  {
+                    "slice": "pickup_borough=Bronx",
+                    "n": 583,
+                    "challenger_mae": 3.874583838468308,
+                    "champion_mae": 4.005066990448673,
+                    "limit": 4.205320339971107,
+                    "margin": 0.33073650150279876,
+                    "passed": true
+                  },
+                  {
+                    "slice": "pickup_borough=Brooklyn",
+                    "n": 6722,
+                    "challenger_mae": 3.107461436968177,
+                    "champion_mae": 3.169227931964164,
+                    "limit": 3.3276893285623723,
+                    "margin": 0.2202278915941953,
+                    "passed": true
+                  },
+                  {
+                    "slice": "pickup_borough=Manhattan",
+                    "n": 31866,
+                    "challenger_mae": 2.184552788936676,
+                    "champion_mae": 2.1939667234886393,
+                    "limit": 2.3036650596630714,
+                    "margin": 0.11911227072639541,
+                    "passed": true
+                  },
+                  {
+                    "slice": "pickup_borough=Queens",
+                    "n": 13298,
+                    "challenger_mae": 2.6548811713244227,
+                    "champion_mae": 2.6864466915705196,
+                    "limit": 2.820769026149046,
+                    "margin": 0.1658878548246232,
+                    "passed": true
+                  },
+                  {
+                    "slice": "hour_band=evening",
+                    "n": 6944,
+                    "challenger_mae": 1.9731943217106291,
+                    "champion_mae": 1.9708302791301946,
+                    "limit": 2.0693717930867046,
+                    "margin": 0.09617747137607546,
+                    "passed": true
+                  },
+                  {
+                    "slice": "hour_band=evening_peak",
+                    "n": 15900,
+                    "challenger_mae": 2.327154844484269,
+                    "champion_mae": 2.3355701428289084,
+                    "limit": 2.4523486499703537,
+                    "margin": 0.12519380548608483,
+                    "passed": true
+                  },
+                  {
+                    "slice": "hour_band=midday",
+                    "n": 18545,
+                    "challenger_mae": 2.6663112748561626,
+                    "champion_mae": 2.705740195396733,
+                    "limit": 2.84102720516657,
+                    "margin": 0.17471593031040733,
+                    "passed": true
+                  },
+                  {
+                    "slice": "hour_band=morning_peak",
+                    "n": 8177,
+                    "challenger_mae": 2.517712129768752,
+                    "champion_mae": 2.565604607705746,
+                    "limit": 2.6938848380910336,
+                    "margin": 0.1761727083222815,
+                    "passed": true
+                  },
+                  {
+                    "slice": "hour_band=night",
+                    "n": 2961,
+                    "challenger_mae": 2.573671397118175,
+                    "champion_mae": 2.561496177359711,
+                    "limit": 2.6895709862276966,
+                    "margin": 0.1158995891095218,
+                    "passed": true
+                  }
+                ],
+                "ineligible_slices": [
+                  "pickup_borough=N/A",
+                  "pickup_borough=Staten Island",
+                  "pickup_borough=Unknown"
+                ]
+              },
+              "margin": 0.09617747137607546,
+              "detail": "9 eligible slices within tolerance"
+            },
+            {
+              "id": "iv",
+              "name": "behaviour tests on raw predictions",
+              "applies": true,
+              "verdict": "pass",
+              "passed": true,
+              "values": {
+                "passed": true,
+                "n": 52527,
+                "all_positive": true,
+                "n_non_positive": 0,
+                "min_prediction": 0.03099739365991143,
+                "max_prediction": 59.6168776104704,
+                "range": [
+                  1.0,
+                  60.0
+                ],
+                "share_within_range": 0.9998096217183544,
+                "min_within_range_share": 0.999,
+                "within_range_ok": true,
+                "decile_mean_predictions": [
+                  4.53873643041596,
+                  6.680479401549819,
+                  8.207713335695566,
+                  9.339102139140289,
+                  11.097181260557411,
+                  13.07837386710663,
+                  15.363991545647933,
+                  18.405164272175224,
+                  20.996243797669614,
+                  29.842104498510857
+                ],
+                "decile_distance_bounds": [
+                  [
+                    0.01,
+                    0.8
+                  ],
+                  [
+                    0.8,
+                    1.09
+                  ],
+                  [
+                    1.09,
+                    1.33
+                  ],
+                  [
+                    1.33,
+                    1.56
+                  ],
+                  [
+                    1.56,
+                    1.88
+                  ],
+                  [
+                    1.88,
+                    2.29
+                  ],
+                  [
+                    2.29,
+                    2.8
+                  ],
+                  [
+                    2.8,
+                    3.68
+                  ],
+                  [
+                    3.68,
+                    5.63
+                  ],
+                  [
+                    5.63,
+                    59.89
+                  ]
+                ],
+                "min_decile_step": 1.1313888034447235,
+                "monotone_ok": true,
+                "reasons": []
+              },
+              "margin": 0.0008096217183544141,
+              "detail": "all behaviour tests pass"
+            }
+          ],
+          "reasons": [
+            "(i) FAILED: challenger MAE <= (1 - delta) * champion MAE -- 2.4437 vs limit 2.4419",
+            "(ii) passed: challenger MAE < B0 MAE -- 2.4437 vs B0 3.7199",
+            "(iii) passed: challenger slice MAE <= (1 + epsilon) * champion slice MAE -- 9 eligible slices within tolerance",
+            "(iv) passed: behaviour tests on raw predictions -- all behaviour tests pass"
+          ]
+        },
+        "metrics_main": {
+          "challenger": {
+            "mae": 2.4436640029213934,
+            "rmse": 3.863444774621674
+          },
+          "variant_b": {
+            "mae": 3.1638059491788457,
+            "rmse": 4.868166549105125
+          },
+          "b0": {
+            "mae": 3.719862959366929,
+            "rmse": 5.921624934676877
+          },
+          "champion": {
+            "mae": 2.4665886441499443,
+            "rmse": 3.8918293919570837
+          }
+        },
+        "n_trees": {
+          "a": 3000,
+          "b": 2136
+        },
+        "booster_sha256": {
+          "a": "7975fea597058d87efeb09e79630ba24a71e9001385fb21316d359c03ee09a34",
+          "b": "30952ea1e7b6c8275828acbcee178fe6ed25a4c95dd4900cf1f5f1de2bcb9693"
+        },
+        "cost": {
+          "wall_time_s": 303.96954476799965,
+          "cpu_time_s": 1130.52,
+          "cpu_utilisation": 3.7191883840298967,
+          "peak_rss_mb": 811.9453125,
+          "process_peak_rss_mb": 811.97265625,
+          "rss_method": "sampled RSS every 0.1s in a background thread (peak_rss_mb); OS peak counter for the process lifetime (process_peak_rss_mb)",
+          "energy_kwh": 0.0017275072203164139,
+          "emissions_kg_co2eq": 0.0008025756694579214,
+          "energy_detail": {
+            "codecarbon_version": "3.3.2",
+            "tracking_mode": "process",
+            "cpu_energy_kwh": 0.0008832572332969676,
+            "ram_energy_kwh": 0.000844249987019446,
+            "gpu_energy_kwh": 0.0,
+            "cpu_power_w": 10.26638148613257,
+            "ram_power_w": 10.0,
+            "gpu_power_w": 0.0,
+            "cpu_model": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
+            "gpu_model": "",
+            "cpu_measurement": "cpu_load",
+            "duration_s": 303.975809087,
+            "pue": 1.0
+          },
+          "energy_error": null,
+          "country_iso_code": "TUR"
+        },
+        "lineage": {
+          "git_commit": "620d3a8bd2423336cc7d6934715c48783270c7d3",
+          "git_dirty": "unknown",
+          "train_window": "2023-10..2023-12",
+          "validation_month": "2024-01",
+          "contract_version": "1.1.0",
+          "lock_hash": "e9280fa3106576d72daa6ee9605aeb828b69754dfc653a95287e4a6b1b61edc6",
+          "variant": "a",
+          "seed": "42",
+          "feature_set_version": "1.0.1",
+          "batch": "2024-01",
+          "training_config_sha256": "41b95b56e20260c74a51e9097233c820befd3430b4ae0ad150eb583409711354",
+          "source_sha256": "79b1335b2048bd976600422844d764e74fd0fd8bace3fe335d1f96415a37ce6c"
+        },
+        "footprint": {
+          "file": "reports/e2e-20261208-run2/footprint-train-2024-01-20261208T075720Z.json",
+          "totals": {
+            "sample_rounds": 65,
+            "mem_mean_mib": 2603.4,
+            "mem_peak_mib": 2819.2,
+            "mem_limit_sum_mib": 7680.0,
+            "containers_without_limit": 0,
+            "cpu_mean_pct": 372.67,
+            "cpu_peak_pct": 512.35
+          },
+          "trainer": {
+            "mlops-trainer-run-e1f6ebad5c65": {
+              "service": "trainer",
+              "samples": 64,
+              "mem_mean_mib": 651.7,
+              "mem_peak_mib": 704.5,
+              "mem_limit_mib": 1536.0,
+              "cpu_mean_pct": 358.73,
+              "cpu_peak_pct": 407.9
+            }
+          },
+          "mem_total_peak_gib": 2.753,
+          "cpu_mean_cores": 3.727
+        },
+        "gate_verdict": "reject",
+        "condition_i": {
+          "id": "i",
+          "name": "challenger MAE <= (1 - delta) * champion MAE",
+          "applies": true,
+          "verdict": "fail",
+          "passed": false,
+          "values": {
+            "challenger_mae": 2.4436640029213934,
+            "champion_mae": 2.4665886441499443,
+            "delta": 0.01,
+            "limit": 2.441922757708445
+          },
+          "margin": -0.0017412452129486056,
+          "detail": "2.4437 vs limit 2.4419"
+        },
+        "host_vs_container": {
+          "metrics": {
+            "challenger.mae": {
+              "host": 2.4436640029213934,
+              "container": 2.4436640029213934,
+              "abs_diff": 0.0,
+              "rel_diff": 0.0,
+              "identical": true
+            },
+            "challenger.rmse": {
+              "host": 3.863444774621674,
+              "container": 3.863444774621674,
+              "abs_diff": 0.0,
+              "rel_diff": 0.0,
+              "identical": true
+            },
+            "variant_b.mae": {
+              "host": 3.1638059491788457,
+              "container": 3.1638059491788457,
+              "abs_diff": 0.0,
+              "rel_diff": 0.0,
+              "identical": true
+            },
+            "variant_b.rmse": {
+              "host": 4.868166549105125,
+              "container": 4.868166549105125,
+              "abs_diff": 0.0,
+              "rel_diff": 0.0,
+              "identical": true
+            },
+            "b0.mae": {
+              "host": 3.719862959366929,
+              "container": 3.719862959366929,
+              "abs_diff": 0.0,
+              "rel_diff": 0.0,
+              "identical": true
+            },
+            "b0.rmse": {
+              "host": 5.921624934676877,
+              "container": 5.921624934676877,
+              "abs_diff": 0.0,
+              "rel_diff": 0.0,
+              "identical": true
+            }
+          },
+          "all_metrics_identical": true,
+          "max_abs_rel_diff": 0.0,
+          "within_tolerance": true,
+          "tolerance": 0.01,
+          "booster_sha256": {
+            "a": {
+              "host": "7975fea597058d87efeb09e79630ba24a71e9001385fb21316d359c03ee09a34",
+              "container": "7975fea597058d87efeb09e79630ba24a71e9001385fb21316d359c03ee09a34",
+              "identical": true
+            },
+            "b": {
+              "host": "30952ea1e7b6c8275828acbcee178fe6ed25a4c95dd4900cf1f5f1de2bcb9693",
+              "container": "30952ea1e7b6c8275828acbcee178fe6ed25a4c95dd4900cf1f5f1de2bcb9693",
+              "identical": true
+            }
+          },
+          "booster_hash_basis": "lf-normalised model text",
+          "n_trees": {
+            "a": {
+              "host": 3000,
+              "container": 3000
+            },
+            "b": {
+              "host": 2136,
+              "container": 2136
+            }
+          },
+          "boosters_identical": true
+        },
+        "host_reference_gate_verdict": "reject"
+      },
+      "error": null
+    },
+    "build-api": {
+      "status": "passed",
+      "started_at": "2026-12-08T07:57:20.913+00:00",
+      "finished_at": "2026-12-08T07:57:24.705+00:00",
+      "duration_s": 3.8,
+      "checks": [
+        {
+          "name": "build_ok",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "revision_is_head",
+          "passed": true,
+          "detail": "620d3a8bd2423336cc7d6934715c48783270c7d3"
+        }
+      ],
+      "data": {
+        "build_seconds": 3.7,
+        "cached_layers": 13,
+        "image": {
+          "image": "mlops-model-api:0.2.0",
+          "exists": true,
+          "id": "sha256:1a78d23986405ffb1d81908cb645a59fe89f8eb1a7cb3b871e46f6c8be1ec46b",
+          "created": "2026-12-08T07:31:25.904416155Z",
+          "content_size_bytes": 251628009,
+          "docker_images_size": "1.08GB",
+          "revision": "620d3a8bd2423336cc7d6934715c48783270c7d3"
+        }
+      },
+      "error": null
+    },
+    "serve": {
+      "status": "passed",
+      "started_at": "2026-12-08T07:57:24.706+00:00",
+      "finished_at": "2026-12-08T07:57:32.408+00:00",
+      "duration_s": 7.7,
+      "checks": [
+        {
+          "name": "initial_version_known",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "compose_up_model_api",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "ready",
+          "passed": true,
+          "detail": {
+            "status": "ready",
+            "model": {
+              "name": "nyc-green-duration",
+              "version": "1"
+            },
+            "detail": null
+          }
+        },
+        {
+          "name": "serves_initial_version",
+          "passed": true,
+          "detail": {
+            "name": "nyc-green-duration",
+            "version": "1",
+            "source": "mlflow",
+            "uri": "models:/nyc-green-duration/1",
+            "run_id": "b8f8cdffd31845929d992ef640773c9d",
+            "loaded_at": "2026-12-08T07:57:27.674977+00:00",
+            "state": "ready"
+          }
+        }
+      ],
+      "data": {
+        "seconds_from_up_command_to_ready": 2.34,
+        "seconds_up_command": 0.74,
+        "container_started_at": "2026-12-08T07:57:25.269373727Z",
+        "model_loaded_event": {
+          "ts": "2026-12-08T07:57:27.675+00:00",
+          "level": "INFO",
+          "logger": "model_api.model",
+          "msg": "model loaded",
+          "model_name": "nyc-green-duration",
+          "model_version": "1",
+          "model_source": "mlflow",
+          "attempts": 1,
+          "load_seconds": 1.515
+        },
+        "seconds_container_start_to_model_loaded": 2.406,
+        "model_load_seconds": 1.515,
+        "version_endpoint": {
+          "service": "model-api",
+          "service_version": "0.2.0",
+          "api_version": "v1",
+          "feature_set_version": "1.0.1",
+          "model": {
+            "name": "nyc-green-duration",
+            "version": "1",
+            "source": "mlflow",
+            "uri": "models:/nyc-green-duration/1",
+            "run_id": "b8f8cdffd31845929d992ef640773c9d",
+            "loaded_at": "2026-12-08T07:57:27.674977+00:00",
+            "state": "ready"
+          },
+          "build": {
+            "git_commit": "620d3a8bd2423336cc7d6934715c48783270c7d3",
+            "build_date": "2026-12-08T07:44:50.369+00:00",
+            "image_tag": "0.2.0"
+          },
+          "clip": {
+            "min_minutes": 1.0,
+            "max_minutes": 60.0
+          }
+        },
+        "image": {
+          "image": "mlops-model-api:0.2.0",
+          "exists": true,
+          "id": "sha256:1a78d23986405ffb1d81908cb645a59fe89f8eb1a7cb3b871e46f6c8be1ec46b",
+          "created": "2026-12-08T07:31:25.904416155Z",
+          "content_size_bytes": 251628009,
+          "docker_images_size": "1.08GB",
+          "revision": "620d3a8bd2423336cc7d6934715c48783270c7d3"
+        },
+        "memory_after_ready": {
+          "mem_usage": "172.3MiB / 1GiB",
+          "cpu_perc": "0.10%"
+        }
+      },
+      "error": null
+    },
+    "parity": {
+      "status": "passed",
+      "started_at": "2026-12-08T07:57:32.410+00:00",
+      "finished_at": "2026-12-08T07:57:42.604+00:00",
+      "duration_s": 10.2,
+      "checks": [
+        {
+          "name": "initial_version_known",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "all_requests_200",
+          "passed": true,
+          "detail": 20
+        },
+        {
+          "name": "prediction_log_complete",
+          "passed": true,
+          "detail": {
+            "missing": 0
+          }
+        },
+        {
+          "name": "parity_max_abs_diff_le_1e-9",
+          "passed": true,
+          "detail": 0.0
+        }
+      ],
+      "data": {
+        "month": "2024-01",
+        "n_trips": 2000,
+        "seed": 42,
+        "batch_size": 100,
+        "raw_vs_offline": {
+          "n": 2000,
+          "max_abs_diff": 0.0,
+          "n_above_threshold": 0,
+          "threshold": 1e-09,
+          "n_identical": 2000
+        },
+        "mae_api_clipped_vs_true": 2.515381409524356,
+        "mae_api_raw_vs_true": 2.515381409524356,
+        "mae_offline_raw_vs_true": 2.515381409524356,
+        "memory_after_parity": {
+          "mem_usage": "183.8MiB / 1GiB",
+          "cpu_perc": "0.10%"
+        }
+      },
+      "error": null
+    },
+    "latency": {
+      "status": "passed",
+      "started_at": "2026-12-08T07:57:42.606+00:00",
+      "finished_at": "2026-12-08T07:57:58.277+00:00",
+      "duration_s": 15.7,
+      "checks": [
+        {
+          "name": "no_errors",
+          "passed": true,
+          "detail": 0
+        },
+        {
+          "name": "server_counted_all",
+          "passed": true,
+          "detail": 500.0
+        }
+      ],
+      "data": {
+        "kind": "smoke (sequential, one client, keep-alive); not the PR1 load test",
+        "warmup_requests": 50,
+        "client": {
+          "n": 500,
+          "mean_ms": 26.27722159997211,
+          "p50_ms": 25.57410000008531,
+          "p95_ms": 30.870924991177166,
+          "p99_ms": 35.73494698794093,
+          "min_ms": 23.177999988547526,
+          "max_ms": 78.91419999941718
+        },
+        "server_histogram": {
+          "count": 500.0,
+          "mean_ms": 24.267038749997482
+        },
+        "errors": 0,
+        "memory_after_latency": {
+          "mem_usage": "183.9MiB / 1GiB",
+          "cpu_perc": "0.10%"
+        }
+      },
+      "error": null
+    },
+    "reproducibility": {
+      "status": "passed",
+      "started_at": "2026-12-08T07:57:58.278+00:00",
+      "finished_at": "2026-12-08T08:03:14.135+00:00",
+      "duration_s": 315.9,
+      "checks": [
+        {
+          "name": "initial_version_known",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "check_script_ran",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "pr10_within_1pct",
+          "passed": true,
+          "detail": 1.6245139178372949e-16
+        }
+      ],
+      "data": {
+        "lineage_mismatches": {},
+        "retrain_wall_s": 315.8,
+        "stderr_log": "reports/e2e-20261208-run2/repro-v1-host-stderr.txt",
+        "report_file": "reports/e2e-20261208-run2/repro-v1-host.json",
+        "booster_sha256": {
+          "recorded": "62cfe5cfc22105e3425ef8cab8308c55b2a038e776f9654df63b8513955179af",
+          "retrained": "62cfe5cfc22105e3425ef8cab8308c55b2a038e776f9654df63b8513955179af",
+          "identical": true
+        },
+        "n_metrics": 40,
+        "n_identical": 39,
+        "max_abs_rel_diff": 1.6245139178372949e-16,
+        "main_metrics": {
+          "val_mae": {
+            "recorded": 2.668716115371728,
+            "retrained": 2.668716115371728,
+            "abs_diff": 0.0,
+            "rel_diff": 0.0,
+            "within_tolerance": true
+          },
+          "val_rmse": {
+            "recorded": 4.312259049044433,
+            "retrained": 4.312259049044433,
+            "abs_diff": 0.0,
+            "rel_diff": 0.0,
+            "within_tolerance": true
+          },
+          "variant_b_val_mae": {
+            "recorded": 3.384195994803117,
+            "retrained": 3.384195994803117,
+            "abs_diff": 0.0,
+            "rel_diff": 0.0,
+            "within_tolerance": true
+          },
+          "b0_val_mae": {
+            "recorded": 4.113162097943934,
+            "retrained": 4.113162097943934,
+            "abs_diff": 0.0,
+            "rel_diff": 0.0,
+            "within_tolerance": true
+          }
+        },
+        "git_dirty": {
+          "recorded": "unknown",
+          "current": "false"
+        },
+        "retrain_cost": {
+          "wall_time_s": 292.417781199998,
+          "cpu_time_s": 1060.78125,
+          "cpu_utilisation": 3.6276222521313874,
+          "peak_rss_mb": 622.4375,
+          "process_peak_rss_mb": 695.703125,
+          "rss_method": "sampled RSS every 0.1s in a background thread (peak_rss_mb); OS peak counter for the process lifetime (process_peak_rss_mb)",
+          "energy_kwh": 0.007407246428159779,
+          "emissions_kg_co2eq": 0.003441302989073039,
+          "energy_detail": {
+            "codecarbon_version": "3.3.2",
+            "tracking_mode": "process",
+            "cpu_energy_kwh": 0.004283807400833,
+            "ram_energy_kwh": 0.0008108063438888269,
+            "gpu_energy_kwh": 0.002312632683437954,
+            "cpu_power_w": 52.50281713778976,
+            "ram_power_w": 10.0,
+            "gpu_power_w": 27.999788738408917,
+            "cpu_model": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
+            "gpu_model": "1 x NVIDIA GeForce RTX 3070 Laptop GPU",
+            "cpu_measurement": "windows_emi",
+            "duration_s": 292.45998600000166,
+            "pue": 1.0
+          },
+          "energy_error": null,
+          "country_iso_code": "TUR"
+        }
+      },
+      "error": null
+    },
+    "drills": {
+      "status": "passed",
+      "started_at": "2026-12-08T08:03:14.136+00:00",
+      "finished_at": "2026-12-08T08:07:02.301+00:00",
+      "duration_s": 228.2,
+      "checks": [
+        {
+          "name": "initial_version_known",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "a_predictions_and_ready_survive",
+          "passed": true,
+          "detail": {
+            "ready": 200,
+            "codes": [
+              "200"
+            ]
+          }
+        },
+        {
+          "name": "b_health_200_while_mlflow_down",
+          "passed": true,
+          "detail": [
+            null,
+            200,
+            200
+          ]
+        },
+        {
+          "name": "b_ready_503_retrying_while_mlflow_down",
+          "passed": true,
+          "detail": {
+            "seconds_restart_to_retrying": 100.3
+          }
+        },
+        {
+          "name": "b_recovers_without_restart",
+          "passed": true,
+          "detail": {
+            "seconds_mlflow_start_to_ready": 28.0,
+            "restart_count": "0"
+          }
+        },
+        {
+          "name": "c_retrying_503",
+          "passed": true,
+          "detail": [
+            503,
+            {
+              "status": "retrying",
+              "model": null,
+              "detail": "RestException: RESOURCE_DOES_NOT_EXIST: Model Version (name=nyc-green-duration, version=999) not found",
+              "attempts": 6
+            }
+          ]
+        },
+        {
+          "name": "c_attempts_grow",
+          "passed": true,
+          "detail": {
+            "first": 5,
+            "second": 6
+          }
+        },
+        {
+          "name": "c_no_restarts",
+          "passed": true,
+          "detail": "0"
+        },
+        {
+          "name": "c_logged_retrying_not_final",
+          "passed": true,
+          "detail": [
+            {
+              "ts": "2026-12-08T08:06:45.752+00:00",
+              "level": "WARNING",
+              "msg": "model load still failing, retrying",
+              "attempt": 6,
+              "error": "RestException: RESOURCE_DOES_NOT_EXIST: Model Version (name=nyc-green-duration, version=999) not found"
+            }
+          ]
+        }
+      ],
+      "data": {
+        "a_mlflow_down_while_serving": {
+          "before": {
+            "at": "2026-12-08T08:03:14.309+00:00",
+            "health": [
+              200,
+              {
+                "status": "ok"
+              }
+            ],
+            "ready": [
+              200,
+              {
+                "status": "ready",
+                "model": {
+                  "name": "nyc-green-duration",
+                  "version": "1"
+                },
+                "detail": null
+              }
+            ],
+            "predict_status_codes": [
+              200,
+              200,
+              200,
+              200,
+              200
+            ],
+            "restart_count": "0"
+          },
+          "stop_mlflow": {
+            "action": "stop",
+            "at": "2026-12-08T08:03:16.023+00:00",
+            "rc": 0
+          },
+          "during": {
+            "at": "2026-12-08T08:03:21.785+00:00",
+            "health": [
+              200,
+              {
+                "status": "ok"
+              }
+            ],
+            "ready": [
+              200,
+              {
+                "status": "ready",
+                "model": {
+                  "name": "nyc-green-duration",
+                  "version": "1"
+                },
+                "detail": null
+              }
+            ],
+            "predict_status_codes": [
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200,
+              200
+            ],
+            "restart_count": "0"
+          },
+          "start_mlflow": {
+            "action": "start",
+            "at": "2026-12-08T08:03:24.315+00:00",
+            "rc": 0,
+            "health": "healthy",
+            "healthy_at": "2026-12-08T08:03:29.964+00:00"
+          },
+          "after": {
+            "at": "2026-12-08T08:03:30.111+00:00",
+            "health": [
+              200,
+              {
+                "status": "ok"
+              }
+            ],
+            "ready": [
+              200,
+              {
+                "status": "ready",
+                "model": {
+                  "name": "nyc-green-duration",
+                  "version": "1"
+                },
+                "detail": null
+              }
+            ],
+            "predict_status_codes": [
+              200,
+              200,
+              200,
+              200,
+              200
+            ],
+            "restart_count": "0"
+          }
+        },
+        "b_api_restart_while_mlflow_down": {
+          "stop_mlflow": {
+            "action": "stop",
+            "at": "2026-12-08T08:03:31.696+00:00",
+            "rc": 0
+          },
+          "restart_api_at": "2026-12-08T08:03:31.696+00:00",
+          "restart_rc": 0,
+          "trace_mlflow_down": [
+            {
+              "at": "2026-12-08T08:03:32.691+00:00",
+              "health": null,
+              "ready": null,
+              "ready_body": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
+            },
+            {
+              "at": "2026-12-08T08:03:34.727+00:00",
+              "health": 200,
+              "ready": 503,
+              "ready_body": {
+                "status": "loading",
+                "model": null,
+                "detail": null,
+                "attempts": 1
+              }
+            },
+            {
+              "at": "2026-12-08T08:05:11.948+00:00",
+              "health": 200,
+              "ready": 503,
+              "ready_body": {
+                "status": "retrying",
+                "model": null,
+                "detail": "MlflowException: API request to http://mlflow:5000/api/2.0/mlflow/model-versions/get failed with exception HTTPConnectionPool(host='mlflow', port=5000): Max retries exceeded with url: /api/2.0/mlflow/model-versions/get?name=nyc-green-duration&version=1 (Caused by NameResolutionError(\"HTTPConnection(host='mlflow', port=5000): Failed to resolve 'mlflow' ([Errno -2] Name or service not known)\"))",
+                "attempts": 5
+              }
+            }
+          ],
+          "seconds_restart_to_retrying": 100.3,
+          "state_failed_seen": false,
+          "load_attempt_log": [
+            {
+              "ts": "2026-12-08T08:03:47.346+00:00",
+              "level": "ERROR",
+              "msg": "model load attempt failed",
+              "attempt": 1
+            },
+            {
+              "ts": "2026-12-08T08:04:02.781+00:00",
+              "level": "ERROR",
+              "msg": "model load attempt failed",
+              "attempt": 2
+            },
+            {
+              "ts": "2026-12-08T08:04:20.451+00:00",
+              "level": "ERROR",
+              "msg": "model load attempt failed",
+              "attempt": 3
+            },
+            {
+              "ts": "2026-12-08T08:04:41.773+00:00",
+              "level": "ERROR",
+              "msg": "model load attempt failed",
+              "attempt": 4
+            },
+            {
+              "ts": "2026-12-08T08:05:11.433+00:00",
+              "level": "WARNING",
+              "msg": "model load still failing, retrying",
+              "attempt": 5
+            }
+          ],
+          "state_before_mlflow_back": {
+            "at": "2026-12-08T08:05:12.086+00:00",
+            "health": [
+              200,
+              {
+                "status": "ok"
+              }
+            ],
+            "ready": [
+              503,
+              {
+                "status": "retrying",
+                "model": null,
+                "detail": "MlflowException: API request to http://mlflow:5000/api/2.0/mlflow/model-versions/get failed with exception HTTPConnectionPool(host='mlflow', port=5000): Max retries exceeded with url: /api/2.0/mlflow/model-versions/get?name=nyc-green-duration&version=1 (Caused by NameResolutionError(\"HTTPConnection(host='mlflow', port=5000): Failed to resolve 'mlflow' ([Errno -2] Name or service not known)\"))",
+                "attempts": 5
+              }
+            ],
+            "predict_status_codes": [
+              503
+            ],
+            "restart_count": "0"
+          },
+          "start_mlflow": {
+            "action": "start",
+            "at": "2026-12-08T08:05:14.541+00:00",
+            "rc": 0,
+            "health": "healthy",
+            "healthy_at": "2026-12-08T08:05:20.189+00:00"
+          },
+          "trace_mlflow_back": [
+            {
+              "at": "2026-12-08T08:05:20.195+00:00",
+              "health": 200,
+              "ready": 503,
+              "ready_body": {
+                "status": "retrying",
+                "model": null,
+                "detail": "MlflowException: API request to http://mlflow:5000/api/2.0/mlflow/model-versions/get failed with exception HTTPConnectionPool(host='mlflow', port=5000): Max retries exceeded with url: /api/2.0/mlflow/model-versions/get?name=nyc-green-duration&version=1 (Caused by NameResolutionError(\"HTTPConnection(host='mlflow', port=5000): Failed to resolve 'mlflow' ([Errno -2] Name or service not known)\"))",
+                "attempts": 5
+              }
+            },
+            {
+              "at": "2026-12-08T08:05:42.512+00:00",
+              "health": 200,
+              "ready": 200,
+              "ready_body": {
+                "status": "ready",
+                "model": {
+                  "name": "nyc-green-duration",
+                  "version": "1"
+                },
+                "detail": null
+              }
+            }
+          ],
+          "seconds_mlflow_start_to_ready": 28.0,
+          "state_after_mlflow_back": {
+            "at": "2026-12-08T08:05:42.611+00:00",
+            "health": [
+              200,
+              {
+                "status": "ok"
+              }
+            ],
+            "ready": [
+              200,
+              {
+                "status": "ready",
+                "model": {
+                  "name": "nyc-green-duration",
+                  "version": "1"
+                },
+                "detail": null
+              }
+            ],
+            "predict_status_codes": [
+              200
+            ],
+            "restart_count": "0"
+          },
+          "recovered_without_restart": true,
+          "restart_count_before_mlflow_back": "0",
+          "restart_count_after_mlflow_back": "0"
+        },
+        "c_missing_model_version": {
+          "bad_version": "999",
+          "started_at": "2026-12-08T08:05:42.762+00:00",
+          "up_rc": 0,
+          "trace": [
+            {
+              "at": "2026-12-08T08:05:44.504+00:00",
+              "health": null,
+              "ready": null,
+              "ready_body": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
+            },
+            {
+              "at": "2026-12-08T08:05:46.539+00:00",
+              "health": 200,
+              "ready": 503,
+              "ready_body": {
+                "status": "loading",
+                "model": null,
+                "detail": "RestException: RESOURCE_DOES_NOT_EXIST: Model Version (name=nyc-green-duration, version=999) not found",
+                "attempts": 1
+              }
+            },
+            {
+              "at": "2026-12-08T08:06:16.890+00:00",
+              "health": 200,
+              "ready": 503,
+              "ready_body": {
+                "status": "retrying",
+                "model": null,
+                "detail": "RestException: RESOURCE_DOES_NOT_EXIST: Model Version (name=nyc-green-duration, version=999) not found",
+                "attempts": 5
+              }
+            }
+          ],
+          "first": {
+            "at": "2026-12-08T08:06:16.903+00:00",
+            "health": [
+              200,
+              {
+                "status": "ok"
+              }
+            ],
+            "ready": [
+              503,
+              {
+                "status": "retrying",
+                "model": null,
+                "detail": "RestException: RESOURCE_DOES_NOT_EXIST: Model Version (name=nyc-green-duration, version=999) not found",
+                "attempts": 5
+              }
+            ],
+            "predict_status_codes": [
+              503
+            ],
+            "restart_count": "0"
+          },
+          "second": {
+            "at": "2026-12-08T08:07:02.060+00:00",
+            "health": [
+              200,
+              {
+                "status": "ok"
+              }
+            ],
+            "ready": [
+              503,
+              {
+                "status": "retrying",
+                "model": null,
+                "detail": "RestException: RESOURCE_DOES_NOT_EXIST: Model Version (name=nyc-green-duration, version=999) not found",
+                "attempts": 6
+              }
+            ],
+            "predict_status_codes": [
+              503
+            ],
+            "restart_count": "0"
+          },
+          "log_lines": [
+            {
+              "ts": "2026-12-08T08:05:45.709+00:00",
+              "level": "ERROR",
+              "msg": "model load attempt failed",
+              "attempt": 1,
+              "error": "RestException: RESOURCE_DOES_NOT_EXIST: Model Version (name=nyc-green-duration, version=999) not found"
+            },
+            {
+              "ts": "2026-12-08T08:05:47.717+00:00",
+              "level": "ERROR",
+              "msg": "model load attempt failed",
+              "attempt": 2,
+              "error": "RestException: RESOURCE_DOES_NOT_EXIST: Model Version (name=nyc-green-duration, version=999) not found"
+            },
+            {
+              "ts": "2026-12-08T08:05:51.725+00:00",
+              "level": "ERROR",
+              "msg": "model load attempt failed",
+              "attempt": 3,
+              "error": "RestException: RESOURCE_DOES_NOT_EXIST: Model Version (name=nyc-green-duration, version=999) not found"
+            },
+            {
+              "ts": "2026-12-08T08:05:59.734+00:00",
+              "level": "ERROR",
+              "msg": "model load attempt failed",
+              "attempt": 4,
+              "error": "RestException: RESOURCE_DOES_NOT_EXIST: Model Version (name=nyc-green-duration, version=999) not found"
+            },
+            {
+              "ts": "2026-12-08T08:06:15.742+00:00",
+              "level": "WARNING",
+              "msg": "model load still failing, retrying",
+              "attempt": 5,
+              "error": "RestException: RESOURCE_DOES_NOT_EXIST: Model Version (name=nyc-green-duration, version=999) not found"
+            },
+            {
+              "ts": "2026-12-08T08:06:45.752+00:00",
+              "level": "WARNING",
+              "msg": "model load still failing, retrying",
+              "attempt": 6,
+              "error": "RestException: RESOURCE_DOES_NOT_EXIST: Model Version (name=nyc-green-duration, version=999) not found"
+            }
+          ],
+          "attempts_first": 5,
+          "attempts_second": 6
+        }
+      },
+      "error": null
+    },
+    "restore": {
+      "status": "passed",
+      "started_at": "2026-12-08T08:07:02.303+00:00",
+      "finished_at": "2026-12-08T08:07:21.850+00:00",
+      "duration_s": 19.5,
+      "checks": [
+        {
+          "name": "initial_version_known",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "core_airflow_up",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "model_api_ready",
+          "passed": true,
+          "detail": {
+            "status": "ready",
+            "model": {
+              "name": "nyc-green-duration",
+              "version": "1"
+            },
+            "detail": null
+          }
+        },
+        {
+          "name": "all_healthy",
+          "passed": true,
+          "detail": {
+            "mlops-postgres-1": "healthy",
+            "mlops-seaweedfs-1": "healthy",
+            "mlops-mlflow-1": "healthy",
+            "mlops-airflow-apiserver-1": "healthy",
+            "mlops-airflow-scheduler-1": "healthy",
+            "mlops-airflow-dag-processor-1": "healthy",
+            "mlops-airflow-triggerer-1": "healthy",
+            "mlops-model-api-1": "healthy"
+          }
+        }
+      ],
+      "data": {
+        "health": {
+          "mlops-postgres-1": "healthy",
+          "mlops-seaweedfs-1": "healthy",
+          "mlops-mlflow-1": "healthy",
+          "mlops-airflow-apiserver-1": "healthy",
+          "mlops-airflow-scheduler-1": "healthy",
+          "mlops-airflow-dag-processor-1": "healthy",
+          "mlops-airflow-triggerer-1": "healthy",
+          "mlops-model-api-1": "healthy"
+        }
+      },
+      "error": null
+    }
+  },
+  "overall": "passed",
+  "updated_at": "2026-12-08T08:07:21.850+00:00"
+}

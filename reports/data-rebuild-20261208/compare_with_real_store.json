@@ -1,0 +1,84 @@
+{
+  "what": "stored data (data/validated, data/features) compared with a rebuild at the final commit",
+  "date": "2026-12-08",
+  "git_commit": "620d3a8bd2423336cc7d6934715c48783270c7d3",
+  "method": [
+    "copy data/raw (44 months, 2023-01 .. 2026-08) to an empty scratch store",
+    "MLOPS_STORAGE_ROOT=<scratch> uv run mlops validation run --from 2023-01 --to 2026-08",
+    "MLOPS_STORAGE_ROOT=<scratch> uv run mlops features build --from 2023-01 --to 2026-08",
+    "compare every file of the stages validated, features and quarantine with data/ by sha256; JSON files that differ are compared again without the fields created_at, validated_at, built_at, generated_at, timestamp, git_commit, git_dirty, duration_s, seconds, elapsed_s, written_at, run_at"
+  ],
+  "reading": "byte_identical counts the Parquet files (44 validated batches, 44 feature tables); the 44 validation reports differ only in the fields listed above; the 44 feature meta files differ only in `path` (the location of the store). The real store was not rewritten.",
+  "stages": {
+    "validated": {
+      "real_files": 88,
+      "scratch_files": 88,
+      "only_real": [],
+      "only_scratch": [],
+      "byte_identical": 44,
+      "bytes_differ": 44,
+      "json_equal_without_volatile_fields": 44,
+      "json_differs": 0,
+      "examples": []
+    },
+    "features": {
+      "real_files": 88,
+      "scratch_files": 88,
+      "only_real": [],
+      "only_scratch": [],
+      "byte_identical": 44,
+      "bytes_differ": 44,
+      "json_equal_without_volatile_fields": 0,
+      "json_differs": 44,
+      "examples": [
+        [
+          "green/2023-01/features_meta.json",
+          [
+            "path"
+          ]
+        ],
+        [
+          "green/2023-02/features_meta.json",
+          [
+            "path"
+          ]
+        ],
+        [
+          "green/2023-03/features_meta.json",
+          [
+            "path"
+          ]
+        ],
+        [
+          "green/2023-04/features_meta.json",
+          [
+            "path"
+          ]
+        ],
+        [
+          "green/2023-05/features_meta.json",
+          [
+            "path"
+          ]
+        ],
+        [
+          "green/2023-06/features_meta.json",
+          [
+            "path"
+          ]
+        ]
+      ]
+    },
+    "quarantine": {
+      "real_files": 0,
+      "scratch_files": 0,
+      "only_real": [],
+      "only_scratch": [],
+      "byte_identical": 0,
+      "bytes_differ": 0,
+      "json_equal_without_volatile_fields": 0,
+      "json_differs": 0,
+      "examples": []
+    }
+  }
+}
