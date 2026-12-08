@@ -1,0 +1,34 @@
+# Project mlops after the first start with login (2026-12-08).
+## databases
+airflow
+mlflow
+postgres
+template0
+template1
+## tables of database mlflow that are new since f2-mlops-db-before.txt
+alembic_version_auth
+experiment_permissions
+gateway_endpoint_permissions
+gateway_model_definition_permissions
+gateway_secret_permissions
+registered_model_permissions
+role_permissions
+roles
+scorer_permissions
+user_role_assignments
+users
+workspace_permissions
+## alembic_version (tracking store, unchanged)
+f4a9b2c7d1e6
+## alembic_version_auth
+f1a2b3c4d5e6
+## users (username, is_admin)
+admin|t
+mlops-service|f
+## counts
+experiments|2
+runs|6
+registered_models|1
+model_versions|1
+## aliases
+nyc-green-duration|champion|1

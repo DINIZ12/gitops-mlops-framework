@@ -1,13 +1,17 @@
 # Local MLOps platform (report Sections 1.4, 3.1.4). Project name "mlops".
 #
 #   cp compose/.env.example compose/.env                                    # once
-#   docker compose -f compose/docker-compose.yaml up -d                     # core: postgres, seaweedfs, mlflow
-#   docker compose -f compose/docker-compose.yaml --profile airflow up -d   # + Airflow 3 (LocalExecutor)
+#   docker compose -f compose/docker-compose.yaml up -d --wait              # core: postgres, seaweedfs, mlflow
 #   docker compose -f compose/docker-compose.yaml --profile serving up -d   # + model API
 #   docker compose -f compose/docker-compose.yaml run --rm trainer info     # training image, one-off
 #
-# Every service has memory/CPU limits (budget: docs/platform.md) and publishes ports on
-# 127.0.0.1 only. Credentials come from compose/.env (local fake dev values).
+# Airflow runs only in the kind cluster (docs/airflow.md). Every service has memory/CPU limits
+# (budget: docs/platform.md) and publishes ports on loopback only. Credentials come from
+# compose/.env. No password, key or token is pasted into a URI, a shell string, an SQL string or a
+# JSON document here: each is handed over as its own environment value and read by a program
+# (start_mlflow.py builds the encoded database address, init-databases.sh uses psql variables).
+# MLflow runs with basic authentication: users "admin" (UI, administration) and "mlops-service"
+# (trainer, model API, host scripts); only /health is open without a login.
 name: mlops
 
 x-s3-env: &s3-env
@@ -15,42 +19,27 @@ x-s3-env: &s3-env
   AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?set in compose/.env}
   AWS_DEFAULT_REGION: ${S3_REGION:-us-east-1}
 
-x-airflow-common: &airflow-common
-  image: apache/airflow:3.3.2-python3.13
-  profiles: [airflow]
-  user: "${AIRFLOW_UID:-50000}:0"
-  environment: &airflow-env
-    AIRFLOW__CORE__EXECUTOR: LocalExecutor
-    AIRFLOW__CORE__PARALLELISM: "4"
-    AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
-    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${AIRFLOW_DB_USER}:${AIRFLOW_DB_PASSWORD}@postgres:5432/${AIRFLOW_DB_NAME}
-    AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY:?set in compose/.env}
-    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
-    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
-    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow-apiserver:8080/execution/
-    AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW_JWT_SECRET:?set in compose/.env}
-    AIRFLOW__API_AUTH__JWT_ISSUER: mlops-airflow
-    AIRFLOW__API__WORKERS: "1"
-    AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
-    AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL: "30"
-    # Platform wiring used by DAGs: MLflow over HTTP, S3 through the "mlops_s3" connection.
-    MLFLOW_TRACKING_URI: http://mlflow:5000
-    MLFLOW_ENABLE_PROXY_MULTIPART_DOWNLOAD: "false"
-    MLOPS_S3_ENDPOINT_URL: http://seaweedfs:8333
-    AIRFLOW_CONN_MLOPS_S3: >-
-      {"conn_type": "aws", "login": "${S3_ACCESS_KEY_ID}", "password": "${S3_SECRET_ACCESS_KEY}",
-      "extra": {"endpoint_url": "http://seaweedfs:8333", "region_name": "${S3_REGION:-us-east-1}"}}
-  volumes:
-    - ../dags:/opt/airflow/dags:ro
-    - airflow-logs:/opt/airflow/logs
-  depends_on: &airflow-depends-on
-    postgres:
-      condition: service_healthy
-    mlflow:
-      condition: service_healthy
+x-mlflow-image: &mlflow-image
+  image: mlops-mlflow:3.18.0
+  build: { context: ../docker/mlflow }
 
 services:
   # ------------------------------------------------------------------ shared platform
+  # One-shot check of the login settings before anything else starts: every password named in
+  # MLOPS_MIN_LENGTH_KEYS needs 12 characters or more (the message names the key, not the value).
+  check-config:
+    <<: *mlflow-image
+    restart: "no"
+    entrypoint: ["python", "/opt/mlops/start_mlflow.py", "--check"]
+    environment:
+      MLOPS_MIN_LENGTH_KEYS: MLFLOW_ADMIN_PASSWORD,MLFLOW_SERVICE_PASSWORD,MLFLOW_FLASK_SECRET_KEY
+      MLFLOW_ADMIN_PASSWORD: ${MLFLOW_ADMIN_PASSWORD:?set in compose/.env}
+      MLFLOW_SERVICE_PASSWORD: ${MLFLOW_SERVICE_PASSWORD:?set in compose/.env}
+      MLFLOW_FLASK_SECRET_KEY: ${MLFLOW_FLASK_SECRET_KEY:?set in compose/.env}
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 128M }
+
   postgres:
     image: postgres:17.11-alpine
     restart: unless-stopped
@@ -61,9 +50,9 @@ services:
       MLFLOW_DB_NAME: ${MLFLOW_DB_NAME}
       MLFLOW_DB_USER: ${MLFLOW_DB_USER}
       MLFLOW_DB_PASSWORD: ${MLFLOW_DB_PASSWORD}
-      AIRFLOW_DB_NAME: ${AIRFLOW_DB_NAME}
-      AIRFLOW_DB_USER: ${AIRFLOW_DB_USER}
-      AIRFLOW_DB_PASSWORD: ${AIRFLOW_DB_PASSWORD}
+    depends_on:
+      check-config:
+        condition: service_completed_successfully
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./postgres/init-databases.sh:/docker-entrypoint-initdb.d/10-init-databases.sh:ro
@@ -100,6 +89,9 @@ services:
       - -s3.port=8333
       - -s3.port.iceberg=0
       - -s3.port.lance=0
+    depends_on:
+      check-config:
+        condition: service_completed_successfully
     volumes:
       - seaweedfs-data:/data
     ports:
@@ -116,14 +108,13 @@ services:
         limits: { cpus: "1.0", memory: 768M }
 
   create-buckets:
-    image: mlops-mlflow:3.18.0
-    build: { context: ../docker/mlflow }
+    <<: *mlflow-image
     restart: "no"
     entrypoint: ["python", "/opt/mlops/create_buckets.py"]
     environment:
       <<: *s3-env
       S3_ENDPOINT_URL: http://seaweedfs:8333
-      MLOPS_BUCKETS: raw,validated,quarantine,features,reference,mlflow-artifacts,dvc-store
+      MLOPS_BUCKETS: raw,validated,quarantine,features,reference,predictions,monitoring,mlflow-artifacts,dvc-store
     depends_on:
       seaweedfs:
         condition: service_healthy
@@ -132,12 +123,25 @@ services:
         limits: { cpus: "0.5", memory: 256M }
 
   mlflow:
-    image: mlops-mlflow:3.18.0
-    build: { context: ../docker/mlflow }
+    <<: *mlflow-image
     restart: unless-stopped
     init: true  # tini as PID 1: forwards SIGTERM to the mlflow/uvicorn process tree
+    # start_mlflow.py builds the backend-store address (percent-encoded) and the basic-auth
+    # configuration file from the separate MLFLOW_DB_* values and hands both to `mlflow server`
+    # in its environment; no secret is on a command line. MLflow creates the admin user from
+    # MLFLOW_AUTH_ADMIN_* on the first start with login (later changes of that password go
+    # through the update-password API, see docs/platform.md).
+    entrypoint: ["python", "/opt/mlops/start_mlflow.py"]
     environment:
       <<: *s3-env
+      MLFLOW_DB_HOST: postgres
+      MLFLOW_DB_PORT: "5432"
+      MLFLOW_DB_NAME: ${MLFLOW_DB_NAME:?set in compose/.env}
+      MLFLOW_DB_USER: ${MLFLOW_DB_USER:?set in compose/.env}
+      MLFLOW_DB_PASSWORD: ${MLFLOW_DB_PASSWORD:?set in compose/.env}
+      MLFLOW_AUTH_ADMIN_USERNAME: ${MLFLOW_ADMIN_USER:-admin}
+      MLFLOW_AUTH_ADMIN_PASSWORD: ${MLFLOW_ADMIN_PASSWORD:?set in compose/.env}
+      MLFLOW_FLASK_SERVER_SECRET_KEY: ${MLFLOW_FLASK_SECRET_KEY:?set in compose/.env}
       MLFLOW_S3_ENDPOINT_URL: http://seaweedfs:8333
       # The GenAI job runner (7 huey consumers, ~180 MiB each) is not used by this project.
       MLFLOW_SERVER_ENABLE_JOB_EXECUTION: "false"
@@ -145,10 +149,10 @@ services:
     # host (localhost), other containers (service name) and private IPs (kind / bridge).
     command:
       - server
+      - --app-name=basic-auth
       - --host=0.0.0.0
       - --port=5000
       - --workers=1
-      - --backend-store-uri=postgresql+psycopg2://${MLFLOW_DB_USER}:${MLFLOW_DB_PASSWORD}@postgres:5432/${MLFLOW_DB_NAME}
       - --serve-artifacts
       - --artifacts-destination=s3://mlflow-artifacts
       - --allowed-hosts=localhost,localhost:*,127.0.0.1,127.0.0.1:*,mlflow,mlflow:*,host.docker.internal,host.docker.internal:*,10.*,172.*,192.168.*
@@ -174,98 +178,25 @@ services:
       resources:
         limits: { cpus: "1.0", memory: 1G }
 
-  # ------------------------------------------------------------------ sub-system 1: Airflow (profile "airflow")
-  airflow-init:
-    <<: *airflow-common
+  # One-shot: creates (or re-sets the password of) the service user and gives it MANAGE on every
+  # experiment and registered model that exists (also those created before the login).
+  # Idempotent; passwords travel only in its environment.
+  mlflow-init-users:
+    <<: *mlflow-image
     restart: "no"
-    command: ["version"]
+    entrypoint: ["python", "/opt/mlops/init_mlflow_users.py"]
     environment:
-      <<: *airflow-env
-      _AIRFLOW_DB_MIGRATE: "true"
-      _AIRFLOW_WWW_USER_CREATE: "true"
-      _AIRFLOW_WWW_USER_USERNAME: ${AIRFLOW_ADMIN_USER:?set in compose/.env}
-      _AIRFLOW_WWW_USER_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:?set in compose/.env}
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      MLFLOW_TRACKING_USERNAME: ${MLFLOW_ADMIN_USER:-admin}
+      MLFLOW_TRACKING_PASSWORD: ${MLFLOW_ADMIN_PASSWORD:?set in compose/.env}
+      MLFLOW_SERVICE_USER: ${MLFLOW_SERVICE_USER:-mlops-service}
+      MLFLOW_SERVICE_PASSWORD: ${MLFLOW_SERVICE_PASSWORD:?set in compose/.env}
     depends_on:
-      postgres:
+      mlflow:
         condition: service_healthy
     deploy:
       resources:
-        limits: { cpus: "1.0", memory: 1G }
-
-  airflow-apiserver:
-    <<: *airflow-common
-    restart: unless-stopped
-    command: ["api-server"]
-    ports:
-      - "127.0.0.1:${AIRFLOW_HOST_PORT:-8080}:8080"
-      - "[::1]:${AIRFLOW_HOST_PORT:-8080}:8080"
-    healthcheck:
-      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/api/v2/monitor/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 60s
-    depends_on:
-      <<: *airflow-depends-on
-      airflow-init:
-        condition: service_completed_successfully
-    deploy:
-      resources:
-        limits: { cpus: "1.0", memory: 1G }
-
-  airflow-scheduler:
-    <<: *airflow-common
-    restart: unless-stopped
-    command: ["scheduler"]
-    healthcheck:
-      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8974/health"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 60s
-    depends_on:
-      <<: *airflow-depends-on
-      airflow-init:
-        condition: service_completed_successfully
-    deploy:
-      resources:
-        limits: { cpus: "2.0", memory: 1536M }
-
-  airflow-dag-processor:
-    <<: *airflow-common
-    restart: unless-stopped
-    command: ["dag-processor"]
-    healthcheck:
-      test: ["CMD-SHELL", 'airflow jobs check --job-type DagProcessorJob --hostname "$${HOSTNAME}"']
-      interval: 60s
-      timeout: 30s
-      retries: 5
-      start_period: 60s
-    depends_on:
-      <<: *airflow-depends-on
-      airflow-init:
-        condition: service_completed_successfully
-    deploy:
-      resources:
-        limits: { cpus: "1.0", memory: 512M }
-
-  airflow-triggerer:
-    <<: *airflow-common
-    restart: unless-stopped
-    command: ["triggerer"]
-    healthcheck:
-      test: ["CMD-SHELL", 'airflow jobs check --job-type TriggererJob --hostname "$${HOSTNAME}"']
-      interval: 60s
-      timeout: 30s
-      retries: 5
-      start_period: 60s
-    depends_on:
-      <<: *airflow-depends-on
-      airflow-init:
-        condition: service_completed_successfully
-    deploy:
-      resources:
-        limits: { cpus: "0.5", memory: 512M }
+        limits: { cpus: "0.5", memory: 384M }
 
   # ------------------------------------------------------------------ sub-system 1: training image (one-off runs)
   trainer:
@@ -287,13 +218,15 @@ services:
       MLOPS_S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
       MLOPS_MLFLOW_TRACKING_URI: http://mlflow:5000
       MLFLOW_TRACKING_URI: http://mlflow:5000
+      MLFLOW_TRACKING_USERNAME: ${MLFLOW_SERVICE_USER:-mlops-service}
+      MLFLOW_TRACKING_PASSWORD: ${MLFLOW_SERVICE_PASSWORD:?set in compose/.env}
       MLFLOW_ENABLE_PROXY_MULTIPART_DOWNLOAD: "false"
       # MLflow prints "View run ... at: <url>" on stdout when a run ends; the mlops CLI
       # keeps stdout for its JSON result.
       MLFLOW_SUPPRESS_PRINTING_URL_TO_STDOUT: "true"
     depends_on:
-      mlflow:
-        condition: service_healthy
+      mlflow-init-users:
+        condition: service_completed_successfully
     deploy:
       resources:
         limits: { cpus: "4.0", memory: 1536M }
@@ -314,6 +247,8 @@ services:
       MODEL_NAME: ${MODEL_NAME:-nyc-green-duration}
       MODEL_VERSION: ${MODEL_VERSION:?set in compose/.env}
       MLFLOW_TRACKING_URI: http://mlflow:5000
+      MLFLOW_TRACKING_USERNAME: ${MLFLOW_SERVICE_USER:-mlops-service}
+      MLFLOW_TRACKING_PASSWORD: ${MLFLOW_SERVICE_PASSWORD:?set in compose/.env}
       MLFLOW_ENABLE_PROXY_MULTIPART_DOWNLOAD: "false"
     ports:
       - "127.0.0.1:${MODEL_API_HOST_PORT:-8000}:8000"
@@ -329,8 +264,8 @@ services:
       retries: 8
       start_period: 30s
     depends_on:
-      mlflow:
-        condition: service_healthy
+      mlflow-init-users:
+        condition: service_completed_successfully
     deploy:
       resources:
         limits: { cpus: "1.0", memory: 1G }
@@ -338,4 +273,3 @@ services:
 volumes:
   postgres-data:
   seaweedfs-data:
-  airflow-logs:

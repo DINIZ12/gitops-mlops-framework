@@ -7,6 +7,12 @@ check and measurement: `reports/e2e/e2e-<UTC timestamp>.json`.
 
 ## Run it
 
+MLflow runs with a login (`docs/platform.md`, "MLflow login"). The script reads the service
+login from `compose/.env` and gives it only to its own MLflow client and, in the environment,
+to the host processes it starts (`check_reproducibility.py`); the trainer and the model API get
+it from the Compose file. Airflow is not part of the Compose stack any more (it runs in the
+kind cluster).
+
 From the repository root (Git Bash or PowerShell). The mirror is a directory with the TLC
 layout (`trip-data/green_tripdata_YYYY-MM.parquet`). It is mounted read-only into the trainer
 container.
@@ -33,31 +39,36 @@ that the result files of earlier runs are kept.
 ### Clean state
 
 The script never deletes volumes. For the final numbers from a clean state, delete the
-project's volumes first, then run the script. This removes all MLflow runs, buckets and the
-Airflow database of the project `mlops`, so only do it on purpose:
+project's volumes first, then run the script. This removes all MLflow runs, MLflow users and
+buckets of the project `mlops`, so only do it on purpose:
 
 ```sh
-docker compose -f compose/docker-compose.yaml --profile airflow --profile serving --profile jobs down -v
+docker compose -f compose/docker-compose.yaml --profile serving --profile jobs down -v
 uv run python scripts/e2e_compose.py --mirror "<path to tlc_mirror>"
 ```
 
 The script also works on a stack that already ran the chain. When a registered version of
 batch 2023-12 with the same seed already exists, `train-initial` reuses it, and does not
 train a duplicate (the gate would compare the duplicate with itself). It then compares that
-version's logged metrics with the host reference. `bootstrap` does nothing when `@champion`
-already points at that version. `train-second` always trains, so the footprint is always
+version's logged metrics with the host reference. When `@champion` already points at that
+version, `bootstrap` repeats `registry bootstrap-champion` with `--force` (the alias does not
+move), so that the reference data of the version are published to the bucket `reference`.
+`reproducibility` then retrains a version that was trained at an older commit: mismatches of
+`git_commit`, `source_sha256`, `lock_hash`, `training_config_sha256` and `git_dirty` are
+recorded as `reused_version_from_other_commit` and the retrain runs with `--allow-mismatch`;
+the metric comparison still decides. `train-second` always trains, so the footprint is always
 measured during a real container training run.
 
 ## Steps
 
 | Step | What it does | Main checks |
 |---|---|---|
-| `stack` | creates `compose/.env` from `.env.example` if it is missing; `up -d --wait` core + Airflow profile | every container `healthy` |
+| `stack` | creates `compose/.env` from `.env.example` if it is missing; `up -d --wait` core (MLflow with login) | `postgres`, `seaweedfs`, `mlflow` `healthy`; `check-config`, `create-buckets`, `mlflow-init-users` exit 0 (its summary is recorded) |
 | `build-trainer` | `docker compose build trainer` with `GIT_COMMIT` = full `git rev-parse HEAD` | image label `org.opencontainers.image.revision` = HEAD |
 | `pipeline` | in the trainer container (S3 storage): `ingestion ingest --no-dvc` from the read-only mirror, `validation run`, `features build` for 2023-09 .. 2024-01 | exit codes, five feature tables |
 | `s3-parity` | host side: sha256 of each raw object in S3 vs `data/raw`; S3 validated and feature tables vs `data/` | sha256 equal; tables equal (see below) |
 | `train-initial` | `training run --batch 2023-12 --seed 42` in the container, footprint sampled | gate `pass` without champion, new version `@challenger`, metrics vs host within 1 % |
-| `bootstrap` | `registry bootstrap-champion --version <initial>` in the container | exit 0 (or champion already on that version) |
+| `bootstrap` | `registry bootstrap-champion --version <initial>` in the container (`--force` when the champion is already that version) | exit 0; `nyc-green-duration/v<initial>/reference.parquet` and `reference_meta.json` in bucket `reference` |
 | `train-second` | `training run --batch 2024-01` in the container, footprint sampled | champion compared; same gate verdict as on the host; PR13 limits |
 | `build-api` | `docker compose build model-api` with `GIT_COMMIT`, `IMAGE_TAG`, `BUILD_DATE` | revision label = HEAD |
 | `serve` | `up -d --no-deps --force-recreate model-api` with `MODEL_VERSION=<initial>` | `/ready` 200; `/version` shows that version |
@@ -65,7 +76,7 @@ measured during a real container training run.
 | `latency` | 50 warm-up + 500 sequential single-trip requests (one keep-alive client) | no errors; server histogram counted all 500 |
 | `reproducibility` | `scripts/check_reproducibility.py --version <initial>` on the host (local `data/`, MLflow `http://127.0.0.1:5000`) | only expected lineage mismatches; PR10 (all metrics within 1 %) |
 | `drills` | (a) stop MLflow while serving; (b) restart the API while MLflow is down, wait for `/ready` state `retrying`, start MLflow again and wait for `/ready` 200 without restarting the API container; (c) start the API with version 999 and poll `/ready` twice | (b) `/ready` 503 `retrying`, never `failed`; ready by itself, the seconds from MLflow start to `/ready` 200 are recorded, and a needed restart fails the check; (c) `/ready` 503 `retrying`, `attempts` grows between two polls, 0 container restarts, no `MODEL NOT LOADED` line |
-| `restore` | core + Airflow + model API with the initial version, all healthy | every container `healthy` |
+| `restore` | core + model API with the initial version, all healthy | every container `healthy` |
 
 How the trips of `parity` and `latency` are chosen: the validated 2024-01 batch is read
 from S3 and cast to the canonical schema, and the record rules are applied

@@ -1,0 +1,4 @@
+PID                 COMMAND
+326058              /sbin/docker-init -- python /opt/mlops/start_mlflow.py server --app-name=basic-auth --host=0.0.0.0 --port=5000 --workers=1 --serve-artifacts --artifacts-destination=s3://mlflow-artifacts --allowed-hosts=localhost,localhost:*,127.0.0.1,127.0.0.1:*,mlflow,mlflow:*,host.docker.internal,host.docker.internal:*,10.*,172.*,192.168.*
+326092              /usr/local/bin/python3.13 /usr/local/bin/mlflow server --app-name=basic-auth --host=0.0.0.0 --port=5000 --workers=1 --serve-artifacts --artifacts-destination=s3://mlflow-artifacts --allowed-hosts=localhost,localhost:*,127.0.0.1,127.0.0.1:*,mlflow,mlflow:*,host.docker.internal,host.docker.internal:*,10.*,172.*,192.168.*
+326217              /usr/local/bin/python3.13 -m uvicorn --log-config /usr/local/lib/python3.13/site-packages/mlflow/server/uvicorn_log_config.yaml --host 0.0.0.0 --port 5000 --workers 1 --factory mlflow.server.auth:create_app

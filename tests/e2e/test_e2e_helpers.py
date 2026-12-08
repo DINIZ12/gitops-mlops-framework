@@ -258,3 +258,30 @@ def test_health_ok_once_up_ignores_the_restart_gap(e2e: ModuleType) -> None:
     assert e2e.health_ok_once_up([{"health": None}, {"health": 200}, {"health": 200}])
     assert not e2e.health_ok_once_up([{"health": 200}, {"health": None}])
     assert not e2e.health_ok_once_up([{"health": None}])
+
+
+def test_reference_keys_follow_the_brief(e2e: ModuleType) -> None:
+    assert e2e.reference_keys("nyc-green-duration", "1") == (
+        "nyc-green-duration/v1/reference.parquet",
+        "nyc-green-duration/v1/reference_meta.json",
+    )
+
+
+def test_one_shot_exit_codes(e2e: ModuleType) -> None:
+    lines = [
+        '{"Service": "check-config", "ExitCode": 0}',
+        "not json",
+        '{"Service": "create-buckets", "ExitCode": 1}',
+        '{"Service": "mlflow", "ExitCode": 0}',
+    ]
+    assert e2e.one_shot_exit_codes(lines) == {
+        "check-config": 0,
+        "create-buckets": 1,
+        "mlflow-init-users": None,
+    }
+
+
+def test_code_mismatch_kind(e2e: ModuleType) -> None:
+    assert e2e.code_mismatch_kind("git_commit", True) == "reused_version_from_other_commit"
+    assert e2e.code_mismatch_kind("source_sha256", False) == "unexpected"
+    assert e2e.code_mismatch_kind("data_chain", True) == "unexpected"

@@ -76,3 +76,31 @@
 - Cause: `MLFLOW_DB_PASSWORD`, `AIRFLOW_DB_PASSWORD` and `S3_SECRET_ACCESS_KEY` are substituted without escaping into a SQLAlchemy URL and a JSON connection document.
 - Resolution: documented in `compose/.env.example` and `deploy/.env.example`: only letters, digits, `-` and `_` are allowed. No code change.
 - Verification: `test_env_examples_document_the_password_character_set`.
+
+### Open part of O6 on Compose closed: no password interpolated into a string (D25)
+- Stage: M3 / compose (work package P3a)
+- Detected: the open part of issue O6 (entry above; decision D25 of the M3 brief). A search of `compose/docker-compose.yaml` and every file it mounts or runs (`compose/postgres/init-databases.sh`, `docker/mlflow/*.py`) on 2026-12-08 found three places: (1) `--backend-store-uri=postgresql+psycopg2://${MLFLOW_DB_USER}:${MLFLOW_DB_PASSWORD}@postgres:5432/${MLFLOW_DB_NAME}` on the MLflow command line (a URI, and the password visible in the process list); (2) `AIRFLOW__DATABASE__SQL_ALCHEMY_CONN` with `${AIRFLOW_DB_PASSWORD}` in a URI; (3) `AIRFLOW_CONN_MLOPS_S3` with `${S3_ACCESS_KEY_ID}` and `${S3_SECRET_ACCESS_KEY}` in a JSON document. The PostgreSQL init script already used psql variables, but passed the password with `-v db_password=...` on the psql command line.
+- Cause: values were substituted by Compose into larger strings without escaping.
+- Resolution: (1) `docker/mlflow/start_mlflow.py` builds the address from separate environment values with every part percent-encoded and hands it to `mlflow server` in `MLFLOW_BACKEND_STORE_URI` (the authentication configuration file gets the same address with `%` doubled for `configparser`); (2) and (3) disappeared with the profile `airflow` (D31); the init script reads name and password with psql `\getenv`. The character limit was removed from `compose/.env.example`; `tests/platform/test_platform_files.py::test_no_secret_is_interpolated_into_a_larger_string` fails when a password, key or token is part of a larger string of the Compose file. The limit stays in `deploy/.env.example`, because the kind manifest `deploy/core/mlops-core/mlflow.yaml` still builds the URI with `$(MLFLOW_DB_PASSWORD)` (work package P3b).
+- Verification: test project `mlops-logintest` with fresh volumes, every password and key (`POSTGRES_SUPERUSER_PASSWORD`, `MLFLOW_DB_PASSWORD`, `S3_SECRET_ACCESS_KEY`, `MLFLOW_ADMIN_PASSWORD`, `MLFLOW_SERVICE_PASSWORD`, `MLFLOW_FLASK_SECRET_KEY`) containing `@ : / % # ? $ & ' " \` and a space: `up -d --wait` exit 0, `scripts/platform_smoke.py` `"ok": true`, `docker top` of the MLflow container shows no password or key, raw or encoded (`reports/platform-login-20261208/f1-*`); unit tests `tests/platform/test_mlflow_login.py` (round trip through SQLAlchemy's `make_url` and `configparser`).
+
+### Smoke test died with UnicodeEncodeError when its stdout was piped
+- Stage: M3 / scripts.platform_smoke
+- Detected: `uv run python scripts/platform_smoke.py --env-file <test env> --json > smoke.json` on 2026-12-08: `mlflow_run_artifact_proxy fail ... UnicodeEncodeError: 'charmap' codec can't encode character '\U0001f3c3'`.
+- Cause: at the end of a run on an HTTP tracking server MLflow prints "🏃 View run ..." to stdout; a piped stdout on Windows uses the ANSI code page (the same cause as the `check_reproducibility.py` entry in `docs/issues/integration.md`). The script did not set `MLFLOW_SUPPRESS_PRINTING_URL_TO_STDOUT`.
+- Resolution: the script sets `MLFLOW_SUPPRESS_PRINTING_URL_TO_STDOUT=true` (unless already set) before the first MLflow call.
+- Verification: the same command -> exit 0, `"ok": true` (`reports/platform-login-20261208/f1-testproject-smoke.json`).
+
+### The service user may list the MLflow users
+- Stage: M3 / scripts.platform_smoke (MLflow 3.18.0 login)
+- Detected: first smoke run against the login: `service_user_not_admin fail ... users/list as service user: HTTP 200, expected 403`.
+- Cause: in MLflow 3.18.0 `validate_can_list_users` lets every logged-in user that may create in the workspace list the users (code comment: the reviewer-assignment UI needs the roster; listing grants no access). It is not an administration call; the expectation of the check was wrong.
+- Resolution: the check tests `users/create`, `users/delete` (of a user that does not exist) and `users/update-admin` instead, which are admin-only; `docs/platform.md` says that `users/list` is open to logged-in users.
+- Verification: smoke `service_user_not_admin pass ... users_delete: 403, users_create: 403, users_update_admin: 403`; `admin_user pass ... admin_create_user: 200, admin_delete_user: 200` (`f1-testproject-smoke.json`, `f2-mlops-smoke.json`).
+
+### `up --wait` returned while `mlflow-init-users` was still running
+- Stage: M3 / compose
+- Detected: on the test project, `up -d --wait` printed `Container mlops-logintest-mlflow-init-users-1  Healthy` and returned (exit 0) while the job was still running (`ps -a`: `mlflow-init-users running Up 1 second`).
+- Cause: for a service without a health check Compose's `--wait` waits for the running state, not for the exit of a one-shot job. Services that depend on it with `service_completed_successfully` (trainer, model API) do wait.
+- Resolution: `scripts/e2e_compose.py` runs `docker wait mlops-mlflow-init-users-1` before it reads the exit codes of the one-shot jobs and the job's summary; `docs/platform.md` says where to read the job's result.
+- Verification: `docker wait` returned `0` and the job's summary line was in its log on both projects (`f1-testproject-init-users.txt`, `f2-mlops-init-users.txt`).
