@@ -1,7 +1,8 @@
 # Continuous integration (requirement FR6): every pull request and every push to main runs
 # linting, secret scan, unit tests by FR6 group (data contract, features/common, model
-# behaviour, API, rest) with coverage, DAG integrity, workflow lint, Dockerfile lint, Helm chart
-# lint, image build and vulnerability scan. One job per stage, so a red job names its stage.
+# behaviour, API, rest) with coverage, the drift-statistics check against Evidently (decision
+# D14), DAG integrity, workflow lint, Dockerfile lint, Helm chart lint, image build and
+# vulnerability scan. One job per stage, so a red job names its stage.
 #
 # The same stages run locally with `uv run python scripts/ci_local.py` (docs/ci.md). Keep the
 # tool images (tag + digest) in step with the constants at the top of that script.
@@ -143,6 +144,27 @@ jobs:
           uv run --no-sync coverage combine --keep .coverage.*
           uv run --no-sync coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
           uv run --no-sync coverage report --fail-under="$COVERAGE_MIN" --format=total
+
+  drift-reference:
+    name: drift statistics vs Evidently 0.7.23
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: tests/monitoring/evidently-requirements.txt
+      # Evidently 0.7.23 cannot be imported with the project's pandas 3.1.1: it runs in its own
+      # hash-pinned environment and compares its scores with src/.../monitoring/stats.py.
+      - name: Compare the framework's drift scores with Evidently
+        run: >-
+          uv run --isolated --no-project --python 3.13
+          --with-requirements tests/monitoring/evidently-requirements.txt
+          python scripts/check_drift_reference.py
 
   dag-integrity:
     name: DAG integrity (Airflow 3.3.2)
@@ -340,6 +362,7 @@ jobs:
       - secrets
       - unit
       - coverage
+      - drift-reference
       - dag-integrity
       - workflow-lint
       - dockerfile-lint

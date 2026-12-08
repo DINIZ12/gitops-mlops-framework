@@ -33,6 +33,7 @@ pipeline = [
     "typer>=0.20",
     "requests>=2.32",
     "scipy>=1.16",
+    "prometheus-client>=0.26",
 ]
 
 [project.scripts]

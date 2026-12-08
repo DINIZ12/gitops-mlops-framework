@@ -1,0 +1,24 @@
+# Monitoring: daily input drift, monthly performance, prediction log, tracking, metrics
+# (report Section 5; M3 brief sections 2 and 3). Read by mlops_framework.monitoring.
+drift:
+  window_days: 7
+  threshold: 0.1            # a feature is drifted when score >= threshold
+  persistence_days: 2       # significant drift: the same feature drifted in this many daily runs in a row
+  min_window_rows: 1000     # fewer live requests in the window -> status insufficient_data, no drift
+  features:                 # kinds must match mlops_framework/features/columns.py
+    - { name: PULocationID,    kind: categorical }
+    - { name: DOLocationID,    kind: categorical }
+    - { name: RatecodeID,      kind: categorical }
+    - { name: trip_type,       kind: categorical }
+    - { name: VendorID,        kind: categorical }
+    - { name: trip_distance,   kind: numerical }
+    - { name: pickup_hour,     kind: numerical }
+    - { name: passenger_count, kind: numerical }
+performance:
+  margin: 0.10              # kappa of report Eq. (12)
+prediction_log:
+  prefix: green
+tracking:
+  experiment_name: nyc-green-duration-monitoring
+pushgateway:
+  url: null                 # MLOPS_PUSHGATEWAY_URL overrides it; null = do not push
