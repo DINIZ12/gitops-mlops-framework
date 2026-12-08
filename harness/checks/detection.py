@@ -608,7 +608,35 @@ def false_alarm_runs(
 # --------------------------------------------------------------------------- PR7A
 def config_record(ctx: HarnessContext) -> dict[str, Any]:
     config = monitoring_config(ctx).model_dump(mode="json")
-    return {"monitoring": config, "monitoring_sha256": json_hash(config)}
+    return {
+        "monitoring": config,
+        "monitoring_sha256": json_hash(config),
+        "request_limits": ctx.serving.request.model_dump(mode="json"),
+        "clip": ctx.serving.clip.model_dump(mode="json"),
+        "max_duration_min": ctx.contract.record_rules.max_duration_min,
+    }
+
+
+def versions() -> dict[str, str]:
+    """Python and package versions of the run."""
+    import platform
+    from importlib.metadata import PackageNotFoundError, version
+
+    out = {"python": platform.python_version()}
+    for name in (
+        "mlops-framework",
+        "model-api",
+        "lightgbm",
+        "numpy",
+        "pandas",
+        "scipy",
+        "pydantic",
+    ):
+        try:
+            out[name] = version(name)
+        except PackageNotFoundError:
+            out[name] = "not installed"
+    return out
 
 
 def run_pr7a(ctx: HarnessContext, months: Sequence[str] = TEST_MONTHS) -> CheckOutput:
@@ -644,6 +672,7 @@ def run_pr7a(ctx: HarnessContext, months: Sequence[str] = TEST_MONTHS) -> CheckO
         results={
             "method": METHOD,
             "config": config_record(ctx),
+            "versions": versions(),
             "champions": [c.summary() for c in champions],
             "requests": request_counts,
             "runs": run_rows,
@@ -805,6 +834,7 @@ def run_pr7b(ctx: HarnessContext, months: Sequence[str] = TEST_MONTHS) -> CheckO
         results={
             "method": {k: METHOD[k] for k in ("requests", "day_of_a_request", "S4")},
             "config": config_record(ctx),
+            "versions": versions(),
             "champions": [champion(ctx, m).summary() for m in months],
             "requests": request_counts,
             "s4": shifts,
