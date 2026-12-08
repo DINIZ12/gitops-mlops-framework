@@ -74,7 +74,12 @@ def _tracking(settings: Settings) -> None:
 
 
 def registry_promote(settings: Settings, version: int, approver: str, pr: int) -> dict[str, Any]:
-    """``mlops registry promote`` as a function (MLflow and the data store; tests replace it)."""
+    """``mlops registry promote`` for a proven merged promotion pull request (``finalize``).
+
+    The merged pull request names ``version``, so ``@challenger`` is not required (a newer
+    version may hold it by now; it stays there); a version tagged ``release_result=reverted``
+    is refused. MLflow and the data store; tests replace it.
+    """
     from mlops_framework.registry.cli import reference_publisher
     from mlops_framework.registry.service import promote_version
 
@@ -88,6 +93,8 @@ def registry_promote(settings: Settings, version: int, approver: str, pr: int) -
         publish=reference_publisher(),
         champion_alias=names.champion_alias,
         challenger_alias=names.challenger_alias,
+        require_challenger=False,
+        refuse_reverted=True,
     )
 
 

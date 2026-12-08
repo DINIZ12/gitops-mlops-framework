@@ -66,7 +66,7 @@ error or a time-out; the document then has `error` (and `reason: "timeout"` for 
 |---|---|---|
 | `mlops promotion open --version N` | `status: "already_deployed"` (the values file at the head of `main` already holds N); `status: "opened"` with `pr`, `url`, `branch`, `head_sha`, `base_sha`, `version`, `previous_version`, `reused`, `updated` | version missing in the registry or without `@challenger`; API errors |
 | `mlops promotion wait-merge --pr K [--mode auto\|manual] [--timeout S]` | `merged: true` with `merge_sha`, `merged_by`, `merged_at`; `merged: false` with `reason: "checks_failed"` (auto) or `reason: "closed"`; both with `version` (from the machine line) | `reason: "timeout"`; API errors |
-| `mlops promotion finalize --version N --pr K` | the document of `mlops registry promote` (below) plus `pr`, `merged_by`, `merge_sha`, `pushgateway` | K not merged, its machine line names another version, no merging user; registry refusal or reference-data failure |
+| `mlops promotion finalize --version N --pr K` | the document of `mlops registry promote` (below) plus `pr`, `merged_by`, `merge_sha`, `pushgateway` | K not merged, its machine line names another version, no merging user; N tagged `release_result=reverted`; registry refusal or reference-data failure |
 | `mlops promotion revert --pr K [--timeout S]` | `status: "reverted"` with `pr` (the revert pull request), `merge_sha`, `version`, `restored_version`, `reverted_pr`, `tags_written`; `status: "not_needed"` with `current_version` when the values file no longer holds N | K not merged or without the machine line; check failed, closed, time-out; release tags not written after the merge |
 | `mlops promotion wait-rollout --version N [--timeout S] [--merged-at T]` | `result: "healthy"` or `result: "aborted"` (with `message`), each with `steps`, `timeline` and `rollout_seconds` | `result`/`reason: "timeout"` (with the timeline so far); Rollout not found; API errors |
 | `mlops registry promote --version N --approver NAME [--pr K]` | `status: "promoted"` or `status: "already_champion"` with `version`, `previous_champion_version`, `approver`, `tags_written`, `reference_key`, `reference_written`, `reference_mae`, `reference_validation_month`, `removed_challenger_alias` | version missing, or neither `@challenger` nor champion; no `val_mae` or `validation_month`; reference data not written |
@@ -102,15 +102,19 @@ Details:
 - `finalize` reads pull request K: it must be merged, its line `mlops-promotion: {...}` must
   name version N, and the login in `merged_by` becomes the approver (the App's bot login in auto
   mode, the person's login in manual mode). It then runs `mlops registry promote --version N
-  --approver <merged_by> --pr K` as a function and pushes the result metrics.
+  --approver <merged_by> --pr K` as a function and pushes the result metrics. Because the merged
+  pull request proves the release, N need not carry `@challenger` any more (a newer training run
+  may have moved the alias in the meantime; `@challenger` then stays on that newer version). A
+  version tagged `release_result=reverted` is refused (exit 1, error document, nothing
+  published or tagged): a release that was taken back does not become champion later.
 - `revert` reads `mlops-promotion: {...}` from the body of pull request K and always merges
   automatically (the same check rule). After the merge it sets on version N the tags
   `release_result=reverted`, `revert_pr` (the revert pull request) and `reverted_at` (UTC);
   aliases are not touched, so `@challenger` stays. If the tags cannot be written after the
   merge, the command ends with exit 1 and a document that still says `status: "reverted"`.
 - `mlops registry promote` (also behind `bootstrap-champion`, with approver `bootstrap` and
-  without the `@challenger` condition): the version must exist and carry `@challenger` or
-  already be the champion. The reference data of the version are published first (the function
+  without the `@challenger` condition, and behind `finalize`, see above): called by hand, the
+  version must exist and carry `@challenger` or already be the champion. The reference data of the version are published first (the function
   of `mlops monitoring publish-reference`); if that fails, no tag and no alias changes. Then the
   version tags `approver`, `promoted_at` (UTC), `previous_champion_version` (`none` when there
   was none), `promotion_pr` (when given), `release_result=promoted`, `reference_mae` (the run
