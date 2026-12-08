@@ -100,6 +100,23 @@ Every result JSON has these fields: `check`, `title`, `fingerprint`, `created_at
 | R6 | A grid of 4,320 requests through `build_serving_frame` and M0: distance 0.01, 0.1, 1, 10, 50, 100 mi × 5 zone cases (busiest pair 74→75, same zone 74→74, JFK 132 → Times Sq 230, unknown 264→264 and 265→265) × 24 hours × weekday/weekend/holiday × optional fields present/missing; finite?, min/max raw prediction, share outside [1, 60] (clipped by serving), whether the mean prediction rises with distance | Whether extreme but valid requests produce finite, plausible raw predictions, and how often serving would clip | Accuracy (no ground truth for a synthetic request) |
 | R7 | Twelve corrupted copies of the real raw 2023-12 file (plus an untouched control), each validated by `validate_month` in a temporary local store; expected verdict from the contract written down in `harness/corrupt.py` before the first run; actual verdict, checks that fired, routing | Whether the data contract rejects the faults of requirement FR2 and routes them to quarantine | Faults that are not in the list; combinations of faults |
 
+### L0: the never-retrained first model on the whole stream (H3)
+
+Check `L0` scores the reference fit M0 (batch 2023-12, seed 42, from the fit cache; its
+validation MAE must equal 2.668716115371728, as for every check that uses M0) on every month
+from 2024-01 to 2026-08 (32 months), on the stored feature table of the month, the same way R5
+scores its later months. Per month one row: rows, MAE of variant (a) (the production model), MAE
+of the baseline B0 and the relative improvement over B0, all from the same fit. Variant (b) is not
+part of the harness fit (`fit_and_evaluate` runs with `variants=("a",)`), so it is not scored
+here; it is compared in the replay analysis. Command and result folder:
+
+```sh
+uv run python -m harness --data-dir <data dir> --reports-dir reports/baseline-l0-20261209 run --only L0
+```
+
+The folder `reports/baseline-l0-20261209/` holds `L0.json`, `L0.csv`, the summary and the console
+output. It does not overwrite any older result.
+
 ### Scenario definitions (R5)
 
 - **S1, covariate shift.** Every `trip_distance` × 1.2, durations unchanged, inputs rebuilt

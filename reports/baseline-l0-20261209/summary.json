@@ -1,0 +1,305 @@
+{
+  "checks": [
+    {
+      "check": "M0",
+      "title": "Base model M0 (batch 2023-12, seed 42) and the reference MAE",
+      "status": "not run"
+    },
+    {
+      "check": "V1",
+      "title": "Rolling-origin validation 2023-04 .. 2023-12 (window 3)",
+      "status": "not run"
+    },
+    {
+      "check": "V2",
+      "title": "Seed sensitivity on batch 2023-12",
+      "status": "not run"
+    },
+    {
+      "check": "R1",
+      "title": "Log-normal noise on trip_distance",
+      "status": "not run"
+    },
+    {
+      "check": "R2",
+      "title": "Missing optional inputs (passenger_count, RatecodeID, trip_type)",
+      "status": "not run"
+    },
+    {
+      "check": "R3",
+      "title": "Rare/unseen zone pairs and unseen pick-up zones",
+      "status": "not run"
+    },
+    {
+      "check": "R4",
+      "title": "Reduced training data (50/25/10 % of the window rows)",
+      "status": "not run"
+    },
+    {
+      "check": "R5",
+      "title": "Distribution shift: synthetic S1-S4 and real later months",
+      "status": "not run"
+    },
+    {
+      "check": "R6",
+      "title": "Extreme but valid requests through the serving feature path",
+      "status": "not run"
+    },
+    {
+      "check": "R7",
+      "title": "Corrupted batches against the data contract (FR2)",
+      "status": "not run"
+    },
+    {
+      "check": "PR7A",
+      "title": "Offline drift detection: S1-S3 in five test months, paired controls, false alarms",
+      "status": "not run"
+    },
+    {
+      "check": "PR7B",
+      "title": "Offline performance check: concept shift S4 in five test months, paired controls",
+      "status": "not run"
+    },
+    {
+      "check": "L0",
+      "title": "Never-retrained first model (M0) on every month 2024-01 .. 2026-08",
+      "status": "done",
+      "created_at": "2026-12-08T21:44:14+00:00",
+      "git_commit": "7ae3986f9abc350f176cbafa0adf206a1ba39a28",
+      "git_dirty": true,
+      "framework_source_sha256": "1fa26a1b33ab11d6d636d86bdb34499d303637e5d96452d7a28156a028e7db8a",
+      "seed": 42,
+      "wall_time_s": 278.03898710000794,
+      "table": [
+        {
+          "month": "2024-01",
+          "rows": 52527,
+          "m0_mae": 2.4665886441499443,
+          "b0_mae": 3.7254665854385993,
+          "relative_improvement": 0.33791148368076085
+        },
+        {
+          "month": "2024-02",
+          "rows": 49655,
+          "m0_mae": 2.4316312870808314,
+          "b0_mae": 3.7258488571140878,
+          "relative_improvement": 0.34736180120728566
+        },
+        {
+          "month": "2024-03",
+          "rows": 53258,
+          "m0_mae": 2.4368172679122564,
+          "b0_mae": 3.704539224154117,
+          "relative_improvement": 0.3422077293651353
+        },
+        {
+          "month": "2024-04",
+          "rows": 52033,
+          "m0_mae": 2.4934266991400302,
+          "b0_mae": 3.7085865380303527,
+          "relative_improvement": 0.3276611793817543
+        },
+        {
+          "month": "2024-05",
+          "rows": 56326,
+          "m0_mae": 2.660061804412315,
+          "b0_mae": 4.055972079205577,
+          "relative_improvement": 0.3441617071157629
+        },
+        {
+          "month": "2024-06",
+          "rows": 50725,
+          "m0_mae": 2.655741402765791,
+          "b0_mae": 3.922423196977165,
+          "relative_improvement": 0.3229334853994207
+        },
+        {
+          "month": "2024-07",
+          "rows": 47697,
+          "m0_mae": 2.637858892417613,
+          "b0_mae": 3.7548919918094077,
+          "relative_improvement": 0.29748741157625647
+        },
+        {
+          "month": "2024-08",
+          "rows": 47745,
+          "m0_mae": 2.714187878175637,
+          "b0_mae": 3.8550420637414042,
+          "relative_improvement": 0.29593819385164966
+        },
+        {
+          "month": "2024-09",
+          "rows": 50128,
+          "m0_mae": 2.756315806836645,
+          "b0_mae": 4.206476919087137,
+          "relative_improvement": 0.3447448161834197
+        },
+        {
+          "month": "2024-10",
+          "rows": 52198,
+          "m0_mae": 2.611852356426685,
+          "b0_mae": 3.9134735366616855,
+          "relative_improvement": 0.33259996983276496
+        },
+        {
+          "month": "2024-11",
+          "rows": 48198,
+          "m0_mae": 2.5892050089235066,
+          "b0_mae": 3.9000274907672523,
+          "relative_improvement": 0.3361059594956516
+        },
+        {
+          "month": "2024-12",
+          "rows": 49562,
+          "m0_mae": 2.6799737687985807,
+          "b0_mae": 3.8982525254563303,
+          "relative_improvement": 0.3125191989749657
+        },
+        {
+          "month": "2025-01",
+          "rows": 44585,
+          "m0_mae": 2.4540145809577933,
+          "b0_mae": 3.5864233112780832,
+          "relative_improvement": 0.3157487647259176
+        },
+        {
+          "month": "2025-02",
+          "rows": 42685,
+          "m0_mae": 2.5245726237546826,
+          "b0_mae": 3.7478025067353866,
+          "relative_improvement": 0.3263858970109468
+        },
+        {
+          "month": "2025-03",
+          "rows": 46641,
+          "m0_mae": 2.7499845690644285,
+          "b0_mae": 4.065877303945742,
+          "relative_improvement": 0.3236430016233647
+        },
+        {
+          "month": "2025-04",
+          "rows": 47139,
+          "m0_mae": 2.7734755260074357,
+          "b0_mae": 4.07504649370302,
+          "relative_improvement": 0.3194002742562181
+        },
+        {
+          "month": "2025-05",
+          "rows": 50461,
+          "m0_mae": 2.845552424555363,
+          "b0_mae": 4.251895688419439,
+          "relative_improvement": 0.3307567651987383
+        },
+        {
+          "month": "2025-06",
+          "rows": 45485,
+          "m0_mae": 2.886880996544459,
+          "b0_mae": 4.34423802718845,
+          "relative_improvement": 0.33546896406760174
+        },
+        {
+          "month": "2025-07",
+          "rows": 45187,
+          "m0_mae": 2.957290153343198,
+          "b0_mae": 4.622589461570806,
+          "relative_improvement": 0.3602524779827022
+        },
+        {
+          "month": "2025-08",
+          "rows": 43344,
+          "m0_mae": 3.039757578755506,
+          "b0_mae": 4.679509851421189,
+          "relative_improvement": 0.35041111670438785
+        },
+        {
+          "month": "2025-09",
+          "rows": 45708,
+          "m0_mae": 3.071889360926736,
+          "b0_mae": 4.887636737551414,
+          "relative_improvement": 0.3714980212572677
+        },
+        {
+          "month": "2025-10",
+          "rows": 46184,
+          "m0_mae": 2.8950625431962367,
+          "b0_mae": 4.649819923205728,
+          "relative_improvement": 0.3773817930565595
+        },
+        {
+          "month": "2025-11",
+          "rows": 43681,
+          "m0_mae": 2.865817439830701,
+          "b0_mae": 4.740267889166152,
+          "relative_improvement": 0.3954313328197112
+        },
+        {
+          "month": "2025-12",
+          "rows": 44920,
+          "m0_mae": 2.9638189340009755,
+          "b0_mae": 4.721614536954586,
+          "relative_improvement": 0.37228697709139524
+        },
+        {
+          "month": "2026-01",
+          "rows": 37513,
+          "m0_mae": 3.2051734870168023,
+          "b0_mae": 5.044897546628279,
+          "relative_improvement": 0.3646702519937285
+        },
+        {
+          "month": "2026-02",
+          "rows": 34667,
+          "m0_mae": 3.279496830666253,
+          "b0_mae": 5.098527898770204,
+          "relative_improvement": 0.3567757408060299
+        },
+        {
+          "month": "2026-03",
+          "rows": 41069,
+          "m0_mae": 2.968718057956433,
+          "b0_mae": 4.8925223404514355,
+          "relative_improvement": 0.39321318302196906
+        },
+        {
+          "month": "2026-04",
+          "rows": 41086,
+          "m0_mae": 2.9783510559456947,
+          "b0_mae": 4.81192721770595,
+          "relative_improvement": 0.3810481910477438
+        },
+        {
+          "month": "2026-05",
+          "rows": 41712,
+          "m0_mae": 3.089341991718243,
+          "b0_mae": 4.8908925089502615,
+          "relative_improvement": 0.368348008862433
+        },
+        {
+          "month": "2026-06",
+          "rows": 40995,
+          "m0_mae": 3.1157913691518,
+          "b0_mae": 5.049954262714965,
+          "relative_improvement": 0.38300602202351774
+        },
+        {
+          "month": "2026-07",
+          "rows": 38189,
+          "m0_mae": 3.0389725759106048,
+          "b0_mae": 4.866208419527439,
+          "relative_improvement": 0.37549477664877295
+        },
+        {
+          "month": "2026-08",
+          "rows": 37782,
+          "m0_mae": 3.051752637931197,
+          "b0_mae": 4.783643225168952,
+          "relative_improvement": 0.3620442632773029
+        }
+      ],
+      "notes": [
+        "M0 (batch 2023-12, seed 42) is never refitted; B0 is the zone-pair median table of its window. Each month is scored on its stored feature table, as R5 does.",
+        "Variant (b) is not part of the harness fit and is compared in the replay analysis."
+      ]
+    }
+  ]
+}

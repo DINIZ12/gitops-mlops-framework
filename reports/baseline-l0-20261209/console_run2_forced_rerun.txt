@@ -1,0 +1,2 @@
+2026-12-09 00:39:35,810 INFO    harness: check L0: Never-retrained first model (M0) on every month 2024-01 .. 2026-08
+L0: computed, wall time 278.0 s
