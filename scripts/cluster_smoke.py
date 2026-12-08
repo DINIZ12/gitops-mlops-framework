@@ -3295,10 +3295,17 @@ def autoscale(
     batch: int, step_threads: int, max_threads: int, step_s: float, hold_s: float, limit: float
 ) -> dict[str, Any]:
     """Raise the load until the autoscaler adds replicas, hold, stop, and wait for one replica."""
-    before = get_hpa()
+
+    # earlier load (drills, releases) may have left the autoscaler above its minimum: wait for
+    # its scale-down (default stabilisation window 300 s) instead of starting from there
+    def at_minimum() -> dict[str, Any] | None:
+        hpa = get_hpa()
+        current = (hpa.get("status") or {}).get("currentReplicas")
+        ready = (get_rollout().get("status") or {}).get("readyReplicas")
+        return hpa if current == hpa["spec"]["minReplicas"] == ready else None
+
+    before, waited_for_minimum_s = poll(at_minimum, 900, 10)
     min_replicas = before["spec"]["minReplicas"]
-    if (before.get("status") or {}).get("currentReplicas") != min_replicas:
-        raise RuntimeError("the autoscaler is not at its minimum before the drill")
     sampler = Sampler()
     sampler.start()
     load = LoadGen(batch)
@@ -3374,6 +3381,7 @@ def autoscale(
         "threads_per_step": step_threads,
         "step_s": step_s,
         "hold_s": hold_s,
+        "waited_for_minimum_s": waited_for_minimum_s,
         "min_replicas": min_replicas,
         "max_replicas": before["spec"]["maxReplicas"],
         "target_cpu": [m["resource"]["target"] for m in before["spec"].get("metrics") or []],

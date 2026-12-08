@@ -14,10 +14,10 @@ next to it; the two share no containers, volumes, networks or host ports.
 | `mlops-core` | PostgreSQL 17 (StatefulSet + 2 Gi PVC), SeaweedFS 4.51 with S3 gateway (StatefulSet + 10 Gi PVC; identity file from the Secret `seaweedfs-s3-config`), bucket Job, MLflow 3.18.0 tracking server (Deployment), Airflow database Job, service account `pipeline` and ConfigMap `pipeline-env` of the pipeline pods | `deploy/core` (kustomize, applied by the bootstrap) |
 | `mlops-core` | Airflow 3.3.2 (scheduler with LocalExecutor, DAG processor, API server, StatsD exporter; DAGs by git-sync from `dags/`), Secrets `airflow-*`, pipeline pods of DAG tasks | Argo CD Application `airflow` (chart `airflow` 1.22.0 with `deploy/kind/airflow-values.yaml`); see `docs/airflow.md` |
 | `argocd` | Argo CD v3.6.3: application controller, repo server, API server with web UI, Redis (ApplicationSet controller at 0 replicas; no Dex, no notifications) | Helm chart argo-cd 10.20.2 with `deploy/argocd/values.yaml` (installed by the bootstrap) |
-| `serving` | model API (Deployment + NodePort Service + ServiceMonitor), Secret `predictions-writer` | `deploy/charts/model-api` + `deploy/kind/model-api-values.yaml`, synced by Argo CD (Application `argocd/model-api`) |
+| `serving` | model API (Argo Rollouts `Rollout` with canary analysis + HorizontalPodAutoscaler + NodePort Service + canary Service + ServiceMonitor + AnalysisTemplates), Secret `predictions-writer` | `deploy/charts/model-api` + `deploy/kind/model-api-values.yaml`, synced by Argo CD (Application `argocd/model-api`) |
 | `monitoring` | Prometheus Operator, Prometheus, Alertmanager, Grafana, kube-state-metrics, Pushgateway, Mailpit, alert rules and dashboards; Secret `grafana-admin` | Argo CD Applications `kube-prometheus-stack`, `pushgateway`, `mailpit`, `monitoring-config` (`deploy/argocd/apps`) |
 | `kube-system` | (besides the kind system pods) metrics-server | Argo CD Application `metrics-server` |
-| `argo-rollouts` | empty (Pod Security `restricted`); Argo Rollouts arrives in a later work package | `deploy/core/namespaces.yaml` |
+| `argo-rollouts` | Argo Rollouts v1.10.2 controller (1 replica, dashboard off, metrics with ServiceMonitor; Pod Security `restricted`) | namespace from `deploy/core/namespaces.yaml`; Argo CD Application `argo-rollouts` (chart argo-rollouts 2.43.12 with `deploy/kind/argo-rollouts-values.yaml`) |
 
 **Airflow** (M3 work package P2a) runs in `mlops-core` and starts every pipeline step as a pod
 of the released training image (service account `pipeline`, which may only read the Rollout
@@ -158,7 +158,7 @@ is not `@champion` is only a warning in the report. Then it applies
 `deploy/argocd/apps/model-api.yaml` with `targetRevision: <--revision>`, removes any
 parameter override left from a test, requests a refresh (annotation
 `argocd.argoproj.io/refresh=normal`) and waits (at most 900 s) until the Application is `Synced`
-and `Healthy` at that commit, the Deployment is rolled out and every pod runs
+and `Healthy` at that commit, the Rollout is fully released (`rollout_settled`) and every pod runs
 `<image.repository>@<image.digest>` of the values file. The report keeps the Argo CD chart and
 application version, sync status, health, synced revision, the seconds from "Application
 applied" to "Synced and Healthy with all replicas ready", and the image the pod runs.
@@ -173,13 +173,20 @@ v1.34.1 against a v1.37 server (outside the +/-1 skew policy); every command use
 
 ## Model API chart (`deploy/charts/model-api`)
 
-Deployment + Service (NodePort when `service.nodePort` is set). Values: `image.repository`,
+Since M3 (work package P1b) the workload is an Argo Rollouts `Rollout` with the pod template
+inline (the same pods as the former Deployment) and a canary strategy with analysis; releases,
+analysis, autoscaler and drills are described in `docs/releases.md`. With
+`autoscaling.enabled` (kind values) a HorizontalPodAutoscaler (1-4 replicas, 70 % CPU) owns the
+replica count and the chart renders no `replicas`. The kind values also switch the prediction
+log to the object store (`predictionLogSink: s3`, bucket `predictions`, key of the Secret
+`predictions-writer`, writer id = pod name). The rest of this section describes the pod, which
+is unchanged: Service (NodePort when `service.nodePort` is set). Values: `image.repository`,
 `image.tag`, `image.digest` (when set the pod uses `repository@sha256:...`), `model.name`,
 `model.version` (required; `values.schema.json` accepts only an integer >= 1 and the template
 refuses anything that is not a number, so `champion`/`latest` cannot be deployed),
 `mlflow.trackingUri`, `replicaCount`, `logLevel`, resources, probes. Probes: startup `/ready`
-(5 s x 60 = 5 min for the model download), readiness `/ready`, liveness `/health`. Rolling
-update with `maxUnavailable: 0`, `maxSurge: 1` and a 5 s preStop sleep. Pod security: non-root
+(5 s x 60 = 5 min for the model download), readiness `/ready`, liveness `/health`. Canary
+steps with `maxUnavailable: 0`, `maxSurge: 1` and a 5 s preStop sleep. Pod security: non-root
 uid 10001, read-only root file system with `emptyDir` on `/tmp` and `/app/logs`, all
 capabilities dropped, no privilege escalation, seccomp `RuntimeDefault`,
 `automountServiceAccountToken: false`. The `serving` namespace enforces the Pod Security
@@ -204,7 +211,7 @@ the kustomization). Raw outputs: `reports/cluster/chart-lint.txt`,
    pull request (GitHub App) that writes `image.repository`/`image.digest` into the values
    file; the pull request merges itself when `CI result` is green (`docs/ci.md`, "Release");
 3. Argo CD polls `main` (every 60 s, no jitter), renders the chart with the values file and
-   syncs: the Deployment rolls out the new digest (`maxUnavailable: 0`). The node pulls the
+   syncs: the Rollout releases the new digest as a canary with analysis (`docs/releases.md`). The node pulls the
    public image from GHCR; nothing is loaded into the node for the API.
 
 Promoting another model version is the same: a pull request that changes `model.version`. A
@@ -260,14 +267,15 @@ removes it.
 
 **Drills** (`scripts/cluster_smoke.py`). With `selfHeal: true` Argo CD would revert a
 `helm upgrade`, so `self-heal` and `rollout` set a temporary Helm parameter override on the
-Application (`spec.source.helm.parameters`, `kubectl patch`): `replicaCount` for the drill,
-`logLevel` for the rolling update. Each change is timed from the patch until Argo CD has synced
-it and the Deployment is rolled out. The override is removed at the end, also when the drill
+Application (`spec.source.helm.parameters`, `kubectl patch`): `autoscaling.minReplicas` for the
+drill (since M3; before, `replicaCount`), `logLevel` for the release. Each change is timed from
+the patch until Argo CD has synced it and the Rollout is fully released. The override is removed at the end, also when the drill
 fails, and the drill waits until the Application is `Synced` and `Healthy` again; the report has
 the override and `"removed": true`. The rollout "rollback" is the removal of the `logLevel`
-override, i.e. the return to the state in Git. `gitops-drift` scales the Deployment by hand
-(`kubectl scale`, Git value + 2) and measures the seconds until Argo CD has put the Git value
-back and the extra pods are gone; it fails after `--limit` (default 180 s). All three run the
+override, i.e. the return to the state in Git. `gitops-drift` changes the autoscaler by hand
+(since M3: `kubectl patch hpa`, `maxReplicas` = Git value + 2, because the replica count now
+belongs to the autoscaler; before, `kubectl scale` of the Deployment) and measures the seconds
+until Argo CD has put the Git value back; it fails after `--limit` (default 180 s). All three run the
 same client as before (one prediction every 100 ms on a new connection, 2 s timeout).
 
 `smoke` checks, besides MLflow, S3 and the API: the Application is `Synced` and `Healthy`; its
@@ -301,6 +309,19 @@ the `[FIRING` e-mail, checks subject, sender `alertmanager@mlops.local`, recipie
 = now) and waits for the `[RESOLVED` e-mail; it records the seconds from the POST to the e-mail
 for both and deletes exactly the e-mails it found (fails after `--limit`, default 180 s per
 e-mail). `footprint` now also sums the containers per namespace (`namespaces` in the report).
+
+## From Deployment to Rollout (M3 work package P1b, 2026-12-08; shared machine)
+
+The running cluster was moved once from the Deployment to the Rollout without a rebuild.
+Before the Application `model-api` was pointed at the new chart, the live Deployment was
+annotated by hand with `argocd.argoproj.io/sync-options=PruneLast=true`, so Argo CD deleted it
+only after the Rollout's pod was ready (`reports/cluster/migration-rollout-m3p1b-20261208.json`:
+Rollout pod ready 15.23 s after the patch, Deployment pod terminating at 45.14 s, Application
+`Synced Healthy` after 47.12 s; the request client of that record did not run). This was a
+one-off aid: `PruneLast=true` is NOT a permanent sync option of the Application, because a
+cluster built from nothing has no Deployment to replace. The bootstrap now applies the
+Application `argo-rollouts` (Rollout CRDs, controller) last among the platform Applications and
+before `model-api`, and waits for the Rollout instead of the Deployment.
 
 ## Airflow on the cluster (M3 work package P2a, 2026-12-08; shared machine)
 
