@@ -1,0 +1,11 @@
+{
+  "label": "before",
+  "time": "2026-12-08T13:34:39.563517",
+  "git_head": "7e0231df12de3a6f016c5f594a1859712f7a7b4b",
+  "git_status_porcelain": "",
+  "data_files": 499,
+  "data_bytes": 1086144587,
+  "data_newest_mtime": 1796644856.503133,
+  "data_newest_mtime_iso": "2026-12-07T15:00:56.503133",
+  "data_newest_path": "C:/Users/MSI/Desktop/Special Topics 1/mlops-framework/data\\scenarios\\manifest.json"
+}

@@ -1,0 +1,7494 @@
+{
+ "months": [
+  "2023-01",
+  "2023-02",
+  "2023-03",
+  "2023-04",
+  "2023-05",
+  "2023-06",
+  "2023-07",
+  "2023-08",
+  "2023-09",
+  "2023-10",
+  "2023-11",
+  "2023-12",
+  "2024-01",
+  "2024-02",
+  "2024-03",
+  "2024-04",
+  "2024-05",
+  "2024-06",
+  "2024-07",
+  "2024-08",
+  "2024-09",
+  "2024-10",
+  "2024-11",
+  "2024-12",
+  "2025-01",
+  "2025-02",
+  "2025-03",
+  "2025-04",
+  "2025-05",
+  "2025-06",
+  "2025-07",
+  "2025-08",
+  "2025-09",
+  "2025-10",
+  "2025-11",
+  "2025-12",
+  "2026-01",
+  "2026-02",
+  "2026-03",
+  "2026-04",
+  "2026-05",
+  "2026-06",
+  "2026-07",
+  "2026-08"
+ ],
+ "n_months": 44,
+ "s2_airport_source_trips": {
+  "2023-01": {
+   "total_trips": 63762,
+   "1": 0,
+   "132": 6,
+   "138": 7,
+   "airport_total": 13
+  },
+  "2023-02": {
+   "total_trips": 60788,
+   "1": 2,
+   "132": 6,
+   "138": 5,
+   "airport_total": 13
+  },
+  "2023-03": {
+   "total_trips": 67183,
+   "1": 5,
+   "132": 10,
+   "138": 10,
+   "airport_total": 25
+  },
+  "2023-04": {
+   "total_trips": 61058,
+   "1": 3,
+   "132": 4,
+   "138": 11,
+   "airport_total": 18
+  },
+  "2023-05": {
+   "total_trips": 64197,
+   "1": 3,
+   "132": 7,
+   "138": 10,
+   "airport_total": 20
+  },
+  "2023-06": {
+   "total_trips": 60673,
+   "1": 0,
+   "132": 11,
+   "138": 13,
+   "airport_total": 24
+  },
+  "2023-07": {
+   "total_trips": 56555,
+   "1": 0,
+   "132": 14,
+   "138": 12,
+   "airport_total": 26
+  },
+  "2023-08": {
+   "total_trips": 55809,
+   "1": 0,
+   "132": 10,
+   "138": 18,
+   "airport_total": 28
+  },
+  "2023-09": {
+   "total_trips": 60336,
+   "1": 0,
+   "132": 13,
+   "138": 22,
+   "airport_total": 35
+  },
+  "2023-10": {
+   "total_trips": 60797,
+   "1": 1,
+   "132": 11,
+   "138": 7,
+   "airport_total": 19
+  },
+  "2023-11": {
+   "total_trips": 58917,
+   "1": 0,
+   "132": 9,
+   "138": 8,
+   "airport_total": 17
+  },
+  "2023-12": {
+   "total_trips": 59061,
+   "1": 0,
+   "132": 6,
+   "138": 6,
+   "airport_total": 12
+  },
+  "2024-01": {
+   "total_trips": 52527,
+   "1": 0,
+   "132": 7,
+   "138": 6,
+   "airport_total": 13
+  },
+  "2024-02": {
+   "total_trips": 49655,
+   "1": 0,
+   "132": 6,
+   "138": 8,
+   "airport_total": 14
+  },
+  "2024-03": {
+   "total_trips": 53258,
+   "1": 0,
+   "132": 7,
+   "138": 10,
+   "airport_total": 17
+  },
+  "2024-04": {
+   "total_trips": 52033,
+   "1": 0,
+   "132": 16,
+   "138": 10,
+   "airport_total": 26
+  },
+  "2024-05": {
+   "total_trips": 56326,
+   "1": 0,
+   "132": 9,
+   "138": 14,
+   "airport_total": 23
+  },
+  "2024-06": {
+   "total_trips": 50725,
+   "1": 0,
+   "132": 15,
+   "138": 14,
+   "airport_total": 29
+  },
+  "2024-07": {
+   "total_trips": 47697,
+   "1": 1,
+   "132": 10,
+   "138": 7,
+   "airport_total": 18
+  },
+  "2024-08": {
+   "total_trips": 47745,
+   "1": 0,
+   "132": 18,
+   "138": 18,
+   "airport_total": 36
+  },
+  "2024-09": {
+   "total_trips": 50128,
+   "1": 0,
+   "132": 18,
+   "138": 16,
+   "airport_total": 34
+  },
+  "2024-10": {
+   "total_trips": 52198,
+   "1": 0,
+   "132": 14,
+   "138": 7,
+   "airport_total": 21
+  },
+  "2024-11": {
+   "total_trips": 48198,
+   "1": 0,
+   "132": 7,
+   "138": 7,
+   "airport_total": 14
+  },
+  "2024-12": {
+   "total_trips": 49562,
+   "1": 0,
+   "132": 9,
+   "138": 5,
+   "airport_total": 14
+  },
+  "2025-01": {
+   "total_trips": 44585,
+   "1": 0,
+   "132": 16,
+   "138": 6,
+   "airport_total": 22
+  },
+  "2025-02": {
+   "total_trips": 42685,
+   "1": 0,
+   "132": 12,
+   "138": 4,
+   "airport_total": 16
+  },
+  "2025-03": {
+   "total_trips": 46641,
+   "1": 0,
+   "132": 6,
+   "138": 9,
+   "airport_total": 15
+  },
+  "2025-04": {
+   "total_trips": 47139,
+   "1": 0,
+   "132": 7,
+   "138": 6,
+   "airport_total": 13
+  },
+  "2025-05": {
+   "total_trips": 50461,
+   "1": 0,
+   "132": 5,
+   "138": 10,
+   "airport_total": 15
+  },
+  "2025-06": {
+   "total_trips": 45485,
+   "1": 0,
+   "132": 11,
+   "138": 6,
+   "airport_total": 17
+  },
+  "2025-07": {
+   "total_trips": 45187,
+   "1": 0,
+   "132": 10,
+   "138": 10,
+   "airport_total": 20
+  },
+  "2025-08": {
+   "total_trips": 43344,
+   "1": 0,
+   "132": 9,
+   "138": 18,
+   "airport_total": 27
+  },
+  "2025-09": {
+   "total_trips": 45708,
+   "1": 0,
+   "132": 5,
+   "138": 13,
+   "airport_total": 18
+  },
+  "2025-10": {
+   "total_trips": 46184,
+   "1": 0,
+   "132": 9,
+   "138": 2,
+   "airport_total": 11
+  },
+  "2025-11": {
+   "total_trips": 43681,
+   "1": 0,
+   "132": 6,
+   "138": 8,
+   "airport_total": 14
+  },
+  "2025-12": {
+   "total_trips": 44920,
+   "1": 0,
+   "132": 9,
+   "138": 4,
+   "airport_total": 13
+  },
+  "2026-01": {
+   "total_trips": 37513,
+   "1": 0,
+   "132": 9,
+   "138": 3,
+   "airport_total": 12
+  },
+  "2026-02": {
+   "total_trips": 34667,
+   "1": 0,
+   "132": 4,
+   "138": 3,
+   "airport_total": 7
+  },
+  "2026-03": {
+   "total_trips": 41069,
+   "1": 0,
+   "132": 7,
+   "138": 4,
+   "airport_total": 11
+  },
+  "2026-04": {
+   "total_trips": 41086,
+   "1": 0,
+   "132": 4,
+   "138": 8,
+   "airport_total": 12
+  },
+  "2026-05": {
+   "total_trips": 41712,
+   "1": 0,
+   "132": 7,
+   "138": 11,
+   "airport_total": 18
+  },
+  "2026-06": {
+   "total_trips": 40995,
+   "1": 0,
+   "132": 4,
+   "138": 5,
+   "airport_total": 9
+  },
+  "2026-07": {
+   "total_trips": 38189,
+   "1": 0,
+   "132": 6,
+   "138": 7,
+   "airport_total": 13
+  },
+  "2026-08": {
+   "total_trips": 37782,
+   "1": 0,
+   "132": 4,
+   "138": 6,
+   "airport_total": 10
+  }
+ },
+ "per_month": {
+  "2023-01": {
+   "trips": 63762,
+   "borough_share": {
+    "Manhattan": 0.599840030111979,
+    "Queens": 0.25585772089959535,
+    "Brooklyn": 0.13034409209246886,
+    "Bronx": 0.013315140679401524,
+    "N/A": 0.00028229980239013834,
+    "Unknown": 0.00023524983532511527,
+    "Staten Island": 0.0001254665788400615
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.20198550861014397
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.13903265267714313
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.0614315736645651
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.059706408205514254
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.05738527649697312
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.04446221887644679
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.043976035883441546
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.03317022678084126
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.027649697311878548
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.0273517141871334
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.026316614911702896
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.023211317085411375
+    },
+    {
+     "id": "260",
+     "name": "Woodside",
+     "borough": "Queens",
+     "share": 0.020968601988645273
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.018772936858944198
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.01844358708948904
+    }
+   ],
+   "zones_ge_250": 31,
+   "zones_ge_1000": 15
+  },
+  "2023-02": {
+   "trips": 60788,
+   "borough_share": {
+    "Manhattan": 0.6001348950450747,
+    "Queens": 0.25261564782522866,
+    "Brooklyn": 0.13218069355793907,
+    "Bronx": 0.014427189576890176,
+    "N/A": 0.0003619135355662302,
+    "Unknown": 0.00024675922879515696,
+    "EWR": 3.290123050602092e-05
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.18998815555701784
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.14068566164374546
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.06782588668816214
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.06405869579522275
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.05586628939922353
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.04236033427650194
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.04201487135618872
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.03173323682305718
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.02873922484700928
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.028624070540238206
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.02378758965585313
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.02308021319997368
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.02173126274922682
+    },
+    {
+     "id": "260",
+     "name": "Woodside",
+     "borough": "Queens",
+     "share": 0.02133644798315457
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.01712509047838389
+    }
+   ],
+   "zones_ge_250": 32,
+   "zones_ge_1000": 15
+  },
+  "2023-03": {
+   "trips": 67183,
+   "borough_share": {
+    "Manhattan": 0.6093654644776209,
+    "Queens": 0.2440796034711162,
+    "Brooklyn": 0.12823184436539006,
+    "Bronx": 0.01769792953574565,
+    "N/A": 0.00034234851078397807,
+    "Unknown": 0.00017861661432207554,
+    "EWR": 7.442358930086481e-05,
+    "Staten Island": 2.976943572034592e-05
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.19961895122277956
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.14543857821175
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.06323028147001473
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.06267954690918834
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.056383311254335176
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.041558132265602905
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.040888319961895125
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.03207656698867273
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.02962058854174419
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.0284595805486507
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.025408213387315245
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.023696470833395353
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.020287870443415745
+    },
+    {
+     "id": "260",
+     "name": "Woodside",
+     "borough": "Queens",
+     "share": 0.019469210961106233
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.018724975068097584
+    }
+   ],
+   "zones_ge_250": 30,
+   "zones_ge_1000": 15
+  },
+  "2023-04": {
+   "trips": 61058,
+   "borough_share": {
+    "Manhattan": 0.6059975760752072,
+    "Queens": 0.24961512004978872,
+    "Brooklyn": 0.1258803105244194,
+    "Bronx": 0.017720855579940385,
+    "N/A": 0.0004913361066526909,
+    "Unknown": 0.00016377870221756364,
+    "Staten Island": 8.188935110878182e-05,
+    "EWR": 4.913361066526909e-05
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.21138917095220938
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.1335451537882014
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.06287464378132268
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.0627927544302139
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.055291689868649484
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.03966720167709391
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.039274132791771756
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.02851387205607783
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.027858757247207572
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.027629467064102985
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.026155458744144912
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.023928068393986045
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.02250319368469324
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.01837597038881064
+    },
+    {
+     "id": "260",
+     "name": "Woodside",
+     "borough": "Queens",
+     "share": 0.01765534409905336
+    }
+   ],
+   "zones_ge_250": 30,
+   "zones_ge_1000": 15
+  },
+  "2023-05": {
+   "trips": 64197,
+   "borough_share": {
+    "Manhattan": 0.6102933158870352,
+    "Queens": 0.24571241646805925,
+    "Brooklyn": 0.12634546785675344,
+    "Bronx": 0.01693225540134274,
+    "N/A": 0.00032711808963035657,
+    "Unknown": 0.0002180787264202377,
+    "Staten Island": 0.00012461641509727868,
+    "EWR": 4.6731155661479505e-05
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.2152904341324361
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.13561381372961354
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.06198108945900899
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.05872548561459258
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.054083524152218954
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.04095206941134321
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.037400501581070764
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.02920697228842469
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.028365811486518063
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.02659002757138184
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.026325217689300122
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.026138293066654206
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.02381731233546739
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.01715033412776298
+    },
+    {
+     "id": "260",
+     "name": "Woodside",
+     "borough": "Queens",
+     "share": 0.014844930448463323
+    }
+   ],
+   "zones_ge_250": 30,
+   "zones_ge_1000": 14
+  },
+  "2023-06": {
+   "trips": 60673,
+   "borough_share": {
+    "Manhattan": 0.5764837736719793,
+    "Queens": 0.262208890280685,
+    "Brooklyn": 0.14218845285382295,
+    "Bronx": 0.018344238788258367,
+    "N/A": 0.00047797207983781915,
+    "Unknown": 0.00021426334613419478,
+    "Staten Island": 8.24089792823826e-05
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.2136864832792181
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.13000840571588682
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.05595569693273779
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.05493382558963625
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.04519308423845862
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.04150116196660788
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.038649811283437446
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.0322219108994116
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.02762348985545465
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.02671699108334844
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.026469764145501295
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.026271982595223575
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.0240799037463122
+    },
+    {
+     "id": "260",
+     "name": "Woodside",
+     "borough": "Queens",
+     "share": 0.01771793054571226
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.016514759448189475
+    }
+   ],
+   "zones_ge_250": 31,
+   "zones_ge_1000": 15
+  },
+  "2023-07": {
+   "trips": 56555,
+   "borough_share": {
+    "Manhattan": 0.5670055697993104,
+    "Queens": 0.2628591636460083,
+    "Brooklyn": 0.1485279816108213,
+    "Bronx": 0.020351869861197063,
+    "Unknown": 0.0006365484926178057,
+    "N/A": 0.0004420475643179206,
+    "Staten Island": 0.00017681902572716824
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.22388825037574042
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.12258863053664575
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.0528688886924233
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.05083546989656087
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.042065246220493326
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.04093360445583945
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.040067191229776325
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.029546459199009813
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.02829104411634692
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.027088674741402176
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.026275307223057202
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.025497303509857662
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.024188842719476616
+    },
+    {
+     "id": "260",
+     "name": "Woodside",
+     "borough": "Queens",
+     "share": 0.020528688886924232
+    },
+    {
+     "id": "66",
+     "name": "DUMBO/Vinegar Hill",
+     "borough": "Brooklyn",
+     "share": 0.018742816727079833
+    }
+   ],
+   "zones_ge_250": 30,
+   "zones_ge_1000": 15
+  },
+  "2023-08": {
+   "trips": 55809,
+   "borough_share": {
+    "Manhattan": 0.5681341719077568,
+    "Queens": 0.2703506602877672,
+    "Brooklyn": 0.14245014245014245,
+    "Bronx": 0.017774910856671863,
+    "Unknown": 0.000680893762654769,
+    "N/A": 0.0004837929366231253,
+    "Staten Island": 0.0001254277983837732
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.21580748624773782
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.12460355856582271
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.05339640559766346
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.050368220179540936
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.04997401852747765
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.0433084269562257
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.04049526062104678
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.028740884086796037
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.027307423533838627
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.02582020821014532
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.025354333530434158
+    },
+    {
+     "id": "93",
+     "name": "Flushing Meadows-Corona Park",
+     "borough": "Queens",
+     "share": 0.02528266050278629
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.02386711820674085
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.02340124352702969
+    },
+    {
+     "id": "66",
+     "name": "DUMBO/Vinegar Hill",
+     "borough": "Brooklyn",
+     "share": 0.019118780125069432
+    }
+   ],
+   "zones_ge_250": 31,
+   "zones_ge_1000": 15
+  },
+  "2023-09": {
+   "trips": 60336,
+   "borough_share": {
+    "Manhattan": 0.559831609652612,
+    "Queens": 0.2890977194378149,
+    "Brooklyn": 0.13477857332272608,
+    "Bronx": 0.015496552638557412,
+    "Unknown": 0.0003977724741447892,
+    "N/A": 0.0003977724741447892
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.20778639618138425
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.12829819676478388
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.053135773004508086
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.05089830283744365
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.049704985415009284
+    },
+    {
+     "id": "93",
+     "name": "Flushing Meadows-Corona Park",
+     "borough": "Queens",
+     "share": 0.043257756563245826
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.0416998143728454
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.039313179527976666
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.029103686024927074
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.0270319543887563
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.024595597984619463
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.02394921771413418
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.023335985149827633
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.02250729249535932
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.01725338106603023
+    }
+   ],
+   "zones_ge_250": 31,
+   "zones_ge_1000": 15
+  },
+  "2023-10": {
+   "trips": 60797,
+   "borough_share": {
+    "Manhattan": 0.6007533266444068,
+    "Queens": 0.25229863315624124,
+    "Brooklyn": 0.13474349063276148,
+    "Bronx": 0.011349244206128591,
+    "N/A": 0.0005427899402931065,
+    "Unknown": 0.0001809299800977022,
+    "Staten Island": 0.00011513726006217413,
+    "EWR": 1.6448180008882016e-05
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.2261953714821455
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.13508890241294802
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.06008520157244601
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.05056170534730332
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.04967350362682369
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.04908136914650394
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.04750234386565127
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.027600046054904025
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.026004572594042468
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.02562626445383818
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.02424461733309209
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.023471552872674637
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.02227083573202625
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.019754264190667302
+    },
+    {
+     "id": "260",
+     "name": "Woodside",
+     "borough": "Queens",
+     "share": 0.015066532888135928
+    }
+   ],
+   "zones_ge_250": 31,
+   "zones_ge_1000": 14
+  },
+  "2023-11": {
+   "trips": 58917,
+   "borough_share": {
+    "Manhattan": 0.6032214810665852,
+    "Queens": 0.2567001035354821,
+    "Brooklyn": 0.12639815333435173,
+    "Bronx": 0.012526096033402923,
+    "N/A": 0.0006110290748001426,
+    "Unknown": 0.00037340665682230933,
+    "Staten Island": 0.00016973029855559517
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.23232683266289866
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.13658197124768742
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.05424580341836821
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.0511906580443675
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.05051173685014512
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.04962913929765603
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.04891627204372252
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.02941426073968464
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.025866897499872702
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.025849924470017143
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.024644839350272417
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.023219104842405417
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.02248926455861636
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.020180932498260265
+    },
+    {
+     "id": "260",
+     "name": "Woodside",
+     "borough": "Queens",
+     "share": 0.0182799531544376
+    }
+   ],
+   "zones_ge_250": 29,
+   "zones_ge_1000": 15
+  },
+  "2023-12": {
+   "trips": 59061,
+   "borough_share": {
+    "Manhattan": 0.5883239362692809,
+    "Queens": 0.2584107956180898,
+    "Brooklyn": 0.13885643656558475,
+    "Bronx": 0.01366383908162747,
+    "N/A": 0.0004232911735324495,
+    "Unknown": 0.00028783799800206563,
+    "Staten Island": 3.386329388259596e-05
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.22663009430927347
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.13873791503699565
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.05275901186908451
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.05162459152401754
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.0511674370566025
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.048813938131762075
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.0453090872149134
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.033677045766241684
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.027429268044902727
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.025092700767003605
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.023856690540288855
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.023755100658641067
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.021012173854150794
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.02038570291732277
+    },
+    {
+     "id": "260",
+     "name": "Woodside",
+     "borough": "Queens",
+     "share": 0.017219484939300044
+    }
+   ],
+   "zones_ge_250": 28,
+   "zones_ge_1000": 15
+  },
+  "2024-01": {
+   "trips": 52527,
+   "borough_share": {
+    "Manhattan": 0.6066594322919642,
+    "Queens": 0.2531650389323586,
+    "Brooklyn": 0.1279722809221924,
+    "Bronx": 0.011099053819940221,
+    "Unknown": 0.0007424752984179565,
+    "N/A": 0.0003046052506330078,
+    "Staten Island": 5.711348449368896e-05
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.2265691929864641
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.15711919584213832
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.05191615740476326
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.05182096826394045
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.04917471014906619
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.04723285167628077
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.04677594380033126
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.03384925847659299
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.029718049764882824
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.027186018618995944
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.023740171721210044
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.023625944752222666
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.022217145468045006
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.020427589620576083
+    },
+    {
+     "id": "260",
+     "name": "Woodside",
+     "borough": "Queens",
+     "share": 0.017343461457916882
+    }
+   ],
+   "zones_ge_250": 27,
+   "zones_ge_1000": 14
+  },
+  "2024-02": {
+   "trips": 49655,
+   "borough_share": {
+    "Manhattan": 0.6110361494310744,
+    "Queens": 0.24317792770113786,
+    "Brooklyn": 0.1351525526130299,
+    "Bronx": 0.009545866478703051,
+    "Unknown": 0.0005840298056590474,
+    "N/A": 0.0004833350115799013,
+    "Staten Island": 2.0138958815829222e-05
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.22555633873728728
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.1469942603967375
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.06075923874735676
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.0523814318799718
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.0491390595106233
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.048454334910885105
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.045171684623904945
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.0337730339341456
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.0336320612224348
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.026482730842815428
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.024952169972812407
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.022636189708992047
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.021629241768200583
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.016936864364112375
+    },
+    {
+     "id": "260",
+     "name": "Woodside",
+     "borough": "Queens",
+     "share": 0.015084080153056087
+    }
+   ],
+   "zones_ge_250": 27,
+   "zones_ge_1000": 13
+  },
+  "2024-03": {
+   "trips": 53258,
+   "borough_share": {
+    "Manhattan": 0.5942205865785422,
+    "Queens": 0.2605617935333659,
+    "Brooklyn": 0.13513462766157197,
+    "Bronx": 0.009144166134665215,
+    "Unknown": 0.0006759547861354163,
+    "N/A": 0.00022531826204513875,
+    "Staten Island": 3.755304367418979e-05
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.22721469075068534
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.14401592249051787
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.055033985504525144
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.05238649592549476
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.049945548086672426
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.049269593300537005
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.04898794547298058
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.039355589770550904
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.03338465582635473
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.027207180141950504
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.023677194036576664
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.02335799316534605
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.02219384881144617
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.02009087836569154
+    },
+    {
+     "id": "260",
+     "name": "Woodside",
+     "borough": "Queens",
+     "share": 0.016936422697059597
+    }
+   ],
+   "zones_ge_250": 29,
+   "zones_ge_1000": 14
+  },
+  "2024-04": {
+   "trips": 52033,
+   "borough_share": {
+    "Manhattan": 0.6266023485095997,
+    "Queens": 0.23984778890319605,
+    "Brooklyn": 0.12388292045432706,
+    "Bronx": 0.009090384948013761,
+    "Unknown": 0.000288278592431726,
+    "N/A": 0.00026906001960294427,
+    "Staten Island": 1.9218572828781735e-05
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.23563892145369286
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.15065439240482
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.06438221897641881
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.051697960909422865
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.04921876501451002
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.048469240674187536
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.04618223050756251
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.03286375953721676
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.029077700689946764
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.021947610170468743
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.021505582995406763
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.021428708704091633
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.02052543578113889
+    },
+    {
+     "id": "66",
+     "name": "DUMBO/Vinegar Hill",
+     "borough": "Brooklyn",
+     "share": 0.016335786904464474
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.016009071166375184
+    }
+   ],
+   "zones_ge_250": 27,
+   "zones_ge_1000": 13
+  },
+  "2024-05": {
+   "trips": 56326,
+   "borough_share": {
+    "Manhattan": 0.6142456414444484,
+    "Queens": 0.24395483435713525,
+    "Brooklyn": 0.13088094308134787,
+    "Bronx": 0.01010190675709264,
+    "Unknown": 0.000497106132159216,
+    "N/A": 0.0002663068565138657,
+    "Staten Island": 5.3261371302773145e-05
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.23296523807832972
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.14575861946525584
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.05372296985406384
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.05216063629584916
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.05175229911586124
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.051681283954124205
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.04502361254127756
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.03114014842168803
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.029258246635656713
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.02190817739587402
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.02098498029329262
+    },
+    {
+     "id": "66",
+     "name": "DUMBO/Vinegar Hill",
+     "borough": "Brooklyn",
+     "share": 0.02050562795156766
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.019333877782906652
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.019298370202038135
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.01638674857081987
+    }
+   ],
+   "zones_ge_250": 27,
+   "zones_ge_1000": 14
+  },
+  "2024-06": {
+   "trips": 50725,
+   "borough_share": {
+    "Manhattan": 0.61581074420897,
+    "Queens": 0.23310004928536224,
+    "Brooklyn": 0.138038442582553,
+    "Bronx": 0.012341054706752095,
+    "Unknown": 0.00041399704287826516,
+    "N/A": 0.0002759980285855101,
+    "Staten Island": 1.9714144898965007e-05
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.24386397240019714
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.1374075899457861
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.05113849186791523
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.04989650073928043
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.04936421882700838
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.04532281912272055
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.04410054213898472
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.03020206998521439
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.027934943321833414
+    },
+    {
+     "id": "66",
+     "name": "DUMBO/Vinegar Hill",
+     "borough": "Brooklyn",
+     "share": 0.025017249876786593
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.021784130113356334
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.02168555938886151
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.020640709709216363
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.017742730409068506
+    },
+    {
+     "id": "260",
+     "name": "Woodside",
+     "borough": "Queens",
+     "share": 0.016362740266140957
+    }
+   ],
+   "zones_ge_250": 28,
+   "zones_ge_1000": 13
+  },
+  "2024-07": {
+   "trips": 47697,
+   "borough_share": {
+    "Manhattan": 0.62504979348806,
+    "Queens": 0.22858880013418034,
+    "Brooklyn": 0.13296433737970942,
+    "Bronx": 0.012411682076440866,
+    "N/A": 0.0004822106212130742,
+    "Unknown": 0.00046124494202989705,
+    "EWR": 2.096567918317714e-05,
+    "Staten Island": 2.096567918317714e-05
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.2502882780887687
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.1468436169989727
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.05870390171289599
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.047696920141727994
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.04425854875568694
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.04400696060548882
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.043503784305092566
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.029792230119294716
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.027527936767511585
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.026081304903872362
+    },
+    {
+     "id": "66",
+     "name": "DUMBO/Vinegar Hill",
+     "borough": "Brooklyn",
+     "share": 0.024089565381470533
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.023502526364341574
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.02178334067132105
+    },
+    {
+     "id": "260",
+     "name": "Woodside",
+     "borough": "Queens",
+     "share": 0.017757930268151038
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.0159548818583978
+    }
+   ],
+   "zones_ge_250": 25,
+   "zones_ge_1000": 13
+  },
+  "2024-08": {
+   "trips": 47745,
+   "borough_share": {
+    "Manhattan": 0.5892973086187036,
+    "Queens": 0.2642370928893078,
+    "Brooklyn": 0.13505079065870773,
+    "Bronx": 0.010409466959891088,
+    "Unknown": 0.000691171850455545,
+    "N/A": 0.0002932244214053828,
+    "Staten Island": 2.0944601528955913e-05
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.23690438789402032
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.13731280762383496
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.05403707194470625
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.04760707927531679
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.0471253534401508
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.04287359932977275
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.042496596502251544
+    },
+    {
+     "id": "93",
+     "name": "Flushing Meadows-Corona Park",
+     "borough": "Queens",
+     "share": 0.0371976123154257
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.03078856424756519
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.02802387684574301
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.024840297413341712
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.021991831605403706
+    },
+    {
+     "id": "66",
+     "name": "DUMBO/Vinegar Hill",
+     "borough": "Brooklyn",
+     "share": 0.02182427479317206
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.019373756414284217
+    },
+    {
+     "id": "260",
+     "name": "Woodside",
+     "borough": "Queens",
+     "share": 0.016106398575767095
+    }
+   ],
+   "zones_ge_250": 26,
+   "zones_ge_1000": 13
+  },
+  "2024-09": {
+   "trips": 50128,
+   "borough_share": {
+    "Manhattan": 0.5937400255346313,
+    "Queens": 0.26508139163740824,
+    "Brooklyn": 0.126276731567188,
+    "Bronx": 0.013924353654644112,
+    "Unknown": 0.0006184168528566869,
+    "N/A": 0.00035908075327162467
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.24303782317267794
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.13094478135971913
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.053981806575167574
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.049453399297797636
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.04695978295563358
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.04672039578678583
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.04398739227577402
+    },
+    {
+     "id": "93",
+     "name": "Flushing Meadows-Corona Park",
+     "borough": "Queens",
+     "share": 0.03331471433131184
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.03265639961698053
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.026831311841685284
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.0249361634216406
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.022462496010213853
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.01849265879348867
+    },
+    {
+     "id": "260",
+     "name": "Woodside",
+     "borough": "Queens",
+     "share": 0.016537663581232046
+    },
+    {
+     "id": "66",
+     "name": "DUMBO/Vinegar Hill",
+     "borough": "Brooklyn",
+     "share": 0.01615863389722311
+    }
+   ],
+   "zones_ge_250": 28,
+   "zones_ge_1000": 12
+  },
+  "2024-10": {
+   "trips": 52198,
+   "borough_share": {
+    "Manhattan": 0.6208283842292808,
+    "Queens": 0.23100501934940035,
+    "Brooklyn": 0.1342388597264263,
+    "Bronx": 0.0130273190543699,
+    "Unknown": 0.0006130503084409364,
+    "N/A": 0.00026820950994290967,
+    "Staten Island": 1.9157822138779262e-05
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.25181041419211464
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.13985210161308861
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.06105597915628951
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.05308632514655734
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.051036438177707956
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.04910149814169125
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.04128510670906931
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.03287482279014522
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.027280738725621673
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.0249434844246906
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.024886010958274262
+    },
+    {
+     "id": "66",
+     "name": "DUMBO/Vinegar Hill",
+     "borough": "Brooklyn",
+     "share": 0.01844898271964443
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.017376144679872793
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.015402888999578528
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.013831947584198628
+    }
+   ],
+   "zones_ge_250": 30,
+   "zones_ge_1000": 11
+  },
+  "2024-11": {
+   "trips": 48198,
+   "borough_share": {
+    "Manhattan": 0.6316029710776381,
+    "Queens": 0.2169384621768538,
+    "Brooklyn": 0.14247479148512388,
+    "Bronx": 0.007821901323706379,
+    "N/A": 0.0006224324660774306,
+    "Unknown": 0.0004357027262542014,
+    "Staten Island": 0.00010373874434623843
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.2540146894061994
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.1496327648450143
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.056392381426615214
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.05280302087223536
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.046225984480683845
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.04612224573633761
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.04278185816838873
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.03815511017054649
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.028984605170339017
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.022739532760695465
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.02251130752313374
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.01935764969500809
+    },
+    {
+     "id": "66",
+     "name": "DUMBO/Vinegar Hill",
+     "borough": "Brooklyn",
+     "share": 0.017096145068260092
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.016909415328436865
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.01580978463836674
+    }
+   ],
+   "zones_ge_250": 28,
+   "zones_ge_1000": 11
+  },
+  "2024-12": {
+   "trips": 49562,
+   "borough_share": {
+    "Manhattan": 0.6289495984827085,
+    "Queens": 0.2308018239780477,
+    "Brooklyn": 0.13256123643113676,
+    "Bronx": 0.006860094427182115,
+    "N/A": 0.0004842419595657964,
+    "Unknown": 0.00034300472135910575
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.2545095032484565
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.14833945361365564
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.05687825350066583
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.054033331988216776
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.05373068076348816
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.04350106936766071
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.042754529679996774
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.039526249949558126
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.0327065090190065
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.023788386263669747
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.021407529962471247
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.019127557402848955
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.0189056131713813
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.01636334288366087
+    },
+    {
+     "id": "66",
+     "name": "DUMBO/Vinegar Hill",
+     "borough": "Brooklyn",
+     "share": 0.013336830636374641
+    }
+   ],
+   "zones_ge_250": 26,
+   "zones_ge_1000": 11
+  },
+  "2025-01": {
+   "trips": 44585,
+   "borough_share": {
+    "Manhattan": 0.6513625658853874,
+    "Queens": 0.2106089491981608,
+    "Brooklyn": 0.1306268924526186,
+    "Bronx": 0.006526858809016486,
+    "Unknown": 0.00056072670180554,
+    "N/A": 0.0002467197487944376,
+    "Staten Island": 6.72872042166648e-05
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.25499607491308734
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.17597846809465068
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.06154536279017607
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.048020634742626446
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.0463160255691376
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.04322081417517102
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.04196478636312661
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.03705282045531008
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.03128854996074913
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.027542895592688126
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.025479421330043737
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.017920825389705058
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.01639564876079399
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.015453627901760681
+    },
+    {
+     "id": "66",
+     "name": "DUMBO/Vinegar Hill",
+     "borough": "Brooklyn",
+     "share": 0.011954693282494112
+    }
+   ],
+   "zones_ge_250": 25,
+   "zones_ge_1000": 11
+  },
+  "2025-02": {
+   "trips": 42685,
+   "borough_share": {
+    "Manhattan": 0.6537191050720393,
+    "Queens": 0.20782476279723555,
+    "Brooklyn": 0.12983483659365117,
+    "Bronx": 0.007731053063136933,
+    "Unknown": 0.0006793955722150638,
+    "N/A": 0.00014056460114794425,
+    "Staten Island": 7.028230057397213e-05
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.25065011128030923
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.17460466205927141
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.05472648471359962
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.05409394400843388
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.04584748740775448
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.04491039006676818
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.03919409628675179
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.036617078599039475
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.03008082464566007
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.028651751200655967
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.025090781304908046
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.018413962750380694
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.01632892116668619
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.014876420288157432
+    },
+    {
+     "id": "134",
+     "name": "Kew Gardens",
+     "borough": "Queens",
+     "share": 0.010401780484947875
+    }
+   ],
+   "zones_ge_250": 25,
+   "zones_ge_1000": 11
+  },
+  "2025-03": {
+   "trips": 46641,
+   "borough_share": {
+    "Manhattan": 0.6317617546793594,
+    "Queens": 0.22426620355481228,
+    "Brooklyn": 0.1337021075877447,
+    "Bronx": 0.008962071996741065,
+    "Unknown": 0.0008576145451426856,
+    "N/A": 0.00038592654531420853,
+    "Staten Island": 6.432109088570143e-05
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.2506164104543213
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.1597950301237109
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.05353658798053215
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.052614652344503764
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.0512210287086469
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.040715250530649
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.03893570034947793
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.03681310435024978
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.032181985806479275
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.02817263780793722
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.024849381445509317
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.019982418901824575
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.01462232799468279
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.014214961085740014
+    },
+    {
+     "id": "66",
+     "name": "DUMBO/Vinegar Hill",
+     "borough": "Brooklyn",
+     "share": 0.01333590617696876
+    }
+   ],
+   "zones_ge_250": 26,
+   "zones_ge_1000": 11
+  },
+  "2025-04": {
+   "trips": 47139,
+   "borough_share": {
+    "Manhattan": 0.6487621714503914,
+    "Queens": 0.2154055028744776,
+    "Brooklyn": 0.12441927066760007,
+    "Bronx": 0.010522073018095419,
+    "Unknown": 0.0005727741360656781,
+    "N/A": 0.0003182078533698212
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.2547784212647701
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.16203143893591293
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.060077642716222235
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.05653492861537156
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.04465516875623157
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.042024650501707714
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.0369545387046819
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.03336939689004858
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.02991153821676319
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.02692038439508687
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.024756570992172086
+    },
+    {
+     "id": "66",
+     "name": "DUMBO/Vinegar Hill",
+     "borough": "Brooklyn",
+     "share": 0.019728886908928912
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.017649928933579414
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.014510278113663845
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.012516175565879632
+    }
+   ],
+   "zones_ge_250": 26,
+   "zones_ge_1000": 11
+  },
+  "2025-05": {
+   "trips": 50461,
+   "borough_share": {
+    "Manhattan": 0.6354610491270486,
+    "Queens": 0.2168407284833832,
+    "Brooklyn": 0.13346941202116486,
+    "Bronx": 0.013138859713442063,
+    "Unknown": 0.0006143358237054359,
+    "N/A": 0.00041616297734884365,
+    "Staten Island": 5.945185390697766e-05
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.25336398406690314
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.16091635124155287
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.05439844632488457
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.048453260934186795
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.04468797685341155
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.043835833614078196
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.038742791462713776
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.032678702364202054
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.03002318622302372
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.028635976298527575
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.022552069915380196
+    },
+    {
+     "id": "66",
+     "name": "DUMBO/Vinegar Hill",
+     "borough": "Brooklyn",
+     "share": 0.021561205683597234
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.01916331424268247
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.012940686867085473
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.0122470819048374
+    }
+   ],
+   "zones_ge_250": 26,
+   "zones_ge_1000": 12
+  },
+  "2025-06": {
+   "trips": 45485,
+   "borough_share": {
+    "Manhattan": 0.6201604924700451,
+    "Queens": 0.2179619654831263,
+    "Brooklyn": 0.14380565021435637,
+    "Bronx": 0.017258436847312302,
+    "Unknown": 0.0004836759371221282,
+    "N/A": 0.0002638232384302517,
+    "Staten Island": 6.595580960756293e-05
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.26259206331757723
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.14888424755413873
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.04988457733318676
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.04300318786413103
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.04225568868857865
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.04223370341870947
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.036891282840496864
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.035286358140046166
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.032450258326920965
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.030251731340002197
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.02279872485434759
+    },
+    {
+     "id": "66",
+     "name": "DUMBO/Vinegar Hill",
+     "borough": "Brooklyn",
+     "share": 0.021677476091019016
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.01659887875123667
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.01242167747609102
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.011410355062108387
+    }
+   ],
+   "zones_ge_250": 27,
+   "zones_ge_1000": 11
+  },
+  "2025-07": {
+   "trips": 45187,
+   "borough_share": {
+    "Manhattan": 0.6117246110607033,
+    "Queens": 0.21944364529621352,
+    "Brooklyn": 0.14439993803527562,
+    "Bronx": 0.023281032155265894,
+    "Unknown": 0.0006639077610817271,
+    "N/A": 0.0003098236218381393,
+    "Staten Island": 0.00017704206962179387
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.2618894814880386
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.14422289596565385
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.049306216389669595
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.045123597494854714
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.040719676013012594
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.03877221324717286
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.035563325735277845
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.033062606501870005
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.0295881558855423
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.0273972602739726
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.022285170513643305
+    },
+    {
+     "id": "66",
+     "name": "DUMBO/Vinegar Hill",
+     "borough": "Brooklyn",
+     "share": 0.019452497399694603
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.018677938345099253
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.012038860734281984
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.011906079182065639
+    }
+   ],
+   "zones_ge_250": 25,
+   "zones_ge_1000": 11
+  },
+  "2025-08": {
+   "trips": 43344,
+   "borough_share": {
+    "Manhattan": 0.5657530454042082,
+    "Queens": 0.2551218161683278,
+    "Brooklyn": 0.1527547065337763,
+    "Bronx": 0.025193798449612403,
+    "Unknown": 0.0007382798080472499,
+    "N/A": 0.00043835363602805466
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.25339147286821706
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.12488464377999262
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.04729605020302695
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.04351236618678479
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.039751753414544115
+    },
+    {
+     "id": "93",
+     "name": "Flushing Meadows-Corona Park",
+     "borough": "Queens",
+     "share": 0.03942875599852344
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.035898855666297524
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.03483757844222961
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.033614802510151344
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.02743170911775563
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.025170727205610928
+    },
+    {
+     "id": "66",
+     "name": "DUMBO/Vinegar Hill",
+     "borough": "Brooklyn",
+     "share": 0.024109449981543005
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.020579549649317092
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.020095053525286084
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.01227390180878553
+    }
+   ],
+   "zones_ge_250": 24,
+   "zones_ge_1000": 12
+  },
+  "2025-09": {
+   "trips": 45708,
+   "borough_share": {
+    "Manhattan": 0.5945786295615647,
+    "Queens": 0.2333289577316881,
+    "Brooklyn": 0.15030191651352062,
+    "Bronx": 0.02084974183950293,
+    "N/A": 0.00048131618097488403,
+    "Unknown": 0.00043756016452262185,
+    "Staten Island": 2.1878008226131093e-05
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.2671742364575129
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.12498906099588693
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.049116128467664305
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.04710335171086024
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.04069309530060383
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.0381333683381465
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.033692132668241885
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.03126367375514133
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.031219917738689068
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.02585980572328695
+    },
+    {
+     "id": "93",
+     "name": "Flushing Meadows-Corona Park",
+     "borough": "Queens",
+     "share": 0.02259998249759342
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.021899886234357225
+    },
+    {
+     "id": "66",
+     "name": "DUMBO/Vinegar Hill",
+     "borough": "Brooklyn",
+     "share": 0.019362037280126018
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.01761179662203553
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.011660978384527872
+    }
+   ],
+   "zones_ge_250": 26,
+   "zones_ge_1000": 12
+  },
+  "2025-10": {
+   "trips": 46184,
+   "borough_share": {
+    "Manhattan": 0.6120084877879786,
+    "Queens": 0.21555084011778972,
+    "Brooklyn": 0.1531915815000866,
+    "Bronx": 0.01779837173046943,
+    "N/A": 0.0007794907327212888,
+    "Unknown": 0.0006712281309544431
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.26758184652693573
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.13329291529534038
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.049367746405681624
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.046076563311969514
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.04598995323055604
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.039689069807725616
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.037826953057335876
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.03654945435648709
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.03141780703273861
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.029230902477048328
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.024077602632946477
+    },
+    {
+     "id": "66",
+     "name": "DUMBO/Vinegar Hill",
+     "borough": "Brooklyn",
+     "share": 0.02074311449852763
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.016390957907500434
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.0117140135111727
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.01047981985103066
+    }
+   ],
+   "zones_ge_250": 26,
+   "zones_ge_1000": 11
+  },
+  "2025-11": {
+   "trips": 43681,
+   "borough_share": {
+    "Manhattan": 0.6102882260021519,
+    "Queens": 0.21574597651152674,
+    "Brooklyn": 0.15716215288111535,
+    "Bronx": 0.015979487649092284,
+    "Unknown": 0.000503651473180559,
+    "N/A": 0.0002976122341521485,
+    "Staten Island": 2.2893248780934502e-05
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.2708500263272361
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.12781300794395734
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.04860236716192395
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.04670222751310638
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.04230672374716696
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.03946796089833108
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.039422174400769214
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.037636500995856324
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.02973833016643392
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.029669650420091113
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.020466564410155444
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.018955609990613766
+    },
+    {
+     "id": "66",
+     "name": "DUMBO/Vinegar Hill",
+     "borough": "Brooklyn",
+     "share": 0.016506032371053775
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.012545500331952108
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.012018955609990613
+    }
+   ],
+   "zones_ge_250": 25,
+   "zones_ge_1000": 10
+  },
+  "2025-12": {
+   "trips": 44920,
+   "borough_share": {
+    "Manhattan": 0.6173419412288513,
+    "Queens": 0.2141807658058771,
+    "Brooklyn": 0.15182546749777381,
+    "Bronx": 0.015716829919857525,
+    "Unknown": 0.0005565449688334817,
+    "N/A": 0.0003116651825467498,
+    "Staten Island": 6.67853962600178e-05
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.26651825467497775
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.13947016918967053
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.05006678539626002
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.046193232413178985
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.0427426536064114
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.041273374888691004
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.03958147818343722
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.03715494211932324
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.0304986642920748
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.028851291184327693
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.020837043633125555
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.01896705253784506
+    },
+    {
+     "id": "66",
+     "name": "DUMBO/Vinegar Hill",
+     "borough": "Brooklyn",
+     "share": 0.015471950133570793
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.011776491540516474
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.01064113980409617
+    }
+   ],
+   "zones_ge_250": 25,
+   "zones_ge_1000": 10
+  },
+  "2026-01": {
+   "trips": 37513,
+   "borough_share": {
+    "Manhattan": 0.6115479966944792,
+    "Queens": 0.20968730839975475,
+    "Brooklyn": 0.15989123770426253,
+    "Bronx": 0.01722069682510063,
+    "Unknown": 0.00101298216618239,
+    "N/A": 0.0005331485085170474,
+    "Staten Island": 0.00010662970170340949
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.2751579452456482
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.13344707168181696
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.05251512808892917
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.04299842721189987
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.04110575000666435
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.040492629221869754
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.03854663716578253
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.03188228080931944
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.029536427371844427
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.02788366699544158
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.018926772052355184
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.018686855223522512
+    },
+    {
+     "id": "66",
+     "name": "DUMBO/Vinegar Hill",
+     "borough": "Brooklyn",
+     "share": 0.016234372084344095
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.013515314690907151
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.011036174126302882
+    }
+   ],
+   "zones_ge_250": 23,
+   "zones_ge_1000": 10
+  },
+  "2026-02": {
+   "trips": 34667,
+   "borough_share": {
+    "Manhattan": 0.6073210834511207,
+    "Queens": 0.21464216690224133,
+    "Brooklyn": 0.15827732425649754,
+    "Bronx": 0.01825943981307872,
+    "Unknown": 0.0008365304179767503,
+    "N/A": 0.000605763406121095,
+    "Staten Island": 5.769175296391381e-05
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.2738915971961808
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.13277756944644764
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.05172065653214873
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.04150921625753599
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.04035538119825771
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.038278478091556815
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.0363458043672657
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.03337467908962414
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.030951625465139757
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.028903568234920816
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.020653647561081144
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.01984596301958635
+    },
+    {
+     "id": "66",
+     "name": "DUMBO/Vinegar Hill",
+     "borough": "Brooklyn",
+     "share": 0.013067182046326477
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.013009490293362564
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.010990278939625581
+    }
+   ],
+   "zones_ge_250": 21,
+   "zones_ge_1000": 10
+  },
+  "2026-03": {
+   "trips": 41069,
+   "borough_share": {
+    "Manhattan": 0.6023521390830067,
+    "Queens": 0.21181426379994645,
+    "Brooklyn": 0.16552630938177215,
+    "Bronx": 0.01884633178309674,
+    "N/A": 0.0006817794443497528,
+    "Staten Island": 0.00041393751978377854,
+    "Unknown": 0.00036523898804451045
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.26922983272054346
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.13319048430689814
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.047919355231439774
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.04524093598578003
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.038983174657284084
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.036475200272711776
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.034551608269010686
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.033675034697703866
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.03267671479704887
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.029827850690301687
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.023521390830066474
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.018529791326791497
+    },
+    {
+     "id": "66",
+     "name": "DUMBO/Vinegar Hill",
+     "borough": "Brooklyn",
+     "share": 0.015072195573303466
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.012588570454600793
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.010226691665246293
+    }
+   ],
+   "zones_ge_250": 24,
+   "zones_ge_1000": 10
+  },
+  "2026-04": {
+   "trips": 41086,
+   "borough_share": {
+    "Manhattan": 0.6096237161076766,
+    "Queens": 0.20751594217008226,
+    "Brooklyn": 0.15499196806698146,
+    "Bronx": 0.026846127634717422,
+    "Unknown": 0.0004867838193058463,
+    "N/A": 0.0003650878644793847,
+    "Staten Island": 0.0001703743367570462
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.27693131480309596
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.13340310568076716
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.04514919924061724
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.04485712894903374
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.041644355741615145
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.033515065959207516
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.03344204838631164
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.03156793068198413
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.029669473786691332
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.027211215499196806
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.022903178698340066
+    },
+    {
+     "id": "66",
+     "name": "DUMBO/Vinegar Hill",
+     "borough": "Brooklyn",
+     "share": 0.019812101445747944
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.015917830891301173
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.012023560336854403
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.011439419753687388
+    }
+   ],
+   "zones_ge_250": 22,
+   "zones_ge_1000": 10
+  },
+  "2026-05": {
+   "trips": 41712,
+   "borough_share": {
+    "Manhattan": 0.6056051016494054,
+    "Queens": 0.21749136939010358,
+    "Brooklyn": 0.15144322976601457,
+    "Bronx": 0.024141733793632526,
+    "Unknown": 0.0008630609896432681,
+    "N/A": 0.00043153049482163404,
+    "Staten Island": 2.397391637897967e-05
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.2812380130418105
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.12845224395857308
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.049530111238972
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.04816359800537016
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.04065976217874952
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.037399309551208286
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.036728039892596855
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.03073456079785194
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.024381472957422323
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.023734177215189875
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.022943037974683545
+    },
+    {
+     "id": "66",
+     "name": "DUMBO/Vinegar Hill",
+     "borough": "Brooklyn",
+     "share": 0.02097717683160721
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.015774836977368624
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.013521288837744535
+    },
+    {
+     "id": "83",
+     "name": "Elmhurst/Maspeth",
+     "borough": "Queens",
+     "share": 0.01088415803605677
+    }
+   ],
+   "zones_ge_250": 25,
+   "zones_ge_1000": 9
+  },
+  "2026-06": {
+   "trips": 40995,
+   "borough_share": {
+    "Manhattan": 0.6069276741065983,
+    "Queens": 0.22283205268935236,
+    "Brooklyn": 0.14528601048908404,
+    "Bronx": 0.023295523844371266,
+    "Unknown": 0.0012440541529454812,
+    "N/A": 0.00029271862422246617,
+    "Staten Island": 0.00012196609342602757
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.28000975728747407
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.1367727771679473
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.050420783022319796
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.03959019392608855
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.03754116355653128
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.036736187339919506
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.0340773265032321
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.0331747774118795
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.02636906939870716
+    },
+    {
+     "id": "66",
+     "name": "DUMBO/Vinegar Hill",
+     "borough": "Brooklyn",
+     "share": 0.019538968166849614
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.01870959873155263
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.01805098182705208
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.017953408952311258
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.013733382119770704
+    },
+    {
+     "id": "33",
+     "name": "Brooklyn Heights",
+     "borough": "Brooklyn",
+     "share": 0.010342724722527138
+    }
+   ],
+   "zones_ge_250": 25,
+   "zones_ge_1000": 9
+  },
+  "2026-07": {
+   "trips": 38189,
+   "borough_share": {
+    "Manhattan": 0.6040221006048863,
+    "Queens": 0.2235984183927309,
+    "Brooklyn": 0.14491083819948153,
+    "Bronx": 0.02553091204273482,
+    "Unknown": 0.0015187619471575585,
+    "N/A": 0.0003404121605697976,
+    "Staten Island": 7.855665243918406e-05
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.28068291916520466
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.13307496923197779
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.05056429862002147
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.041582654691141425
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.036136060122024666
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.03469585482730629
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.033910288302914454
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.03291523737201812
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.02982534237607688
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.020293801880122548
+    },
+    {
+     "id": "66",
+     "name": "DUMBO/Vinegar Hill",
+     "borough": "Brooklyn",
+     "share": 0.019246379847600095
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.018670297729712744
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.017151535782555186
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.012097724475634345
+    },
+    {
+     "id": "7",
+     "name": "Astoria",
+     "borough": "Queens",
+     "share": 0.010945560239859646
+    }
+   ],
+   "zones_ge_250": 21,
+   "zones_ge_1000": 9
+  },
+  "2026-08": {
+   "trips": 37782,
+   "borough_share": {
+    "Manhattan": 0.5803821925784766,
+    "Queens": 0.23267693610714096,
+    "Brooklyn": 0.15523265046847706,
+    "Bronx": 0.029749616219363718,
+    "Unknown": 0.001138108093801281,
+    "N/A": 0.0005822878619448415,
+    "Staten Island": 0.00023820867079561695
+   },
+   "top15": [
+    {
+     "id": "74",
+     "name": "East Harlem North",
+     "borough": "Manhattan",
+     "share": 0.27735429569636333
+    },
+    {
+     "id": "75",
+     "name": "East Harlem South",
+     "borough": "Manhattan",
+     "share": 0.1266740776030914
+    },
+    {
+     "id": "95",
+     "name": "Forest Hills",
+     "borough": "Queens",
+     "share": 0.04949446826531152
+    },
+    {
+     "id": "43",
+     "name": "Central Park",
+     "borough": "Manhattan",
+     "share": 0.04200412895029379
+    },
+    {
+     "id": "82",
+     "name": "Elmhurst",
+     "borough": "Queens",
+     "share": 0.03517548038748611
+    },
+    {
+     "id": "65",
+     "name": "Downtown Brooklyn/MetroTech",
+     "borough": "Brooklyn",
+     "share": 0.03501667460695569
+    },
+    {
+     "id": "41",
+     "name": "Central Harlem",
+     "borough": "Manhattan",
+     "share": 0.031919961886612676
+    },
+    {
+     "id": "166",
+     "name": "Morningside Heights",
+     "borough": "Manhattan",
+     "share": 0.030278968821131756
+    },
+    {
+     "id": "130",
+     "name": "Jamaica",
+     "borough": "Queens",
+     "share": 0.028267428934413214
+    },
+    {
+     "id": "93",
+     "name": "Flushing Meadows-Corona Park",
+     "borough": "Queens",
+     "share": 0.02358265840876608
+    },
+    {
+     "id": "66",
+     "name": "DUMBO/Vinegar Hill",
+     "borough": "Brooklyn",
+     "share": 0.020803557249483882
+    },
+    {
+     "id": "97",
+     "name": "Fort Greene",
+     "borough": "Brooklyn",
+     "share": 0.019294902334444974
+    },
+    {
+     "id": "244",
+     "name": "Washington Heights South",
+     "borough": "Manhattan",
+     "share": 0.019056693663649357
+    },
+    {
+     "id": "42",
+     "name": "Central Harlem North",
+     "borough": "Manhattan",
+     "share": 0.01895082314329575
+    },
+    {
+     "id": "129",
+     "name": "Jackson Heights",
+     "borough": "Queens",
+     "share": 0.011725160129162035
+    }
+   ],
+   "zones_ge_250": 21,
+   "zones_ge_1000": 9
+  }
+ },
+ "zone_stability": [
+  {
+   "id": "74",
+   "name": "East Harlem North",
+   "borough": "Manhattan",
+   "mean_share": 0.24490601464132017,
+   "min_share": 0.18998815555701784,
+   "max_share": 0.2812380130418105,
+   "min_count": 9495
+  },
+  {
+   "id": "75",
+   "name": "East Harlem South",
+   "borough": "Manhattan",
+   "mean_share": 0.1404494122088187,
+   "min_share": 0.12258863053664575,
+   "max_share": 0.17597846809465068,
+   "min_count": 4603
+  },
+  {
+   "id": "95",
+   "name": "Forest Hills",
+   "borough": "Queens",
+   "mean_share": 0.05009515785009621,
+   "min_share": 0.04223370341870947,
+   "max_share": 0.05738527649697312,
+   "min_count": 1793
+  },
+  {
+   "id": "166",
+   "name": "Morningside Heights",
+   "borough": "Manhattan",
+   "mean_share": 0.049444993323442696,
+   "min_share": 0.030278968821131756,
+   "max_share": 0.06782588668816214,
+   "min_count": 1144
+  },
+  {
+   "id": "43",
+   "name": "Central Park",
+   "borough": "Manhattan",
+   "mean_share": 0.04722395947952929,
+   "min_share": 0.0363458043672657,
+   "max_share": 0.06154536279017607,
+   "min_count": 1260
+  },
+  {
+   "id": "41",
+   "name": "Central Harlem",
+   "borough": "Manhattan",
+   "mean_share": 0.04523176642740048,
+   "min_share": 0.03073456079785194,
+   "max_share": 0.06405869579522275,
+   "min_count": 1206
+  },
+  {
+   "id": "82",
+   "name": "Elmhurst",
+   "borough": "Queens",
+   "mean_share": 0.040912073994511355,
+   "min_share": 0.03188228080931944,
+   "max_share": 0.05238649592549476,
+   "min_count": 1157
+  },
+  {
+   "id": "97",
+   "name": "Fort Greene",
+   "borough": "Brooklyn",
+   "mean_share": 0.03207825244258609,
+   "min_share": 0.01805098182705208,
+   "max_share": 0.04322081417517102,
+   "min_count": 713
+  },
+  {
+   "id": "65",
+   "name": "Downtown Brooklyn/MetroTech",
+   "borough": "Brooklyn",
+   "mean_share": 0.029075614786524883,
+   "min_share": 0.023211317085411375,
+   "max_share": 0.04065976217874952,
+   "min_count": 1002
+  },
+  {
+   "id": "130",
+   "name": "Jamaica",
+   "borough": "Queens",
+   "mean_share": 0.02632068679732691,
+   "min_share": 0.01844358708948904,
+   "max_share": 0.035898855666297524,
+   "min_count": 990
+  },
+  {
+   "id": "244",
+   "name": "Washington Heights South",
+   "borough": "Manhattan",
+   "mean_share": 0.023377237888371958,
+   "min_share": 0.01870959873155263,
+   "max_share": 0.02920697228842469,
+   "min_count": 688
+  },
+  {
+   "id": "42",
+   "name": "Central Harlem North",
+   "borough": "Manhattan",
+   "mean_share": 0.020811094242232854,
+   "min_share": 0.015774836977368624,
+   "max_share": 0.02962058854174419,
+   "min_count": 654
+  },
+  {
+   "id": "7",
+   "name": "Astoria",
+   "borough": "Queens",
+   "mean_share": 0.01740162145122204,
+   "min_share": 0.010031231803504315,
+   "max_share": 0.0273517141871334,
+   "min_count": 379
+  },
+  {
+   "id": "66",
+   "name": "DUMBO/Vinegar Hill",
+   "borough": "Brooklyn",
+   "mean_share": 0.016517340831681666,
+   "min_share": 0.00962867517863418,
+   "max_share": 0.025017249876786593,
+   "min_count": 411
+  },
+  {
+   "id": "129",
+   "name": "Jackson Heights",
+   "borough": "Queens",
+   "mean_share": 0.015319160484191506,
+   "min_share": 0.011485954318718824,
+   "max_share": 0.022217145468045006,
+   "min_count": 443
+  },
+  {
+   "id": "260",
+   "name": "Woodside",
+   "borough": "Queens",
+   "mean_share": 0.013131408180973659,
+   "min_share": 0.006717616706420679,
+   "max_share": 0.02133644798315457,
+   "min_count": 267
+  },
+  {
+   "id": "134",
+   "name": "Kew Gardens",
+   "borough": "Queens",
+   "mean_share": 0.010321431020766632,
+   "min_share": 0.006908051453072892,
+   "max_share": 0.013628807126501679,
+   "min_count": 261
+  },
+  {
+   "id": "33",
+   "name": "Brooklyn Heights",
+   "borough": "Brooklyn",
+   "mean_share": 0.009614690813678042,
+   "min_share": 0.0076607707625629615,
+   "max_share": 0.010927430652843934,
+   "min_count": 304
+  },
+  {
+   "id": "83",
+   "name": "Elmhurst/Maspeth",
+   "borough": "Queens",
+   "mean_share": 0.008564692087896326,
+   "min_share": 0.006759511935008312,
+   "max_share": 0.01088415803605677,
+   "min_count": 269
+  },
+  {
+   "id": "93",
+   "name": "Flushing Meadows-Corona Park",
+   "borough": "Queens",
+   "mean_share": 0.008249364466988953,
+   "min_share": 0.00014884717860172962,
+   "max_share": 0.043257756563245826,
+   "min_count": 9
+  }
+ ],
+ "borough_stability": [
+  {
+   "borough": "Manhattan",
+   "mean_share": 0.6074575504206784,
+   "min_share": 0.559831609652612,
+   "max_share": 0.6537191050720393,
+   "min_count": 21054
+  },
+  {
+   "borough": "Queens",
+   "mean_share": 0.23629102430517282,
+   "min_share": 0.20751594217008226,
+   "max_share": 0.2890977194378149,
+   "min_count": 7441
+  },
+  {
+   "borough": "Brooklyn",
+   "mean_share": 0.13969562851276707,
+   "min_share": 0.12388292045432706,
+   "max_share": 0.16552630938177215,
+   "min_count": 5487
+  },
+  {
+   "borough": "Bronx",
+   "mean_share": 0.01550514476655014,
+   "min_share": 0.006526858809016486,
+   "max_share": 0.029749616219363718,
+   "min_count": 291
+  },
+  {
+   "borough": "Unknown",
+   "mean_share": 0.0005678132835083065,
+   "min_share": 0.00016377870221756364,
+   "max_share": 0.0015187619471575585,
+   "min_count": 10
+  },
+  {
+   "borough": "N/A",
+   "mean_share": 0.00040318475833413925,
+   "min_share": 0.00014056460114794425,
+   "max_share": 0.0007794907327212888,
+   "min_count": 6
+  },
+  {
+   "borough": "Staten Island",
+   "mean_share": 7.418569286816475e-05,
+   "min_share": 0.0,
+   "max_share": 0.00041393751978377854,
+   "min_count": 0
+  },
+  {
+   "borough": "EWR",
+   "mean_share": 5.468260121038488e-06,
+   "min_share": 0.0,
+   "max_share": 7.442358930086481e-05,
+   "min_count": 0
+  }
+ ],
+ "part3": {
+  "2023-12": {
+   "ref_months": [
+    "2023-09",
+    "2023-10",
+    "2023-11"
+   ],
+   "ref_trips": 180050,
+   "window_trips": 14651,
+   "top5": [
+    "74",
+    "75",
+    "166",
+    "41",
+    "95"
+   ],
+   "top10": [
+    "74",
+    "75",
+    "166",
+    "41",
+    "95",
+    "82",
+    "43",
+    "65",
+    "97",
+    "130"
+   ],
+   "nodrift_days1_7": {
+    "pu": 0.09056265101440306,
+    "do": 0.06078149885793027
+   },
+   "nodrift_other_windows": {
+    "8-14": {
+     "trips": 14858,
+     "pu": 0.0879125933648397,
+     "do": 0.060295758623811924
+    },
+    "15-21": {
+     "trips": 14977,
+     "pu": 0.09139776501805315,
+     "do": 0.06225744671483133
+    },
+    "22-28": {
+     "trips": 10305,
+     "pu": 0.1171670881227787,
+     "do": 0.08405089345241962
+    }
+   },
+   "rows": [
+    {
+     "group": "Manhattan",
+     "f": 1.5,
+     "source_trips_G": 8873,
+     "share_before": 0.6056241894751212,
+     "share_after": 0.6929219848474507,
+     "js_pu": 0.1214656578895157,
+     "js_do": 0.1000192277677694
+    },
+    {
+     "group": "Manhattan",
+     "f": 2,
+     "source_trips_G": 8873,
+     "share_before": 0.6056241894751212,
+     "share_after": 0.7576957204286396,
+     "js_pu": 0.1553805470177353,
+     "js_do": 0.1337979015514853
+    },
+    {
+     "group": "Manhattan",
+     "f": 3,
+     "source_trips_G": 8873,
+     "share_before": 0.6056241894751212,
+     "share_after": 0.8200122858507952,
+     "js_pu": 0.2007002937277432,
+     "js_do": 0.1739734947748963
+    },
+    {
+     "group": "Manhattan",
+     "f": 5,
+     "source_trips_G": 8873,
+     "share_before": 0.6056241894751212,
+     "share_after": 0.8842399836188656,
+     "js_pu": 0.25602627919848786,
+     "js_do": 0.2225203917349424
+    },
+    {
+     "group": "Queens",
+     "f": 1.5,
+     "source_trips_G": 3531,
+     "share_before": 0.24100743976520375,
+     "share_after": 0.32366391372602554,
+     "js_pu": 0.10910055373643125,
+     "js_do": 0.08694860799410882
+    },
+    {
+     "group": "Queens",
+     "f": 2,
+     "source_trips_G": 3531,
+     "share_before": 0.24100743976520375,
+     "share_after": 0.3907583100129684,
+     "js_pu": 0.1391814965531689,
+     "js_do": 0.11972880320000759
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "source_trips_G": 3531,
+     "share_before": 0.24100743976520375,
+     "share_after": 0.4873387482083134,
+     "js_pu": 0.19561730569119679,
+     "js_do": 0.17000191878391785
+    },
+    {
+     "group": "Queens",
+     "f": 5,
+     "source_trips_G": 3531,
+     "share_before": 0.24100743976520375,
+     "share_after": 0.614019520851819,
+     "js_pu": 0.27522918813546543,
+     "js_do": 0.24428676028709412
+    },
+    {
+     "group": "Brooklyn",
+     "f": 1.5,
+     "source_trips_G": 2015,
+     "share_before": 0.13753327417923691,
+     "share_after": 0.19561804654972356,
+     "js_pu": 0.11506571392506483,
+     "js_do": 0.09315098547064123
+    },
+    {
+     "group": "Brooklyn",
+     "f": 2,
+     "source_trips_G": 2015,
+     "share_before": 0.13753327417923691,
+     "share_after": 0.24168998703160194,
+     "js_pu": 0.13897290686124508,
+     "js_do": 0.11513030020930021
+    },
+    {
+     "group": "Brooklyn",
+     "f": 3,
+     "source_trips_G": 2015,
+     "share_before": 0.13753327417923691,
+     "share_after": 0.32441471571906355,
+     "js_pu": 0.19076443210685456,
+     "js_do": 0.15890879963114518
+    },
+    {
+     "group": "Brooklyn",
+     "f": 5,
+     "source_trips_G": 2015,
+     "share_before": 0.13753327417923691,
+     "share_after": 0.4403794962801174,
+     "js_pu": 0.26388409511672034,
+     "js_do": 0.22390785155363496
+    },
+    {
+     "group": "Bronx",
+     "f": 1.5,
+     "source_trips_G": 221,
+     "share_before": 0.015084294587400177,
+     "share_after": 0.021568493618183058,
+     "js_pu": 0.09899799405281269,
+     "js_do": 0.07908394572921303
+    },
+    {
+     "group": "Bronx",
+     "f": 2,
+     "source_trips_G": 221,
+     "share_before": 0.015084294587400177,
+     "share_after": 0.031328919527677294,
+     "js_pu": 0.10888086753880084,
+     "js_do": 0.08706276584314912
+    },
+    {
+     "group": "Bronx",
+     "f": 3,
+     "source_trips_G": 221,
+     "share_before": 0.015084294587400177,
+     "share_after": 0.04013377926421405,
+     "js_pu": 0.11469505987531532,
+     "js_do": 0.08525478479410036
+    },
+    {
+     "group": "Bronx",
+     "f": 5,
+     "source_trips_G": 221,
+     "share_before": 0.015084294587400177,
+     "share_after": 0.06675312265374377,
+     "js_pu": 0.1402686900813574,
+     "js_do": 0.10133308538962184
+    },
+    {
+     "group": "airport_1_132_138",
+     "f": 1.5,
+     "source_trips_G": 4,
+     "share_before": 0.00027301890655927923,
+     "share_after": 0.00040952835983891885,
+     "js_pu": 0.09969091146792824,
+     "js_do": 0.07572550049503403
+    },
+    {
+     "group": "airport_1_132_138",
+     "f": 2,
+     "source_trips_G": 4,
+     "share_before": 0.00027301890655927923,
+     "share_after": 0.00040952835983891885,
+     "js_pu": 0.09952199043968683,
+     "js_do": 0.07377621271204851
+    },
+    {
+     "group": "airport_1_132_138",
+     "f": 3,
+     "source_trips_G": 4,
+     "share_before": 0.00027301890655927923,
+     "share_after": 0.0009555661729574773,
+     "js_pu": 0.0991632298919557,
+     "js_do": 0.07422389731222379
+    },
+    {
+     "group": "airport_1_132_138",
+     "f": 5,
+     "source_trips_G": 4,
+     "share_before": 0.00027301890655927923,
+     "share_after": 0.0012285850795167566,
+     "js_pu": 0.1006181596217243,
+     "js_do": 0.07702972298167517
+    },
+    {
+     "group": "top5_ref",
+     "f": 1.5,
+     "source_trips_G": 7703,
+     "share_before": 0.525766159306532,
+     "share_after": 0.6226878711350761,
+     "js_pu": 0.1238051390582489,
+     "js_do": 0.09227562245893929
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "source_trips_G": 7703,
+     "share_before": 0.525766159306532,
+     "share_after": 0.6880076445293837,
+     "js_pu": 0.1568960274113007,
+     "js_do": 0.11263332581151388
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "source_trips_G": 7703,
+     "share_before": 0.525766159306532,
+     "share_after": 0.7661593065319774,
+     "js_pu": 0.20677194490112832,
+     "js_do": 0.14888357866194368
+    },
+    {
+     "group": "top5_ref",
+     "f": 5,
+     "source_trips_G": 7703,
+     "share_before": 0.525766159306532,
+     "share_after": 0.8525697904579892,
+     "js_pu": 0.27567866130969915,
+     "js_do": 0.18727907416283615
+    },
+    {
+     "group": "top10_ref",
+     "f": 1.5,
+     "source_trips_G": 10386,
+     "share_before": 0.7088935908811685,
+     "share_after": 0.7791277045935431,
+     "js_pu": 0.11650416978304118,
+     "js_do": 0.08466434366352155
+    },
+    {
+     "group": "top10_ref",
+     "f": 2,
+     "source_trips_G": 10386,
+     "share_before": 0.7088935908811685,
+     "share_after": 0.8329124291857211,
+     "js_pu": 0.15104025344237132,
+     "js_do": 0.09949152413682569
+    },
+    {
+     "group": "top10_ref",
+     "f": 3,
+     "source_trips_G": 10386,
+     "share_before": 0.7088935908811685,
+     "share_after": 0.8752303597024094,
+     "js_pu": 0.18401456326128884,
+     "js_do": 0.1154133622871728
+    },
+    {
+     "group": "top10_ref",
+     "f": 5,
+     "source_trips_G": 10386,
+     "share_before": 0.7088935908811685,
+     "share_after": 0.9249198006961982,
+     "js_pu": 0.23263437806517107,
+     "js_do": 0.13214196591345703
+    }
+   ],
+   "kof7": [
+    {
+     "group": "Queens",
+     "f": 2,
+     "k": 1,
+     "trips_unshifted_part": 12346,
+     "trips_shifted_part": 2305,
+     "js_pu": 0.09198425673956392,
+     "js_do": 0.061253377017437494
+    },
+    {
+     "group": "Queens",
+     "f": 2,
+     "k": 2,
+     "trips_unshifted_part": 9934,
+     "trips_shifted_part": 4717,
+     "js_pu": 0.09853257178861834,
+     "js_do": 0.06971506532892167
+    },
+    {
+     "group": "Queens",
+     "f": 2,
+     "k": 3,
+     "trips_unshifted_part": 7770,
+     "trips_shifted_part": 6881,
+     "js_pu": 0.10493682913583467,
+     "js_do": 0.07761317481253682
+    },
+    {
+     "group": "Queens",
+     "f": 2,
+     "k": 4,
+     "trips_unshifted_part": 5661,
+     "trips_shifted_part": 8990,
+     "js_pu": 0.11031239177475427,
+     "js_do": 0.08521343077070942
+    },
+    {
+     "group": "Queens",
+     "f": 2,
+     "k": 5,
+     "trips_unshifted_part": 4217,
+     "trips_shifted_part": 10434,
+     "js_pu": 0.11731565276134065,
+     "js_do": 0.09452085763150385
+    },
+    {
+     "group": "Queens",
+     "f": 2,
+     "k": 6,
+     "trips_unshifted_part": 2365,
+     "trips_shifted_part": 12286,
+     "js_pu": 0.12677669297345562,
+     "js_do": 0.09809430368854838
+    },
+    {
+     "group": "Queens",
+     "f": 2,
+     "k": 7,
+     "trips_unshifted_part": 0,
+     "trips_shifted_part": 14651,
+     "js_pu": 0.1391814965531689,
+     "js_do": 0.11972880320000759
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "k": 1,
+     "trips_unshifted_part": 12346,
+     "trips_shifted_part": 2305,
+     "js_pu": 0.09439792283979082,
+     "js_do": 0.06436484954915782
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "k": 2,
+     "trips_unshifted_part": 9934,
+     "trips_shifted_part": 4717,
+     "js_pu": 0.10779483448234901,
+     "js_do": 0.0803997047306798
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "k": 3,
+     "trips_unshifted_part": 7770,
+     "trips_shifted_part": 6881,
+     "js_pu": 0.12250261342999463,
+     "js_do": 0.09674267967563441
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "k": 4,
+     "trips_unshifted_part": 5661,
+     "trips_shifted_part": 8990,
+     "js_pu": 0.13743267982562185,
+     "js_do": 0.11188280745714876
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "k": 5,
+     "trips_unshifted_part": 4217,
+     "trips_shifted_part": 10434,
+     "js_pu": 0.15328244166621885,
+     "js_do": 0.12641862772935797
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "k": 6,
+     "trips_unshifted_part": 2365,
+     "trips_shifted_part": 12286,
+     "js_pu": 0.1723863324064888,
+     "js_do": 0.14367314442732443
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "k": 7,
+     "trips_unshifted_part": 0,
+     "trips_shifted_part": 14651,
+     "js_pu": 0.19561730569119679,
+     "js_do": 0.17000191878391785
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "k": 1,
+     "trips_unshifted_part": 12346,
+     "trips_shifted_part": 2305,
+     "js_pu": 0.09487108381633583,
+     "js_do": 0.06704299475108942
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "k": 2,
+     "trips_unshifted_part": 9934,
+     "trips_shifted_part": 4717,
+     "js_pu": 0.10096122651676298,
+     "js_do": 0.07212706158874278
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "k": 3,
+     "trips_unshifted_part": 7770,
+     "trips_shifted_part": 6881,
+     "js_pu": 0.11097817226690397,
+     "js_do": 0.08116408348562826
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "k": 4,
+     "trips_unshifted_part": 5661,
+     "trips_shifted_part": 8990,
+     "js_pu": 0.12031843620927475,
+     "js_do": 0.08838207314416191
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "k": 5,
+     "trips_unshifted_part": 4217,
+     "trips_shifted_part": 10434,
+     "js_pu": 0.12552443587071768,
+     "js_do": 0.09673656680914515
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "k": 6,
+     "trips_unshifted_part": 2365,
+     "trips_shifted_part": 12286,
+     "js_pu": 0.13955898131858002,
+     "js_do": 0.10443879777276834
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "k": 7,
+     "trips_unshifted_part": 0,
+     "trips_shifted_part": 14651,
+     "js_pu": 0.1568960274113007,
+     "js_do": 0.11263332581151388
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "k": 1,
+     "trips_unshifted_part": 12346,
+     "trips_shifted_part": 2305,
+     "js_pu": 0.09714188949026359,
+     "js_do": 0.07026449688656176
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "k": 2,
+     "trips_unshifted_part": 9934,
+     "trips_shifted_part": 4717,
+     "js_pu": 0.1085878969091249,
+     "js_do": 0.07964673545312237
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "k": 3,
+     "trips_unshifted_part": 7770,
+     "trips_shifted_part": 6881,
+     "js_pu": 0.1281036374248865,
+     "js_do": 0.09311819307890783
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "k": 4,
+     "trips_unshifted_part": 5661,
+     "trips_shifted_part": 8990,
+     "js_pu": 0.14782038561701294,
+     "js_do": 0.10603935816217605
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "k": 5,
+     "trips_unshifted_part": 4217,
+     "trips_shifted_part": 10434,
+     "js_pu": 0.1577522218877449,
+     "js_do": 0.11446652678379303
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "k": 6,
+     "trips_unshifted_part": 2365,
+     "trips_shifted_part": 12286,
+     "js_pu": 0.178782871446219,
+     "js_do": 0.1291890797092426
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "k": 7,
+     "trips_unshifted_part": 0,
+     "trips_shifted_part": 14651,
+     "js_pu": 0.20677194490112832,
+     "js_do": 0.14888357866194368
+    }
+   ]
+  },
+  "2024-06": {
+   "ref_months": [
+    "2024-03",
+    "2024-04",
+    "2024-05"
+   ],
+   "ref_trips": 161617,
+   "window_trips": 12734,
+   "top5": [
+    "74",
+    "75",
+    "166",
+    "95",
+    "43"
+   ],
+   "top10": [
+    "74",
+    "75",
+    "166",
+    "95",
+    "43",
+    "82",
+    "41",
+    "97",
+    "65",
+    "7"
+   ],
+   "nodrift_days1_7": {
+    "pu": 0.07508970319325958,
+    "do": 0.06321574211643978
+   },
+   "nodrift_other_windows": {
+    "8-14": {
+     "trips": 12285,
+     "pu": 0.08797502951813437,
+     "do": 0.06430087791448898
+    },
+    "15-21": {
+     "trips": 11011,
+     "pu": 0.0821553324631583,
+     "do": 0.06745926126786132
+    },
+    "22-28": {
+     "trips": 11959,
+     "pu": 0.08301360891872389,
+     "do": 0.06507385336431377
+    }
+   },
+   "rows": [
+    {
+     "group": "Manhattan",
+     "f": 1.5,
+     "source_trips_G": 7793,
+     "share_before": 0.6119836657766609,
+     "share_after": 0.7077901680540286,
+     "js_pu": 0.11000027036619033,
+     "js_do": 0.10718502144079001
+    },
+    {
+     "group": "Manhattan",
+     "f": 2,
+     "source_trips_G": 7793,
+     "share_before": 0.6119836657766609,
+     "share_after": 0.7636249411025601,
+     "js_pu": 0.14193720340883853,
+     "js_do": 0.13466716783979438
+    },
+    {
+     "group": "Manhattan",
+     "f": 3,
+     "source_trips_G": 7793,
+     "share_before": 0.6119836657766609,
+     "share_after": 0.8244856290246584,
+     "js_pu": 0.18868804487636257,
+     "js_do": 0.1721511818349884
+    },
+    {
+     "group": "Manhattan",
+     "f": 5,
+     "source_trips_G": 7793,
+     "share_before": 0.6119836657766609,
+     "share_after": 0.8869954452646458,
+     "js_pu": 0.24379880368212575,
+     "js_do": 0.2193791457837649
+    },
+    {
+     "group": "Queens",
+     "f": 1.5,
+     "source_trips_G": 2991,
+     "share_before": 0.23488299041934976,
+     "share_after": 0.31168525208104286,
+     "js_pu": 0.10060086267724687,
+     "js_do": 0.0931327372756556
+    },
+    {
+     "group": "Queens",
+     "f": 2,
+     "source_trips_G": 2991,
+     "share_before": 0.23488299041934976,
+     "share_after": 0.3878592743835401,
+     "js_pu": 0.13535849722555296,
+     "js_do": 0.12172416898246155
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "source_trips_G": 2991,
+     "share_before": 0.23488299041934976,
+     "share_after": 0.4858646144180933,
+     "js_pu": 0.19534515951537745,
+     "js_do": 0.17338197747937484
+    },
+    {
+     "group": "Queens",
+     "f": 5,
+     "source_trips_G": 2991,
+     "share_before": 0.23488299041934976,
+     "share_after": 0.6106486571383697,
+     "js_pu": 0.2752798310282963,
+     "js_do": 0.24231757142842478
+    },
+    {
+     "group": "Brooklyn",
+     "f": 1.5,
+     "source_trips_G": 1751,
+     "share_before": 0.13750588974399247,
+     "share_after": 0.1901209360766452,
+     "js_pu": 0.10594141837487103,
+     "js_do": 0.09171884324609744
+    },
+    {
+     "group": "Brooklyn",
+     "f": 2,
+     "source_trips_G": 1751,
+     "share_before": 0.13750588974399247,
+     "share_after": 0.24312863200879536,
+     "js_pu": 0.1371656769591667,
+     "js_do": 0.12419234796596382
+    },
+    {
+     "group": "Brooklyn",
+     "f": 3,
+     "source_trips_G": 1751,
+     "share_before": 0.13750588974399247,
+     "share_after": 0.3207161928694833,
+     "js_pu": 0.18437728017053828,
+     "js_do": 0.16530936940259167
+    },
+    {
+     "group": "Brooklyn",
+     "f": 5,
+     "source_trips_G": 1751,
+     "share_before": 0.13750588974399247,
+     "share_after": 0.44581435526935764,
+     "js_pu": 0.26527830791635054,
+     "js_do": 0.23878578506340092
+    },
+    {
+     "group": "Bronx",
+     "f": 1.5,
+     "source_trips_G": 191,
+     "share_before": 0.014999214700801004,
+     "share_after": 0.023244856290246585,
+     "js_pu": 0.09171907304944377,
+     "js_do": 0.08079294721730428
+    },
+    {
+     "group": "Bronx",
+     "f": 2,
+     "source_trips_G": 191,
+     "share_before": 0.014999214700801004,
+     "share_after": 0.031961677399089054,
+     "js_pu": 0.10286209554541423,
+     "js_do": 0.07891172547610223
+    },
+    {
+     "group": "Bronx",
+     "f": 3,
+     "source_trips_G": 191,
+     "share_before": 0.014999214700801004,
+     "share_after": 0.04562588346159887,
+     "js_pu": 0.11638567494834408,
+     "js_do": 0.08308462587417804
+    },
+    {
+     "group": "Bronx",
+     "f": 5,
+     "source_trips_G": 191,
+     "share_before": 0.014999214700801004,
+     "share_after": 0.07507460342390451,
+     "js_pu": 0.14863125377531414,
+     "js_do": 0.10233716094811986
+    },
+    {
+     "group": "airport_1_132_138",
+     "f": 1.5,
+     "source_trips_G": 9,
+     "share_before": 0.0007067692790953353,
+     "share_after": 0.001099418878592744,
+     "js_pu": 0.0841017229071621,
+     "js_do": 0.08272592841705999
+    },
+    {
+     "group": "airport_1_132_138",
+     "f": 2,
+     "source_trips_G": 9,
+     "share_before": 0.0007067692790953353,
+     "share_after": 0.001570598397989634,
+     "js_pu": 0.08445206425453516,
+     "js_do": 0.07956072769427118
+    },
+    {
+     "group": "airport_1_132_138",
+     "f": 3,
+     "source_trips_G": 9,
+     "share_before": 0.0007067692790953353,
+     "share_after": 0.002198837757185488,
+     "js_pu": 0.08937636816084937,
+     "js_do": 0.0811659917678837
+    },
+    {
+     "group": "airport_1_132_138",
+     "f": 5,
+     "source_trips_G": 9,
+     "share_before": 0.0007067692790953353,
+     "share_after": 0.0038479660750746036,
+     "js_pu": 0.0933150831472923,
+     "js_do": 0.0791404837139367
+    },
+    {
+     "group": "top5_ref",
+     "f": 1.5,
+     "source_trips_G": 6824,
+     "share_before": 0.5358881733940631,
+     "share_after": 0.6293387780744464,
+     "js_pu": 0.10419055660833001,
+     "js_do": 0.0905613865041442
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "source_trips_G": 6824,
+     "share_before": 0.5358881733940631,
+     "share_after": 0.6979739280665934,
+     "js_pu": 0.14136225743235994,
+     "js_do": 0.11138552636446164
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "source_trips_G": 6824,
+     "share_before": 0.5358881733940631,
+     "share_after": 0.7717920527721062,
+     "js_pu": 0.1909807331359175,
+     "js_do": 0.14426130595215816
+    },
+    {
+     "group": "top5_ref",
+     "f": 5,
+     "source_trips_G": 6824,
+     "share_before": 0.5358881733940631,
+     "share_after": 0.8496937333123921,
+     "js_pu": 0.25581895127546955,
+     "js_do": 0.17792656527158995
+    },
+    {
+     "group": "top10_ref",
+     "f": 1.5,
+     "source_trips_G": 8927,
+     "share_before": 0.7010365949426731,
+     "share_after": 0.77878121564316,
+     "js_pu": 0.0950126478103673,
+     "js_do": 0.0816011847994806
+    },
+    {
+     "group": "top10_ref",
+     "f": 2,
+     "source_trips_G": 8927,
+     "share_before": 0.7010365949426731,
+     "share_after": 0.8238573896654625,
+     "js_pu": 0.1170361429613122,
+     "js_do": 0.09412164626962838
+    },
+    {
+     "group": "top10_ref",
+     "f": 3,
+     "source_trips_G": 8927,
+     "share_before": 0.7010365949426731,
+     "share_after": 0.8765509659180147,
+     "js_pu": 0.15790354887933594,
+     "js_do": 0.10379966068671098
+    },
+    {
+     "group": "top10_ref",
+     "f": 5,
+     "source_trips_G": 8927,
+     "share_before": 0.7010365949426731,
+     "share_after": 0.9184074132244385,
+     "js_pu": 0.1971616510832533,
+     "js_do": 0.11689241929468727
+    }
+   ],
+   "kof7": [
+    {
+     "group": "Queens",
+     "f": 2,
+     "k": 1,
+     "trips_unshifted_part": 10771,
+     "trips_shifted_part": 1963,
+     "js_pu": 0.07738905344170059,
+     "js_do": 0.06707182639315785
+    },
+    {
+     "group": "Queens",
+     "f": 2,
+     "k": 2,
+     "trips_unshifted_part": 8781,
+     "trips_shifted_part": 3953,
+     "js_pu": 0.08119748778470191,
+     "js_do": 0.0698543853584545
+    },
+    {
+     "group": "Queens",
+     "f": 2,
+     "k": 3,
+     "trips_unshifted_part": 6967,
+     "trips_shifted_part": 5767,
+     "js_pu": 0.0891407328099423,
+     "js_do": 0.07533801569936323
+    },
+    {
+     "group": "Queens",
+     "f": 2,
+     "k": 4,
+     "trips_unshifted_part": 5110,
+     "trips_shifted_part": 7624,
+     "js_pu": 0.09835020908725169,
+     "js_do": 0.08737582006655668
+    },
+    {
+     "group": "Queens",
+     "f": 2,
+     "k": 5,
+     "trips_unshifted_part": 3424,
+     "trips_shifted_part": 9310,
+     "js_pu": 0.10951012043771233,
+     "js_do": 0.09965493987715875
+    },
+    {
+     "group": "Queens",
+     "f": 2,
+     "k": 6,
+     "trips_unshifted_part": 1743,
+     "trips_shifted_part": 10991,
+     "js_pu": 0.11783934394147706,
+     "js_do": 0.10576347943963572
+    },
+    {
+     "group": "Queens",
+     "f": 2,
+     "k": 7,
+     "trips_unshifted_part": 0,
+     "trips_shifted_part": 12734,
+     "js_pu": 0.13535849722555296,
+     "js_do": 0.12172416898246155
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "k": 1,
+     "trips_unshifted_part": 10771,
+     "trips_shifted_part": 1963,
+     "js_pu": 0.07957891536072104,
+     "js_do": 0.06761344226175912
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "k": 2,
+     "trips_unshifted_part": 8781,
+     "trips_shifted_part": 3953,
+     "js_pu": 0.09161778031908213,
+     "js_do": 0.07927795222066951
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "k": 3,
+     "trips_unshifted_part": 6967,
+     "trips_shifted_part": 5767,
+     "js_pu": 0.1101266183429049,
+     "js_do": 0.0982107795744737
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "k": 4,
+     "trips_unshifted_part": 5110,
+     "trips_shifted_part": 7624,
+     "js_pu": 0.12597213258135723,
+     "js_do": 0.11459802336190027
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "k": 5,
+     "trips_unshifted_part": 3424,
+     "trips_shifted_part": 9310,
+     "js_pu": 0.15439399950770774,
+     "js_do": 0.1371024561917318
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "k": 6,
+     "trips_unshifted_part": 1743,
+     "trips_shifted_part": 10991,
+     "js_pu": 0.16938998167557925,
+     "js_do": 0.15432651738525155
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "k": 7,
+     "trips_unshifted_part": 0,
+     "trips_shifted_part": 12734,
+     "js_pu": 0.19534515951537745,
+     "js_do": 0.17338197747937484
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "k": 1,
+     "trips_unshifted_part": 10771,
+     "trips_shifted_part": 1963,
+     "js_pu": 0.07661942846378172,
+     "js_do": 0.06577823590597516
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "k": 2,
+     "trips_unshifted_part": 8781,
+     "trips_shifted_part": 3953,
+     "js_pu": 0.08246721091243484,
+     "js_do": 0.07203275240101767
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "k": 3,
+     "trips_unshifted_part": 6967,
+     "trips_shifted_part": 5767,
+     "js_pu": 0.09218831617059225,
+     "js_do": 0.07453559188397331
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "k": 4,
+     "trips_unshifted_part": 5110,
+     "trips_shifted_part": 7624,
+     "js_pu": 0.10160444921427553,
+     "js_do": 0.08149428459279853
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "k": 5,
+     "trips_unshifted_part": 3424,
+     "trips_shifted_part": 9310,
+     "js_pu": 0.11873248324269123,
+     "js_do": 0.0943057656930488
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "k": 6,
+     "trips_unshifted_part": 1743,
+     "trips_shifted_part": 10991,
+     "js_pu": 0.12530518353619707,
+     "js_do": 0.10165472034300395
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "k": 7,
+     "trips_unshifted_part": 0,
+     "trips_shifted_part": 12734,
+     "js_pu": 0.14136225743235994,
+     "js_do": 0.11138552636446164
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "k": 1,
+     "trips_unshifted_part": 10771,
+     "trips_shifted_part": 1963,
+     "js_pu": 0.07880303959498138,
+     "js_do": 0.06845640869125927
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "k": 2,
+     "trips_unshifted_part": 8781,
+     "trips_shifted_part": 3953,
+     "js_pu": 0.09125187584020654,
+     "js_do": 0.07520711548658429
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "k": 3,
+     "trips_unshifted_part": 6967,
+     "trips_shifted_part": 5767,
+     "js_pu": 0.10568383116039765,
+     "js_do": 0.08633672335856582
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "k": 4,
+     "trips_unshifted_part": 5110,
+     "trips_shifted_part": 7624,
+     "js_pu": 0.12446816730616689,
+     "js_do": 0.09946661358322303
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "k": 5,
+     "trips_unshifted_part": 3424,
+     "trips_shifted_part": 9310,
+     "js_pu": 0.1458717147253847,
+     "js_do": 0.11263263367202256
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "k": 6,
+     "trips_unshifted_part": 1743,
+     "trips_shifted_part": 10991,
+     "js_pu": 0.17200255819558255,
+     "js_do": 0.1273077204923296
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "k": 7,
+     "trips_unshifted_part": 0,
+     "trips_shifted_part": 12734,
+     "js_pu": 0.1909807331359175,
+     "js_do": 0.14426130595215816
+    }
+   ]
+  },
+  "2025-06": {
+   "ref_months": [
+    "2025-03",
+    "2025-04",
+    "2025-05"
+   ],
+   "ref_trips": 144241,
+   "window_trips": 10209,
+   "top5": [
+    "74",
+    "75",
+    "166",
+    "43",
+    "95"
+   ],
+   "top10": [
+    "74",
+    "75",
+    "166",
+    "43",
+    "95",
+    "41",
+    "82",
+    "97",
+    "130",
+    "65"
+   ],
+   "nodrift_days1_7": {
+    "pu": 0.08512486944310105,
+    "do": 0.06859611184443376
+   },
+   "nodrift_other_windows": {
+    "8-14": {
+     "trips": 11197,
+     "pu": 0.07659101310014513,
+     "do": 0.06180622722670709
+    },
+    "15-21": {
+     "trips": 10468,
+     "pu": 0.08405847915758723,
+     "do": 0.07005856503345265
+    },
+    "22-28": {
+     "trips": 10826,
+     "pu": 0.0879188468850571,
+     "do": 0.07102149575306796
+    }
+   },
+   "rows": [
+    {
+     "group": "Manhattan",
+     "f": 1.5,
+     "source_trips_G": 6447,
+     "share_before": 0.6315016162209814,
+     "share_after": 0.7215202272504653,
+     "js_pu": 0.11512156494067435,
+     "js_do": 0.10419981147461728
+    },
+    {
+     "group": "Manhattan",
+     "f": 2,
+     "source_trips_G": 6447,
+     "share_before": 0.6315016162209814,
+     "share_after": 0.7721618180037222,
+     "js_pu": 0.1354204279159887,
+     "js_do": 0.12594920292173814
+    },
+    {
+     "group": "Manhattan",
+     "f": 3,
+     "source_trips_G": 6447,
+     "share_before": 0.6315016162209814,
+     "share_after": 0.8271133313742776,
+     "js_pu": 0.17530093698362825,
+     "js_do": 0.16159623234717066
+    },
+    {
+     "group": "Manhattan",
+     "f": 5,
+     "source_trips_G": 6447,
+     "share_before": 0.6315016162209814,
+     "share_after": 0.8896072093251053,
+     "js_pu": 0.22925858518584258,
+     "js_do": 0.2032022113544318
+    },
+    {
+     "group": "Queens",
+     "f": 1.5,
+     "source_trips_G": 2102,
+     "share_before": 0.20589675776275834,
+     "share_after": 0.2791654422568322,
+     "js_pu": 0.1122167263517419,
+     "js_do": 0.09815319973561422
+    },
+    {
+     "group": "Queens",
+     "f": 2,
+     "source_trips_G": 2102,
+     "share_before": 0.20589675776275834,
+     "share_after": 0.3452835733176609,
+     "js_pu": 0.13934994661583922,
+     "js_do": 0.12080197947833902
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "source_trips_G": 2102,
+     "share_before": 0.20589675776275834,
+     "share_after": 0.4327554118914683,
+     "js_pu": 0.18916379829233482,
+     "js_do": 0.1718270983676394
+    },
+    {
+     "group": "Queens",
+     "f": 5,
+     "source_trips_G": 2102,
+     "share_before": 0.20589675776275834,
+     "share_after": 0.559898129101773,
+     "js_pu": 0.2675302178539544,
+     "js_do": 0.23556266568295464
+    },
+    {
+     "group": "Brooklyn",
+     "f": 1.5,
+     "source_trips_G": 1428,
+     "share_before": 0.13987657948868645,
+     "share_after": 0.19365265941816046,
+     "js_pu": 0.11450765148147604,
+     "js_do": 0.10254832158196774
+    },
+    {
+     "group": "Brooklyn",
+     "f": 2,
+     "source_trips_G": 1428,
+     "share_before": 0.13987657948868645,
+     "share_after": 0.2481144088549319,
+     "js_pu": 0.13896360399506633,
+     "js_do": 0.12682460351837452
+    },
+    {
+     "group": "Brooklyn",
+     "f": 3,
+     "source_trips_G": 1428,
+     "share_before": 0.13987657948868645,
+     "share_after": 0.3269664021941424,
+     "js_pu": 0.19207482113573804,
+     "js_do": 0.1693729810004778
+    },
+    {
+     "group": "Brooklyn",
+     "f": 5,
+     "source_trips_G": 1428,
+     "share_before": 0.13987657948868645,
+     "share_after": 0.44891762170633753,
+     "js_pu": 0.270479424158341,
+     "js_do": 0.2445651185849859
+    },
+    {
+     "group": "Bronx",
+     "f": 1.5,
+     "source_trips_G": 220,
+     "share_before": 0.021549613086492312,
+     "share_after": 0.03183465569595455,
+     "js_pu": 0.10781232895694626,
+     "js_do": 0.08535296372788082
+    },
+    {
+     "group": "Bronx",
+     "f": 2,
+     "source_trips_G": 220,
+     "share_before": 0.021549613086492312,
+     "share_after": 0.04006268978352434,
+     "js_pu": 0.11628292433872661,
+     "js_do": 0.09126887544858318
+    },
+    {
+     "group": "Bronx",
+     "f": 3,
+     "source_trips_G": 220,
+     "share_before": 0.021549613086492312,
+     "share_after": 0.06161230287001665,
+     "js_pu": 0.13774101213978523,
+     "js_do": 0.09579449937887795
+    },
+    {
+     "group": "Bronx",
+     "f": 5,
+     "source_trips_G": 220,
+     "share_before": 0.021549613086492312,
+     "share_after": 0.0963855421686747,
+     "js_pu": 0.17282784076829968,
+     "js_do": 0.10752464452895702
+    },
+    {
+     "group": "airport_1_132_138",
+     "f": 1.5,
+     "source_trips_G": 3,
+     "share_before": 0.0002938583602703497,
+     "share_after": 0.0006856695072974826,
+     "js_pu": 0.09632973757101392,
+     "js_do": 0.09161464093501402
+    },
+    {
+     "group": "airport_1_132_138",
+     "f": 2,
+     "source_trips_G": 3,
+     "share_before": 0.0002938583602703497,
+     "share_after": 0.0006856695072974826,
+     "js_pu": 0.09518491979198726,
+     "js_do": 0.0899298798409573
+    },
+    {
+     "group": "airport_1_132_138",
+     "f": 3,
+     "source_trips_G": 3,
+     "share_before": 0.0002938583602703497,
+     "share_after": 0.0011754334410813989,
+     "js_pu": 0.0948878270609297,
+     "js_do": 0.08396415776677586
+    },
+    {
+     "group": "airport_1_132_138",
+     "f": 5,
+     "source_trips_G": 3,
+     "share_before": 0.0002938583602703497,
+     "share_after": 0.0015672445881085317,
+     "js_pu": 0.09920035591973578,
+     "js_do": 0.08614812447486737
+    },
+    {
+     "group": "top5_ref",
+     "f": 1.5,
+     "source_trips_G": 5636,
+     "share_before": 0.5520619061612303,
+     "share_after": 0.6523655598001763,
+     "js_pu": 0.11034778288386084,
+     "js_do": 0.09935070241498803
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "source_trips_G": 5636,
+     "share_before": 0.5520619061612303,
+     "share_after": 0.7088843177588402,
+     "js_pu": 0.13725712272848906,
+     "js_do": 0.11363812822066892
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "source_trips_G": 5636,
+     "share_before": 0.5520619061612303,
+     "share_after": 0.7820550494661573,
+     "js_pu": 0.18668306896467163,
+     "js_do": 0.14321235535920906
+    },
+    {
+     "group": "top5_ref",
+     "f": 5,
+     "source_trips_G": 5636,
+     "share_before": 0.5520619061612303,
+     "share_after": 0.8572827896953669,
+     "js_pu": 0.24301426143362648,
+     "js_do": 0.17676748770354755
+    },
+    {
+     "group": "top10_ref",
+     "f": 1.5,
+     "source_trips_G": 7511,
+     "share_before": 0.7357233813301989,
+     "share_after": 0.8100695464785973,
+     "js_pu": 0.10910323764047433,
+     "js_do": 0.09532032756465672
+    },
+    {
+     "group": "top10_ref",
+     "f": 2,
+     "source_trips_G": 7511,
+     "share_before": 0.7357233813301989,
+     "share_after": 0.84866294446077,
+     "js_pu": 0.13144921032661772,
+     "js_do": 0.09561264581807512
+    },
+    {
+     "group": "top10_ref",
+     "f": 3,
+     "source_trips_G": 7511,
+     "share_before": 0.7357233813301989,
+     "share_after": 0.8944068958761877,
+     "js_pu": 0.16466524462088813,
+     "js_do": 0.11004213536690452
+    },
+    {
+     "group": "top10_ref",
+     "f": 5,
+     "source_trips_G": 7511,
+     "share_before": 0.7357233813301989,
+     "share_after": 0.9305514741894407,
+     "js_pu": 0.2014258161865752,
+     "js_do": 0.12372772399459761
+    }
+   ],
+   "kof7": [
+    {
+     "group": "Queens",
+     "f": 2,
+     "k": 1,
+     "trips_unshifted_part": 8896,
+     "trips_shifted_part": 1313,
+     "js_pu": 0.08860845854677216,
+     "js_do": 0.074207228378474
+    },
+    {
+     "group": "Queens",
+     "f": 2,
+     "k": 2,
+     "trips_unshifted_part": 7513,
+     "trips_shifted_part": 2696,
+     "js_pu": 0.09156546761404855,
+     "js_do": 0.07614067542353246
+    },
+    {
+     "group": "Queens",
+     "f": 2,
+     "k": 3,
+     "trips_unshifted_part": 5875,
+     "trips_shifted_part": 4334,
+     "js_pu": 0.09970221465169062,
+     "js_do": 0.08544913852130467
+    },
+    {
+     "group": "Queens",
+     "f": 2,
+     "k": 4,
+     "trips_unshifted_part": 4254,
+     "trips_shifted_part": 5955,
+     "js_pu": 0.10954960745620662,
+     "js_do": 0.09834060764167625
+    },
+    {
+     "group": "Queens",
+     "f": 2,
+     "k": 5,
+     "trips_unshifted_part": 2760,
+     "trips_shifted_part": 7449,
+     "js_pu": 0.11515244575435508,
+     "js_do": 0.10328741876203515
+    },
+    {
+     "group": "Queens",
+     "f": 2,
+     "k": 6,
+     "trips_unshifted_part": 1329,
+     "trips_shifted_part": 8880,
+     "js_pu": 0.12486132556104884,
+     "js_do": 0.10492487198486045
+    },
+    {
+     "group": "Queens",
+     "f": 2,
+     "k": 7,
+     "trips_unshifted_part": 0,
+     "trips_shifted_part": 10209,
+     "js_pu": 0.13934994661583922,
+     "js_do": 0.12080197947833902
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "k": 1,
+     "trips_unshifted_part": 8896,
+     "trips_shifted_part": 1313,
+     "js_pu": 0.08574172256685827,
+     "js_do": 0.07391810873338607
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "k": 2,
+     "trips_unshifted_part": 7513,
+     "trips_shifted_part": 2696,
+     "js_pu": 0.09768822857667327,
+     "js_do": 0.08503195764195468
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "k": 3,
+     "trips_unshifted_part": 5875,
+     "trips_shifted_part": 4334,
+     "js_pu": 0.11379978637539377,
+     "js_do": 0.10287108115359131
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "k": 4,
+     "trips_unshifted_part": 4254,
+     "trips_shifted_part": 5955,
+     "js_pu": 0.13613808519004988,
+     "js_do": 0.12059486152170205
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "k": 5,
+     "trips_unshifted_part": 2760,
+     "trips_shifted_part": 7449,
+     "js_pu": 0.15307939225876985,
+     "js_do": 0.1383242407311455
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "k": 6,
+     "trips_unshifted_part": 1329,
+     "trips_shifted_part": 8880,
+     "js_pu": 0.171947053614755,
+     "js_do": 0.15304236458718376
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "k": 7,
+     "trips_unshifted_part": 0,
+     "trips_shifted_part": 10209,
+     "js_pu": 0.18916379829233482,
+     "js_do": 0.1718270983676394
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "k": 1,
+     "trips_unshifted_part": 8896,
+     "trips_shifted_part": 1313,
+     "js_pu": 0.08367628486159825,
+     "js_do": 0.0695171634600657
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "k": 2,
+     "trips_unshifted_part": 7513,
+     "trips_shifted_part": 2696,
+     "js_pu": 0.08635392760072842,
+     "js_do": 0.07505611434010157
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "k": 3,
+     "trips_unshifted_part": 5875,
+     "trips_shifted_part": 4334,
+     "js_pu": 0.0919205383282089,
+     "js_do": 0.08038969252340807
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "k": 4,
+     "trips_unshifted_part": 4254,
+     "trips_shifted_part": 5955,
+     "js_pu": 0.10285050037745061,
+     "js_do": 0.0894894119700138
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "k": 5,
+     "trips_unshifted_part": 2760,
+     "trips_shifted_part": 7449,
+     "js_pu": 0.11305222438869099,
+     "js_do": 0.0971084520286813
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "k": 6,
+     "trips_unshifted_part": 1329,
+     "trips_shifted_part": 8880,
+     "js_pu": 0.1237120412381212,
+     "js_do": 0.1035121254049899
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "k": 7,
+     "trips_unshifted_part": 0,
+     "trips_shifted_part": 10209,
+     "js_pu": 0.13725712272848906,
+     "js_do": 0.11363812822066892
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "k": 1,
+     "trips_unshifted_part": 8896,
+     "trips_shifted_part": 1313,
+     "js_pu": 0.08372911426117663,
+     "js_do": 0.07008133538260335
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "k": 2,
+     "trips_unshifted_part": 7513,
+     "trips_shifted_part": 2696,
+     "js_pu": 0.0895500805721139,
+     "js_do": 0.07780632384293205
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "k": 3,
+     "trips_unshifted_part": 5875,
+     "trips_shifted_part": 4334,
+     "js_pu": 0.10360428836436908,
+     "js_do": 0.08983774939690788
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "k": 4,
+     "trips_unshifted_part": 4254,
+     "trips_shifted_part": 5955,
+     "js_pu": 0.1294560344220075,
+     "js_do": 0.10283864339921145
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "k": 5,
+     "trips_unshifted_part": 2760,
+     "trips_shifted_part": 7449,
+     "js_pu": 0.1455845799246645,
+     "js_do": 0.11573392740016805
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "k": 6,
+     "trips_unshifted_part": 1329,
+     "trips_shifted_part": 8880,
+     "js_pu": 0.1659032678581386,
+     "js_do": 0.1259655743365027
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "k": 7,
+     "trips_unshifted_part": 0,
+     "trips_shifted_part": 10209,
+     "js_pu": 0.18668306896467163,
+     "js_do": 0.14321235535920906
+    }
+   ]
+  },
+  "2026-06": {
+   "ref_months": [
+    "2026-03",
+    "2026-04",
+    "2026-05"
+   ],
+   "ref_trips": 123867,
+   "window_trips": 9829,
+   "top5": [
+    "74",
+    "75",
+    "95",
+    "166",
+    "43"
+   ],
+   "top10": [
+    "74",
+    "75",
+    "95",
+    "166",
+    "43",
+    "82",
+    "65",
+    "41",
+    "97",
+    "130"
+   ],
+   "nodrift_days1_7": {
+    "pu": 0.08241088032557803,
+    "do": 0.06875488169819385
+   },
+   "nodrift_other_windows": {
+    "8-14": {
+     "trips": 9834,
+     "pu": 0.09307680437357359,
+     "do": 0.06752054808822189
+    },
+    "15-21": {
+     "trips": 9495,
+     "pu": 0.08970916561785558,
+     "do": 0.06361705272596245
+    },
+    "22-28": {
+     "trips": 9304,
+     "pu": 0.10070245831381701,
+     "do": 0.07244998540018005
+    }
+   },
+   "rows": [
+    {
+     "group": "Manhattan",
+     "f": 1.5,
+     "source_trips_G": 5948,
+     "share_before": 0.6051480313358429,
+     "share_after": 0.7003764370739648,
+     "js_pu": 0.11752144199867495,
+     "js_do": 0.10678757354612245
+    },
+    {
+     "group": "Manhattan",
+     "f": 2,
+     "source_trips_G": 5948,
+     "share_before": 0.6051480313358429,
+     "share_after": 0.75470546342456,
+     "js_pu": 0.1492814986992804,
+     "js_do": 0.13488912736943331
+    },
+    {
+     "group": "Manhattan",
+     "f": 3,
+     "source_trips_G": 5948,
+     "share_before": 0.6051480313358429,
+     "share_after": 0.8225658764879439,
+     "js_pu": 0.19316035465822884,
+     "js_do": 0.17218028258529436
+    },
+    {
+     "group": "Manhattan",
+     "f": 5,
+     "source_trips_G": 5948,
+     "share_before": 0.6051480313358429,
+     "share_after": 0.8826940685725914,
+     "js_pu": 0.24420562718079125,
+     "js_do": 0.21748550164585115
+    },
+    {
+     "group": "Queens",
+     "f": 1.5,
+     "source_trips_G": 2134,
+     "share_before": 0.21711262590294028,
+     "share_after": 0.30318445416624273,
+     "js_pu": 0.12598792988672516,
+     "js_do": 0.11212144072141637
+    },
+    {
+     "group": "Queens",
+     "f": 2,
+     "source_trips_G": 2134,
+     "share_before": 0.21711262590294028,
+     "share_after": 0.36433004374809236,
+     "js_pu": 0.153600002594387,
+     "js_do": 0.13746192556053927
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "source_trips_G": 2134,
+     "share_before": 0.21711262590294028,
+     "share_after": 0.4548784209990843,
+     "js_pu": 0.20854611637782947,
+     "js_do": 0.17892839044080708
+    },
+    {
+     "group": "Queens",
+     "f": 5,
+     "source_trips_G": 2134,
+     "share_before": 0.21711262590294028,
+     "share_after": 0.5732017499236952,
+     "js_pu": 0.28129817223531217,
+     "js_do": 0.24370049138311312
+    },
+    {
+     "group": "Brooklyn",
+     "f": 1.5,
+     "source_trips_G": 1467,
+     "share_before": 0.14925221283955642,
+     "share_after": 0.2081595279275613,
+     "js_pu": 0.11157356542127703,
+     "js_do": 0.09824603374410211
+    },
+    {
+     "group": "Brooklyn",
+     "f": 2,
+     "source_trips_G": 1467,
+     "share_before": 0.14925221283955642,
+     "share_after": 0.25536677179774137,
+     "js_pu": 0.13103376473906228,
+     "js_do": 0.1188555564440576
+    },
+    {
+     "group": "Brooklyn",
+     "f": 3,
+     "source_trips_G": 1467,
+     "share_before": 0.14925221283955642,
+     "share_after": 0.34917082103978025,
+     "js_pu": 0.18790109156032792,
+     "js_do": 0.15825725363386933
+    },
+    {
+     "group": "Brooklyn",
+     "f": 5,
+     "source_trips_G": 1467,
+     "share_before": 0.14925221283955642,
+     "share_after": 0.45813409299013125,
+     "js_pu": 0.25633517200889666,
+     "js_do": 0.22086726122944825
+    },
+    {
+     "group": "Bronx",
+     "f": 1.5,
+     "source_trips_G": 261,
+     "share_before": 0.026554074676976295,
+     "share_after": 0.036422830399837215,
+     "js_pu": 0.10299425283095297,
+     "js_do": 0.08965743908698877
+    },
+    {
+     "group": "Bronx",
+     "f": 2,
+     "source_trips_G": 261,
+     "share_before": 0.026554074676976295,
+     "share_after": 0.051073354359548274,
+     "js_pu": 0.11063416127543871,
+     "js_do": 0.0869884833252375
+    },
+    {
+     "group": "Bronx",
+     "f": 3,
+     "source_trips_G": 261,
+     "share_before": 0.026554074676976295,
+     "share_after": 0.0758978532912809,
+     "js_pu": 0.1299919346024997,
+     "js_do": 0.09262612546035362
+    },
+    {
+     "group": "Bronx",
+     "f": 5,
+     "source_trips_G": 261,
+     "share_before": 0.026554074676976295,
+     "share_after": 0.11893376742293214,
+     "js_pu": 0.16825142613180988,
+     "js_do": 0.10784129176864707
+    },
+    {
+     "group": "airport_1_132_138",
+     "f": 1.5,
+     "source_trips_G": 2,
+     "share_before": 0.00020347949944043138,
+     "share_after": 0.00030521924916064705,
+     "js_pu": 0.09754334493043895,
+     "js_do": 0.0885663050805212
+    },
+    {
+     "group": "airport_1_132_138",
+     "f": 2,
+     "source_trips_G": 2,
+     "share_before": 0.00020347949944043138,
+     "share_after": 0.00040695899888086275,
+     "js_pu": 0.09602165512369809,
+     "js_do": 0.08972443183892578
+    },
+    {
+     "group": "airport_1_132_138",
+     "f": 3,
+     "source_trips_G": 2,
+     "share_before": 0.00020347949944043138,
+     "share_after": 0.00040695899888086275,
+     "js_pu": 0.10014025160757661,
+     "js_do": 0.08612186469676283
+    },
+    {
+     "group": "airport_1_132_138",
+     "f": 5,
+     "source_trips_G": 2,
+     "share_before": 0.00020347949944043138,
+     "share_after": 0.0010173974972021568,
+     "js_pu": 0.10341740640435146,
+     "js_do": 0.08742640221740057
+    },
+    {
+     "group": "top5_ref",
+     "f": 1.5,
+     "source_trips_G": 5220,
+     "share_before": 0.5310814935395259,
+     "share_after": 0.6329229830094618,
+     "js_pu": 0.11897615854938512,
+     "js_do": 0.10653565023041715
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "source_trips_G": 5220,
+     "share_before": 0.5310814935395259,
+     "share_after": 0.6965103265845966,
+     "js_pu": 0.1511792123164831,
+     "js_do": 0.12585454401206211
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "source_trips_G": 5220,
+     "share_before": 0.5310814935395259,
+     "share_after": 0.7796317021060128,
+     "js_pu": 0.2011116957037981,
+     "js_do": 0.1590454632481229
+    },
+    {
+     "group": "top5_ref",
+     "f": 5,
+     "source_trips_G": 5220,
+     "share_before": 0.5310814935395259,
+     "share_after": 0.8579713093905789,
+     "js_pu": 0.263734013265489,
+     "js_do": 0.20304493365546217
+    },
+    {
+     "group": "top10_ref",
+     "f": 1.5,
+     "source_trips_G": 6701,
+     "share_before": 0.6817580628751653,
+     "share_after": 0.7595889714111304,
+     "js_pu": 0.10481342257148164,
+     "js_do": 0.09456557972285434
+    },
+    {
+     "group": "top10_ref",
+     "f": 2,
+     "source_trips_G": 6701,
+     "share_before": 0.6817580628751653,
+     "share_after": 0.8109675450198393,
+     "js_pu": 0.12885098127207267,
+     "js_do": 0.10631200596379681
+    },
+    {
+     "group": "top10_ref",
+     "f": 3,
+     "source_trips_G": 6701,
+     "share_before": 0.6817580628751653,
+     "share_after": 0.8631600366263099,
+     "js_pu": 0.16751791604585337,
+     "js_do": 0.12286167248373178
+    },
+    {
+     "group": "top10_ref",
+     "f": 5,
+     "source_trips_G": 6701,
+     "share_before": 0.6817580628751653,
+     "share_after": 0.9191168989724285,
+     "js_pu": 0.22119273777545187,
+     "js_do": 0.1339482953206648
+    }
+   ],
+   "kof7": [
+    {
+     "group": "Queens",
+     "f": 2,
+     "k": 1,
+     "trips_unshifted_part": 8707,
+     "trips_shifted_part": 1122,
+     "js_pu": 0.08596701814388845,
+     "js_do": 0.0729567428446833
+    },
+    {
+     "group": "Queens",
+     "f": 2,
+     "k": 2,
+     "trips_unshifted_part": 7450,
+     "trips_shifted_part": 2379,
+     "js_pu": 0.09785000961607138,
+     "js_do": 0.08227873091957072
+    },
+    {
+     "group": "Queens",
+     "f": 2,
+     "k": 3,
+     "trips_unshifted_part": 5906,
+     "trips_shifted_part": 3923,
+     "js_pu": 0.10505207772245911,
+     "js_do": 0.08766324837840997
+    },
+    {
+     "group": "Queens",
+     "f": 2,
+     "k": 4,
+     "trips_unshifted_part": 4349,
+     "trips_shifted_part": 5480,
+     "js_pu": 0.11520965741384778,
+     "js_do": 0.09945842055120012
+    },
+    {
+     "group": "Queens",
+     "f": 2,
+     "k": 5,
+     "trips_unshifted_part": 2781,
+     "trips_shifted_part": 7048,
+     "js_pu": 0.13053925431747546,
+     "js_do": 0.11722357192877898
+    },
+    {
+     "group": "Queens",
+     "f": 2,
+     "k": 6,
+     "trips_unshifted_part": 1394,
+     "trips_shifted_part": 8435,
+     "js_pu": 0.13964861581481897,
+     "js_do": 0.12326528065360344
+    },
+    {
+     "group": "Queens",
+     "f": 2,
+     "k": 7,
+     "trips_unshifted_part": 0,
+     "trips_shifted_part": 9829,
+     "js_pu": 0.153600002594387,
+     "js_do": 0.13746192556053927
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "k": 1,
+     "trips_unshifted_part": 8707,
+     "trips_shifted_part": 1122,
+     "js_pu": 0.09043411988688413,
+     "js_do": 0.07671526388826663
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "k": 2,
+     "trips_unshifted_part": 7450,
+     "trips_shifted_part": 2379,
+     "js_pu": 0.10638323614338609,
+     "js_do": 0.09039336692935758
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "k": 3,
+     "trips_unshifted_part": 5906,
+     "trips_shifted_part": 3923,
+     "js_pu": 0.12368765718912705,
+     "js_do": 0.10278152922193255
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "k": 4,
+     "trips_unshifted_part": 4349,
+     "trips_shifted_part": 5480,
+     "js_pu": 0.14428145530929595,
+     "js_do": 0.11887844274967745
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "k": 5,
+     "trips_unshifted_part": 2781,
+     "trips_shifted_part": 7048,
+     "js_pu": 0.16194968290732883,
+     "js_do": 0.14018117515250095
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "k": 6,
+     "trips_unshifted_part": 1394,
+     "trips_shifted_part": 8435,
+     "js_pu": 0.1838001745035578,
+     "js_do": 0.16113390317960982
+    },
+    {
+     "group": "Queens",
+     "f": 3,
+     "k": 7,
+     "trips_unshifted_part": 0,
+     "trips_shifted_part": 9829,
+     "js_pu": 0.20854611637782947,
+     "js_do": 0.17892839044080708
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "k": 1,
+     "trips_unshifted_part": 8707,
+     "trips_shifted_part": 1122,
+     "js_pu": 0.0834201653386836,
+     "js_do": 0.07155872072647645
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "k": 2,
+     "trips_unshifted_part": 7450,
+     "trips_shifted_part": 2379,
+     "js_pu": 0.08540187844306328,
+     "js_do": 0.0761152947437515
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "k": 3,
+     "trips_unshifted_part": 5906,
+     "trips_shifted_part": 3923,
+     "js_pu": 0.09597125079599828,
+     "js_do": 0.08301982070359509
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "k": 4,
+     "trips_unshifted_part": 4349,
+     "trips_shifted_part": 5480,
+     "js_pu": 0.10229101167945501,
+     "js_do": 0.08709106482309821
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "k": 5,
+     "trips_unshifted_part": 2781,
+     "trips_shifted_part": 7048,
+     "js_pu": 0.11912077481850673,
+     "js_do": 0.1025148717055723
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "k": 6,
+     "trips_unshifted_part": 1394,
+     "trips_shifted_part": 8435,
+     "js_pu": 0.1327093358277808,
+     "js_do": 0.11568367560996261
+    },
+    {
+     "group": "top5_ref",
+     "f": 2,
+     "k": 7,
+     "trips_unshifted_part": 0,
+     "trips_shifted_part": 9829,
+     "js_pu": 0.1511792123164831,
+     "js_do": 0.12585454401206211
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "k": 1,
+     "trips_unshifted_part": 8707,
+     "trips_shifted_part": 1122,
+     "js_pu": 0.08546728881927784,
+     "js_do": 0.0730193563083232
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "k": 2,
+     "trips_unshifted_part": 7450,
+     "trips_shifted_part": 2379,
+     "js_pu": 0.09370676479478839,
+     "js_do": 0.07954276022372099
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "k": 3,
+     "trips_unshifted_part": 5906,
+     "trips_shifted_part": 3923,
+     "js_pu": 0.10692014097610796,
+     "js_do": 0.09193764179622252
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "k": 4,
+     "trips_unshifted_part": 4349,
+     "trips_shifted_part": 5480,
+     "js_pu": 0.12761748412437388,
+     "js_do": 0.10372338320408792
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "k": 5,
+     "trips_unshifted_part": 2781,
+     "trips_shifted_part": 7048,
+     "js_pu": 0.14601585450565038,
+     "js_do": 0.12061537418670433
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "k": 6,
+     "trips_unshifted_part": 1394,
+     "trips_shifted_part": 8435,
+     "js_pu": 0.16888602514202009,
+     "js_do": 0.13555630097167354
+    },
+    {
+     "group": "top5_ref",
+     "f": 3,
+     "k": 7,
+     "trips_unshifted_part": 0,
+     "trips_shifted_part": 9829,
+     "js_pu": 0.2011116957037981,
+     "js_do": 0.1590454632481229
+    }
+   ]
+  }
+ }
+}

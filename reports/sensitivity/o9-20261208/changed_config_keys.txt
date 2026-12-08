@@ -1,0 +1,7 @@
+Changed keys per variant (configs_V0 .. configs_V3 are kept in the project workspace under
+report_build/m3/o9_sensitivity_20261208/). Only configs/training.yaml differs between variants.
+
+V0 control:  none (max_trees 3000, learning_rate low 0.02)
+V1:          search.max_trees: 3000 -> 6000
+V2:          search.max_trees: 3000 -> 12000
+V3:          search.space.learning_rate.low: 0.02 -> 0.05 (max_trees 3000)

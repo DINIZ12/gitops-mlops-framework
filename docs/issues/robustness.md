@@ -27,6 +27,7 @@
 - Cause: green (boro) taxis may not pick up street hails at the airports. Pick-ups in zones 1, 132 and 138 are therefore very rare in this data set.
 - Resolution: S2 is kept as specified (pick-ups, airport zones 1/132/138, weight 50). `docs/robustness.md` and the R5 notes state that the scenario rests on 12 distinct trips, so its MAE change (+0.28 % for M0) should not be read as a general result.
 - Verification: `data/scenarios/S2_categorical_airport_pickups/manifest.json` records `target_rows_before: 12` and `distinct_target_rows_after: 12`.
+- Outcome (O11, M3, 2026-12-08): S2 has a new definition, pick-ups in borough Queens with sampling weight 3 (stored as `S2_categorical_queens_pickups`; the old dataset `S2_categorical_airport_pickups` is not overwritten). Reason: in a 7-day window only 4 airport pick-ups exist (12 in the whole of December 2023), so the airport scenario was driven by a handful of repeated trips (`reports/scenarios/o11-zone-facts-20261208/summary.md`). The recorded R5 results of 2026-11/12 come from the old definition; no run with the new definition has been made yet.
 
 ### A second, concurrent `run --all` rewrote result files while mine was running
 - Stage: implementation / harness.results (shared working tree)

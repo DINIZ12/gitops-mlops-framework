@@ -1,0 +1,458 @@
+{
+  "variant": "V3",
+  "batch": "2023-08",
+  "seed": 42,
+  "num_threads": 4,
+  "config_dir": "C:\\Users\\MSI\\Desktop\\Special Topics 1\\report_build\\m3\\o9_sensitivity_20261208\\configs_V3",
+  "changed_keys": {
+    "search.space.learning_rate.low": 0.05
+  },
+  "effective_config": {
+    "max_trees": 3000,
+    "early_stopping_rounds": 100,
+    "n_configs": 10,
+    "learning_rate_space": {
+      "kind": "float",
+      "low": 0.05,
+      "high": 0.2,
+      "log": true,
+      "values": null
+    }
+  },
+  "training_config_sha256": "324c3c4436f44a991e1b3a7fa706453f06f1e9590661f28fb0958352320155f6",
+  "plan": {
+    "batch": "2023-08",
+    "train_window": [
+      "2023-05",
+      "2023-06",
+      "2023-07"
+    ],
+    "inner_fit_months": [
+      "2023-05",
+      "2023-06"
+    ],
+    "inner_early_stopping_months": [
+      "2023-07"
+    ],
+    "validation_month": "2023-08",
+    "test_month": "2023-09"
+  },
+  "rows": {
+    "2023-05": 64197,
+    "2023-06": 60673,
+    "2023-07": 56555,
+    "2023-08": 55809
+  },
+  "variants_run": [
+    "a"
+  ],
+  "variant_b": "not run (variants=('a',), as the harness calls it)",
+  "mae_a": 2.5624480869615023,
+  "rmse_a": 4.048746824471902,
+  "n_val": 55809,
+  "b0_mae": 3.875576967872566,
+  "b0_rmse": 6.317435389840112,
+  "theta": {
+    "bagging_fraction": 0.957248448528879,
+    "bagging_freq": 1,
+    "cat_smooth": 21.011168876407453,
+    "feature_fraction": 0.677855483140787,
+    "lambda_l2": 0.07360105081983725,
+    "learning_rate": 0.053130328263228575,
+    "min_data_in_leaf": 33,
+    "num_leaves": 104
+  },
+  "n_trees": 1227,
+  "tree_limit": 3000,
+  "selected_stopped_early": true,
+  "limit_reached_selected_by_code_flag": false,
+  "selected_n_trees_equals_limit": false,
+  "selected_inner_mae": 2.6134089740515853,
+  "selected_index": 3,
+  "search_trials": [
+    {
+      "index": 0,
+      "best_iteration": 269,
+      "inner_mae": 2.6605855511825487,
+      "stopped_early": true,
+      "fit_seconds": 3.0360891000018455,
+      "theta_bagging_fraction": 0.9095824194223854,
+      "theta_bagging_freq": 1,
+      "theta_cat_smooth": 28.75624080330525,
+      "theta_feature_fraction": 0.8789472116237456,
+      "theta_lambda_l2": 0.0023807258718953534,
+      "theta_learning_rate": 0.19335401244690462,
+      "theta_min_data_in_leaf": 232,
+      "theta_num_leaves": 139,
+      "selected": false
+    },
+    {
+      "index": 1,
+      "best_iteration": 719,
+      "inner_mae": 2.656092331641949,
+      "stopped_early": true,
+      "fit_seconds": 5.133213900000555,
+      "theta_bagging_fraction": 0.6512454530702183,
+      "theta_bagging_freq": 1,
+      "theta_cat_smooth": 5.823608870233328,
+      "theta_feature_fraction": 0.7483192096930324,
+      "theta_lambda_l2": 5.094011902587738,
+      "theta_learning_rate": 0.12207182374382328,
+      "theta_min_data_in_leaf": 283,
+      "theta_num_leaves": 53,
+      "selected": false
+    },
+    {
+      "index": 2,
+      "best_iteration": 206,
+      "inner_mae": 2.6482609627286484,
+      "stopped_early": true,
+      "fit_seconds": 3.2063008999975864,
+      "theta_bagging_fraction": 0.6908954887139107,
+      "theta_bagging_freq": 0,
+      "theta_cat_smooth": 1.2835819575490384,
+      "theta_feature_fraction": 0.9310524687970329,
+      "theta_lambda_l2": 0.3362463637644081,
+      "theta_learning_rate": 0.14301589311414825,
+      "theta_min_data_in_leaf": 63,
+      "theta_num_leaves": 235,
+      "selected": false
+    },
+    {
+      "index": 3,
+      "best_iteration": 1227,
+      "inner_mae": 2.6134089740515853,
+      "stopped_early": true,
+      "fit_seconds": 8.482480200007558,
+      "theta_bagging_fraction": 0.957248448528879,
+      "theta_bagging_freq": 1,
+      "theta_cat_smooth": 21.011168876407453,
+      "theta_feature_fraction": 0.677855483140787,
+      "theta_lambda_l2": 0.07360105081983725,
+      "theta_learning_rate": 0.053130328263228575,
+      "theta_min_data_in_leaf": 33,
+      "theta_num_leaves": 104,
+      "selected": true
+    },
+    {
+      "index": 4,
+      "best_iteration": 1239,
+      "inner_mae": 2.630402654808304,
+      "stopped_early": true,
+      "fit_seconds": 7.612993999995524,
+      "theta_bagging_fraction": 0.8979048623631268,
+      "theta_bagging_freq": 1,
+      "theta_cat_smooth": 3.5774000615717294,
+      "theta_feature_fraction": 0.7481838824139475,
+      "theta_lambda_l2": 0.07554804756926677,
+      "theta_learning_rate": 0.06501942569678375,
+      "theta_min_data_in_leaf": 30,
+      "theta_num_leaves": 58,
+      "selected": false
+    },
+    {
+      "index": 5,
+      "best_iteration": 275,
+      "inner_mae": 2.643688630782441,
+      "stopped_early": true,
+      "fit_seconds": 4.030006500004674,
+      "theta_bagging_fraction": 0.6907637396203536,
+      "theta_bagging_freq": 5,
+      "theta_cat_smooth": 13.740226296386568,
+      "theta_feature_fraction": 0.7748607675489323,
+      "theta_lambda_l2": 2.141473893047778,
+      "theta_learning_rate": 0.13199929314671566,
+      "theta_min_data_in_leaf": 55,
+      "theta_num_leaves": 159,
+      "selected": false
+    },
+    {
+      "index": 6,
+      "best_iteration": 694,
+      "inner_mae": 2.6207276652800053,
+      "stopped_early": true,
+      "fit_seconds": 7.983038899998064,
+      "theta_bagging_fraction": 0.9219057429987207,
+      "theta_bagging_freq": 5,
+      "theta_cat_smooth": 3.0893050901115746,
+      "theta_feature_fraction": 0.8729982015899902,
+      "theta_lambda_l2": 0.0036225128477916286,
+      "theta_learning_rate": 0.06596700015015797,
+      "theta_min_data_in_leaf": 20,
+      "theta_num_leaves": 139,
+      "selected": false
+    },
+    {
+      "index": 7,
+      "best_iteration": 1612,
+      "inner_mae": 2.668948401245915,
+      "stopped_early": true,
+      "fit_seconds": 7.278352499997709,
+      "theta_bagging_fraction": 0.8659403426368129,
+      "theta_bagging_freq": 1,
+      "theta_cat_smooth": 15.778104437211885,
+      "theta_feature_fraction": 0.9122916124087872,
+      "theta_lambda_l2": 0.06849566747840921,
+      "theta_learning_rate": 0.10999838878919914,
+      "theta_min_data_in_leaf": 31,
+      "theta_num_leaves": 21,
+      "selected": false
+    },
+    {
+      "index": 8,
+      "best_iteration": 1533,
+      "inner_mae": 2.658189696640415,
+      "stopped_early": true,
+      "fit_seconds": 8.291090300001088,
+      "theta_bagging_fraction": 0.8673611847161886,
+      "theta_bagging_freq": 1,
+      "theta_cat_smooth": 9.126813797575966,
+      "theta_feature_fraction": 0.9059995429664103,
+      "theta_lambda_l2": 0.34583845312164885,
+      "theta_learning_rate": 0.10771049294992116,
+      "theta_min_data_in_leaf": 121,
+      "theta_num_leaves": 35,
+      "selected": false
+    },
+    {
+      "index": 9,
+      "best_iteration": 1580,
+      "inner_mae": 2.674716735113117,
+      "stopped_early": true,
+      "fit_seconds": 7.593169700005092,
+      "theta_bagging_fraction": 0.6123271338271757,
+      "theta_bagging_freq": 1,
+      "theta_cat_smooth": 5.520389798949331,
+      "theta_feature_fraction": 0.6858338691278116,
+      "theta_lambda_l2": 0.043064020633992874,
+      "theta_learning_rate": 0.16321867622932293,
+      "theta_min_data_in_leaf": 42,
+      "theta_num_leaves": 18,
+      "selected": false
+    }
+  ],
+  "behaviour": {
+    "passed": false,
+    "n": 55809,
+    "all_positive": false,
+    "n_non_positive": 3,
+    "min_prediction": -0.6552512817359716,
+    "max_prediction": 59.171033225006475,
+    "range": [
+      1.0,
+      60.0
+    ],
+    "share_within_range": 0.9997133078894085,
+    "min_within_range_share": 0.999,
+    "within_range_ok": true,
+    "decile_mean_predictions": [
+      4.408853951990045,
+      6.748456762144463,
+      8.210294328252026,
+      9.864590383595344,
+      11.867478160591176,
+      13.90339055835585,
+      16.65321876366705,
+      19.00664563415551,
+      22.90617653128905,
+      31.72856065648738
+    ],
+    "decile_distance_bounds": [
+      [
+        0.01,
+        0.84
+      ],
+      [
+        0.84,
+        1.16
+      ],
+      [
+        1.16,
+        1.41
+      ],
+      [
+        1.41,
+        1.73
+      ],
+      [
+        1.73,
+        2.12
+      ],
+      [
+        2.12,
+        2.6
+      ],
+      [
+        2.6,
+        3.32
+      ],
+      [
+        3.32,
+        4.5
+      ],
+      [
+        4.5,
+        7.12
+      ],
+      [
+        7.12,
+        43.87
+      ]
+    ],
+    "min_decile_step": 1.4618375661075627,
+    "monotone_ok": true,
+    "reasons": [
+      "3 raw predictions are <= 0 (min -0.6553)"
+    ]
+  },
+  "gate": {
+    "verdict": "reject",
+    "passed": false,
+    "champion_present": false,
+    "applicable_conditions": [
+      "ii",
+      "iv"
+    ],
+    "parameters": {
+      "delta": 0.01,
+      "epsilon": 0.05,
+      "min_slice_size": 250
+    },
+    "conditions": [
+      {
+        "id": "i",
+        "name": "challenger MAE <= (1 - delta) * champion MAE",
+        "applies": false,
+        "verdict": "n/a",
+        "passed": null,
+        "values": {
+          "challenger_mae": 2.5624480869615023
+        },
+        "margin": null,
+        "detail": "not applicable: no champion (initial model)"
+      },
+      {
+        "id": "ii",
+        "name": "challenger MAE < B0 MAE",
+        "applies": true,
+        "verdict": "pass",
+        "passed": true,
+        "values": {
+          "challenger_mae": 2.5624480869615023,
+          "b0_mae": 3.875576967872566
+        },
+        "margin": 1.3131288809110635,
+        "detail": "2.5624 vs B0 3.8756"
+      },
+      {
+        "id": "iii",
+        "name": "challenger slice MAE <= (1 + epsilon) * champion slice MAE",
+        "applies": false,
+        "verdict": "n/a",
+        "passed": null,
+        "values": {},
+        "margin": null,
+        "detail": "not applicable: no champion (initial model)"
+      },
+      {
+        "id": "iv",
+        "name": "behaviour tests on raw predictions",
+        "applies": true,
+        "verdict": "fail",
+        "passed": false,
+        "values": {
+          "passed": false,
+          "n": 55809,
+          "all_positive": false,
+          "n_non_positive": 3,
+          "min_prediction": -0.6552512817359716,
+          "max_prediction": 59.171033225006475,
+          "range": [
+            1.0,
+            60.0
+          ],
+          "share_within_range": 0.9997133078894085,
+          "min_within_range_share": 0.999,
+          "within_range_ok": true,
+          "decile_mean_predictions": [
+            4.408853951990045,
+            6.748456762144463,
+            8.210294328252026,
+            9.864590383595344,
+            11.867478160591176,
+            13.90339055835585,
+            16.65321876366705,
+            19.00664563415551,
+            22.90617653128905,
+            31.72856065648738
+          ],
+          "decile_distance_bounds": [
+            [
+              0.01,
+              0.84
+            ],
+            [
+              0.84,
+              1.16
+            ],
+            [
+              1.16,
+              1.41
+            ],
+            [
+              1.41,
+              1.73
+            ],
+            [
+              1.73,
+              2.12
+            ],
+            [
+              2.12,
+              2.6
+            ],
+            [
+              2.6,
+              3.32
+            ],
+            [
+              3.32,
+              4.5
+            ],
+            [
+              4.5,
+              7.12
+            ],
+            [
+              7.12,
+              43.87
+            ]
+          ],
+          "min_decile_step": 1.4618375661075627,
+          "monotone_ok": true,
+          "reasons": [
+            "3 raw predictions are <= 0 (min -0.6553)"
+          ]
+        },
+        "margin": 0.0007133078894084877,
+        "detail": "3 raw predictions are <= 0 (min -0.6553)"
+      }
+    ],
+    "reasons": [
+      "no champion: only conditions (ii) and (iv) apply",
+      "(ii) passed: challenger MAE < B0 MAE -- 2.5624 vs B0 3.8756",
+      "(iv) FAILED: behaviour tests on raw predictions -- 3 raw predictions are <= 0 (min -0.6553)"
+    ]
+  },
+  "wall_s": 77.2105991999997,
+  "cpu_s": 297.453125,
+  "memory": {
+    "psutil_peak_wset_bytes": 436502528,
+    "psutil_peak_pagefile_bytes": 1655386112,
+    "win_peak_working_set_bytes": 436502528,
+    "win_peak_pagefile_bytes": 1655386112
+  },
+  "model_text_bytes": 13604362,
+  "model_text_sha256": "21f28af47421010b411463437bd3d5d170dbb88cc92a47bdc5709e39b16e0822",
+  "finished_at": "2026-12-08T13:55:50"
+}
