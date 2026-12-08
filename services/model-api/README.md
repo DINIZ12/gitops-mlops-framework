@@ -68,8 +68,9 @@ Metrics: `model_api_prediction_log_written_total{sink}` (records written; for `s
 (failed attempts), `model_api_prediction_log_pending` (buffered records) and
 `model_api_prediction_log_last_flush_timestamp_seconds`.
 
-The settings come from the environment; `configs/serving.yaml` accepts only the sinks
-`stdout` and `file` (`PREDICTION_LOG_SINK=s3` is an environment override).
+Bucket, prefix and the two flush values are the keys `prediction_log.s3` of
+`configs/serving.yaml` (required); the environment variables above override them. The other
+settings come from the environment only. An invalid sink is an error at start-up.
 
 ## Configuration (environment)
 
@@ -81,9 +82,9 @@ The settings come from the environment; `configs/serving.yaml` accepts only the 
 | `MLFLOW_TRACKING_URI` | - | tracking/registry server |
 | `MODEL_LOAD_ATTEMPTS`, `MODEL_LOAD_BACKOFF_S`, `MODEL_LOAD_BACKOFF_MAX_S` | 5, 2, 30 | consecutive failures before state `retrying`; first and maximum backoff (s) |
 | `PREDICTION_LOG_SINK`, `PREDICTION_LOG_PATH` | from `serving.yaml` | `stdout`, `file` or `s3` (see "Prediction log in the object store") |
-| `PREDICTION_LOG_S3_BUCKET`, `PREDICTION_LOG_S3_PREFIX` | `predictions`, `green` | `s3` sink: bucket and key prefix |
+| `PREDICTION_LOG_S3_BUCKET`, `PREDICTION_LOG_S3_PREFIX` | from `serving.yaml` (`predictions`, `green`) | `s3` sink: bucket and key prefix |
 | `PREDICTION_LOG_S3_ENDPOINT_URL`, `PREDICTION_LOG_S3_REGION` | none (AWS resolution), `us-east-1` | `s3` sink: endpoint of an S3-compatible store (path-style addressing), region |
-| `PREDICTION_LOG_FLUSH_SECONDS`, `PREDICTION_LOG_FLUSH_RECORDS` | 5.0, 2000 | `s3` sink: flush when this many seconds have passed since the oldest buffered record, or this many records are buffered |
+| `PREDICTION_LOG_FLUSH_SECONDS`, `PREDICTION_LOG_FLUSH_RECORDS` | from `serving.yaml` (5.0, 2000) | `s3` sink: flush when this many seconds have passed since the oldest buffered record, or this many records are buffered |
 | `PREDICTION_LOG_MAX_PENDING_RECORDS` | 50000 | `s3` sink: buffered records beyond this are dropped, oldest first |
 | `PREDICTION_LOG_WRITER_ID` | host name | `s3` sink: writer name in the object keys and in every record (the host name is the pod name in the cluster) |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | - | credentials of the `s3` sink (standard boto3 variables; never logged) |

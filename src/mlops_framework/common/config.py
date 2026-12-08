@@ -366,9 +366,19 @@ class ClipRange(_Model):
         return self
 
 
+class PredictionLogS3(_Model):
+    """Settings of the ``s3`` prediction-log sink (bucket, key prefix, flush limits)."""
+
+    bucket: str
+    prefix: str
+    flush_seconds: float = Field(gt=0)
+    flush_records: int = Field(ge=1)
+
+
 class PredictionLog(_Model):
-    sink: Literal["stdout", "file"] = "stdout"
+    sink: Literal["stdout", "file", "s3"] = "stdout"
     path: str = "logs/predictions.jsonl"
+    s3: PredictionLogS3
 
 
 class ServingConfig(_Model):

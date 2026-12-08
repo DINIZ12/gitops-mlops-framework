@@ -183,6 +183,10 @@ def test_serving_config_values(serving_config) -> None:
     assert serving_config.clip.min_minutes == 1.0
     assert serving_config.clip.max_minutes == 60.0
     assert serving_config.prediction_log.sink == "stdout"
+    assert serving_config.prediction_log.s3.bucket == "predictions"
+    assert serving_config.prediction_log.s3.prefix == "green"
+    assert serving_config.prediction_log.s3.flush_seconds == 5.0
+    assert serving_config.prediction_log.s3.flush_records == 2000
 
 
 def test_settings_bundle(config_dir: Path) -> None:

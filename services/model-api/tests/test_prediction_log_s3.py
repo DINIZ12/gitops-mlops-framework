@@ -13,7 +13,9 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import yaml
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
 
 from model_api.app import create_app
 from model_api.prediction_log import PredictionLogger, S3Batcher, S3Settings, SinkHooks
@@ -462,8 +464,18 @@ def test_stdout_sink_lines_have_the_new_fields(
     assert (rec["traffic_class"], rec["writer_id"]) == ("warmup", "w1")
 
 
-def test_settings_defaults_and_environment(monkeypatch: pytest.MonkeyPatch) -> None:
-    s = ServiceSettings().s3_settings()
+def _config_dir(tmp_path: Path, mutate: Callable[[dict[str, Any]], None]) -> Path:
+    data = yaml.safe_load((CONFIG_DIR / "serving.yaml").read_text(encoding="utf-8"))
+    mutate(data)
+    target = tmp_path / "cfg"
+    target.mkdir()
+    (target / "serving.yaml").write_text(yaml.safe_dump(data), encoding="utf-8")
+    return target
+
+
+def test_settings_come_from_the_yaml() -> None:
+    settings = ServiceSettings()
+    s = settings.s3_settings(settings.serving_config(CONFIG_DIR))
     assert (s.bucket, s.prefix, s.endpoint_url, s.region) == (
         "predictions",
         "green",
@@ -472,14 +484,72 @@ def test_settings_defaults_and_environment(monkeypatch: pytest.MonkeyPatch) -> N
     )
     assert (s.flush_seconds, s.flush_records, s.max_pending_records) == (5.0, 2000, 50_000)
     assert s.writer_id  # the host name
+
+
+def test_yaml_values_are_used_and_sink_s3_loads(tmp_path: Path) -> None:
+    def mutate(d: dict[str, Any]) -> None:
+        d["prediction_log"]["sink"] = "s3"
+        d["prediction_log"]["s3"] = {
+            "bucket": "yb",
+            "prefix": "yp",
+            "flush_seconds": 1.5,
+            "flush_records": 7,
+        }
+
+    cfg_dir = _config_dir(tmp_path, mutate)
+    settings = ServiceSettings()
+    cfg = settings.serving_config(cfg_dir)
+    assert cfg.prediction_log.sink == "s3"
+    s = settings.s3_settings(cfg)
+    assert (s.bucket, s.prefix, s.flush_seconds, s.flush_records) == ("yb", "yp", 1.5, 7)
+    app = create_app(ServiceSettings(model_source="dummy"), config_dir=cfg_dir)
+    assert app.state.prediction_log.sink == "s3"
+    assert app.state.prediction_log.batcher.settings.bucket == "yb"
+
+
+def test_environment_wins_over_the_yaml(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("PREDICTION_LOG_SINK", "s3")
     monkeypatch.setenv("PREDICTION_LOG_S3_BUCKET", "b")
+    monkeypatch.setenv("PREDICTION_LOG_S3_PREFIX", "")
+    monkeypatch.setenv("PREDICTION_LOG_FLUSH_SECONDS", "2.5")
+    monkeypatch.setenv("PREDICTION_LOG_FLUSH_RECORDS", "11")
     monkeypatch.setenv("PREDICTION_LOG_S3_ENDPOINT_URL", "http://seaweedfs:8333")
     monkeypatch.setenv("PREDICTION_LOG_WRITER_ID", "pod-7")
     settings = ServiceSettings()
-    assert settings.serving_config(CONFIG_DIR).prediction_log.sink == "s3"
-    s = settings.s3_settings()
-    assert (s.bucket, s.endpoint_url, s.writer_id) == ("b", "http://seaweedfs:8333", "pod-7")
+    cfg = settings.serving_config(CONFIG_DIR)
+    assert cfg.prediction_log.sink == "s3"
+    s = settings.s3_settings(cfg)
+    assert (s.bucket, s.prefix, s.flush_seconds, s.flush_records) == ("b", "", 2.5, 11)
+    assert (s.endpoint_url, s.writer_id) == ("http://seaweedfs:8333", "pod-7")
+
+
+def test_invalid_sink_from_the_environment_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("PREDICTION_LOG_SINK", "kafka")
+    with pytest.raises(ValidationError, match="prediction_log_sink"):
+        ServiceSettings()
+
+
+def test_invalid_sink_in_the_yaml_is_rejected(tmp_path: Path) -> None:
+    cfg_dir = _config_dir(tmp_path, lambda d: d["prediction_log"].update(sink="kafka"))
+    with pytest.raises(Exception, match="sink"):
+        ServiceSettings().serving_config(cfg_dir)
+    with pytest.raises(Exception, match="sink"):
+        create_app(ServiceSettings(model_source="dummy"), config_dir=cfg_dir)
+
+
+def test_missing_s3_block_is_rejected(tmp_path: Path) -> None:
+    cfg_dir = _config_dir(tmp_path, lambda d: d["prediction_log"].pop("s3"))
+    with pytest.raises(Exception, match="s3"):
+        ServiceSettings().serving_config(cfg_dir)
+
+
+@pytest.mark.parametrize(
+    "change", [{"flush_seconds": 0}, {"flush_records": 0}, {"unknown": 1}], ids=str
+)
+def test_invalid_s3_block_is_rejected(tmp_path: Path, change: dict[str, Any]) -> None:
+    cfg_dir = _config_dir(tmp_path, lambda d: d["prediction_log"]["s3"].update(change))
+    with pytest.raises(Exception, match="s3"):
+        ServiceSettings().serving_config(cfg_dir)
 
 
 def test_make_s3_client_uses_path_style_and_the_endpoint(monkeypatch: pytest.MonkeyPatch) -> None:

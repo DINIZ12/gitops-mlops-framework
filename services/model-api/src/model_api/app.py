@@ -166,7 +166,7 @@ def create_app(
             on_pending=metrics.prediction_log_pending.set,
             on_flush=metrics.prediction_log_last_flush.set,
         ),
-        s3=settings.s3_settings(),
+        s3=settings.s3_settings(cfg),
     )
 
     @asynccontextmanager
