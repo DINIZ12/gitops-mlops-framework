@@ -240,6 +240,17 @@ def pointer_repo_path(month: str | Month, dataset: str = "green") -> str:
     return f"data/raw/{dataset}/{m}/{raw_filename(m, dataset)}.dvc"
 
 
+def _is_pointer_path(path: str, month: str) -> bool:
+    """``path`` is what ``publish-pointer`` writes for ``month`` (any dataset name)."""
+    parts = path.split("/")
+    if len(parts) != 5 or parts[:2] != ["data", "raw"]:
+        return False
+    try:
+        return path == pointer_repo_path(month, parts[2])
+    except (KeyError, ValueError):
+        return False
+
+
 # --------------------------------------------------------------------------- the promoter
 class Promoter:
     """Opens, merges and reverts promotion pull requests through a :class:`GitHubClient`."""
@@ -397,6 +408,8 @@ class Promoter:
                 **fields,
             }
 
+        pr = self.gh.get_pull(number)
+        self.check_framework_pull(pr)  # before anything else, in both modes
         while True:
             pr = self.gh.get_pull(number)
             if pr.merged:
@@ -423,10 +436,21 @@ class Promoter:
                         merged=False, reason="checks_failed", merge_sha=None, merged_by=None
                     )
                 if check.state == "success":
-                    resp = self.gh.merge_pull(
-                        number, title=f"{pr.title} (#{number})", sha=pr.head_sha
-                    )
-                    if resp.status == 200:
+                    # Same check again, on the head that the merge call is pinned to.
+                    latest = self.gh.get_pull(number)
+                    self.check_framework_pull(latest)
+                    if latest.head_sha != pr.head_sha:
+                        log.warning(
+                            "pull request #%d: head moved to %s; waiting for its check",
+                            number,
+                            latest.head_sha,
+                        )
+                        resp = None
+                    else:
+                        resp = self.gh.merge_pull(
+                            number, title=f"{pr.title} (#{number})", sha=pr.head_sha
+                        )
+                    if resp is not None and resp.status == 200:
                         merged = self.gh.get_pull(number)
                         sha = (resp.body or {}).get("sha") or merged.merge_commit_sha
                         log.info("merged pull request #%d as %s", number, sha)
@@ -438,12 +462,13 @@ class Promoter:
                             merged_by=merged.merged_by,
                             merged_at=merged.merged_at,
                         )
-                    log.warning(
-                        "pull request #%d not merged yet (HTTP %d: %s)",
-                        number,
-                        resp.status,
-                        resp.message,
-                    )
+                    if resp is not None:
+                        log.warning(
+                            "pull request #%d not merged yet (HTTP %d: %s)",
+                            number,
+                            resp.status,
+                            resp.message,
+                        )
             now = self.clock.monotonic()
             if now >= deadline:
                 doc = document(merged=False, reason="timeout", merge_sha=None, merged_by=None)
@@ -453,14 +478,77 @@ class Promoter:
                 )
             self.clock.sleep(min(self.cfg.poll_seconds, deadline - now))
 
+    def _prefixes(self) -> dict[str, str]:
+        """Branch prefix of each kind of pull request that the framework opens."""
+        return {
+            "promotion": self.cfg.promotion_branch_prefix,
+            "revert": self.cfg.revert_branch_prefix,
+            "pointer": self.cfg.pointer_branch_prefix,
+        }
+
+    def check_framework_pull(self, pr: PullRequest) -> str:
+        """Refuse a pull request that this framework did not open; return its kind.
+
+        Base branch = the configured one; head in the configured repository (no fork) on a
+        branch with one of the framework's prefixes; the machine line of that kind in the
+        body; changed files exactly the values file (promotion, revert) or the one DVC pointer
+        of the month named by the machine line (pointer). Raises :class:`PromotionError` with
+        ``status: "refused"`` and ``reason`` (``base``, ``fork``, ``branch``,
+        ``machine_line``, ``files``).
+        """
+
+        def refuse(reason: str, detail: str, **extra: Any) -> PromotionError:
+            return PromotionError(
+                f"pull request #{pr.number} is not a pull request of this framework: {detail}; "
+                f"refused, nothing merged",
+                {"status": "refused", "pr": pr.number, "reason": reason, **extra},
+            )
+
+        if pr.base_ref != self.cfg.base_branch:
+            raise refuse(
+                "base", f"base branch {pr.base_ref}, not {self.cfg.base_branch}", base=pr.base_ref
+            )
+        repository = self.cfg.repository.casefold()
+        if (pr.head_repo or "").casefold() != repository:
+            raise refuse(
+                "fork",
+                f"head repository {pr.head_repo}, not {self.cfg.repository}",
+                head_repo=pr.head_repo,
+            )
+        kind = next((k for k, p in self._prefixes().items() if pr.head_ref.startswith(p)), None)
+        if kind is None:
+            raise refuse("branch", f"head branch {pr.head_ref}", head_ref=pr.head_ref)
+        marker = {"promotion": PROMOTION_MARKER, "revert": REVERT_MARKER}.get(kind, POINTER_MARKER)
+        info = parse_machine_line(pr.body, marker)
+        allowed: list[str] | None = None
+        if info is not None and kind in ("promotion", "revert"):
+            if isinstance(info.get("version"), int) and not isinstance(info["version"], bool):
+                allowed = [self.cfg.values_file]
+        elif info is not None:
+            try:
+                month = Month.parse(str(info.get("month")))
+            except ValueError:
+                month = None
+            if month is not None:
+                allowed = []  # filled from the changed file below
+        if allowed is None:
+            raise refuse("machine_line", f"no valid '{marker}:' machine line", kind=kind)
+        files = self.gh.pull_files(pr.number)
+        if kind == "pointer":
+            allowed = [p for p in files if _is_pointer_path(p, str(month))][:1]
+        if files != allowed:
+            raise refuse(
+                "files",
+                f"changes files {files}, a {kind} pull request may change only "
+                f"{allowed or 'the DVC pointer of its month'}",
+                kind=kind,
+                files=files,
+            )
+        return kind
+
     def _delete_head(self, pr: PullRequest) -> None:
         """Delete the merged head branch if it is one of the App's branches (best effort)."""
-        prefixes = (
-            self.cfg.promotion_branch_prefix,
-            self.cfg.revert_branch_prefix,
-            self.cfg.pointer_branch_prefix,
-        )
-        if not pr.head_ref.startswith(prefixes):
+        if not pr.head_ref.startswith(tuple(self._prefixes().values())):
             return
         try:
             self.gh.delete_branch(pr.head_ref)
