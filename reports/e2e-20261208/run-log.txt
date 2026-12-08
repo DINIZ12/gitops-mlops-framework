@@ -1,0 +1,35 @@
+start 2026-12-08T07:16:49Z commit 620d3a8bd2423336cc7d6934715c48783270c7d3 tracked changes 0
+2026/12/08 10:19:53 INFO mlflow.agent.hint: Load the `mlflow-trace-instrumentation` skill at c:\Users\MSI\Desktop\Special Topics 1\mlops-framework\.venv\Lib\site-packages\mlflow\assistant\skills\mlflow-trace-instrumentation\SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.
+report: reports\e2e-20261208\e2e-20261208T071650Z.json
+[2026-12-08T07:16:50.174+00:00] step stack ...
+[2026-12-08T07:18:15.539+00:00] step stack: passed (85.4 s) 
+[2026-12-08T07:18:15.539+00:00] step build-trainer ...
+[2026-12-08T07:19:15.013+00:00] step build-trainer: passed (59.5 s) 
+[2026-12-08T07:19:15.013+00:00] step pipeline ...
+[2026-12-08T07:19:47.143+00:00] step pipeline: passed (32.1 s) 
+[2026-12-08T07:19:47.144+00:00] step s3-parity ...
+[2026-12-08T07:19:51.018+00:00] step s3-parity: passed (3.9 s) 
+[2026-12-08T07:19:51.019+00:00] step train-initial ...
+[2026-12-08T07:25:29.353+00:00] step train-initial: failed (338.3 s) ['same_gate_verdict_as_host']
+[2026-12-08T07:25:29.354+00:00] step bootstrap ...
+[2026-12-08T07:25:35.088+00:00] step bootstrap: passed (5.7 s) 
+[2026-12-08T07:25:35.089+00:00] step train-second ...
+[2026-12-08T07:31:07.135+00:00] step train-second: failed (332.0 s) ['same_gate_verdict_as_host']
+[2026-12-08T07:31:07.135+00:00] step build-api ...
+[2026-12-08T07:31:51.777+00:00] step build-api: passed (44.6 s) 
+[2026-12-08T07:31:51.778+00:00] step serve ...
+[2026-12-08T07:32:00.488+00:00] step serve: passed (8.7 s) 
+[2026-12-08T07:32:00.489+00:00] step parity ...
+Downloading artifacts:   0%|          | 0/12 [00:00<?, ?it/s]Downloading artifacts:   8%|8         | 1/12 [00:00<00:01,  8.18it/s]Downloading artifacts:   8%|8         | 1/12 [00:00<00:01,  8.18it/s]Downloading artifacts:  17%|#6        | 2/12 [00:00<00:01,  8.18it/s]Downloading artifacts:  25%|##5       | 3/12 [00:00<00:01,  8.18it/s]Downloading artifacts:  33%|###3      | 4/12 [00:00<00:00,  8.18it/s]Downloading artifacts:  42%|####1     | 5/12 [00:00<00:00,  8.18it/s]Downloading artifacts:  50%|#####     | 6/12 [00:00<00:00,  8.18it/s]Downloading artifacts:  58%|#####8    | 7/12 [00:00<00:00,  8.18it/s]Downloading artifacts:  67%|######6   | 8/12 [00:00<00:00,  8.18it/s]Downloading artifacts:  75%|#######5  | 9/12 [00:00<00:00,  8.18it/s]Downloading artifacts:  83%|########3 | 10/12 [00:00<00:00,  8.18it/s]Downloading artifacts:  92%|#########1| 11/12 [00:00<00:00,  8.18it/s]Downloading artifacts: 100%|##########| 12/12 [00:00<00:00, 25.60it/s]Downloading artifacts: 100%|##########| 12/12 [00:00<00:00, 25.60it/s]Downloading artifacts: 100%|##########| 12/12 [00:00<00:00, 24.30it/s]
+[2026-12-08T07:32:12.065+00:00] step parity: passed (11.6 s) 
+[2026-12-08T07:32:12.066+00:00] step latency ...
+[2026-12-08T07:32:30.069+00:00] step latency: passed (18.0 s) 
+[2026-12-08T07:32:30.070+00:00] step reproducibility ...
+[2026-12-08T07:38:17.731+00:00] step reproducibility: passed (347.7 s) 
+[2026-12-08T07:38:17.732+00:00] step drills ...
+[2026-12-08T07:42:42.804+00:00] step drills: passed (265.1 s) 
+[2026-12-08T07:42:42.805+00:00] step restore ...
+[2026-12-08T07:43:04.208+00:00] step restore: passed (21.4 s) 
+overall: failed  report: reports\e2e-20261208\e2e-20261208T071650Z.json
+e2e exit 1
+end 2026-12-08T07:43:04Z

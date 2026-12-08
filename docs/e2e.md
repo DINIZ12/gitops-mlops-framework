@@ -158,9 +158,10 @@ current one) and the run of 2026-11-12.
 Report: `reports/e2e-20261208-run2/e2e-20261208T074450Z.json`. Commit `620d3a8`, clean tree.
 The volumes of the project were deleted first, so `train-initial` trained batch 2023-12 on an
 empty registry. All 14 steps `passed`, 71 of 71 checks passed, exit code 0. The machine had no
-other project workload during the run (kind node stopped, no builds, no second training); the
-desktop applications of the machine used about 1.3 cores in total, measured before the first
-run with a 10 s process sample that is not recorded in a file. The `note` field of the report
+other project workload during the run (kind node stopped, no builds, no second training). The
+CPU load of the whole machine just before the run, from its desktop applications, was 10.3 to
+16.8 % in six samples of 5 s (`run-log.txt` in the same folder, the console log of the run). The
+`note` field of the report
 ("timings were taken on a shared machine ...") is a fixed text of the script and does not apply
 to this run. The host reference of this run is `host_reference.json` in the same folder.
 

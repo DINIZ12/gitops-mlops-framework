@@ -379,7 +379,8 @@ Raw files (new, in `reports/cluster/`): `bootstrap-20261208T081200Z.json`,
 `footprint-idle-argocd-20261208.json`, `self-heal-r1-argocd-20261208.json`,
 `self-heal-r2-argocd-20261208.json`, `rollout-argocd-20261208.json`,
 `gitops-drift-argocd-20261208-run1.json` to `-run3.json`,
-`smoke-after-drills-argocd-20261208.json`, `control-plane-argocd-20261208.json`.
+`smoke-after-drills-argocd-20261208.json`, `control-plane-argocd-20261208.json`; console logs
+`rebuild-20261208-log.txt` and `drills-20261208-log.txt`.
 
 **Conditions.** Commit `620d3a8`, the head of `main`, with no change to a tracked file. The
 cluster was deleted first (`cluster_bootstrap.py --destroy`) and then built with
