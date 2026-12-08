@@ -87,7 +87,7 @@ current context, so always pass `--context kind-mlops`).
 ## Rebuild, re-run, delete
 
 ```sh
-uv run python scripts/cluster_bootstrap.py                     # from nothing, or re-run (idempotent)
+uv run python scripts/cluster_bootstrap.py --mirror ../tlc-mirror   # from nothing, or re-run (idempotent)
 uv run python scripts/cluster_bootstrap.py --revision feat/x   # the Application tracks a pushed branch
 uv run python scripts/cluster_bootstrap.py --skip-train        # never train; the registry must have @champion
 uv run python scripts/cluster_bootstrap.py --destroy           # delete the cluster (and its volumes)
@@ -109,9 +109,17 @@ deletes a month's file. Every object carries the sha256 of its file as metadata;
 object has the same size and sha256 is not sent again. Everything is checked before the first
 upload (a missing file: exit 2, nothing uploaded). One JSON document goes to stdout.
 
-The seed step trains on the host with the data store of the checkout (`data/`); from a git
-worktree without `data/`, point `MLOPS_STORAGE_ROOT` at the main checkout's `data` directory
-(training only reads it).
+The seed step works on the host against the cluster's stores only (object store
+`http://127.0.0.1:18333` with the full-access key of `deploy/.env`, MLflow
+`http://127.0.0.1:15000`); it neither reads nor writes the local `data/` folder. Each month
+2023-09..2023-12 without a feature table in the bucket `features` is ingested from the local TLC
+mirror (`--mirror <dir>` or the environment variable `TLC_MIRROR`; DVC pushes to `dvc-store`),
+validated and turned into a feature table; a month already there is left alone, and without
+missing months no mirror is needed. A month that fails the contract stops the step. Without
+`@champion` the step then trains batch 2023-12 against these stores and runs `bootstrap-champion`
+(which publishes the reference data to the bucket `reference`); with a champion it runs only
+`mlops monitoring publish-reference --version <champion>`, which writes nothing when the
+reference data exist. `--skip-train` still seeds the data but never trains.
 
 Steps, each timed in `reports/cluster/bootstrap-<UTC>.json`: `preflight` (tools; copies
 `deploy/.env.example` to the git-ignored `deploy/.env` if missing) -> `cluster` (`kind create
@@ -126,13 +134,13 @@ applies the namespaces and the Secrets `postgres-credentials`, `s3-credentials`,
 with both GitHub App keys, `github-app` in `mlops-core`) -> `core` (delete the finished bucket
 and Airflow database Jobs, `kubectl apply -k` on a temporary overlay that sets the MLflow image
 tag and the sha256 annotation of the identity file, wait for everything, the Job
-`airflow-db-init` included) -> `seed` (only if MLflow has no `@champion`: `mlops
-training run --batch 2023-12` on the host against `http://127.0.0.1:15000`, then `mlops
-registry bootstrap-champion --version <n>`) -> `argocd` (`helm upgrade --install argocd
+`airflow-db-init` included) -> `seed` (data of 2023-09..2023-12 into the cluster stores; only
+if MLflow has no `@champion`: `mlops training run --batch 2023-12` on the host against the
+cluster's stores, then `mlops registry bootstrap-champion --version <n>`; see above) -> `argocd` (`helm upgrade --install argocd
 oci://ghcr.io/argoproj/argo-helm/argo-cd --version 10.20.2 -n argocd -f
 deploy/argocd/values.yaml --wait`, then `rollout status` of every Argo CD workload and
 `/healthz` of the UI) -> `platform-apps` (below) -> `application` (see below) -> `smoke`. Flags: `--skip-build` and `--tag`
-(MLflow image only), `--skip-train`, `--retrain`, `--skip-deploy` (no `argocd`, `platform-apps`,
+(MLflow image only), `--mirror <dir>`, `--skip-train`, `--retrain`, `--skip-deploy` (no `argocd`, `platform-apps`,
 `application`, `smoke`), `--skip-smoke`, `--revision <ref>` (default `main`; sets `targetRevision` of every source of this repository in
 all seven Applications, and the git-sync revision of `airflow`), `--reference <run.json>` (compare
 MAE and booster sha256 with a host run), `--test-helm-parameter NAME=VALUE` (test only, model-API

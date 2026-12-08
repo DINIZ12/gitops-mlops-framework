@@ -138,7 +138,11 @@ in-cluster endpoint, the in-cluster MLflow URI), `list_raw_months` (`mlops inges
 registry show`). `dags/platform_smoke.py` is unchanged and still the Compose smoke DAG; Compose
 mounts the whole `dags/` folder, so `cluster_smoke` is parsed there as well but its pods need the
 cluster. The cluster's `raw` bucket holds no month (the stored data is in the host's `data/`
-folder), so `list_raw_months` returns `[]`.
+folder), so `list_raw_months` returns `[]`. (Since work package P2b the seed step of
+`scripts/cluster_bootstrap.py` stores 2023-09..2023-12 in the cluster's buckets.)
+
+**Pipeline DAGs** `ingestion`, `training`, `monitoring` and `promotion` (work package P2b): see
+`docs/dags.md`, with the cluster runs of 2026-12-08.
 
 ## Checks
 

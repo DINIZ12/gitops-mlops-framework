@@ -1,0 +1,243 @@
+{
+  "what": "scheduled ingestion run created when the DAG was unpaused (catchup=False: last complete interval 2026-11)",
+  "note": "timings taken on a shared machine while other work packages used the same Docker Desktop and cluster",
+  "record": {
+    "dag_id": "ingestion",
+    "run_id": "scheduled__2026-12-01T00:00:00+00:00",
+    "run_type": "scheduled",
+    "state": "running",
+    "conf": {},
+    "triggered_by": "timetable",
+    "run_after": "2026-12-01T00:00:00Z",
+    "start_date": "2026-12-08T16:44:37.628683Z",
+    "end_date": null,
+    "run_duration_s": null,
+    "tasks": {
+      "ingest_raw": {
+        "state": null,
+        "try_number": 0,
+        "start_date": null,
+        "end_date": null,
+        "duration_s": null,
+        "operator": "KubernetesPodOperator"
+      },
+      "validate_contract": {
+        "state": null,
+        "try_number": 0,
+        "start_date": null,
+        "end_date": null,
+        "duration_s": null,
+        "operator": "KubernetesPodOperator"
+      },
+      "build_features": {
+        "state": null,
+        "try_number": 0,
+        "start_date": null,
+        "end_date": null,
+        "duration_s": null,
+        "operator": "KubernetesPodOperator"
+      },
+      "publish_pointer": {
+        "state": null,
+        "try_number": 0,
+        "start_date": null,
+        "end_date": null,
+        "duration_s": null,
+        "operator": "KubernetesPodOperator"
+      },
+      "route_batch": {
+        "state": null,
+        "try_number": 0,
+        "start_date": null,
+        "end_date": null,
+        "duration_s": null,
+        "operator": "_BranchPythonDecoratedOperator"
+      },
+      "quarantine_and_alert": {
+        "state": null,
+        "try_number": 0,
+        "start_date": null,
+        "end_date": null,
+        "duration_s": null,
+        "operator": "_PythonDecoratedOperator"
+      },
+      "publish_asset": {
+        "state": null,
+        "try_number": 0,
+        "start_date": null,
+        "end_date": null,
+        "duration_s": null,
+        "operator": "_PythonDecoratedOperator"
+      },
+      "pointer_mode": {
+        "state": null,
+        "try_number": 0,
+        "start_date": null,
+        "end_date": null,
+        "duration_s": null,
+        "operator": "_ShortCircuitDecoratedOperator"
+      },
+      "resolve_month": {
+        "state": "success",
+        "try_number": 1,
+        "start_date": "2026-12-08T16:44:37.874332Z",
+        "end_date": "2026-12-08T16:44:42.318542Z",
+        "duration_s": 4.44,
+        "operator": "_PythonDecoratedOperator"
+      },
+      "check_new_data": {
+        "state": "up_for_reschedule",
+        "try_number": 1,
+        "start_date": "2026-12-08T16:44:42.696389Z",
+        "end_date": "2026-12-08T16:44:43.984881Z",
+        "duration_s": 1.29,
+        "operator": "DecoratedSensorOperator"
+      }
+    },
+    "xcom_return_values": {
+      "resolve_month": {
+        "wait": true,
+        "as_of": null,
+        "month": "2026-11",
+        "source": "https://d37ci6vzurychx.cloudfront.net",
+        "pointer": "publish",
+        "run_day": "2026-12-01"
+      }
+    },
+    "failed_task_log_tails": {},
+    "check_new_data_instance": {
+      "state": "up_for_reschedule",
+      "try_number": 1,
+      "start_date": "2026-12-08T16:44:42.696389Z",
+      "end_date": "2026-12-08T16:44:43.984881Z",
+      "queued_when": "2026-12-08T16:44:42.565806Z",
+      "scheduled_when": "2026-12-08T16:44:42.551332Z",
+      "hostname": "airflow-scheduler-6c78475bd8-695qd",
+      "pool": "default_pool",
+      "pool_slots": 1
+    },
+    "check_new_data_log_tail": "::group::Log message source details\nCould not read served logs: HTTPConnectionPool(host='airflow-scheduler-6c78475bd8-695qd', port=8793): Max retries exceeded with url: /log/dag_id=ingestion/run_id=scheduled__2026-12-01T00:00:00+00:00/task_id=check_new_data/attempt=1.log (Caused by NameResolutionError(\"HTTPConnection(host='airflow-scheduler-6c78475bd8-695qd', port=8793): Failed to resolve 'airflow-scheduler-6c78475bd8-695qd' ([Errno -2] Name or service not known)\"))\n::endgroup::",
+    "pools_at_observation": [
+      {
+        "name": "default_pool",
+        "slots": 128,
+        "occupied_slots": 0,
+        "running_slots": 0,
+        "queued_slots": 0,
+        "deferred_slots": 0,
+        "scheduled_slots": 0,
+        "open_slots": 128
+      }
+    ],
+    "observed_utc": "2026-12-08T16:46:01.631697+00:00",
+    "patch_response_task_ids": [
+      "check_new_data"
+    ],
+    "after": {
+      "dag_id": "ingestion",
+      "run_id": "scheduled__2026-12-01T00:00:00+00:00",
+      "run_type": "scheduled",
+      "state": "success",
+      "conf": {},
+      "triggered_by": "timetable",
+      "run_after": "2026-12-01T00:00:00Z",
+      "start_date": "2026-12-08T16:44:37.628683Z",
+      "end_date": "2026-12-08T16:46:07.449050Z",
+      "run_duration_s": 89.820367,
+      "tasks": {
+        "resolve_month": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T16:44:37.874332Z",
+          "end_date": "2026-12-08T16:44:42.318542Z",
+          "duration_s": 4.44,
+          "operator": "_PythonDecoratedOperator"
+        },
+        "check_new_data": {
+          "state": "skipped",
+          "try_number": 1,
+          "start_date": "2026-12-08T16:44:42.696389Z",
+          "end_date": "2026-12-08T16:44:43.984881Z",
+          "duration_s": 1.29,
+          "operator": "DecoratedSensorOperator"
+        },
+        "ingest_raw": {
+          "state": "skipped",
+          "try_number": 0,
+          "start_date": "2026-12-08T16:46:02.364697Z",
+          "end_date": "2026-12-08T16:46:02.364697Z",
+          "duration_s": 0.0,
+          "operator": "KubernetesPodOperator"
+        },
+        "pointer_mode": {
+          "state": "skipped",
+          "try_number": 0,
+          "start_date": "2026-12-08T16:46:03.439967Z",
+          "end_date": "2026-12-08T16:46:03.439967Z",
+          "duration_s": 0.0,
+          "operator": "_ShortCircuitDecoratedOperator"
+        },
+        "validate_contract": {
+          "state": "skipped",
+          "try_number": 0,
+          "start_date": "2026-12-08T16:46:03.442028Z",
+          "end_date": "2026-12-08T16:46:03.442028Z",
+          "duration_s": 0.0,
+          "operator": "KubernetesPodOperator"
+        },
+        "publish_pointer": {
+          "state": "skipped",
+          "try_number": 0,
+          "start_date": "2026-12-08T16:46:04.513169Z",
+          "end_date": "2026-12-08T16:46:04.513169Z",
+          "duration_s": 0.0,
+          "operator": "KubernetesPodOperator"
+        },
+        "quarantine_and_alert": {
+          "state": "skipped",
+          "try_number": 0,
+          "start_date": "2026-12-08T16:46:04.519954Z",
+          "end_date": "2026-12-08T16:46:04.519954Z",
+          "duration_s": 0.0,
+          "operator": "_PythonDecoratedOperator"
+        },
+        "route_batch": {
+          "state": "skipped",
+          "try_number": 0,
+          "start_date": "2026-12-08T16:46:04.521091Z",
+          "end_date": "2026-12-08T16:46:04.521091Z",
+          "duration_s": 0.0,
+          "operator": "_BranchPythonDecoratedOperator"
+        },
+        "build_features": {
+          "state": "skipped",
+          "try_number": 0,
+          "start_date": "2026-12-08T16:46:05.319454Z",
+          "end_date": "2026-12-08T16:46:05.319454Z",
+          "duration_s": 0.0,
+          "operator": "KubernetesPodOperator"
+        },
+        "publish_asset": {
+          "state": "skipped",
+          "try_number": 0,
+          "start_date": "2026-12-08T16:46:06.371541Z",
+          "end_date": "2026-12-08T16:46:06.371541Z",
+          "duration_s": 0.0,
+          "operator": "_PythonDecoratedOperator"
+        }
+      },
+      "xcom_return_values": {
+        "resolve_month": {
+          "wait": true,
+          "as_of": null,
+          "month": "2026-11",
+          "source": "https://d37ci6vzurychx.cloudfront.net",
+          "pointer": "publish",
+          "run_day": "2026-12-01"
+        }
+      },
+      "failed_task_log_tails": {}
+    },
+    "action": "task check_new_data set to skipped by hand through the REST API after this observation (the run would have waited up to 75 days for 2026-11 and, with max_active_runs=1, blocked the manual runs; DELETE of the running run was refused with HTTP 409); skipping instead of marking the run failed keeps the AirflowDagRunFailed alert free for the quarantine test"
+  }
+}

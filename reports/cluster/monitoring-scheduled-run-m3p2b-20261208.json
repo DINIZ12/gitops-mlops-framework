@@ -1,0 +1,379 @@
+{
+  "what": "scheduled monitoring run that Airflow created when the DAG was unpaused at about 16:46 UTC (CronTriggerTimetable 02:00 UTC, catchup=False: the latest missed time point)",
+  "note": "timings taken on a shared machine while other work packages used the same Docker Desktop and cluster",
+  "record": {
+    "dag_id": "monitoring",
+    "run_id": "scheduled__2026-12-08T02:00:00+00:00",
+    "run_type": "scheduled",
+    "state": "success",
+    "conf": {},
+    "triggered_by": "timetable",
+    "run_after": "2026-12-08T02:00:00Z",
+    "start_date": "2026-12-08T16:46:19.559201Z",
+    "end_date": "2026-12-08T16:48:17.206031Z",
+    "run_duration_s": 117.64683,
+    "tasks": {
+      "resolve_date": {
+        "state": "success",
+        "try_number": 1,
+        "start_date": "2026-12-08T16:46:19.796216Z",
+        "end_date": "2026-12-08T16:46:20.792475Z",
+        "duration_s": 1.0,
+        "operator": "_PythonDecoratedOperator"
+      },
+      "plan": {
+        "state": "success",
+        "try_number": 1,
+        "start_date": "2026-12-08T16:46:21.752192Z",
+        "end_date": "2026-12-08T16:46:29.056073Z",
+        "duration_s": 7.3,
+        "operator": "KubernetesPodOperator"
+      },
+      "read_plan": {
+        "state": "success",
+        "try_number": 1,
+        "start_date": "2026-12-08T16:46:29.300313Z",
+        "end_date": "2026-12-08T16:46:30.077587Z",
+        "duration_s": 0.78,
+        "operator": "_BranchPythonDecoratedOperator"
+      },
+      "performance": {
+        "state": "success",
+        "try_number": 1,
+        "start_date": "2026-12-08T16:46:30.624365Z",
+        "end_date": "2026-12-08T16:48:14.356842Z",
+        "duration_s": 103.73,
+        "operator": "KubernetesPodOperator"
+      },
+      "drift": {
+        "state": "success",
+        "try_number": 1,
+        "start_date": "2026-12-08T16:46:30.624414Z",
+        "end_date": "2026-12-08T16:46:44.445026Z",
+        "duration_s": 13.82,
+        "operator": "KubernetesPodOperator"
+      },
+      "service_health": {
+        "state": "success",
+        "try_number": 1,
+        "start_date": "2026-12-08T16:46:30.624881Z",
+        "end_date": "2026-12-08T16:46:39.672542Z",
+        "duration_s": 9.05,
+        "operator": "KubernetesPodOperator"
+      },
+      "decide_trigger": {
+        "state": "success",
+        "try_number": 1,
+        "start_date": "2026-12-08T16:48:14.500487Z",
+        "end_date": "2026-12-08T16:48:15.423707Z",
+        "duration_s": 0.92,
+        "operator": "_BranchPythonDecoratedOperator"
+      },
+      "trigger_training": {
+        "state": "skipped",
+        "try_number": 0,
+        "start_date": "2026-12-08T16:48:15.416927Z",
+        "end_date": "2026-12-08T16:48:15.416927Z",
+        "duration_s": null,
+        "operator": "TriggerDagRunOperator"
+      },
+      "no_trigger": {
+        "state": "success",
+        "try_number": 1,
+        "start_date": "2026-12-08T16:48:16.123755Z",
+        "end_date": "2026-12-08T16:48:16.123760Z",
+        "duration_s": 0.0,
+        "operator": "EmptyOperator"
+      }
+    },
+    "xcom_return_values": {
+      "plan": {
+        "date": "2026-12-08",
+        "newest_batch": "2023-12",
+        "champion_version": "1",
+        "performance_month": "2023-12",
+        "drift_report_exists": false
+      },
+      "drift": {
+        "cost": {
+          "cpu_time_s": 0.8800000000000003,
+          "energy_kwh": 3.146732453271727e-06,
+          "rss_method": "sampled RSS every 0.1s in a background thread (peak_rss_mb); OS peak counter for the process lifetime (process_peak_rss_mb)",
+          "peak_rss_mb": 354.98828125,
+          "wall_time_s": 0.8838526109975646,
+          "energy_error": null,
+          "energy_detail": {
+            "pue": 1.0,
+            "cpu_model": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
+            "gpu_model": "",
+            "duration_s": 0.8908953740028664,
+            "cpu_power_w": 1.3970375151366228,
+            "gpu_power_w": 0.0,
+            "ram_power_w": 10.0,
+            "tracking_mode": "process",
+            "cpu_energy_kwh": 6.872956504848098e-07,
+            "gpu_energy_kwh": 0.0,
+            "ram_energy_kwh": 2.4594368027869173e-06,
+            "cpu_measurement": "cpu_load",
+            "codecarbon_version": "3.3.2"
+          },
+          "cpu_utilisation": 0.9956411160077742,
+          "country_iso_code": "TUR",
+          "emissions_kg_co2eq": 1.4619278435356986e-06,
+          "process_peak_rss_mb": 361.8125
+        },
+        "date": "2026-12-08",
+        "status": "insufficient_data",
+        "window": {
+          "end": "2026-12-08",
+          "rows": 0,
+          "start": "2026-12-01",
+          "objects": 0,
+          "unparsed_records": 0,
+          "duplicates_dropped": 0,
+          "unreadable_objects": 0,
+          "warmup_rows_excluded": 0
+        },
+        "features": [
+          {
+            "kind": "categorical",
+            "name": "PULocationID",
+            "error": "the current sample has no usable value",
+            "score": null,
+            "drifted": false,
+            "n_current": 0,
+            "statistic": "jensen_shannon_distance",
+            "threshold": 0.1,
+            "persistent": false,
+            "n_reference": 180050,
+            "drifted_previous_days": []
+          },
+          {
+            "kind": "categorical",
+            "name": "DOLocationID",
+            "error": "the current sample has no usable value",
+            "score": null,
+            "drifted": false,
+            "n_current": 0,
+            "statistic": "jensen_shannon_distance",
+            "threshold": 0.1,
+            "persistent": false,
+            "n_reference": 180050,
+            "drifted_previous_days": []
+          },
+          {
+            "kind": "categorical",
+            "name": "RatecodeID",
+            "error": "the current sample has no usable value",
+            "score": null,
+            "drifted": false,
+            "n_current": 0,
+            "statistic": "jensen_shannon_distance",
+            "threshold": 0.1,
+            "persistent": false,
+            "n_reference": 180050,
+            "drifted_previous_days": []
+          },
+          {
+            "kind": "categorical",
+            "name": "trip_type",
+            "error": "the current sample has no usable value",
+            "score": null,
+            "drifted": false,
+            "n_current": 0,
+            "statistic": "jensen_shannon_distance",
+            "threshold": 0.1,
+            "persistent": false,
+            "n_reference": 180050,
+            "drifted_previous_days": []
+          },
+          {
+            "kind": "categorical",
+            "name": "VendorID",
+            "error": "the current sample has no usable value",
+            "score": null,
+            "drifted": false,
+            "n_current": 0,
+            "statistic": "jensen_shannon_distance",
+            "threshold": 0.1,
+            "persistent": false,
+            "n_reference": 180050,
+            "drifted_previous_days": []
+          },
+          {
+            "kind": "numerical",
+            "name": "trip_distance",
+            "error": "the current sample has no usable value",
+            "score": null,
+            "drifted": false,
+            "n_current": 0,
+            "statistic": "wasserstein_distance_normed",
+            "threshold": 0.1,
+            "persistent": false,
+            "n_reference": 180050,
+            "drifted_previous_days": []
+          },
+          {
+            "kind": "numerical",
+            "name": "pickup_hour",
+            "error": "the current sample has no usable value",
+            "score": null,
+            "drifted": false,
+            "n_current": 0,
+            "statistic": "wasserstein_distance_normed",
+            "threshold": 0.1,
+            "persistent": false,
+            "n_reference": 180050,
+            "drifted_previous_days": []
+          },
+          {
+            "kind": "numerical",
+            "name": "passenger_count",
+            "error": "the current sample has no usable value",
+            "score": null,
+            "drifted": false,
+            "n_current": 0,
+            "statistic": "wasserstein_distance_normed",
+            "threshold": 0.1,
+            "persistent": false,
+            "n_reference": 165522,
+            "drifted_previous_days": []
+          }
+        ],
+        "tracking": {
+          "run_id": "b4b45bce192f4fd28c61784e4b140ec9",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "reference": {
+          "key": "nyc-green-duration/v1/reference.parquet",
+          "rows": 180050,
+          "months": [
+            "2023-09",
+            "2023-10",
+            "2023-11"
+          ]
+        },
+        "parameters": {
+          "threshold": 0.1,
+          "window_days": 7,
+          "min_window_rows": 1000,
+          "persistence_days": 2
+        },
+        "pushgateway": {
+          "job": "mlops_monitoring_drift",
+          "pushed": true,
+          "reason": null
+        },
+        "generated_at": "2026-12-08T16:46:39+00:00",
+        "champion_version": "1",
+        "drifted_features": [],
+        "previous_reports": [
+          {
+            "date": "2026-12-07",
+            "found": false,
+            "counts": false,
+            "reason": "missing"
+          }
+        ],
+        "significant_drift": false,
+        "persistent_features": []
+      },
+      "performance": {
+        "cost": {
+          "cpu_time_s": 88.96999999999998,
+          "energy_kwh": 0.00032262655507819604,
+          "rss_method": "sampled RSS every 0.1s in a background thread (peak_rss_mb); OS peak counter for the process lifetime (process_peak_rss_mb)",
+          "peak_rss_mb": 536.1640625,
+          "wall_time_s": 91.2251711390054,
+          "energy_error": null,
+          "energy_detail": {
+            "pue": 1.0,
+            "cpu_model": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
+            "gpu_model": "",
+            "duration_s": 91.2319414359954,
+            "cpu_power_w": 2.615688169504705,
+            "gpu_power_w": 0.0,
+            "ram_power_w": 10.0,
+            "tracking_mode": "process",
+            "cpu_energy_kwh": 6.955646138652361e-05,
+            "gpu_energy_kwh": 0.0,
+            "ram_energy_kwh": 0.0002530700936916724,
+            "cpu_measurement": "cpu_load",
+            "codecarbon_version": "3.3.2"
+          },
+          "cpu_utilisation": 0.9752790692431909,
+          "country_iso_code": "TUR",
+          "emissions_kg_co2eq": 0.0001498877807175588,
+          "process_peak_rss_mb": 537.09765625
+        },
+        "rows": 59061,
+        "month": "2023-12",
+        "ratio": 1.0,
+        "margin": 0.1,
+        "online": {
+          "mae": null,
+          "matched": 0,
+          "per_version": {},
+          "excluded_keys": 0,
+          "unmatched_log": 20037,
+          "excluded_records": 0,
+          "unmatched_labels": 59061
+        },
+        "status": "ok",
+        "tracking": {
+          "run_id": "45b25db4e8434353884361d00acf6f66",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "pushgateway": {
+          "job": "mlops_monitoring_performance",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_mae": 2.668716115371728,
+        "generated_at": "2026-12-08T16:46:38+00:00",
+        "reference_mae": 2.668716115371728,
+        "prediction_log": {
+          "end": "2024-01-01",
+          "start": "2023-12-01",
+          "objects": 1531,
+          "records": 23329,
+          "live_records": 20037,
+          "unparsed_records": 0,
+          "duplicates_dropped": 2203,
+          "unreadable_objects": 0,
+          "warmup_records_excluded": 3292
+        },
+        "champion_version": "1",
+        "performance_condition": false,
+        "reference_validation_month": "2023-12"
+      },
+      "service_health": {
+        "error": null,
+        "ready": true,
+        "status": "ok",
+        "warnings": [],
+        "checked_at": "2026-12-08T16:46:36.336521+00:00",
+        "pushgateway": {
+          "job": "mlops_monitoring_health",
+          "pushed": true,
+          "reason": null
+        },
+        "model_api_url": "http://model-api.serving.svc.cluster.local:8000",
+        "served_version": "1",
+        "champion_version": "1",
+        "ready_http_status": 200,
+        "version_http_status": 200
+      },
+      "resolve_date": {
+        "date": "2026-12-08",
+        "as_of": "2026-12-08"
+      },
+      "read_plan": [
+        "drift",
+        "service_health",
+        "performance"
+      ]
+    },
+    "failed_task_log_tails": {}
+  }
+}

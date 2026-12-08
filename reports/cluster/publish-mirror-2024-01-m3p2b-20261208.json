@@ -1,0 +1,29 @@
+{
+  "bucket": "tlc-mirror",
+  "endpoint": "http://127.0.0.1:18333",
+  "mirror": "..\\..\\..\\..\\tlc-mirror",
+  "started_utc": "2026-12-08T16:40:25.610783+00:00",
+  "finished_utc": "2026-12-08T16:40:25.739886+00:00",
+  "published": [
+    {
+      "key": "trip-data/green_tripdata_2024-01.parquet",
+      "status": "uploaded",
+      "bytes": 1362284,
+      "sha256": "1512a953bed564ac68dcb622827424dfb4f68ad93c2a4572e50ef6ab0b09c1ad"
+    },
+    {
+      "key": "misc/taxi_zone_lookup.csv",
+      "status": "uploaded",
+      "bytes": 12331,
+      "sha256": "1a99e105092230f8620f301edcca7f80d3080642ff404d28ed957d3fa222c8ed"
+    },
+    {
+      "key": "misc/taxi_zones.zip",
+      "status": "uploaded",
+      "bytes": 1022574,
+      "sha256": "f6d711917bb4340f8f644d5366c51665489eb2d426dd1a4a55677721ae5adf17"
+    }
+  ],
+  "removed": [],
+  "uploaded_bytes": 2397189
+}

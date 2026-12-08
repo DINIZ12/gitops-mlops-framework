@@ -50,3 +50,26 @@ Format: Stage, Detected, Cause, Resolution, Verification. Only problems that wer
 - Cause: Airflow 3.3's task runner counts task ends only as `ti.finish` (with `dag_id`, `task_id` and `state`); the separate counters of Airflow 2 are gone.
 - Resolution: the two mappings were removed from `deploy/kind/airflow-values.yaml`; the dashboard counts failures from `airflow_ti_finish{state="failed"}`; run and failure panels show counts since the exporter started (an `increase()` misses the first run of a new DAG).
 - Verification: the drill's failed task appeared as `airflow_dagrun_failed_count{dag_id="alert_drill_fail"} 1` on the exporter and in Prometheus; `AirflowDagRunFailed` fired and mailed (`airflow-alert-m3p2a-20261208.json`).
+
+## Work package P2b (pipeline DAGs, 2026-12-08)
+
+### Unpausing `ingestion` started a scheduled run that blocked the manual runs
+- Stage: integration / cluster (first unpause of `ingestion`, 2026-12-08 16:44 UTC)
+- Detected: right after `PATCH /api/v2/dags/ingestion {"is_paused": false}` the run `scheduled__2026-12-01T00:00:00+00:00` (data interval 2026-11) existed, `resolve_month` returned `{"wait": true, "month": "2026-11", "pointer": "publish"}` and `check_new_data` was `up_for_reschedule` (`reports/cluster/ingestion-scheduled-wait-m3p2b-20261208.json`). With `max_active_runs=1` a manual run would have queued behind it for up to 75 days. `DELETE` of the running run answered HTTP 409.
+- Cause: `CronDataIntervalTimetable` with `catchup=False` creates the run of the latest complete interval when a DAG is unpaused; this is the intended monthly behaviour, met here on a cluster where the DAG had never run.
+- Resolution: the sensor task was set to `skipped` through the REST API (`PATCH .../taskInstances/check_new_data {"new_state": "skipped"}`), so the run ended `success` with every later task skipped and no failure alert. `docs/dags.md` tells the operator to expect this run.
+- Verification: the run ended `success` (`after` block of the same file); the following manual runs started at once. While the sensor waited, `default_pool` showed `occupied_slots 0` (the wait holds no worker slot).
+
+### Task logs could not be read through the REST API
+- Stage: integration / cluster (records of the P2b runs)
+- Detected: `GET /api/v2/dags/ingestion/dagRuns/<run>/taskInstances/quarantine_and_alert/logs/1` returned `Could not read served logs: HTTPConnectionPool(host='airflow-scheduler-6c78475bd8-695qd', port=8793) ... Failed to resolve 'airflow-scheduler-6c78475bd8-695qd'` (`reports/cluster/dag-run-ingestion-2031-01-quarantine-m3p2b-20261208.json`, `failed_task_log_tails`).
+- Cause: with the LocalExecutor and without a log volume the task logs stay in the scheduler pod; the API server asks the log server of the host name recorded with the task, and a pod name of a Deployment has no DNS record.
+- Resolution: not changed in this work package (the values file `deploy/kind/airflow-values.yaml` is outside it). The log was read in the scheduler pod with `kubectl exec ... cat /opt/airflow/logs/...` (`reports/cluster/quarantine-task-log-m3p2b-20261208.json`). Open: a log volume, remote logging to the object store, or a hostname callable that returns the pod IP would fix it.
+- Verification: the file in the scheduler pod holds the expected `AirflowFailException` text of `quarantine_and_alert`.
+
+### The released pipeline image lacked the new command options
+- Stage: integration / cluster (before the first DAG run)
+- Detected: `dags/pipeline_images.json` on `main` names the image of commit `3f9c0a3`, which has no `mlops monitoring health`, no `validation run --json --exit-zero-on-fail` and no `promotion open --check-deployed-first`; the DAGs of this branch call all three.
+- Cause: the release workflow builds the image only on a push to `main`; the branch is not merged.
+- Resolution: for the cluster runs the training image was built from the branch (`docker build -f docker/training/Dockerfile`, commit `5e3f20f`), loaded with `kind load docker-image` (38.6 s), tagged by digest in the node (`ctr -n k8s.io images tag ... docker.io/library/mlops-training@sha256:8b967dd9...`, method of `docs/issues/cluster.md`), and a temporary commit pointed `pipeline_images.json` at it. That commit was reverted before the hand-back; after a merge the release workflow writes the released digest.
+- Verification: every pipeline pod of the runs ran `mlops-training@sha256:8b967dd9...` (`pods` blocks of the `dag-run-*-m3p2b-20261208.json` files).

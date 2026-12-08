@@ -13,3 +13,10 @@
 - Cause: pandas 3.1.0 removed a private function that Evidently imports at module level (Evidently issue 1974, fix not released).
 - Resolution: the statistics are implemented in `monitoring/stats.py` with NumPy and SciPy; Evidently runs only in a separate, hash-pinned environment (`tests/monitoring/evidently-requirements.txt`) in the CI job `drift-reference` and the local stage of the same name.
 - Verification: `uv run --isolated --no-project --python 3.13 --with-requirements tests/monitoring/evidently-requirements.txt python scripts/check_drift_reference.py` prints `"status":"pass"`; `uv run python scripts/ci_local.py --stages drift-reference` passes.
+
+### The health test expected an upper-case letter in a Windows error text
+- Stage: implementation / tests (`tests/monitoring/test_health.py::test_http_get_json`, P2b)
+- Detected: the full offline run failed with `AssertionError: Regex pattern did not match` for `pytest.raises(OSError, match=r"S")`.
+- Cause: the test assumed the text of the connection error; on Windows the text of a refused connection differs from the one the test was written against.
+- Resolution: the test only requires a non-empty message (`match=r".+"`); the status `unreachable` is tested separately.
+- Verification: `uv run pytest -q tests/monitoring/test_health.py` -> `12 passed`.

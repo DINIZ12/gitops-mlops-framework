@@ -1,0 +1,14 @@
+{
+  "bucket": "raw",
+  "key": "green/2024-01/green_tripdata_2024-01.parquet.dvc",
+  "stored_sha256": "664bb15a61b77537e0b4cdff4ec4222d3853967c821505b3465a7095ae1c4a0a",
+  "stored_bytes": 113,
+  "git_path": "data/raw/green/2024-01/green_tripdata_2024-01.parquet.dvc",
+  "git_sha256": "664bb15a61b77537e0b4cdff4ec4222d3853967c821505b3465a7095ae1c4a0a",
+  "git_bytes": 113,
+  "byte_identical": true,
+  "stored_text": "outs:\n- md5: 33f3af0093a4bea95512fbd0df7f1b84\n  size: 1362284\n  hash: md5\n  path: green_tripdata_2024-01.parquet\n",
+  "git_text": "outs:\n- md5: 33f3af0093a4bea95512fbd0df7f1b84\n  size: 1362284\n  hash: md5\n  path: green_tripdata_2024-01.parquet\n",
+  "what": "DVC pointer stored by ingest_raw of the first ingestion run (pointer=skip) next to the raw object, compared with the pointer file committed in Git (git show HEAD, commit ec695c1)",
+  "note": "no timings in this file"
+}
