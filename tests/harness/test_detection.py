@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from harness import sensitivity
 from harness.checks import by_id
 from harness.checks import detection as det
 from harness.detection import (
@@ -451,8 +452,69 @@ def test_pr7_checks_are_registered_and_write_their_tables(
         lambda c: det.run_pr7a(c, months=(TEST_MONTH,)),
     )
     envelope, _ = run_check(small, ctx)
-    assert envelope["csv_files"] == ["PR7A_days.csv", "PR7A_false_alarms.csv", "PR7A_summary.csv"]
+    assert envelope["csv_files"][:3] == [
+        "PR7A_days.csv",
+        "PR7A_false_alarms.csv",
+        "PR7A_summary.csv",
+    ]
+    analysis = envelope["results"]["sensitivity_after_the_fact"]
+    assert analysis["label"] == "analysis after the fact, not the test of record"
+    assert analysis["reproduction_check"]["reproduces_framework"] is True
+    assert len(analysis["variants"]) == 10
+    assert (ctx.reports_dir / "PR7A_sensitivity_after_the_fact_summary.csv").is_file()
     assert len(envelope["results"]["runs"]) == 2
     assert envelope["results"]["summary"][-1]["champion"] == "overall"
     days = pd.read_csv(ctx.reports_dir / "PR7A_days.csv")
     assert len(days) == 2 * 32
+
+
+# --------------------------------------------------------------------------- D43 sensitivity
+def scored(day: int, status: str = "ok", **scores: float) -> dict:
+    row = {"run_date": f"2024-03-{day:02d}", "status": status}
+    row.update({f"score_{k}": v for k, v in scores.items()})
+    return row
+
+
+def test_sensitivity_variants_are_the_fixed_ten() -> None:
+    names = ["PULocationID", "DOLocationID", "trip_distance"]
+    out = sensitivity.variants(names)
+    assert [v["limit"] for v in out] == [0.10, 0.10, 0.15, 0.15, 0.20, 0.20, 0.25, 0.25, 0.30, 0.30]
+    assert out[0]["features"] == names
+    assert out[1]["features"] == ["trip_distance"]
+
+
+def test_a_changed_limit_changes_the_verdict() -> None:
+    rows = [scored(1, trip_distance=0.12), scored(2, trip_distance=0.12)]
+    assert [v["significant"] for v in sensitivity.verdicts(rows, ["trip_distance"], 0.10, 2)] == [
+        False,
+        True,
+    ]
+    assert not any(v["significant"] for v in sensitivity.verdicts(rows, ["trip_distance"], 0.15, 2))
+    # persistence: a gap day, or a previous run without status ok, breaks the pair
+    gap = [scored(1, trip_distance=0.2), scored(3, trip_distance=0.2)]
+    assert not any(v["significant"] for v in sensitivity.verdicts(gap, ["trip_distance"], 0.1, 2))
+    low = [scored(1, "insufficient_data", trip_distance=0.2), scored(2, trip_distance=0.2)]
+    assert not any(v["significant"] for v in sensitivity.verdicts(low, ["trip_distance"], 0.1, 2))
+
+
+def test_the_feature_subset_is_respected() -> None:
+    rows = [scored(d, PULocationID=0.3, trip_distance=0.05) for d in (1, 2, 3)]
+    all_features = sensitivity.verdicts(rows, ["PULocationID", "trip_distance"], 0.1, 2)
+    assert all_features[1]["persistent"] == ["PULocationID"]
+    without_zones = sensitivity.verdicts(rows, ["trip_distance"], 0.1, 2)
+    assert not any(v["significant"] or v["drifted"] for v in without_zones)
+
+
+def test_post_processing_reproduces_the_framework_verdicts(
+    detection_context: Callable[..., HarnessContext],
+) -> None:
+    for limit in (0.0, 0.1):
+        ctx = detection_context(threshold=limit)
+        rows, _ = det.month_runs(ctx, det.champion(ctx, TEST_MONTH), "S1")
+        names = [f.name for f in ctx.monitoring.drift.features]
+        check = sensitivity.reproduction_check([rows], names, limit, 2)
+        assert check["rows_compared"] == 32
+        assert check["reproduces_framework"], check["first_mismatches"]
+    tampered = [dict(r) for r in rows]
+    tampered[5]["significant_drift"] = not tampered[5]["significant_drift"]
+    assert sensitivity.reproduction_check([tampered], names, 0.1, 2)["mismatches"] == 1

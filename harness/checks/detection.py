@@ -26,7 +26,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from harness import REFERENCE_BATCH, REFERENCE_SEED
+from harness import REFERENCE_BATCH, REFERENCE_SEED, sensitivity
 from harness.checks.shift import (
     R5_SEED,
     S1_FACTOR,
@@ -668,6 +668,7 @@ def run_pr7a(ctx: HarnessContext, months: Sequence[str] = TEST_MONTHS) -> CheckO
 
     summary_rows = pr7a_summary(run_rows, fa_summaries)
     overall = summary_rows[-1]
+    analysis, analysis_csv = sensitivity_analysis(ctx, day_rows, fa_rows)
     return CheckOutput(
         results={
             "method": METHOD,
@@ -691,12 +692,74 @@ def run_pr7a(ctx: HarnessContext, months: Sequence[str] = TEST_MONTHS) -> CheckO
                     and overall["false_alarm_share"] <= TARGET_FALSE_ALARM_SHARE,
                 },
             },
+            "sensitivity_after_the_fact": analysis,
         },
         table=summary_rows,
         csv_rows=run_rows,
-        extra_csv={"days": day_rows, "false_alarms": fa_rows, "summary": summary_rows},
+        extra_csv={
+            "days": day_rows,
+            "false_alarms": fa_rows,
+            "summary": summary_rows,
+            **analysis_csv,
+        },
         notes=[METHOD["S1"], METHOD["S2"], METHOD["S3"], METHOD["held_out_split"]],
     )
+
+
+def sensitivity_analysis(
+    ctx: HarnessContext,
+    day_rows: Sequence[dict[str, Any]],
+    fa_rows: Sequence[dict[str, Any]],
+) -> tuple[dict[str, Any], dict[str, list[dict[str, Any]]]]:
+    """D43 variants on the stored daily scores (analysis after the fact, not the test of record)."""
+    drift = monitoring_config(ctx).drift
+    features = [f.name for f in drift.features]
+    month_series: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for row in day_rows:
+        month_series.setdefault((row["month"], row["scenario"]), []).append(row)
+    fa_series: dict[str, list[dict[str, Any]]] = {}
+    for row in fa_rows:
+        fa_series.setdefault(row["champion_test_month"], []).append(row)
+    check = sensitivity.reproduction_check(
+        [*month_series.values(), *fa_series.values()],
+        features,
+        drift.threshold,
+        drift.persistence_days,
+    )
+    summaries, runs, fas = [], [], []
+    for variant in sensitivity.variants(features):
+        summary, run, fa = sensitivity.evaluate(
+            month_series,
+            fa_series,
+            variant,
+            drift.persistence_days,
+            detection_days=DETECTION_DAYS,
+            target_detected=TARGET_DETECTED,
+            target_share=TARGET_FALSE_ALARM_SHARE,
+        )
+        summaries.append(summary)
+        runs += run
+        fas += fa
+    stats = [
+        {"label": sensitivity.LABEL, **r} for r in sensitivity.score_statistics(fa_series, features)
+    ]
+    result = {
+        "label": sensitivity.LABEL,
+        "decision": "D43 (owner, 2026-12-08): variants fixed before any result was known",
+        "method": sensitivity.__doc__,
+        "persistence_days": drift.persistence_days,
+        "window_days": drift.window_days,
+        "reproduction_check": check,
+        "variants": summaries,
+        "held_out_score_statistics": stats,
+    }
+    csv = {
+        "sensitivity_after_the_fact_summary": summaries,
+        "sensitivity_after_the_fact_runs": runs,
+        "sensitivity_after_the_fact_false_alarms": fas,
+        "sensitivity_after_the_fact_held_out_scores": stats,
+    }
+    return result, csv
 
 
 def pr7a_summary(
