@@ -220,3 +220,160 @@ def test_no_key_material_in_logs_errors_or_documents(
     for text in texts:
         for secret in [*secrets, *corrupted]:
             assert secret not in text
+
+
+# --------------------------------------------------------------------------- finalize, metrics
+def merged_promotion(github_env: Any, *, by_person: bool = False) -> int:
+    _, opened, _ = invoke("promotion", "open", "--version", "3")
+    pr = int(opened["pr"])
+    if by_person:
+        github_env.merge_by_person(pr, "DINIZ12")
+    else:
+        github_env.check_on_branch("promote/model-v3", "success")
+        code, merged, _ = invoke("promotion", "wait-merge", "--pr", str(pr))
+        assert code == 0
+        assert merged["merged"] is True
+        assert merged["version"] == 3
+        assert merged["merged_at"]
+    return pr
+
+
+def test_finalize_promotes_with_merger_as_approver(
+    github_env: Any, facts: None, registry_calls: Any, pushgateway: Any
+) -> None:
+    pr = merged_promotion(github_env, by_person=True)
+    code, doc, _ = invoke("promotion", "finalize", "--version", "3", "--pr", str(pr))
+    assert code == 0, doc
+    assert registry_calls.promoted == [(3, "DINIZ12", pr)]
+    assert doc["status"] == "promoted"
+    assert doc["pr"] == pr
+    assert doc["merged_by"] == "DINIZ12"
+    assert doc["merge_sha"] == github_env.branches["main"]
+    assert doc["reference_key"] == "nyc-green-duration/v3/reference.parquet"
+    assert doc["pushgateway"]["pushed"] is True
+    assert "warnings" not in doc
+    assert pushgateway.pushes == [("http://pushgateway.test:9091", "mlops_promotion")]
+    assert pushgateway.value("mlops_promotion_last_result", result="promoted") == 1.0
+    assert pushgateway.value("mlops_promotion_last_result", result="reverted") == 0.0
+    assert pushgateway.value("mlops_promotion_last_result", result="not_merged") == 0.0
+    assert pushgateway.value("mlops_promotion_last_version") == 3.0
+    assert pushgateway.value("mlops_promotion_last_run_timestamp_seconds") is not None
+    assert pushgateway.value("mlops_promotion_last_failure_timestamp_seconds") is None
+
+
+def test_finalize_refuses_unmerged_pull_request(
+    github_env: Any, facts: None, registry_calls: Any, pushgateway: Any
+) -> None:
+    _, opened, _ = invoke("promotion", "open", "--version", "3")
+    code, doc, output = invoke("promotion", "finalize", "--version", "3", "--pr", str(opened["pr"]))
+    assert code == 1
+    assert "is not merged" in doc["error"]
+    assert "is not merged" in output
+    assert registry_calls.promoted == []
+    assert pushgateway.pushes == []
+
+
+def test_finalize_refuses_pull_request_for_other_version(
+    github_env: Any, facts: None, registry_calls: Any
+) -> None:
+    pr = merged_promotion(github_env)
+    code, doc, _ = invoke("promotion", "finalize", "--version", "4", "--pr", str(pr))
+    assert code == 1
+    assert f"pull request #{pr} promotes version 3, not version 4" in doc["error"]
+    assert registry_calls.promoted == []
+    code, doc, _ = invoke("promotion", "finalize", "--version", "3", "--pr", "999")
+    assert code == 1  # no such pull request
+    assert registry_calls.promoted == []
+
+
+def test_finalize_registry_failure_is_an_error(
+    github_env: Any, facts: None, registry_calls: Any
+) -> None:
+    pr = merged_promotion(github_env)
+    registry_calls.error = FileNotFoundError("no feature table for 2023-11")
+    code, doc, _ = invoke("promotion", "finalize", "--version", "3", "--pr", str(pr))
+    assert code == 1
+    assert "2023-11" in doc["error"]
+
+
+def test_revert_sets_release_tags_and_pushes_failure(
+    github_env: Any, facts: None, registry_calls: Any, pushgateway: Any
+) -> None:
+    pr = merged_promotion(github_env)
+    code, _, _ = invoke("promotion", "finalize", "--version", "3", "--pr", str(pr))
+    assert code == 0
+    github_env.check_on_branch("revert/model-v3", "success")
+    code, doc, _ = invoke("promotion", "revert", "--pr", str(pr), "--timeout", "120")
+    assert code == 0, doc
+    assert doc["status"] == "reverted"
+    assert registry_calls.reverted == [(3, doc["pr"])]
+    assert doc["tags_written"]["release_result"] == "reverted"
+    assert doc["tags_written"]["revert_pr"] == str(doc["pr"])
+    assert pushgateway.value("mlops_promotion_last_result", result="reverted") == 1.0
+    assert pushgateway.value("mlops_promotion_last_result", result="promoted") == 0.0
+    failure = pushgateway.value("mlops_promotion_last_failure_timestamp_seconds")
+    assert failure is not None
+    # a later success replaces the result series but keeps the time of the last failure
+    code, _, _ = invoke("promotion", "finalize", "--version", "3", "--pr", str(pr))
+    assert code == 0
+    assert pushgateway.value("mlops_promotion_last_result", result="promoted") == 1.0
+    assert pushgateway.value("mlops_promotion_last_failure_timestamp_seconds") == failure
+    # nothing to revert: no tags, no push
+    pushes = len(pushgateway.pushes)
+    code, doc, _ = invoke("promotion", "revert", "--pr", str(pr))
+    assert doc["status"] == "not_needed"
+    assert len(registry_calls.reverted) == 1
+    assert len(pushgateway.pushes) == pushes
+
+
+def test_revert_tag_failure_after_merge_is_reported(
+    github_env: Any, facts: None, registry_calls: Any
+) -> None:
+    pr = merged_promotion(github_env)
+    github_env.check_on_branch("revert/model-v3", "success")
+    registry_calls.error = RuntimeError("registry is down")
+    code, doc, _ = invoke("promotion", "revert", "--pr", str(pr), "--timeout", "120")
+    assert code == 1
+    assert doc["status"] == "reverted"  # the revert itself is merged
+    assert "is merged, but the release tags could not be written" in doc["error"]
+    assert "registry is down" in doc["error"]
+
+
+def test_wait_merge_not_merged_pushes_failure(
+    github_env: Any, facts: None, pushgateway: Any
+) -> None:
+    _, opened, _ = invoke("promotion", "open", "--version", "3")
+    github_env.close_pull(opened["pr"])
+    code, doc, _ = invoke("promotion", "wait-merge", "--pr", str(opened["pr"]))
+    assert code == 0
+    assert doc["merged"] is False
+    assert pushgateway.value("mlops_promotion_last_result", result="not_merged") == 1.0
+    assert pushgateway.value("mlops_promotion_last_version") == 3.0
+    assert pushgateway.value("mlops_promotion_last_failure_timestamp_seconds") is not None
+
+
+def test_failed_metric_push_is_a_warning(
+    github_env: Any, facts: None, registry_calls: Any, pushgateway: Any
+) -> None:
+    pushgateway.fail = True
+    pr = merged_promotion(github_env)
+    code, doc, _ = invoke("promotion", "finalize", "--version", "3", "--pr", str(pr))
+    assert code == 0
+    assert registry_calls.promoted == [(3, github_env.bot, pr)]
+    assert doc["pushgateway"]["pushed"] is False
+    assert "connection refused" in doc["pushgateway"]["reason"]
+    assert doc["warnings"] == [
+        "Pushgateway push of mlops_promotion failed: OSError: connection refused"
+    ]
+
+
+def test_no_push_without_pushgateway(github_env: Any, facts: None, registry_calls: Any) -> None:
+    pr = merged_promotion(github_env)
+    code, doc, _ = invoke("promotion", "finalize", "--version", "3", "--pr", str(pr))
+    assert code == 0
+    assert doc["pushgateway"] == {
+        "pushed": False,
+        "job": "mlops_promotion",
+        "reason": "no Pushgateway URL configured",
+    }
+    assert "warnings" not in doc

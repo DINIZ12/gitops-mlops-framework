@@ -132,24 +132,49 @@ def test_open_reuses_branch_with_open_pull_request(
     assert len(fake_github.pulls) == 1
 
 
-def test_open_reopens_pull_request_for_existing_branch(
+def test_open_recreates_branch_without_open_pull_request(
     make_promoter: Callable[..., Promoter], fake_github: Any
 ) -> None:
     first = make_promoter().open(FACTS)
     fake_github.close_pull(first["pr"])
+    old_head = fake_github.branches["promote/model-v3"]
+    moved = fake_github.push("main", "README.md", b"moved\n")
     again = make_promoter().open(FACTS)
     assert again["pr"] != first["pr"]
-    assert again["reused"] is True
+    assert again["reused"] is False
+    assert again["updated"] is False
+    head = fake_github.branches["promote/model-v3"]
+    assert head != old_head
+    assert fake_github.parents[head] == moved  # created again from the base head
     assert fake_github.pull(again["pr"])["state"] == "open"
 
 
-def test_open_refuses_branch_with_other_content(
+def test_open_recreates_stale_branch_with_other_content(
     make_promoter: Callable[..., Promoter], fake_github: Any
 ) -> None:
     fake_github.branches["promote/model-v3"] = fake_github.branches["main"]
     fake_github.push("promote/model-v3", VALUES, b"model:\n  version: 99\n")
-    with pytest.raises(PromotionError, match="already exists with a different"):
-        make_promoter().open(FACTS)
+    result = make_promoter().open(FACTS)
+    assert result["reused"] is False
+    assert values_version(fake_github, "promote/model-v3") == 3
+
+
+def test_open_updates_open_pull_request_when_base_moved(
+    make_promoter: Callable[..., Promoter], fake_github: Any
+) -> None:
+    first = make_promoter().open(FACTS)
+    base_values = fake_github.file_at("main", VALUES)
+    fake_github.push("main", VALUES, base_values + b"# moved\n")
+    again = make_promoter().open(FACTS)
+    assert again["pr"] == first["pr"]
+    assert again["reused"] is True
+    assert again["updated"] is True
+    branch_values = fake_github.file_at("promote/model-v3", VALUES)
+    assert branch_values.endswith(b"# moved\n")
+    assert values_version(fake_github, "promote/model-v3") == 3
+    unchanged = make_promoter().open(FACTS)
+    assert unchanged["pr"] == first["pr"]
+    assert (unchanged["reused"], unchanged["updated"]) == (True, False)
 
 
 def test_open_needs_values_file(make_promoter: Callable[..., Promoter], fake_github: Any) -> None:
@@ -431,7 +456,7 @@ def test_pointer_failed_check_closed_and_timeout_are_errors(
     pr = next(iter(fake_github.pulls))
     fake_github.close_pull(pr)
     fake_github.checks.clear()
-    # the branch is reused with a new pull request, which a person then closes
+    # the branch is created again with a new pull request, which a person then closes
     fake_github.at(fake_github.clock.t + 1, lambda g: g.close_pull(max(g.pulls)))
     with pytest.raises(PromotionError, match="closed"):
         promoter.publish_pointer("2023-12", POINTER, md5="d7df", timeout=100)
@@ -510,3 +535,26 @@ def test_version_facts_refusals() -> None:
 
     with pytest.raises(FakeMlflowError):
         version_facts("m", 2, "challenger", Broken({}, {}))
+
+
+def test_open_for_harness_fault_version_without_training_tags(
+    make_promoter: Callable[..., Promoter], fake_github: Any
+) -> None:
+    """A harness copy (D28) has no gate, lineage, month or MAE tags: no error, "not recorded"."""
+    facts = VersionFacts(version=7, aliases=("challenger",), harness_fault="constant_output")
+    result = make_promoter().open(facts)
+    assert result["status"] == "opened"
+    body = fake_github.pull(result["pr"])["body"]
+    for item in (
+        "Training run",
+        "Validation month",
+        "Validation MAE, challenger (version 7)",
+        "Validation MAE, champion",
+        "Validation MAE, baseline B0",
+        "Gate verdict",
+    ):
+        assert f"| {item} | not recorded |" in body
+    assert "\nharness fault: constant_output\n" in body
+    assert parse_machine_line(body) == {"version": 7, "previous_version": 1}
+    assert body.rstrip("\n").splitlines()[-1].startswith("mlops-promotion: ")
+    assert "harness fault" not in fake_github.pull(make_promoter().open(FACTS)["pr"])["body"]

@@ -75,3 +75,25 @@ def add_version(
         return str(mv.version)
 
     return _add
+
+
+class FakePublisher:
+    """Stands in for ``mlops monitoring publish-reference``: records calls, can fail."""
+
+    def __init__(self) -> None:
+        self.calls: list[str] = []
+        self.error: Exception | None = None
+
+    def __call__(self, version: str) -> dict[str, object]:
+        self.calls.append(version)
+        if self.error is not None:
+            raise self.error
+        return {"key": f"{NAME}/v{version}/reference.parquet", "written": True}
+
+
+@pytest.fixture
+def fake_publisher(monkeypatch: pytest.MonkeyPatch) -> FakePublisher:
+    """Replace the reference publisher of the registry commands."""
+    publisher = FakePublisher()
+    monkeypatch.setattr("mlops_framework.registry.cli.reference_publisher", lambda: publisher)
+    return publisher

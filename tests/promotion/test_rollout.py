@@ -386,3 +386,54 @@ def test_wait_rollout_command(monkeypatch: pytest.MonkeyPatch, fake_clock: Any) 
     result = runner.invoke(app, ["promotion", "wait-rollout", "--version", "3"])
     assert result.exit_code == 0
     assert json.loads(result.stdout)["result"] == "aborted"
+
+
+def test_wait_rollout_pushes_shares_and_rollout_seconds(
+    monkeypatch: pytest.MonkeyPatch, fake_clock: Any, pushgateway: Any
+) -> None:
+    from datetime import UTC, datetime
+
+    from mlops_framework.promotion import cli as promotion_cli
+
+    monkeypatch.setattr(promotion_cli, "_clock", lambda: fake_clock)
+    fake = FakeKube(HEALTHY_ONE_REPLICA)
+    monkeypatch.setattr(promotion_cli, "kube_client", lambda clock: kube(fake, clock))
+    merged_at = datetime.fromtimestamp(fake_clock.wall() - 100, UTC).isoformat()
+    result = CliRunner().invoke(
+        app, ["promotion", "wait-rollout", "--version", "3", "--merged-at", merged_at]
+    )
+    assert result.exit_code == 0, result.output
+    doc = json.loads(result.stdout)
+    assert doc["result"] == "healthy"
+    assert doc["rollout_seconds"] == pytest.approx(100 + doc["waited_s"], abs=1)
+    assert pushgateway.value("mlops_promotion_rollout_seconds") == doc["rollout_seconds"]
+    reached = [s for s in doc["steps"] if s["reached"] and s["share"] is not None]
+    assert reached
+    for step in reached:
+        value = pushgateway.value(
+            "mlops_promotion_canary_share",
+            step=str(step["step_index"]),
+            set_weight=str(step["set_weight"]),
+        )
+        assert value == step["share"]
+    assert pushgateway.value("mlops_promotion_rollout_timestamp_seconds", result="healthy")
+    assert pushgateway.value("mlops_promotion_last_result", result="promoted") is None
+
+    bad = CliRunner().invoke(
+        app, ["promotion", "wait-rollout", "--version", "3", "--merged-at", "yesterday"]
+    )
+    assert bad.exit_code == 2
+
+
+def test_wait_rollout_without_merge_time_has_no_seconds(
+    monkeypatch: pytest.MonkeyPatch, fake_clock: Any, pushgateway: Any
+) -> None:
+    from mlops_framework.promotion import cli as promotion_cli
+
+    monkeypatch.setattr(promotion_cli, "_clock", lambda: fake_clock)
+    fake = FakeKube(HEALTHY_ONE_REPLICA)
+    monkeypatch.setattr(promotion_cli, "kube_client", lambda clock: kube(fake, clock))
+    result = CliRunner().invoke(app, ["promotion", "wait-rollout", "--version", "3"])
+    doc = json.loads(result.stdout)
+    assert doc["rollout_seconds"] is None
+    assert pushgateway.value("mlops_promotion_rollout_seconds") is None

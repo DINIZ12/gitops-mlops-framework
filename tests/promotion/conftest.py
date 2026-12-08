@@ -505,15 +505,85 @@ def make_promoter(
     return _make
 
 
+class RegistryCalls:
+    """Stands in for the MLflow side of ``finalize`` and ``revert``; records the calls."""
+
+    def __init__(self) -> None:
+        self.promoted: list[tuple[int, str, int]] = []
+        self.reverted: list[tuple[int, int]] = []
+        self.error: Exception | None = None
+
+    def promote(self, settings: Any, version: int, approver: str, pr: int) -> dict[str, Any]:
+        if self.error is not None:
+            raise self.error
+        self.promoted.append((version, approver, pr))
+        return {
+            "status": "promoted",
+            "name": "nyc-green-duration",
+            "version": str(version),
+            "previous_champion_version": "1",
+            "approver": approver,
+            "tags_written": {"approver": approver, "promotion_pr": str(pr)},
+            "reference_key": f"nyc-green-duration/v{version}/reference.parquet",
+        }
+
+    def mark_reverted(self, settings: Any, version: int, revert_pr: int) -> dict[str, str]:
+        if self.error is not None:
+            raise self.error
+        self.reverted.append((version, revert_pr))
+        return {"release_result": "reverted", "revert_pr": str(revert_pr), "reverted_at": "t"}
+
+
+@pytest.fixture
+def registry_calls() -> RegistryCalls:
+    return RegistryCalls()
+
+
+class FakePushgateway:
+    """Pushgateway with ``pushadd`` semantics: a push replaces only the metrics it carries."""
+
+    def __init__(self) -> None:
+        self.pushes: list[tuple[str, str]] = []
+        self.groups: dict[str, dict[str, dict[tuple[tuple[str, str], ...], float]]] = {}
+        self.fail = False
+
+    def __call__(self, url: str, *, job: str, registry: Any) -> None:
+        if self.fail:
+            raise OSError("connection refused")
+        self.pushes.append((url, job))
+        group = self.groups.setdefault(job, {})
+        for family in registry.collect():
+            group[family.name] = {
+                tuple(sorted(sample.labels.items())): sample.value for sample in family.samples
+            }
+
+    def value(self, metric: str, job: str = "mlops_promotion", **labels: str) -> float | None:
+        return self.groups.get(job, {}).get(metric, {}).get(tuple(sorted(labels.items())))
+
+
+@pytest.fixture
+def pushgateway(monkeypatch: pytest.MonkeyPatch) -> FakePushgateway:
+    """A configured Pushgateway URL and the fake gateway behind the push function."""
+    gateway = FakePushgateway()
+    monkeypatch.setenv("MLOPS_PUSHGATEWAY_URL", "http://pushgateway.test:9091")
+    monkeypatch.setattr("mlops_framework.promotion.metrics.push_function", lambda: gateway)
+    return gateway
+
+
 @pytest.fixture
 def github_env(
     monkeypatch: pytest.MonkeyPatch,
     fake_github: FakeGitHub,
     app_key: AppKey,
     fake_clock: FakeClock,
+    registry_calls: RegistryCalls,
 ) -> Iterator[FakeGitHub]:
-    """CLI wiring: App settings in the environment, the fake API as transport, fake clock."""
+    """CLI wiring: App settings in the environment, the fake API as transport, fake clock,
+    and the MLflow calls of ``finalize``/``revert`` replaced by :class:`RegistryCalls`."""
     from mlops_framework.promotion import cli as promotion_cli
+
+    monkeypatch.setattr(promotion_cli, "registry_promote", registry_calls.promote)
+    monkeypatch.setattr(promotion_cli, "registry_mark_reverted", registry_calls.mark_reverted)
 
     monkeypatch.setenv("MLOPS_GITHUB_APP_CLIENT_ID", fake_github.client_id)
     monkeypatch.setenv("MLOPS_GITHUB_APP_PRIVATE_KEY_FILE", str(app_key.path))

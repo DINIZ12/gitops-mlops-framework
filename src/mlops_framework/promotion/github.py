@@ -215,6 +215,7 @@ class PullRequest:
     title: str
     body: str
     url: str
+    merged_at: str | None = None
 
     @classmethod
     def from_api(cls, data: Mapping[str, Any]) -> PullRequest:
@@ -231,6 +232,7 @@ class PullRequest:
             title=str(data.get("title") or ""),
             body=str(data.get("body") or ""),
             url=str(data.get("html_url") or ""),
+            merged_at=data.get("merged_at"),
         )
 
 

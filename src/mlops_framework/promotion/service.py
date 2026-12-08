@@ -78,6 +78,15 @@ def parse_machine_line(body: str, marker: str = PROMOTION_MARKER) -> dict[str, A
     return data if isinstance(data, dict) else None
 
 
+def pr_version(pr: PullRequest) -> int | None:
+    """Model version named by the promotion or revert machine line of a pull request."""
+    for marker in (PROMOTION_MARKER, REVERT_MARKER):
+        data = parse_machine_line(pr.body, marker)
+        if data is not None and isinstance(data.get("version"), int):
+            return int(data["version"])
+    return None
+
+
 # --------------------------------------------------------------------------- registry facts
 @dataclass(frozen=True)
 class VersionFacts:
@@ -92,6 +101,7 @@ class VersionFacts:
     baseline_mae: str | None = None
     gate_verdict: str | None = None
     aliases: tuple[str, ...] = field(default_factory=tuple)
+    harness_fault: str | None = None
 
 
 def version_facts(
@@ -142,6 +152,7 @@ def version_facts(
         baseline_mae=value("b0_val_mae", "b0_val_mae"),
         gate_verdict=tags.get("gate_verdict"),
         aliases=aliases,
+        harness_fault=tags.get("harness_fault") or None,
     )
 
 
@@ -186,10 +197,12 @@ def promotion_body(
     marker = machine_line(
         PROMOTION_MARKER, {"version": facts.version, "previous_version": previous}
     )
+    fault = f"harness fault: {facts.harness_fault}\n\n" if facts.harness_fault else ""
     return (
         f"Sets `{cfg.values_key}` in `{cfg.values_file}` from {previous} to {facts.version}: "
         f"Argo CD then releases version {facts.version} of `{model_name}` as a canary.\n\n"
         f"{table}\n\n"
+        f"{fault}"
         f"MAE values in minutes, as recorded in the model registry. The pull request is merged "
         f"when the check `{cfg.required_check}` passes (automatic mode) or by the owner "
         f"(manual-approval mode).\n\n"
@@ -269,27 +282,36 @@ class Promoter:
         blob_sha: str | None,
         title: str,
         body: str,
-    ) -> tuple[PullRequest, bool]:
-        """Branch, commit and pull request for one file; returns the pull request and reuse.
+    ) -> tuple[PullRequest, bool, bool]:
+        """Branch, commit and pull request for one file; returns (pull request, reused, updated).
 
-        An existing branch is reused only if its file is exactly ``content``; with an open
-        pull request that one is returned, otherwise a pull request is opened for it.
+        A branch with an open pull request is kept: if its file differs from ``content`` (the
+        base moved), ``content`` is committed on the branch (``updated``) and that pull request
+        is returned. A branch without an open pull request is deleted and created again from
+        ``base_sha``.
         """
         base = self.cfg.base_branch
         existing = self.gh.branch_sha(branch)
         if existing is not None:
-            current = self.gh.get_file(path, existing)
-            if current is None or current.content != content:
-                raise PromotionError(
-                    f"branch {branch} already exists with a different {path}; close its pull "
-                    f"request and delete the branch, then run again"
-                )
             pr = self.gh.find_open_pull(branch, base)
             if pr is not None:
-                log.info("reusing branch %s and pull request #%d", branch, pr.number)
-                return pr, True
-            log.info("branch %s exists with this change; opening its pull request", branch)
-            return self.gh.create_pull(title=title, head=branch, base=base, body=body), True
+                current = self.gh.get_file(path, existing)
+                if current is not None and current.content == content:
+                    log.info("reusing branch %s and pull request #%d", branch, pr.number)
+                    return pr, True, False
+                commit = self.gh.put_file(
+                    path,
+                    branch=branch,
+                    content=content,
+                    message=title,
+                    blob_sha=current.sha if current is not None else None,
+                )
+                log.info(
+                    "updated %s on %s (%s) for pull request #%d", path, branch, commit, pr.number
+                )
+                return self.gh.get_pull(pr.number), True, True
+            log.info("branch %s has no open pull request; creating it again", branch)
+            self.gh.delete_branch(branch)
         self.gh.create_branch(branch, base_sha)
         commit = self.gh.put_file(
             path, branch=branch, content=content, message=title, blob_sha=blob_sha
@@ -297,7 +319,7 @@ class Promoter:
         log.info("committed %s on %s (%s)", path, branch, commit)
         pr = self.gh.create_pull(title=title, head=branch, base=base, body=body)
         log.info("opened pull request #%d: %s", pr.number, pr.url)
-        return pr, False
+        return pr, False, False
 
     # ---------------------------------------------------------------- open
     def open(self, facts: VersionFacts) -> dict[str, Any]:
@@ -316,7 +338,7 @@ class Promoter:
             return {"status": "already_deployed", **common}
         content = replace_int(text, self.cfg.values_key, version).encode("utf-8")
         branch = f"{self.cfg.promotion_branch_prefix}{version}"
-        pr, reused = self._propose(
+        pr, reused, updated = self._propose(
             branch=branch,
             path=self.cfg.values_file,
             content=content,
@@ -340,6 +362,7 @@ class Promoter:
             "branch": branch,
             "head_sha": pr.head_sha,
             "reused": reused,
+            "updated": updated,
             **common,
         }
 
@@ -364,6 +387,7 @@ class Promoter:
             assert pr is not None
             return {
                 "pr": number,
+                "version": pr_version(pr),
                 "url": pr.url,
                 "title": pr.title,
                 "mode": mode,
@@ -382,6 +406,7 @@ class Promoter:
                     reason=None,
                     merge_sha=pr.merge_commit_sha,
                     merged_by=pr.merged_by,
+                    merged_at=pr.merged_at,
                 )
             if pr.state == "closed":
                 return document(merged=False, reason="closed", merge_sha=None, merged_by=None)
@@ -407,7 +432,11 @@ class Promoter:
                         log.info("merged pull request #%d as %s", number, sha)
                         self._delete_head(merged)
                         return document(
-                            merged=True, reason=None, merge_sha=sha, merged_by=merged.merged_by
+                            merged=True,
+                            reason=None,
+                            merge_sha=sha,
+                            merged_by=merged.merged_by,
+                            merged_at=merged.merged_at,
                         )
                     log.warning(
                         "pull request #%d not merged yet (HTTP %d: %s)",
@@ -447,6 +476,22 @@ class Promoter:
             )
         return result
 
+    # ---------------------------------------------------------------- finalize
+    def merged_promotion(self, number: int, version: int) -> PullRequest:
+        """Pull request ``number``, checked to be merged and to promote ``version``."""
+        pr = self.gh.get_pull(number)
+        if not pr.merged:
+            raise PromotionError(f"pull request #{number} is not merged")
+        info = parse_machine_line(pr.body, PROMOTION_MARKER)
+        if info is None or info.get("version") != version:
+            named = None if info is None else info.get("version")
+            raise PromotionError(
+                f"pull request #{number} promotes version {named}, not version {version}"
+            )
+        if not pr.merged_by:
+            raise PromotionError(f"pull request #{number} names no merging user")
+        return pr
+
     # ---------------------------------------------------------------- revert
     def revert(self, number: int, *, timeout: float | None = None) -> dict[str, Any]:
         """Set the served version back to the one before promotion pull request ``number``."""
@@ -473,7 +518,7 @@ class Promoter:
                 "base_sha": base_sha,
             }
         content = replace_int(text, self.cfg.values_key, restored).encode("utf-8")
-        pr, reused = self._propose(
+        pr, reused, updated = self._propose(
             branch=f"{self.cfg.revert_branch_prefix}{version}",
             path=self.cfg.values_file,
             content=content,
@@ -493,6 +538,7 @@ class Promoter:
             "restored_version": restored,
             "reverted_pr": number,
             "reused": reused,
+            "updated": updated,
         }
 
     # ---------------------------------------------------------------- DVC pointer
@@ -517,7 +563,7 @@ class Promoter:
             return {"status": "unchanged", **common}
         change = "new" if existing is None else "updated"
         title = pointer_title(m)
-        pr, reused = self._propose(
+        pr, reused, updated = self._propose(
             branch=f"{self.cfg.pointer_branch_prefix}{m}",
             path=path,
             content=pointer,
@@ -535,5 +581,6 @@ class Promoter:
             "merge_sha": merged["merge_sha"],
             "merged_by": merged["merged_by"],
             "reused": reused,
+            "updated": updated,
             **common,
         }
