@@ -1647,12 +1647,14 @@ dependencies = [
 pipeline = [
     { name = "boto3" },
     { name = "codecarbon" },
+    { name = "cryptography" },
     { name = "dvc", extra = ["s3"] },
     { name = "lightgbm" },
     { name = "mlflow" },
     { name = "pandera" },
     { name = "prometheus-client" },
     { name = "psutil" },
+    { name = "pyjwt" },
     { name = "requests" },
     { name = "s3fs" },
     { name = "scikit-learn" },
@@ -1676,6 +1678,7 @@ dev = [
 requires-dist = [
     { name = "boto3", marker = "extra == 'pipeline'", specifier = ">=1.40" },
     { name = "codecarbon", marker = "extra == 'pipeline'", specifier = ">=3.0" },
+    { name = "cryptography", marker = "extra == 'pipeline'", specifier = ">=44" },
     { name = "dvc", extras = ["s3"], marker = "extra == 'pipeline'", specifier = ">=3.67,<3.68" },
     { name = "fsspec", specifier = ">=2025.10" },
     { name = "holidays", specifier = ">=0.84" },
@@ -1689,6 +1692,7 @@ requires-dist = [
     { name = "pyarrow", specifier = ">=22" },
     { name = "pydantic", specifier = ">=2.12,<3" },
     { name = "pydantic-settings", specifier = ">=2.11" },
+    { name = "pyjwt", marker = "extra == 'pipeline'", specifier = ">=2.10" },
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "requests", marker = "extra == 'pipeline'", specifier = ">=2.32" },
     { name = "s3fs", marker = "extra == 'pipeline'", specifier = ">=2025.10" },
@@ -1712,7 +1716,7 @@ dev = [
 
 [[package]]
 name = "model-api"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "services/model-api" }
 dependencies = [
     { name = "boto3" },
@@ -2291,6 +2295,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/ff/06/31cf0821ada10cb65be108388ddf08d6c6990af90369db26b86776c3e86c/pygtrie-2.6.2.tar.gz", hash = "sha256:879264597743ef52bf80f2dff085364088c0848ae22544db95dad2bf52e06471", size = 60620, upload-time = "2026-09-14T15:02:38.474Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/70/98/c3e488257ffe7f9caa90c56f0e79e6a2860cf5af763da7b4e7eadc008228/pygtrie-2.6.2-py3-none-any.whl", hash = "sha256:51dcc50ecb8291238e261b4e9f8ecca7313b763da258dd320d208ca2bc86b5f4", size = 33434, upload-time = "2026-09-14T15:02:37.047Z" },
+]
+
+[[package]]
+name = "pyjwt"
+version = "2.15.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/43/ea/5194e52748b0da83d71e082d75496eaec6e58f419f5e184786ded517e6a9/pyjwt-2.15.1.tar.gz", hash = "sha256:4f259e80cdfb6b3fc18a7de51fd1ef9ec79652f25019bae68975ca2468a34df8", size = 121252, upload-time = "2026-09-28T18:40:42.598Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/50/ca/44de4e75f8aadc457f0634be3b542815078ded46dca30efb960edeecad6e/pyjwt-2.15.1-py3-none-any.whl", hash = "sha256:42d59d631f7768a1028a64c7ff581a9bf7519804daf91fc5b6c56e30eec5e193", size = 33860, upload-time = "2026-09-28T18:40:41.429Z" },
 ]
 
 [[package]]

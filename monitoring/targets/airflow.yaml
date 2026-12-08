@@ -1,0 +1,27 @@
+# Scrape target of Airflow: the StatsD exporter of the Airflow chart (Service airflow-statsd in
+# namespace mlops-core, port "statsd-scrape"). Airflow sends StatsD metrics to it; the mapping
+# (deploy/kind/airflow-values.yaml, statsd.extraMappings and the chart's defaults) turns them
+# into Prometheus series with labels dag_id, task_id and state. Deployed by the Argo CD
+# Application "monitoring-config"; used by monitoring/rules/airflow.yaml and the dashboard
+# "Airflow".
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: airflow-statsd
+  labels:
+    app.kubernetes.io/part-of: mlops-framework
+    app.kubernetes.io/component: scrape-target
+spec:
+  jobLabel: component
+  namespaceSelector:
+    matchNames: [mlops-core]
+  selector:
+    matchLabels:
+      tier: airflow
+      component: statsd
+      release: airflow
+  endpoints:
+    - port: statsd-scrape
+      path: /metrics
+      interval: 30s
+      honorLabels: true # dag_id / task_id of the mapping stay as they are

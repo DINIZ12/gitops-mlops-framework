@@ -24,6 +24,7 @@ EXPECTED_APPS = {
     "metrics-server": ("kube-system", "metrics-server", "3.14.0"),
     "kube-prometheus-stack": ("monitoring", "kube-prometheus-stack", "94.4.0"),
     "pushgateway": ("monitoring", "prometheus-pushgateway", "3.11.2"),
+    "airflow": ("mlops-core", "airflow", "1.22.0"),
     "mailpit": ("monitoring", None, None),
     "monitoring-config": ("monitoring", None, None),
     "argo-rollouts": ("argo-rollouts", "argo-rollouts", "2.43.12"),
@@ -179,7 +180,12 @@ def test_application_tracks_main_and_pins_charts(
     assert set(ref) == {"repoURL", "targetRevision", "ref"}
     helm = src["helm"]
     assert helm["releaseName"]
-    assert not {"values", "valuesObject", "parameters"} & set(helm)
+    assert not {"values", "valuesObject"} & set(helm)
+    # the only Helm parameters in Git: git-sync of Airflow follows the Application's revision
+    params = {p["name"]: p["value"] for p in helm.get("parameters", [])}
+    boot = _load_script("cluster_bootstrap")
+    assert set(params) <= set(boot.REVISION_PARAMETERS)
+    assert set(params.values()) <= {"main"}
     (values_file,) = helm["valueFiles"]
     assert values_file == f"$values/deploy/kind/{name}-values.yaml"
     assert (KIND / f"{name}-values.yaml").is_file()

@@ -1,0 +1,51 @@
+{
+  "command": "kubectl get application airflow / jobs (mlops-core), read after the first sync",
+  "captured_utc": "2026-12-08T13:13:32.721799+00:00",
+  "note": "timings taken on a shared machine while other jobs were running",
+  "operation": {
+    "phase": "Succeeded",
+    "startedAt": "2026-12-08T13:11:24Z",
+    "finishedAt": "2026-12-08T13:13:19Z",
+    "message": "successfully synced (no more tasks)",
+    "resources": [
+      {
+        "kind": "Job",
+        "name": "airflow-run-airflow-migrations",
+        "hookType": "Sync",
+        "hookPhase": "Succeeded",
+        "status": "Synced",
+        "syncPhase": "Sync",
+        "message": "Reached expected number of succeeded pods"
+      },
+      {
+        "kind": "Job",
+        "name": "airflow-create-user",
+        "hookType": "PostSync",
+        "hookPhase": "Succeeded",
+        "status": "Synced",
+        "syncPhase": "PostSync",
+        "message": "Reached expected number of succeeded pods"
+      }
+    ]
+  },
+  "jobs": [
+    {
+      "name": "airflow-create-user",
+      "start": "2026-12-08T13:13:01Z",
+      "completion": "2026-12-08T13:13:14Z",
+      "succeeded": 1
+    },
+    {
+      "name": "airflow-db-init",
+      "start": "2026-12-08T13:10:56Z",
+      "completion": "2026-12-08T13:10:59Z",
+      "succeeded": 1
+    },
+    {
+      "name": "airflow-run-airflow-migrations",
+      "start": "2026-12-08T13:11:27Z",
+      "completion": "2026-12-08T13:12:34Z",
+      "succeeded": 1
+    }
+  ]
+}

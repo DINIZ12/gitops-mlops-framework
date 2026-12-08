@@ -1,6 +1,6 @@
 [project]
 name = "model-api"
-version = "0.3.0"
+version = "0.3.1"
 description = "FastAPI serving service for the NYC green-taxi trip-duration model."
 requires-python = ">=3.13,<3.14"
 # Base dependencies of the root package only (no pipeline extra): the serving image must

@@ -264,6 +264,7 @@ class PredictionLogger:
         self._thread: threading.Thread | None = None
         self.written = 0
         self.dropped = 0
+        self._gave_up = False
 
     def start(self) -> None:
         """Open the sink and start the writer thread."""
@@ -298,7 +299,12 @@ class PredictionLogger:
         """Drain the queue, stop the writer and close a file sink.
 
         The ``s3`` sink makes a last flush; ``timeout`` bounds the wait for the writer, so a
-        hanging object store cannot block the shutdown (the records then stay unwritten).
+        hanging object store cannot block the shutdown. When the writer has not finished by
+        then, the records it has not uploaded (still pending in the batcher, including a group
+        whose upload is in flight, plus those still queued) are counted as dropped and logged
+        once. The count is an upper bound: a group whose upload is in flight at that moment
+        may still complete before the process exits, and is then counted as written and as
+        dropped.
         """
         if self._thread is None:
             return
@@ -307,9 +313,38 @@ class PredictionLogger:
         except queue.Full:
             log.warning("prediction log queue still full at shutdown")
         self._thread.join(timeout)
+        if self._thread.is_alive() and self.batcher is not None:
+            self._count_abandoned(timeout)
         if self.path is not None and self._stream is not None:
             self._stream.close()
         self._thread = None
+
+    def _count_abandoned(self, timeout: float) -> None:
+        """The writer did not finish in time: count what it will not upload, once."""
+        self._gave_up = True
+        queued = 0
+        while True:
+            try:
+                item = self._queue.get_nowait()
+            except queue.Empty:
+                break
+            if item is not _STOP:
+                queued += 1
+        assert self.batcher is not None
+        pending = len(self.batcher.pending)
+        lost = pending + queued
+        if lost:
+            self._drop(lost)
+        log.error(
+            "prediction log records lost at shutdown",
+            extra={
+                "records": lost,
+                "pending": pending,
+                "queued": queued,
+                "reason": f"the writer did not finish within {timeout:g} s "
+                "(object store slow or unreachable)",
+            },
+        )
 
     def _drop(self, n: int) -> None:
         self.dropped += n
@@ -341,7 +376,7 @@ class PredictionLogger:
                     batcher.flush()
             except Exception as exc:  # never let the writer thread die
                 log.error("prediction log flush failed", extra={"error": repr(exc)})
-        if batcher.pending:
+        if batcher.pending and not self._gave_up:  # close() has counted them already
             self._drop(len(batcher.pending))
             log.error(
                 "prediction log records lost at shutdown", extra={"records": len(batcher.pending)}

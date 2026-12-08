@@ -1,0 +1,30 @@
+{
+  "command": "peak RSS (ru_maxrss of the child) of the cluster_smoke commands in the training image",
+  "measured_utc": "2026-12-08T13:23:53.839534+00:00",
+  "note": "timings taken on a shared machine while other jobs were running",
+  "how": "docker run of the training image in the network namespace of the kind node container (cluster services through their NodePorts on 127.0.0.1); one run each; maxrss in MiB from getrusage(RUSAGE_CHILDREN)",
+  "image": "ghcr.io/diniz12/mlops-training@sha256:fd7e99f87a86fcadab90d8b5c78e0abb39d72c503533a7ae11fced4ed9c3dc6d",
+  "results": [
+    {
+      "command": "mlops info --json",
+      "exit": 0,
+      "max_rss_mib": 152.1,
+      "seconds": 1.24,
+      "stdout_bytes": 785
+    },
+    {
+      "command": "mlops ingestion list --json",
+      "exit": 0,
+      "max_rss_mib": 165.2,
+      "seconds": 1.54,
+      "stdout_bytes": 3
+    },
+    {
+      "command": "mlops registry show",
+      "exit": 0,
+      "max_rss_mib": 181.4,
+      "seconds": 1.99,
+      "stdout_bytes": 2170
+    }
+  ]
+}

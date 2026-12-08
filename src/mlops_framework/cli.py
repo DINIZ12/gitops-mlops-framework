@@ -33,6 +33,7 @@ SUBCOMMANDS: tuple[str, ...] = (
     "training",
     "registry",
     "monitoring",
+    "promotion",
 )
 _VERSIONED_PACKAGES = (
     "pandas",

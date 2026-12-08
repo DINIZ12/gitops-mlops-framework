@@ -17,7 +17,7 @@ variant (a), and its kind must match `features/columns.py` (categorical = in
 |---|---|---|
 | `drift.window_days` | 7 | window of day d = pick-up dates in [d - 7 days, d) |
 | `drift.threshold` | 0.1 | a feature is drifted when its score >= 0.1 |
-| `drift.persistence_days` | 2 | significant drift = the same feature drifted in 2 daily runs in a row |
+| `drift.persistence_days` | 2 | significant drift = the same feature drifted in 2 daily runs in a row (runs with status `ok` against the same champion) |
 | `drift.min_window_rows` | 1000 | fewer live requests -> status `insufficient_data`, nothing counts as drifted |
 | `drift.features` | 5 categorical, 3 numerical | `PULocationID`, `DOLocationID`, `RatecodeID`, `trip_type`, `VendorID`; `trip_distance`, `pickup_hour`, `passenger_count` |
 | `performance.margin` | 0.10 | kappa of Eq. (12) |
@@ -75,8 +75,14 @@ component provides the command, the calls from promotion and bootstrap belong to
    ship with the package, as in the API image).
 5. Per feature: score with the statistic of its kind, `drifted = score >= 0.1` (only with status
    `ok`). `persistent` = drifted now and drifted in the stored reports of the previous
-   `persistence_days - 1` days, whatever champion version those reports had. A missing report
-   counts as "not drifted" and is listed in `previous_reports` with `found: false`.
+   `persistence_days - 1` days. A previous day's report counts only when its status is `ok`
+   and it was computed for the same champion version as today (compared as text); otherwise
+   that day counts as "not drifted", so after a champion change the first day against the new
+   reference is a first reading and significant drift needs a second day. Each entry of
+   `previous_reports` says whether the day counts (`counts`) and, when not, why (`reason`:
+   `missing`, the day's status such as `insufficient_data` or `no_reference` (`unknown` when
+   the report has none), or `other_champion`). `drifted_previous_days` lists only the days
+   that count.
    `significant_drift` = at least one persistent feature.
 6. Status `insufficient_data` when the window has fewer than 1,000 live requests: the scores are
    still computed when both samples are non-empty, but no feature counts as drifted.
@@ -87,7 +93,8 @@ Report: stage `monitoring`, key `drift/dt=<D>/report.json` (a re-run overwrites 
 `reference` {`key`, `rows`, `months`}, `parameters`, `features` [{`name`, `kind`, `statistic`,
 `score`, `threshold`, `drifted`, `drifted_previous_days` (dates), `persistent`, `n_reference`,
 `n_current` (usable values after missing values are dropped), `error`}], `drifted_features`,
-`persistent_features`, `significant_drift`, `status`, `previous_reports` [{`date`, `found`}],
+`persistent_features`, `significant_drift`, `status`, `previous_reports` [{`date`, `found`,
+`counts`, `reason`}],
 plus `tracking` {`experiment`, `run_id`}, `cost` and `pushgateway` {`pushed`, `job`, `reason`}.
 A feature whose window has no usable value (for example `passenger_count` when no request
 carried it) gets `score: null`, `drifted: false` and the reason in `error`.
@@ -122,7 +129,25 @@ Report: stage `monitoring`, key `performance/<M>/report.json`. Fields: `month`, 
 `monitoring.runs.performance_for_month(month)` returns the stored report when it was computed
 for the current champion version and its status is neither `no_champion` nor `no_labels`
 (`reused: true`); otherwise it runs `performance` and stores the new report (`reused: false`).
-The retraining decision is meant to call it.
+The retraining decision (`mlops training decide`) does not call it: it only reads the stored
+reports (D30 point 5). `mlops monitoring plan` uses the same reuse rule to choose the month.
+
+### `plan --date D`
+
+Tells a monitoring DAG run what to do on day D (M3 brief D30 points 3 and 4). It only reads:
+no MLflow run or experiment is created, nothing is written, no metric is pushed. Fields:
+
+- `date`, `champion_version` (the version holding `@champion`, or `null`);
+- `newest_batch`: the newest month with a feature table (`features/green/<YYYY-MM>/features.parquet`),
+  or `null`;
+- `performance_month`: `newest_batch` when no stored performance report of that month is
+  reusable for the current champion (the rule of `performance_for_month`: same champion
+  version, status not `no_champion` or `no_labels`); otherwise `null`. Without a champion no
+  report is reusable, so it is `newest_batch` (a performance run then records `no_champion`);
+- `drift_report_exists`: whether `drift/dt=<D>/report.json` is already stored.
+
+The retraining decision that reads these reports is `mlops training decide`
+(`docs/training.md`).
 
 ## Prediction log
 

@@ -45,6 +45,11 @@ def test_env_example_builds_every_secret(boot: ModuleType) -> None:
         ("mlops-core", "seaweedfs-s3-config"),
         ("serving", "predictions-writer"),
         ("monitoring", "grafana-admin"),
+        ("mlops-core", "airflow-metadata"),
+        ("mlops-core", "airflow-fernet-key"),
+        ("mlops-core", "airflow-api-secret-key"),
+        ("mlops-core", "airflow-jwt-secret"),
+        ("mlops-core", "airflow-admin"),
     }
     for name in ("postgres-credentials", "s3-credentials"):
         assert set(where["mlops-core", name]["stringData"]) == set(boot.SECRET_KEYS[name])
@@ -685,6 +690,25 @@ def test_rollout_settled_and_env(smoke: ModuleType) -> None:
     ro = _rollout()
     del ro["spec"]["replicas"]  # type: ignore[attr-defined]  # autoscaler at 1 not yet applied
     assert not smoke.rollout_settled(ro)
+
+
+def test_deployment_settled(smoke: ModuleType) -> None:
+    dep = {
+        "metadata": {"generation": 3},
+        "spec": {"replicas": 2},
+        "status": {
+            "observedGeneration": 3,
+            "replicas": 2,
+            "updatedReplicas": 2,
+            "readyReplicas": 2,
+        },
+    }
+    assert smoke.deployment_settled(dep)
+    dep["status"]["readyReplicas"] = 1
+    assert not smoke.deployment_settled(dep)
+    dep["status"]["readyReplicas"] = 2
+    dep["metadata"]["generation"] = 4  # a new spec not yet observed
+    assert not smoke.deployment_settled(dep)
 
 
 def test_canary_step_names_and_weights(smoke: ModuleType) -> None:

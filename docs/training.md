@@ -69,6 +69,73 @@ raw -> validated -> features chain of each month it reads still has the hashes r
   was returned, so nothing can retry it). `mlops training run` marks its run FAILED when a
   stage fails, because nothing retries it either.
 
+### Abort
+
+`mlops training abort --run-id R [--reason TEXT]` ends a staged run that will not be
+continued (for example after the DAG run failed for good): it sets the tags `aborted=true`
+and `aborted_reason` (default `manual`) and marks the parent run and the variant (b) run
+FAILED. Output: `run_id`, `variant_b_run_id`, `previous_status`, `stages` (state of every
+stage), `reason`, `status`.
+
+- A FINISHED run is left as it is: `status: "finished"`, exit code 0.
+- A run without the tag `stage.split` (not created by `mlops training split`) or an unknown
+  run id is refused: `error: ...`, exit code 1.
+- Running it again on an aborted run sets the same tags again (`status: "aborted"`).
+
+## Retraining decision
+
+`mlops training decide --batch t [--as-of YYYY-MM-DD] [--trigger TEXT]` decides whether
+batch t is trained (report Section 3.1.3, Eq. 12; M3 brief D19, D30 point 5). It trains
+nothing and runs no monitoring check: it reads the stored monitoring reports
+(`docs/monitoring.md`), the `@champion` alias and the training runs. `--as-of` defaults to
+today (UTC); `--trigger` (default `manual`) is recorded as given.
+
+Rule, in this order:
+
+1. Cool-down: the training experiment holds a run with status FINISHED and the tags
+   `role=challenger` and `batch=t` -> `skip`, reason `cooldown` (the newest such run id is in
+   the document). RUNNING and FAILED runs do not count; a FINISHED run whose challenger was
+   rejected does count.
+2. No `@champion` in the registry -> `retrain`, reason `no_champion`.
+3. Otherwise `retrain` when the drift condition or the performance condition holds (reasons
+   `drift`, `performance`, or both), else `skip` with reason `no_condition`.
+
+Drift condition: the stored drift report (`monitoring` stage, `drift/dt=<date>/report.json`)
+with the newest date not after `--as-of` counts only if its `status` is `ok`, its
+`champion_version` is the current champion version and `significant_drift` is true. Otherwise
+the condition is not met, with the reason `missing` (no report), the report's status (for
+example `insufficient_data`, `no_reference`, `no_champion`), `other_champion` or
+`not_significant`, checked in this order.
+
+Performance condition: the stored report of month t (`performance/<t>/report.json`) counts
+only if its status is not `no_champion` or `no_labels` (`ok` and `no_predictions` carry the
+offline MAE), its `champion_version` is the current champion version and its
+`performance_condition` (champion MAE > (1 + margin) x reference MAE, written by the
+monitoring component; the margin is not read again here) is true. Otherwise not met, with the
+reason `missing`, the report's status, `other_champion` or `not_degraded`, in this order.
+
+Output (one JSON document; exit code 0 for `retrain` and for `skip`, 1 only for errors):
+`batch`, `decision`, `reasons`, `champion_version`, `as_of`, `trigger`, `drift` {`met`,
+`reason`, `report_date`, `report_key`, `report_status`, `report_champion_version`,
+`persistent_features`}, `performance` {`met`, `reason`, `report_key`, `report_status`,
+`report_champion_version`, `champion_mae`, `reference_mae`, `ratio`}, `cooldown` {`met`,
+`run_id`}, `warnings`, `decided_at`, `record_key`, `pushgateway`, `tracking`.
+
+Every decision is recorded three times:
+
+1. the document in the stage `monitoring` under
+   `decisions/<t>/<UTC yyyymmddThhmmssZ>.json` (`record_key`);
+2. one MLflow run `decision-<t>` in the monitoring experiment with the tags
+   `role=retraining_decision`, `batch`, `decision`, `trigger`, `reasons`, the 1/0 metrics
+   `retrain`, `drift_met`, `performance_met`, `cooldown_met`, `no_champion` and the document as
+   artefact `decision/decision.json`. It is never in the training experiment and never has
+   `role=challenger`, so the cool-down rule cannot see it;
+3. Pushgateway job `mlops_training_decision` (when a URL is configured), gauges with the label
+   `batch`: `mlops_training_decision_last_timestamp_seconds`,
+   `mlops_training_decision_retrain` and one 1/0 gauge per condition
+   (`mlops_training_decision_drift`, `_performance`, `_cooldown`, `_no_champion`). A failed
+   push is a line in `warnings`, not an error.
+
 ## Cost (FR14)
 
 Each stage measures itself with `training/cost.py::CostTracker` (wall and CPU time, peak
