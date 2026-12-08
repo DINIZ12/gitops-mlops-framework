@@ -1716,7 +1716,7 @@ dev = [
 
 [[package]]
 name = "model-api"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "services/model-api" }
 dependencies = [
     { name = "boto3" },
