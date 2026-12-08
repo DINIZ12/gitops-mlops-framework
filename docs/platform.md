@@ -38,9 +38,10 @@ already exists. Runs, model versions, aliases and artefacts stay readable (measu
 `mlops` on 2026-12-08: `reports/platform-login-20261208/f2-*`). Start it with
 `up -d --wait --remove-orphans` once, to remove the stopped containers of the former profile
 `airflow`. Left behind, and deleted by nothing: the database `airflow` and the role `airflow` in
-PostgreSQL (created by the M2 init script) and the volume `mlops_airflow-logs`. They are unused;
-remove them by hand if wanted (`DROP DATABASE airflow; DROP ROLE airflow;`,
-`docker volume rm mlops_airflow-logs`).
+PostgreSQL (created by the M2 init script) and the volume `mlops_airflow-logs`. They are unused.
+On project `mlops` they stay (decision of 2026-12-08: nothing on that project is deleted without
+the owner's request); on another stack they can be removed by hand
+(`DROP DATABASE airflow; DROP ROLE airflow;`, `docker volume rm mlops_airflow-logs`).
 
 ## Endpoints (host, loopback only: `127.0.0.1` and `[::1]`)
 
@@ -90,8 +91,9 @@ anonymous access: every request without a valid login gets 401, also the user in
   the service user when it is missing, sets its password to `MLFLOW_SERVICE_PASSWORD` when a
   login with that password is refused, and grants the rights above. It prints one JSON line
   (`user`: `created` | `unchanged` | `password_updated`, counts per resource type, `changed`).
-- MLflow 3.18.0 logs "This feature is still experimental" for the login app at every start.
-  `users/list` is allowed for every logged-in user (MLflow lists the user names for the
+- Limit: MLflow 3.18.0 marks its login app as experimental ("This feature is still
+  experimental" in the log at every start). It is used as it is (accepted on 2026-12-08).
+- `users/list` is allowed for every logged-in user (MLflow lists the user names for the
   reviewer assignment of its UI; it gives no rights). The administration calls `users/create`,
   `users/delete` and `users/update-admin` are refused to the service user (403); the smoke test
   checks this.

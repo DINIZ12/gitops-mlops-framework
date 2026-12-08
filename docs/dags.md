@@ -3,7 +3,8 @@
 The four pipeline DAGs of milestone M3 (brief 3.8): `ingestion`, `training`, `monitoring` and
 `promotion`. They run in the Airflow of the kind cluster (namespace `mlops-core`), which git-sync
 fills from the folder `dags/` of the branch that the Argo CD Application `airflow` tracks.
-`platform_smoke` and `cluster_smoke` stay as they were.
+`cluster_smoke` stays as it was; the Compose smoke DAG `platform_smoke` was removed with the
+Compose Airflow (work package P3a, decision D31).
 
 ## Rules that every DAG file follows
 
