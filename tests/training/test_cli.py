@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import importlib.util
 import json
-import shutil
-from collections.abc import Iterator
 from pathlib import Path
 from types import ModuleType
 
@@ -16,37 +14,9 @@ from typer.testing import CliRunner
 
 from mlops_framework.cli import app
 from mlops_framework.common.storage import DataStore
-from mlops_framework.training.tracking import ARTIFACT_LOCATION_ENV, configure
+from mlops_framework.training.tracking import configure
 
 runner = CliRunner()
-
-
-@pytest.fixture
-def cli_env(
-    config_dir: Path,
-    synthetic_store: DataStore,
-    mlflow_template_db: Path,
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> Iterator[Path]:
-    """Config dir with a tiny search budget, synthetic data and a fresh MLflow store."""
-    configs = tmp_path / "configs"
-    shutil.copytree(config_dir, configs)
-    training = yaml.safe_load((configs / "training.yaml").read_text("utf-8"))
-    training["num_threads"] = 2
-    training["search"].update({"n_configs": 2, "max_trees": 40, "early_stopping_rounds": 5})
-    (configs / "training.yaml").write_text(yaml.safe_dump(training), encoding="utf-8")
-    db = tmp_path / "mlflow.db"
-    shutil.copyfile(mlflow_template_db, db)
-    root = synthetic_store.stage_roots["features"].rsplit("/", 1)[0]
-    monkeypatch.setenv("MLOPS_CONFIG_DIR", str(configs))
-    monkeypatch.setenv("MLOPS_STORAGE_ROOT", root)
-    monkeypatch.setenv("MLOPS_MLFLOW_TRACKING_URI", f"sqlite:///{db.as_posix()}")
-    monkeypatch.setenv(ARTIFACT_LOCATION_ENV, str(tmp_path / "mlartifacts"))
-    monkeypatch.chdir(tmp_path)
-    previous = mlflow.get_tracking_uri()
-    yield tmp_path
-    mlflow.set_tracking_uri(previous)
 
 
 def test_run_then_evaluate(cli_env: Path) -> None:

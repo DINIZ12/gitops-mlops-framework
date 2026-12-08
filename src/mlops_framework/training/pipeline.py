@@ -1,8 +1,10 @@
-"""Training batch orchestration: data -> B0 -> search -> refit -> evaluation -> gate -> MLflow.
+"""Training batch computation: data -> B0 -> search -> refit -> evaluation -> gate.
 
-:func:`fit_and_evaluate` is the pure compute step (no MLflow), used by
-:func:`train_batch` and by the determinism tests; :func:`train_batch` adds data loading,
-champion lookup, cost tracking, MLflow logging and registration.
+The compute functions (:func:`fit_baseline`, :func:`fit_variant`, :func:`evaluate_variant`,
+:func:`evaluate_champion`, :func:`apply_gate`) are the one code path for every number.
+:func:`fit_and_evaluate` chains them without MLflow (determinism tests, harness); the
+stages of :mod:`mlops_framework.training.stages` call them with MLflow logging, one stage
+per process; :func:`train_batch` runs those stages in one process.
 """
 
 from __future__ import annotations
@@ -18,24 +20,21 @@ import numpy as np
 import pandas as pd
 
 from mlops_framework.common.config import Settings, TrainingConfig
-from mlops_framework.common.lineage import GitInfo, git_info, lock_hash
+from mlops_framework.common.lineage import GitInfo
 from mlops_framework.common.logging import get_logger
-from mlops_framework.common.mlflow_env import run_url
 from mlops_framework.common.months import Month
 from mlops_framework.common.storage import DataStore
 from mlops_framework.features.columns import FEATURE_SET_VERSION, TARGET
-from mlops_framework.features.pipeline import features_key
 from mlops_framework.model.predictor import DurationPredictor
 from mlops_framework.model.spec import FeatureSpec, Variant
 from mlops_framework.training.baseline import ZonePairMedian
-from mlops_framework.training.cost import CostReport, CostTracker
+from mlops_framework.training.cost import CostTracker
 from mlops_framework.training.data import (
     BatchPlan,
     concat_months,
     features_metadata,
     load_months,
     plan_batch,
-    verify_data_chain,
 )
 from mlops_framework.training.evaluation import Metrics, evaluate
 from mlops_framework.training.gate import (
@@ -139,6 +138,118 @@ class BatchResult:
         return self.variants[PRODUCTION_VARIANT]
 
 
+@dataclass(frozen=True)
+class BaselineResult:
+    """B0 fitted on the window and its evaluation on month ``t``."""
+
+    b0: ZonePairMedian
+    metrics: Metrics
+    coverage: float
+    """Share of validation rows whose zone pair occurs in the window."""
+
+
+@dataclass(frozen=True)
+class FittedVariant:
+    """Search and final model of one variant (before evaluation on month ``t``)."""
+
+    variant: Variant
+    search: SearchResult
+    predictor: DurationPredictor
+
+
+# The functions below are the computation of a training batch. fit_and_evaluate (one
+# process, no MLflow) and the stages of training.stages (one MLflow run, one process per
+# stage) both call them, so there is one code path for every number.
+def evaluate_predictions(
+    validation: pd.DataFrame, predictions: np.ndarray, config: TrainingConfig
+) -> Metrics:
+    """MAE, RMSE and slice MAE of ``predictions`` on the validation month."""
+    return evaluate(
+        validation[TARGET].to_numpy(dtype="float64"),
+        predictions,
+        validation,
+        config.evaluation.slices,
+        config.evaluation.min_slice_size,
+    )
+
+
+def fit_baseline(
+    plan: BatchPlan, frames: Mapping[Month, pd.DataFrame], config: TrainingConfig
+) -> BaselineResult:
+    """Fit B0 on the window and evaluate it on month ``t``."""
+    validation = frames[plan.validation_month]
+    b0 = ZonePairMedian.fit(concat_months(frames, plan.window))
+    return BaselineResult(
+        b0=b0,
+        metrics=evaluate_predictions(validation, b0.predict(validation), config),
+        coverage=b0.coverage(validation),
+    )
+
+
+def fit_variant(
+    plan: BatchPlan,
+    frames: Mapping[Month, pd.DataFrame],
+    config: TrainingConfig,
+    seed: int,
+    variant: Variant,
+) -> FittedVariant:
+    """Seeded search on the inner split, then the refit on the whole window."""
+    window = concat_months(frames, plan.window)
+    fit_frame = concat_months(frames, plan.fit_months)
+    stop_frame = concat_months(frames, plan.stop_months)
+    spec = FeatureSpec.for_variant(variant)
+    log.info(
+        "batch %s variant %s: search (%d configs)", plan.batch, variant, config.search.n_configs
+    )
+    search = run_search(fit_frame, stop_frame, spec, config, seed)
+    log.info(
+        "batch %s variant %s: theta*=%s K*=%d inner MAE %.4f; refit on %d rows",
+        plan.batch,
+        variant,
+        search.best.theta,
+        search.best.best_iteration,
+        search.best.inner_mae,
+        len(window),
+    )
+    predictor = refit(window, spec, config, search.best.theta, search.best.best_iteration, seed)
+    return FittedVariant(variant=variant, search=search, predictor=predictor)
+
+
+def evaluate_variant(
+    predictor: DurationPredictor, validation: pd.DataFrame, config: TrainingConfig
+) -> tuple[Metrics, BehaviourResult]:
+    """Metrics and behaviour tests (raw predictions) of a fitted model on month ``t``."""
+    pred = predictor.predict(validation)
+    behaviour = behaviour_tests(pred, validation["trip_distance"].to_numpy(), config.gate.behaviour)
+    return evaluate_predictions(validation, pred, config), behaviour
+
+
+def evaluate_champion(
+    champion: ChampionModel, validation: pd.DataFrame, config: TrainingConfig
+) -> Metrics:
+    """Metrics of the champion on month ``t``."""
+    return evaluate_predictions(validation, champion.predict(validation), config)
+
+
+def apply_gate(
+    *,
+    challenger: Metrics,
+    behaviour: BehaviourResult,
+    b0: Metrics,
+    champion: Metrics | None,
+    config: TrainingConfig,
+) -> GateReport:
+    """The promotion gate of Eq. (8) with the configured margins."""
+    return evaluate_gate(
+        challenger=challenger,
+        b0=b0,
+        behaviour=behaviour,
+        champion=champion,
+        champion_margin=config.gate.champion_margin,
+        slice_tolerance=config.gate.slice_tolerance,
+    )
+
+
 def fit_and_evaluate(
     plan: BatchPlan,
     frames: Mapping[Month, pd.DataFrame],
@@ -151,71 +262,45 @@ def fit_and_evaluate(
     """Fit B0 and every variant on the window, evaluate on month ``t`` and apply the gate."""
     if PRODUCTION_VARIANT not in variants:
         raise ValueError("variant (a) is required: it is the challenger")
-    window = concat_months(frames, plan.window)
-    fit_frame = concat_months(frames, plan.fit_months)
-    stop_frame = concat_months(frames, plan.stop_months)
     validation = frames[plan.validation_month]
-    slices = config.evaluation.slices
-    min_size = config.evaluation.min_slice_size
-    y_val = validation[TARGET].to_numpy(dtype="float64")
-
-    b0 = ZonePairMedian.fit(window)
-    b0_metrics = evaluate(y_val, b0.predict(validation), validation, slices, min_size)
+    baseline = fit_baseline(plan, frames, config)
 
     results: dict[str, VariantResult] = {}
     for variant in variants:
-        spec = FeatureSpec.for_variant(variant)
-        log.info(
-            "batch %s variant %s: search (%d configs)", plan.batch, variant, config.search.n_configs
-        )
-        search = run_search(fit_frame, stop_frame, spec, config, seed)
-        log.info(
-            "batch %s variant %s: theta*=%s K*=%d inner MAE %.4f; refit on %d rows",
-            plan.batch,
-            variant,
-            search.best.theta,
-            search.best.best_iteration,
-            search.best.inner_mae,
-            len(window),
-        )
-        predictor = refit(window, spec, config, search.best.theta, search.best.best_iteration, seed)
-        pred = predictor.predict(validation)
+        fitted = fit_variant(plan, frames, config, seed, variant)
+        metrics, behaviour = evaluate_variant(fitted.predictor, validation, config)
         results[variant] = VariantResult(
             variant=variant,
-            search=search,
-            predictor=predictor,
-            metrics=evaluate(y_val, pred, validation, slices, min_size),
-            behaviour=behaviour_tests(
-                pred, validation["trip_distance"].to_numpy(), config.gate.behaviour
-            ),
+            search=fitted.search,
+            predictor=fitted.predictor,
+            metrics=metrics,
+            behaviour=behaviour,
         )
 
     champion_metrics = None
     if champion is not None:
-        champion_pred = champion.predict(validation)
-        champion_metrics = evaluate(y_val, champion_pred, validation, slices, min_size)
+        champion_metrics = evaluate_champion(champion, validation, config)
 
     challenger = results[PRODUCTION_VARIANT]
-    gate = evaluate_gate(
+    gate = apply_gate(
         challenger=challenger.metrics,
-        b0=b0_metrics,
         behaviour=challenger.behaviour,
+        b0=baseline.metrics,
         champion=champion_metrics,
-        champion_margin=config.gate.champion_margin,
-        slice_tolerance=config.gate.slice_tolerance,
+        config=config,
     )
     rows = {str(m): len(frames[m]) for m in plan.months_used}
     return BatchResult(
         plan=plan,
         seed=seed,
         rows=rows,
-        b0=b0,
-        b0_metrics=b0_metrics,
+        b0=baseline.b0,
+        b0_metrics=baseline.metrics,
         variants=results,
         gate=gate,
         champion_version=champion.version if champion else None,
         champion_metrics=champion_metrics,
-        b0_coverage=b0.coverage(validation),
+        b0_coverage=baseline.coverage,
         unseen_validation=challenger.predictor.state.unseen_counts(validation),
     )
 
@@ -334,6 +419,11 @@ class TrainingSummary:
             "search": self.search,
         }
 
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> TrainingSummary:
+        """Inverse of :meth:`to_dict`."""
+        return cls(**{name: data[name] for name in cls.__dataclass_fields__})
+
 
 # --------------------------------------------------------------------------- orchestration
 def train_batch(
@@ -350,6 +440,12 @@ def train_batch(
 ) -> TrainingSummary:
     """Train, evaluate, gate, log and (if the gate passes and ``register``) register batch t.
 
+    Runs the stages of :mod:`mlops_framework.training.stages` one after the other in this
+    process, on one MLflow run: the same functions as the stage commands, so the numbers
+    are the same. The feature tables are read once and passed from stage to stage, and the
+    cost is one measurement from the data loading to the gate (the stage commands measure
+    each stage). If a stage fails, the run is marked FAILED (nothing retries it).
+
     ``config`` overrides ``settings.training`` (tests use a tiny search budget); the seed
     defaults to ``config.seed``. The registered model name, aliases, experiment and
     tracking URI come from ``settings.base.mlflow`` unless ``tracking_uri`` is given.
@@ -359,242 +455,26 @@ def train_batch(
             raw file -> validated batch -> feature table (checked before anything is fitted
             or logged; see :func:`~mlops_framework.training.data.verify_data_chain`).
     """
-    import mlflow
+    from mlops_framework.training import stages
 
-    from mlops_framework.training import tracking
-
-    settings = settings or Settings()
-    config = config or settings.training
-    base = settings.base
-    store = store or DataStore.from_settings(base.storage)
-    seed = config.seed if seed is None else seed
-    plan = plan_batch(batch_month, config)
-    # Before any fitting and before MLflow is touched: every month used must have an
-    # unbroken chain raw file -> validated batch -> feature table.
-    data_hashes = verify_data_chain(store, plan.months_used)
-    names = base.mlflow
-    tracking.configure(tracking_uri or names.tracking_uri, names.experiment_name)
-
-    git = git_info()
-    lock = lock_hash()
-    cfg_sha = config_hash(config)
-    source_sha = source_tree_hash()
-    contract_version = _contract_version(
-        store, plan.months_used, settings.contract.contract_version
+    env = stages.StageEnv.build(
+        settings=settings, config=config, store=store, tracking_uri=tracking_uri
     )
-    champion = load_champion(names.registered_model_name, names.champion_alias)
-
-    with CostTracker(energy=energy, country_iso_code=config.cost.country_iso_code) as tracker:
-        frames = load_months(store, plan.months_used)
-        result = fit_and_evaluate(plan, frames, config, seed, champion=champion)
-    cost = tracker.report
-    log.info("batch %s: gate %s", plan.batch, result.gate.verdict)
-
-    def tags_for(variant: str) -> dict[str, str]:
-        return lineage_tags(
-            plan=plan,
-            variant=variant,
-            seed=seed,
-            data_hashes=data_hashes,
-            contract_version=contract_version,
-            git=git,
-            lock=lock,
-            training_config_sha256=cfg_sha,
-            source_sha256=source_sha,
-        )
-
-    challenger = result.challenger
-    variant_b = result.variants["b"]
-    with mlflow.start_run(run_name=f"batch-{plan.batch}-seed{seed}") as parent:
-        parent_tags = {
-            **tags_for(PRODUCTION_VARIANT),
-            "role": "challenger",
-            "gate_verdict": result.gate.verdict,
-            "champion_version": result.champion_version or "none",
-            **dict(run_tags or {}),
-        }
-        mlflow.set_tags(parent_tags)
-        _log_common(result, config, seed, cost, frames, store, plan)
-        _log_variant(challenger)
-        mlflow.log_metrics(result.b0_metrics.flat("b0_val_"))
-        if result.champion_metrics is not None:
-            mlflow.log_metrics(result.champion_metrics.flat("champion_val_"))
-        mlflow.log_metrics(
-            {
-                "variant_b_val_mae": variant_b.metrics.mae,
-                "variant_b_val_rmse": variant_b.metrics.rmse,
-            }
-        )
-        mlflow.log_metric("gate_passed", float(result.gate.passed))
-        tracking.log_json(result.gate.to_dict(), "gate/gate_report.json")
-        logged_a = tracking.log_duration_model(
-            challenger.predictor, frames[plan.validation_month], tags={"variant": "a"}
-        )
-        with mlflow.start_run(
-            run_name=f"batch-{plan.batch}-seed{seed}-variant-b", nested=True
-        ) as child:
-            mlflow.set_tags({**tags_for("b"), "role": "comparison", **dict(run_tags or {})})
-            _log_variant(variant_b)
-            mlflow.log_metrics(result.b0_metrics.flat("b0_val_"))
-            logged_b = tracking.log_duration_model(
-                variant_b.predictor, frames[plan.validation_month], tags={"variant": "b"}
-            )
-        registered = None
-        if result.gate.passed and register:
-            version_tags = {
-                **tags_for(PRODUCTION_VARIANT),
-                "run_id": parent.info.run_id,
-                "val_mae": repr(challenger.metrics.mae),
-                "b0_val_mae": repr(result.b0_metrics.mae),
-                "gate_verdict": result.gate.verdict,
-            }
-            mv = tracking.register(
-                logged_a.model_uri,
-                names.registered_model_name,
-                version_tags,
-                alias=names.challenger_alias,
-            )
-            registered = str(mv.version)
-            mlflow.set_tag("registered_version", registered)
-            log.info(
-                "registered %s version %s as @%s",
-                names.registered_model_name,
-                registered,
-                names.challenger_alias,
-            )
-        elif not result.gate.passed:
-            mlflow.set_tag("rejection_reasons", " | ".join(result.gate.reasons)[:5000])
-            log.info("challenger rejected: %s", result.gate.reasons)
-
-    url = run_url(mlflow.get_tracking_uri(), parent.info.experiment_id, parent.info.run_id)
-    if url is not None:
-        log.info("MLflow run: %s", url)
-
-    metrics: dict[str, Any] = {
-        "challenger": challenger.metrics.to_dict(),
-        "variant_b": variant_b.metrics.to_dict(),
-        "b0": result.b0_metrics.to_dict(),
-        "champion": None if result.champion_metrics is None else result.champion_metrics.to_dict(),
-        "inner_val_mae": {v: r.search.best.inner_mae for v, r in result.variants.items()},
-        "behaviour": {v: r.behaviour.to_dict() for v, r in result.variants.items()},
-        "b0_pair_coverage_validation": result.b0_coverage,
-        "unseen_categories_validation": result.unseen_validation,
-    }
-    return TrainingSummary(
-        batch=str(plan.batch),
-        seed=seed,
-        run_id=parent.info.run_id,
-        variant_b_run_id=child.info.run_id,
-        model_uri=logged_a.model_uri,
-        variant_b_model_uri=logged_b.model_uri,
-        registered_version=registered,
-        gate=result.gate.to_dict(),
-        metrics=metrics,
-        n_trees={v: r.n_trees for v, r in result.variants.items()},
-        theta={v: r.theta for v, r in result.variants.items()},
-        rows=result.rows,
-        cost=cost.to_dict(),
-        lineage=tags_for(PRODUCTION_VARIANT),
-        booster_sha256={"a": logged_a.booster_sha256, "b": logged_b.booster_sha256},
-        model_size_bytes={"a": logged_a.size_bytes, "b": logged_b.size_bytes},
-        champion_version=result.champion_version,
-        search={v: r.search.table().to_dict(orient="records") for v, r in result.variants.items()},
+    split = stages.run_split(
+        batch_month, env=env, seed=seed, energy=energy, run_tags=run_tags, measure=False
     )
-
-
-def _log_common(
-    result: BatchResult,
-    config: TrainingConfig,
-    seed: int,
-    cost: CostReport,
-    frames: Mapping[Month, pd.DataFrame],
-    store: DataStore,
-    plan: BatchPlan,
-) -> None:
-    """Params, rows, datasets, B0, cost and plan artefacts of the parent run."""
-    import mlflow
-
-    from mlops_framework.training import tracking
-
-    mlflow.log_params(
-        {
-            "batch": str(plan.batch),
-            "seed": seed,
-            "num_threads": config.num_threads,
-            "n_configs": config.search.n_configs,
-            "max_trees": config.search.max_trees,
-            "early_stopping_rounds": config.search.early_stopping_rounds,
-            "rare_pair_min_count": config.features.rare_pair_min_count,
-            "train_window": plan.train_window,
-            "inner_fit_months": ",".join(str(m) for m in plan.fit_months),
-            "inner_stop_months": ",".join(str(m) for m in plan.stop_months),
-            "validation_month": str(plan.validation_month),
-            **{f"lgb_{k}": v for k, v in config.lightgbm.fixed_params.items()},
-        }
-    )
-    mlflow.log_metrics({f"rows_{m.replace('-', '_')}": float(n) for m, n in result.rows.items()})
-    mlflow.log_metrics(cost.metrics())
-    mlflow.log_metric("b0_pair_coverage_validation", result.b0_coverage)
-    for m, frame in frames.items():
-        context = "validation" if m == plan.validation_month else "training"
-        tracking.log_dataset(
-            frame,
-            name=f"features-{m}",
-            source=store.path("features", features_key(m)),
-            context=context,
-        )
-    tracking.log_json(plan.to_dict(), "plan.json")
-    tracking.log_json(config.model_dump(mode="json"), "config/training.json")
-    tracking.log_json(cost.to_dict(), "cost/cost_report.json")
-    tracking.log_frame(result.b0.to_frame(), "b0", "b0_table.parquet")
-    tracking.log_json(
-        {
-            "global_median": result.b0.global_median,
-            "n_pairs": len(result.b0.medians),
-            "n_rows": result.b0.n_rows,
-            "metrics": result.b0_metrics.to_dict(),
-        },
-        "b0/b0_summary.json",
-    )
-    tracking.log_json(
-        {
-            "unseen_categories_validation": result.unseen_validation,
-            "b0_pair_coverage_validation": result.b0_coverage,
-        },
-        "evaluation/validation_coverage.json",
-    )
-    if result.champion_metrics is not None:
-        tracking.log_json(result.champion_metrics.to_dict(), "evaluation/champion_metrics.json")
-
-
-def _log_variant(result: VariantResult) -> None:
-    """Params, metrics and artefacts of one variant in the active run."""
-    import mlflow
-
-    from mlops_framework.training import tracking
-
-    mlflow.log_params(
-        {
-            "variant": result.variant,
-            "num_trees": result.n_trees,
-            **{f"theta_{k}": v for k, v in result.theta.items()},
-        }
-    )
-    mlflow.log_metrics(result.metrics.flat("val_"))
-    mlflow.log_metric("inner_val_mae", result.search.best.inner_mae)
-    mlflow.log_metrics(
-        {
-            "behaviour_share_within_range": result.behaviour.share_within_range,
-            "behaviour_min_prediction": result.behaviour.min_prediction,
-            "behaviour_min_decile_step": result.behaviour.min_decile_step,
-            "behaviour_passed": float(result.behaviour.passed),
-        }
-    )
-    v = result.variant
-    mlflow.log_text(result.search.table().to_csv(index=False), f"search/search_{v}.csv")
-    tracking.log_json(result.predictor.state.to_dict(), f"model_state/category_state_{v}.json")
-    tracking.log_json(
-        result.search.inner_state.to_dict(), f"model_state/category_state_{v}_inner.json"
-    )
-    tracking.log_json(result.metrics.to_dict(), f"evaluation/metrics_{v}.json")
-    tracking.log_json(result.behaviour.to_dict(), f"evaluation/behaviour_{v}.json")
+    run_id = split["run_id"]
+    try:
+        plan = plan_batch(split["batch"], env.config)
+        country = env.config.cost.country_iso_code
+        with CostTracker(energy=energy, country_iso_code=country) as tracker:
+            frames = load_months(env.store, plan.months_used)
+            stages.run_baseline(run_id, env=env, frames=frames, measure=False)
+            stages.run_fit(run_id, env=env, frames=frames, measure=False)
+            stages.run_evaluate_challenger(run_id, env=env, frames=frames, measure=False)
+            stages.run_gate(run_id, env=env, measure=False)
+        summary = stages.run_register(run_id, env=env, register=register, cost=tracker.report)
+    except BaseException:
+        stages.mark_failed(run_id)
+        raise
+    return TrainingSummary.from_dict(summary)

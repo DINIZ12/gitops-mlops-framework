@@ -19,6 +19,7 @@ import os
 import sys
 import threading
 import time
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass, field
 from types import TracebackType
 from typing import Any
@@ -199,6 +200,55 @@ class CostTracker:
             f"sampled RSS every {self.sample_interval_s}s in a background thread (peak_rss_mb); "
             "OS peak counter for the process lifetime (process_peak_rss_mb)"
         )
+
+
+def _sum(values: list[float | None]) -> float | None:
+    """Sum of ``values``, or ``None`` when any of them is missing."""
+    if not values or any(v is None for v in values):
+        return None
+    return float(sum(v for v in values if v is not None))
+
+
+def _max(values: list[float | None]) -> float | None:
+    present = [v for v in values if v is not None]
+    return max(present) if present else None
+
+
+def combine_reports(reports: Mapping[str, CostReport]) -> CostReport:
+    """Total cost of several separately measured blocks (the stages of one training run).
+
+    Wall time, CPU time, energy and emissions are summed (energy and emissions are ``None``
+    when any block has none); peak memory is the maximum over the blocks; the CPU
+    utilisation is total CPU time / total wall time.
+    """
+    items = list(reports.values())
+    wall = _sum([r.wall_time_s for r in items])
+    cpu = _sum([r.cpu_time_s for r in items])
+    errors = {name: r.energy_error for name, r in reports.items() if r.energy_error}
+    distinct = set(errors.values())
+    if not errors:
+        error = None
+    elif len(errors) == len(items) and len(distinct) == 1:
+        error = distinct.pop()
+    else:
+        error = "; ".join(f"{name}: {text}" for name, text in errors.items())
+    countries = {r.country_iso_code for r in items if r.country_iso_code}
+    return CostReport(
+        wall_time_s=wall,
+        cpu_time_s=cpu,
+        cpu_utilisation=cpu / wall if cpu is not None and wall else None,
+        peak_rss_mb=_max([r.peak_rss_mb for r in items]),
+        process_peak_rss_mb=_max([r.process_peak_rss_mb for r in items]),
+        rss_method=(
+            f"sum of wall time, CPU time and energy over {len(items)} separately measured "
+            "stages; peak memory is the maximum over the stages"
+        ),
+        energy_kwh=_sum([r.energy_kwh for r in items]),
+        emissions_kg_co2eq=_sum([r.emissions_kg_co2eq for r in items]),
+        energy_detail={"energy_kwh_by_stage": {n: r.energy_kwh for n, r in reports.items()}},
+        energy_error=error,
+        country_iso_code=countries.pop() if len(countries) == 1 else None,
+    )
 
 
 def _codecarbon_version() -> str | None:

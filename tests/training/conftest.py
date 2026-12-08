@@ -12,10 +12,12 @@ from pathlib import Path
 
 import mlflow
 import pytest
+import yaml
 
 from mlops_framework.common.config import DataContract, Settings, TrainingConfig
 from mlops_framework.common.months import Month, month_range
 from mlops_framework.common.storage import DataStore
+from mlops_framework.training.tracking import ARTIFACT_LOCATION_ENV
 from synth import make_raw_batch, run_data_path, small_batch_contract
 
 SYNTH_MONTHS = ("2024-01", "2024-06")
@@ -112,4 +114,32 @@ def private_tracking_uri(
     previous = mlflow.get_tracking_uri()
     mlflow.set_tracking_uri(uri)
     yield uri
+    mlflow.set_tracking_uri(previous)
+
+
+@pytest.fixture
+def cli_env(
+    config_dir: Path,
+    synthetic_store: DataStore,
+    mlflow_template_db: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> Iterator[Path]:
+    """Config dir with a tiny search budget, synthetic data and a fresh MLflow store."""
+    configs = tmp_path / "configs"
+    shutil.copytree(config_dir, configs)
+    training = yaml.safe_load((configs / "training.yaml").read_text("utf-8"))
+    training["num_threads"] = 2
+    training["search"].update({"n_configs": 2, "max_trees": 40, "early_stopping_rounds": 5})
+    (configs / "training.yaml").write_text(yaml.safe_dump(training), encoding="utf-8")
+    db = tmp_path / "mlflow.db"
+    shutil.copyfile(mlflow_template_db, db)
+    root = synthetic_store.stage_roots["features"].rsplit("/", 1)[0]
+    monkeypatch.setenv("MLOPS_CONFIG_DIR", str(configs))
+    monkeypatch.setenv("MLOPS_STORAGE_ROOT", root)
+    monkeypatch.setenv("MLOPS_MLFLOW_TRACKING_URI", f"sqlite:///{db.as_posix()}")
+    monkeypatch.setenv(ARTIFACT_LOCATION_ENV, str(tmp_path / "mlartifacts"))
+    monkeypatch.chdir(tmp_path)
+    previous = mlflow.get_tracking_uri()
+    yield tmp_path
     mlflow.set_tracking_uri(previous)

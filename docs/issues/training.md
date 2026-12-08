@@ -113,3 +113,17 @@
 - Cause: the module fixture `tracking_uri` yielded a URI but never called `mlflow.set_tracking_uri`, so MLflow used its default `sqlite:///<cwd>/mlflow.db` whenever an earlier test had not set it. Later tests read a module-level `STATE` dictionary filled by earlier tests.
 - Resolution: `tracking_uri` sets and restores the tracking URI; `STATE` is replaced by the module-scoped fixtures `first_run` and `weak_run`, which build their prerequisites on first use and record the facts that later tests change (alias target, version list). A function-scoped fixture `private_tracking_uri` serves tests that need an empty registry. `tests/conftest.py` has an autouse guard that fails the test that creates `mlflow.db` or `mlruns/` in the repository root (files that existed before the session are ignored).
 - Verification: every file of `tests/training` and `tests/registry`, and single tests of `test_pipeline.py`, pass alone from a clean state with no `mlflow.db` or `mlruns` left in the root. A scratch test that calls `mlflow.search_experiments()` with the default store fails with the guard's message.
+
+### MLflow ends a resumed run FINISHED or FAILED, but a stage must leave it RUNNING
+- Stage: implementation / training.stages (M3, W4a)
+- Detected: reading MLflow 3.18 `tracking/fluent.py` while designing the stages. `ActiveRun.__exit__` (the end of `with mlflow.start_run(run_id=R)`) calls `end_run("FINISHED")`, or `end_run("FAILED")` after an exception, and an `atexit` hook ends every run still active at interpreter exit as FINISHED. A stage process that resumes the parent run with `with start_run(...)` would therefore mark it FINISHED after `baseline`, before the run is complete.
+- Cause: MLflow's fluent API assumes one process owns a run from start to end.
+- Resolution: `training.stages._active` resumes the run with `mlflow.start_run(run_id=R)` and leaves it with `mlflow.end_run(status="RUNNING")` (status FINISHED only at the end of `register`), also when the stage raises; the failure is recorded in the tag `stage.<name>=failed` instead. `mlflow.start_run(run_id=R)` itself sets the status back to RUNNING, which a retry relies on.
+- Verification: `tests/training/test_stages.py::test_run_status_after_each_stage` (RUNNING after every stage, FINISHED after `register`, also for the variant (b) run) and `::test_failed_stage_stays_running_and_a_retry_completes_it`. In the real-data check of 2026-12-08 the two processes `baseline` and `fit` worked on the same run at the same time against a SQLite store without an error.
+
+### The search table holds a timing, so two identical runs never have equal summaries
+- Stage: testing / tests.training.test_stages (M3, W4a)
+- Detected: the first run of `test_staged_path_equals_one_command_run[initial]` failed on `summary["search"]`: every other field was equal, but the rows differed.
+- Cause: each row of the search table has `fit_seconds`, the wall time of that trial's fit. It is part of the summary (`search`) and of `search/search_<v>.csv` on both paths.
+- Resolution: the equality tests compare the search tables without `fit_seconds`; every other column (`theta_*`, `best_iteration`, `inner_mae`, `stopped_early`, `selected`) must be equal. The summary keeps the column.
+- Verification: `tests/training/test_stages.py` passes (18 tests); the comparison of the real batch 2023-12 in `report_build/m3/w4a_staged_check_20261208/comparison.json` also drops only `fit_seconds`.
