@@ -4,7 +4,7 @@ version = "0.2.0"
 description = "End-to-end MLOps framework for NYC green-taxi trip-duration models (Airflow, MLflow, Kubernetes)."
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
-license = { text = "MIT" }
+license = { text = "Apache-2.0" }
 # Base dependencies: only what the shared feature library and the model wrapper need at
 # inference time. The serving image installs the package with these alone.
 dependencies = [
