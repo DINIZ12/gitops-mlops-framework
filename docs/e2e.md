@@ -30,11 +30,11 @@ that the result files of earlier runs are kept.
 | Option | Meaning |
 |---|---|
 | `--steps a,b` / `--skip a,b` | run only / leave out some steps (always in the canonical order) |
-| `--resume reports/e2e/e2e-<ts>.json` | continue that report; steps already `passed` are skipped (unless named in `--steps`) |
+| `--resume <folder>/e2e-<ts>.json` | continue that report; steps already `passed` are skipped (unless named in `--steps`); side files go to the report's folder unless `--out-dir` is given |
 | `--mirror DIR` | TLC mirror (default `$TLC_MIRROR`); needed by the `pipeline` step only |
 | `--reference FILE` | Windows host reference (default `reports/e2e/host_reference.json`) |
 | `--seed`, `--parity-n`, `--latency-n`, `--warmup-n` | 42, 2000, 500, 50 |
-| `--out-dir DIR` | where the report and its side files go (default `reports/e2e`) |
+| `--out-dir DIR` | where the report and its side files go (default: the folder of `--resume`, else `reports/e2e`) |
 
 ### Clean state
 
@@ -66,7 +66,7 @@ measured during a real container training run.
 | `stack` | creates `compose/.env` from `.env.example` if it is missing; `up -d --wait` core (MLflow with login) | `postgres`, `seaweedfs`, `mlflow` `healthy`; `check-config`, `create-buckets`, `mlflow-init-users` exit 0 (its summary is recorded) |
 | `build-trainer` | `docker compose build trainer` with `GIT_COMMIT` = full `git rev-parse HEAD` | image label `org.opencontainers.image.revision` = HEAD |
 | `pipeline` | in the trainer container (S3 storage): `ingestion ingest --no-dvc` from the read-only mirror, `validation run`, `features build` for 2023-09 .. 2024-01 | exit codes, five feature tables |
-| `s3-parity` | host side: sha256 of each raw object in S3 vs `data/raw`; S3 validated and feature tables vs `data/` | sha256 equal; tables equal (see below) |
+| `s3-parity` | host side: sha256 of each raw object in S3 vs `data/raw`; S3 validated and feature tables vs `data/` (`$MLOPS_STORAGE_ROOT` when set) | sha256 equal; tables equal (see below) |
 | `train-initial` | `training run --batch 2023-12 --seed 42` in the container, footprint sampled | gate `pass` without champion, new version `@challenger`, metrics vs host within 1 % |
 | `bootstrap` | `registry bootstrap-champion --version <initial>` in the container (`--force` when the champion is already that version) | exit 0; `nyc-green-duration/v<initial>/reference.parquet` and `reference_meta.json` in bucket `reference` |
 | `train-second` | `training run --batch 2024-01` in the container, footprint sampled | champion compared; same gate verdict as on the host; PR13 limits |
@@ -161,8 +161,36 @@ hash of the LF-normalised model text. The reference of 2026-12-08 is
 
 ## Results
 
-See the newest report under `reports/e2e*/`. Two runs are recorded: run 2 of 2026-12-08 (the
-current one) and the run of 2026-11-12.
+See the newest report under `reports/e2e*/`. Three runs are recorded: the run with the MLflow
+login of 2026-12-08 (existing volumes), run 2 of 2026-12-08 (the last one from a clean state)
+and the run of 2026-11-12.
+
+### Run of 2026-12-08 with the MLflow login: existing volumes, shared machine
+
+Report: `reports/e2e-20261208-login/e2e-20261208T170209Z.json`. Started at commit `a37d2a9`
+(clean tree) of the branch `m3-mlflow-login` (MLflow login, Compose without Airflow), on the
+volumes of project `mlops` that run 2 had left (version 1 `@champion`). All 14 steps `passed`,
+66 of 66 checks passed. The first pass failed `s3-parity`, `bootstrap`, `parity`, `latency`
+(an outdated stage list in the script) and `reproducibility` (no local data in the git
+worktree); after the fixes the failed steps were resumed into the same report, with
+`MLOPS_STORAGE_ROOT` naming the main checkout's `data/` (`docs/issues/integration.md`). The
+resumed steps ran with the fix not yet committed (`git_dirty` current `true`; it changed only
+`scripts/e2e_compose.py`). Timings were taken on a shared machine (two other workers used the
+kind cluster), so they are not comparable with run 2. Fewer checks than run 2 (71) because
+`train-initial` reused version 1 and does not train.
+
+| Item | Value | Source |
+|---|---|---|
+| Login | MLflow with `basic-auth`; `mlflow-init-users` exit 0, `user: unchanged`, 3 experiments and 1 model seen, 0 grants needed; trainer, model API and the host clients used `mlops-service` | report `stack` |
+| Reference data | `bootstrap` repeated `bootstrap-champion --version 1 --force` (`@champion` already 1, did not move); bucket `reference`, keys `nyc-green-duration/v1/reference.parquet` and `nyc-green-duration/v1/reference_meta.json` present; `reference_mae` 2.668716115371728 | report `bootstrap` |
+| Batch 2023-12 (version 1, reused) | MAE a 2.668716115371728, RMSE a 4.312259049044433, MAE b 3.384195994803117, MAE B0 4.113162097943934: identical to run 2 and to the host reference | report `train-initial` |
+| Batch 2024-01 in the container | gate `reject` as in run 2 and on the host; six metrics bit-identical to the host, booster hashes (a) and (b) identical, trees 3000 / 2136 | report `train-second` |
+| S3 vs local | raw sha256 equal 5/5; validated and feature tables equal 5/5 | report `s3-parity` |
+| Training-serving parity | 2,000 trips, max abs difference 0.0; API MAE 2.5154 min (as run 2) | report `parity` |
+| Reproducibility of v1 (PR10) | 39 of 40 metrics identical, largest relative difference 1.6e-16, val MAE 2.668716115371728; booster hash identical; lineage mismatches only `reused_version_from_other_commit` (`git_commit`, `lock_hash`, `training_config_sha256`, `source_sha256`: v1 was trained at `620d3a8`) | report `reproducibility`, `repro-v1-host.json` |
+| Drills | (a) 20/20 predictions 200 while MLflow was down; (b) `retrying` after 102.3 s, `failed` never seen, ready by itself 31.5 s after MLflow start, 0 restarts; (c) `retrying`, 0 restarts | report `drills` |
+| Times (shared machine) | train-second 1,011.8 s (wall 952.7 s in the container, run 2: 304.0 s); reproducibility retrain 603.4 s (run 2: 315.8 s); latency p50 40.3 ms, p95 66.7 ms (run 2: 25.6 / 30.9 ms) | report |
+| Footprint during 2024-01 training | memory mean 1,629.7 MiB, peak 1,882.2 MiB; CPU mean 324.5 % (3.24 cores); no Airflow containers any more | `footprint-train-2024-01-20261208T172142Z.json` |
 
 ### Run of 2026-12-08 (run 2): clean stack, no other project workload
 

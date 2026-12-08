@@ -267,6 +267,28 @@ def test_reference_keys_follow_the_brief(e2e: ModuleType) -> None:
     )
 
 
+def test_s3_store_maps_every_configured_stage(e2e: ModuleType) -> None:
+    from types import SimpleNamespace
+
+    from mlops_framework.common.config import STAGES, load_base_config
+
+    ctx = SimpleNamespace(
+        s3_url="http://127.0.0.1:8333",
+        env={"S3_ACCESS_KEY_ID": "key", "S3_SECRET_ACCESS_KEY": "secret"},
+    )
+    store = e2e.s3_store(ctx)
+    buckets = load_base_config(apply_env=False).storage.s3.buckets
+    assert set(store.stage_roots) == set(STAGES)
+    assert store.stage_roots["reference"].endswith(buckets.for_stage("reference"))
+
+
+def test_resume_writes_into_the_folder_of_the_resumed_report(e2e: ModuleType) -> None:
+    report = Path("reports") / "e2e-x" / "e2e-1.json"
+    assert e2e.resolve_out_dir(None, report) == Path("reports") / "e2e-x"
+    assert e2e.resolve_out_dir(Path("elsewhere"), report) == Path("elsewhere")
+    assert e2e.resolve_out_dir(None, None) == e2e.REPO / "reports" / "e2e"
+
+
 def test_one_shot_exit_codes(e2e: ModuleType) -> None:
     lines = [
         '{"Service": "check-config", "ExitCode": 0}',

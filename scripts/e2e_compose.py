@@ -697,13 +697,12 @@ def sha256_path(path: Path) -> str:
 
 def s3_store(ctx: Context) -> Any:
     """DataStore on the Compose S3 gateway, seen from the host."""
-    from mlops_framework.common.config import load_base_config
+    from mlops_framework.common.config import STAGES, load_base_config
     from mlops_framework.common.storage import DataStore
 
     buckets = load_base_config().storage.s3.buckets
-    stages = ("raw", "validated", "quarantine", "features", "reference")
     return DataStore.s3(
-        {s: buckets.for_stage(s) for s in stages},
+        {s: buckets.for_stage(s) for s in STAGES},
         endpoint_url=ctx.s3_url,
         region=ctx.env.get("S3_REGION", "us-east-1"),
         key=ctx.env["S3_ACCESS_KEY_ID"],
@@ -883,7 +882,8 @@ def step_s3_parity(ctx: Context, r: StepResult) -> None:
     from mlops_framework.features.pipeline import features_key
 
     s3 = s3_store(ctx)
-    local = DataStore.local(REPO / "data")
+    # The host's stored data; a git worktree has none and names the main checkout's here.
+    local = DataStore.local(os.environ.get("MLOPS_STORAGE_ROOT") or REPO / "data")
     rows = []
     for month in PIPELINE_MONTHS:
         key = raw_key(month)
@@ -1703,7 +1703,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--resume", type=Path, help="continue this report; passed steps are skipped"
     )
-    parser.add_argument("--out-dir", type=Path, default=REPO / "reports" / "e2e")
+    parser.add_argument(
+        "--out-dir",
+        type=Path,
+        help="result folder; default: the folder of --resume, else reports/e2e",
+    )
     parser.add_argument(
         "--reference",
         type=Path,
@@ -1720,8 +1724,18 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def resolve_out_dir(out_dir: Path | None, resume: Path | None) -> Path:
+    """Result folder: as given, else the resumed report's folder, else ``reports/e2e``."""
+    if out_dir is not None:
+        return out_dir
+    if resume is not None:
+        return resume.parent
+    return REPO / "reports" / "e2e"
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    args.out_dir = resolve_out_dir(args.out_dir, args.resume)
     commit, dirty = git_head()
     env_values = parse_env_file(
         (ENV_FILE if ENV_FILE.exists() else ENV_TEMPLATE).read_text(encoding="utf-8")

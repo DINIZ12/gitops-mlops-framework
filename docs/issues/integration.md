@@ -76,3 +76,17 @@
 - Cause: the new Windows host reference of 2026-12-08 had been stored as the raw training summaries, whose gate verdict is the nested key `gate.verdict`, while `_compare_reference` in `scripts/e2e_compose.py` reads the flat key `gate_verdict` (`ref.get("gate_verdict")`). The verdicts themselves agreed (`pass` and `reject`). The format that the script expects was not described in `docs/e2e.md`.
 - Resolution: the reference was rewritten in the format the script reads (`runs.<batch>` with the summary keys unchanged plus `gate_verdict`, `gate_reasons` and `source_file`; the unchanged summaries are stored next to it as `host-reference-run_<batch>.json`), and `docs/e2e.md` now has a section "Host reference" with the commands that record it and the format. The run was repeated from a clean state (volumes deleted) as run 2.
 - Verification: run 2 (`reports/e2e-20261208-run2/e2e-20261208T074450Z.json`): all 14 steps passed, 71 of 71 checks passed, exit code 0; `same_gate_verdict_as_host` is `{host: pass, container: pass}` for 2023-12 and `{host: reject, container: reject}` for 2024-01.
+
+### End-to-end steps on S3 failed: the script's stage list was older than the store's
+- Stage: M3 / scripts.e2e_compose (work package P3a)
+- Detected: 2026-12-08, end-to-end run with the MLflow login (`reports/e2e-20261208-login/e2e-20261208T170209Z.json`): `s3-parity`, `bootstrap`, `parity` and `latency` failed with `ValueError: stage roots missing for ['monitoring', 'predictions']`.
+- Cause: `common.config.STAGES` gained the stages `predictions` and `monitoring` (pull requests #15 and #16), and `DataStore` refuses a stage map without every stage. `s3_store` in `scripts/e2e_compose.py` still listed its own five stages. No end-to-end run had taken place since.
+- Resolution: `s3_store` maps every stage of `STAGES` to its bucket.
+- Verification: `tests/e2e/test_e2e_helpers.py::test_s3_store_maps_every_configured_stage`; resumed run: the four steps `passed`, reference objects found in bucket `reference`.
+
+### End-to-end run in a git worktree: no local data, and `--resume` wrote into `reports/e2e/`
+- Stage: M3 / scripts.e2e_compose (work package P3a)
+- Detected: same run. `s3-parity` then failed with `FileNotFoundError` for `<worktree>/data/raw/green/2023-09/...`, and `reproducibility` found the data lineage broken (`no raw file at raw/green/2023-09/...`): a git worktree has no `data/` (git-ignored). The resume (`--resume <report>` without `--out-dir`) wrote `repro-v1-host.json` and `repro-v1-host-stderr.txt` over the tracked November files in `reports/e2e/`.
+- Cause: `s3-parity` read the fixed path `<repo>/data`; `--out-dir` defaulted to `reports/e2e` also when a report in another folder was resumed.
+- Resolution: `s3-parity` reads `$MLOPS_STORAGE_ROOT` when set (the reproducibility step already honoured it through the settings); the resumed steps ran with it naming the main checkout's `data/` (read only). `--out-dir` now defaults to the folder of the resumed report. The two overwritten files were moved into `reports/e2e-20261208-login/` and the tracked versions restored with `git checkout`.
+- Verification: `test_resume_writes_into_the_folder_of_the_resumed_report`; resumed run: `s3-parity` and `reproducibility` `passed`, overall `passed`; `git status` shows no change under `reports/e2e/`.

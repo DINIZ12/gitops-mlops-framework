@@ -1,0 +1,1244 @@
+{
+  "batch": "2024-01",
+  "seed": 42,
+  "run_id": "b892cf94f27a4001b316dc6b8aa1cb05",
+  "variant_b_run_id": "4e646a24de8247e88e05996d50d285a7",
+  "model_uri": "models:/m-fb84162111224df19c7fd78e193d2329",
+  "variant_b_model_uri": "models:/m-0bcb23bf3f384978906dec899e5a3e86",
+  "registered_version": null,
+  "champion_version": "1",
+  "gate": {
+    "verdict": "reject",
+    "passed": false,
+    "champion_present": true,
+    "applicable_conditions": [
+      "i",
+      "ii",
+      "iii",
+      "iv"
+    ],
+    "parameters": {
+      "delta": 0.01,
+      "epsilon": 0.05,
+      "min_slice_size": 250
+    },
+    "conditions": [
+      {
+        "id": "i",
+        "name": "challenger MAE <= (1 - delta) * champion MAE",
+        "applies": true,
+        "verdict": "fail",
+        "passed": false,
+        "values": {
+          "challenger_mae": 2.4436640029213934,
+          "champion_mae": 2.4665886441499443,
+          "delta": 0.01,
+          "limit": 2.441922757708445
+        },
+        "margin": -0.0017412452129486056,
+        "detail": "2.4437 vs limit 2.4419"
+      },
+      {
+        "id": "ii",
+        "name": "challenger MAE < B0 MAE",
+        "applies": true,
+        "verdict": "pass",
+        "passed": true,
+        "values": {
+          "challenger_mae": 2.4436640029213934,
+          "b0_mae": 3.719862959366929
+        },
+        "margin": 1.2761989564455356,
+        "detail": "2.4437 vs B0 3.7199"
+      },
+      {
+        "id": "iii",
+        "name": "challenger slice MAE <= (1 + epsilon) * champion slice MAE",
+        "applies": true,
+        "verdict": "pass",
+        "passed": true,
+        "values": {
+          "epsilon": 0.05,
+          "min_slice_size": 250,
+          "eligible_slices": [
+            {
+              "slice": "pickup_borough=Bronx",
+              "n": 583,
+              "challenger_mae": 3.874583838468308,
+              "champion_mae": 4.005066990448673,
+              "limit": 4.205320339971107,
+              "margin": 0.33073650150279876,
+              "passed": true
+            },
+            {
+              "slice": "pickup_borough=Brooklyn",
+              "n": 6722,
+              "challenger_mae": 3.107461436968177,
+              "champion_mae": 3.169227931964164,
+              "limit": 3.3276893285623723,
+              "margin": 0.2202278915941953,
+              "passed": true
+            },
+            {
+              "slice": "pickup_borough=Manhattan",
+              "n": 31866,
+              "challenger_mae": 2.184552788936676,
+              "champion_mae": 2.1939667234886393,
+              "limit": 2.3036650596630714,
+              "margin": 0.11911227072639541,
+              "passed": true
+            },
+            {
+              "slice": "pickup_borough=Queens",
+              "n": 13298,
+              "challenger_mae": 2.6548811713244227,
+              "champion_mae": 2.6864466915705196,
+              "limit": 2.820769026149046,
+              "margin": 0.1658878548246232,
+              "passed": true
+            },
+            {
+              "slice": "hour_band=evening",
+              "n": 6944,
+              "challenger_mae": 1.9731943217106291,
+              "champion_mae": 1.9708302791301946,
+              "limit": 2.0693717930867046,
+              "margin": 0.09617747137607546,
+              "passed": true
+            },
+            {
+              "slice": "hour_band=evening_peak",
+              "n": 15900,
+              "challenger_mae": 2.327154844484269,
+              "champion_mae": 2.3355701428289084,
+              "limit": 2.4523486499703537,
+              "margin": 0.12519380548608483,
+              "passed": true
+            },
+            {
+              "slice": "hour_band=midday",
+              "n": 18545,
+              "challenger_mae": 2.6663112748561626,
+              "champion_mae": 2.705740195396733,
+              "limit": 2.84102720516657,
+              "margin": 0.17471593031040733,
+              "passed": true
+            },
+            {
+              "slice": "hour_band=morning_peak",
+              "n": 8177,
+              "challenger_mae": 2.517712129768752,
+              "champion_mae": 2.565604607705746,
+              "limit": 2.6938848380910336,
+              "margin": 0.1761727083222815,
+              "passed": true
+            },
+            {
+              "slice": "hour_band=night",
+              "n": 2961,
+              "challenger_mae": 2.573671397118175,
+              "champion_mae": 2.561496177359711,
+              "limit": 2.6895709862276966,
+              "margin": 0.1158995891095218,
+              "passed": true
+            }
+          ],
+          "ineligible_slices": [
+            "pickup_borough=N/A",
+            "pickup_borough=Staten Island",
+            "pickup_borough=Unknown"
+          ]
+        },
+        "margin": 0.09617747137607546,
+        "detail": "9 eligible slices within tolerance"
+      },
+      {
+        "id": "iv",
+        "name": "behaviour tests on raw predictions",
+        "applies": true,
+        "verdict": "pass",
+        "passed": true,
+        "values": {
+          "passed": true,
+          "n": 52527,
+          "all_positive": true,
+          "n_non_positive": 0,
+          "non_positive_share": 0.0,
+          "max_non_positive_share": 0.0001,
+          "min_prediction": 0.03099739365991143,
+          "max_prediction": 59.6168776104704,
+          "range": [
+            1.0,
+            60.0
+          ],
+          "share_within_range": 0.9998096217183544,
+          "min_within_range_share": 0.999,
+          "within_range_ok": true,
+          "decile_mean_predictions": [
+            4.53873643041596,
+            6.680479401549819,
+            8.207713335695566,
+            9.339102139140289,
+            11.097181260557411,
+            13.07837386710663,
+            15.363991545647933,
+            18.405164272175224,
+            20.996243797669614,
+            29.842104498510857
+          ],
+          "decile_distance_bounds": [
+            [
+              0.01,
+              0.8
+            ],
+            [
+              0.8,
+              1.09
+            ],
+            [
+              1.09,
+              1.33
+            ],
+            [
+              1.33,
+              1.56
+            ],
+            [
+              1.56,
+              1.88
+            ],
+            [
+              1.88,
+              2.29
+            ],
+            [
+              2.29,
+              2.8
+            ],
+            [
+              2.8,
+              3.68
+            ],
+            [
+              3.68,
+              5.63
+            ],
+            [
+              5.63,
+              59.89
+            ]
+          ],
+          "min_decile_step": 1.1313888034447235,
+          "monotone_ok": true,
+          "reasons": []
+        },
+        "margin": 0.0008096217183544141,
+        "detail": "all behaviour tests pass"
+      }
+    ],
+    "reasons": [
+      "(i) FAILED: challenger MAE <= (1 - delta) * champion MAE -- 2.4437 vs limit 2.4419",
+      "(ii) passed: challenger MAE < B0 MAE -- 2.4437 vs B0 3.7199",
+      "(iii) passed: challenger slice MAE <= (1 + epsilon) * champion slice MAE -- 9 eligible slices within tolerance",
+      "(iv) passed: behaviour tests on raw predictions -- all behaviour tests pass"
+    ]
+  },
+  "metrics": {
+    "challenger": {
+      "n": 52527,
+      "mae": 2.4436640029213934,
+      "rmse": 3.863444774621674,
+      "mean_prediction": 13.75437639953816,
+      "mean_target": 13.54135746060756,
+      "min_slice_size": 250,
+      "slices": [
+        {
+          "slice": "pickup_borough=Bronx",
+          "column": "pickup_borough",
+          "value": "Bronx",
+          "n": 583,
+          "mae": 3.874583838468308,
+          "eligible": true
+        },
+        {
+          "slice": "pickup_borough=Brooklyn",
+          "column": "pickup_borough",
+          "value": "Brooklyn",
+          "n": 6722,
+          "mae": 3.107461436968177,
+          "eligible": true
+        },
+        {
+          "slice": "pickup_borough=Manhattan",
+          "column": "pickup_borough",
+          "value": "Manhattan",
+          "n": 31866,
+          "mae": 2.184552788936676,
+          "eligible": true
+        },
+        {
+          "slice": "pickup_borough=N/A",
+          "column": "pickup_borough",
+          "value": "N/A",
+          "n": 16,
+          "mae": 6.758210409784052,
+          "eligible": false
+        },
+        {
+          "slice": "pickup_borough=Queens",
+          "column": "pickup_borough",
+          "value": "Queens",
+          "n": 13298,
+          "mae": 2.6548811713244227,
+          "eligible": true
+        },
+        {
+          "slice": "pickup_borough=Staten Island",
+          "column": "pickup_borough",
+          "value": "Staten Island",
+          "n": 3,
+          "mae": 5.331371540877558,
+          "eligible": false
+        },
+        {
+          "slice": "pickup_borough=Unknown",
+          "column": "pickup_borough",
+          "value": "Unknown",
+          "n": 39,
+          "mae": 4.343755246601193,
+          "eligible": false
+        },
+        {
+          "slice": "hour_band=evening",
+          "column": "hour_band",
+          "value": "evening",
+          "n": 6944,
+          "mae": 1.9731943217106291,
+          "eligible": true
+        },
+        {
+          "slice": "hour_band=evening_peak",
+          "column": "hour_band",
+          "value": "evening_peak",
+          "n": 15900,
+          "mae": 2.327154844484269,
+          "eligible": true
+        },
+        {
+          "slice": "hour_band=midday",
+          "column": "hour_band",
+          "value": "midday",
+          "n": 18545,
+          "mae": 2.6663112748561626,
+          "eligible": true
+        },
+        {
+          "slice": "hour_band=morning_peak",
+          "column": "hour_band",
+          "value": "morning_peak",
+          "n": 8177,
+          "mae": 2.517712129768752,
+          "eligible": true
+        },
+        {
+          "slice": "hour_band=night",
+          "column": "hour_band",
+          "value": "night",
+          "n": 2961,
+          "mae": 2.573671397118175,
+          "eligible": true
+        }
+      ]
+    },
+    "variant_b": {
+      "n": 52527,
+      "mae": 3.1638059491788457,
+      "rmse": 4.868166549105125,
+      "mean_prediction": 13.625020846036495,
+      "mean_target": 13.54135746060756,
+      "min_slice_size": 250,
+      "slices": [
+        {
+          "slice": "pickup_borough=Bronx",
+          "column": "pickup_borough",
+          "value": "Bronx",
+          "n": 583,
+          "mae": 5.1144035079239085,
+          "eligible": true
+        },
+        {
+          "slice": "pickup_borough=Brooklyn",
+          "column": "pickup_borough",
+          "value": "Brooklyn",
+          "n": 6722,
+          "mae": 3.8049319796092664,
+          "eligible": true
+        },
+        {
+          "slice": "pickup_borough=Manhattan",
+          "column": "pickup_borough",
+          "value": "Manhattan",
+          "n": 31866,
+          "mae": 2.813961783168286,
+          "eligible": true
+        },
+        {
+          "slice": "pickup_borough=N/A",
+          "column": "pickup_borough",
+          "value": "N/A",
+          "n": 16,
+          "mae": 11.582549256031719,
+          "eligible": false
+        },
+        {
+          "slice": "pickup_borough=Queens",
+          "column": "pickup_borough",
+          "value": "Queens",
+          "n": 13298,
+          "mae": 3.563176290513473,
+          "eligible": true
+        },
+        {
+          "slice": "pickup_borough=Staten Island",
+          "column": "pickup_borough",
+          "value": "Staten Island",
+          "n": 3,
+          "mae": 6.460352245658306,
+          "eligible": false
+        },
+        {
+          "slice": "pickup_borough=Unknown",
+          "column": "pickup_borough",
+          "value": "Unknown",
+          "n": 39,
+          "mae": 9.468172870303974,
+          "eligible": false
+        },
+        {
+          "slice": "hour_band=evening",
+          "column": "hour_band",
+          "value": "evening",
+          "n": 6944,
+          "mae": 2.6062837592854957,
+          "eligible": true
+        },
+        {
+          "slice": "hour_band=evening_peak",
+          "column": "hour_band",
+          "value": "evening_peak",
+          "n": 15900,
+          "mae": 3.081218467830134,
+          "eligible": true
+        },
+        {
+          "slice": "hour_band=midday",
+          "column": "hour_band",
+          "value": "midday",
+          "n": 18545,
+          "mae": 3.424496255660284,
+          "eligible": true
+        },
+        {
+          "slice": "hour_band=morning_peak",
+          "column": "hour_band",
+          "value": "morning_peak",
+          "n": 8177,
+          "mae": 3.143061861186926,
+          "eligible": true
+        },
+        {
+          "slice": "hour_band=night",
+          "column": "hour_band",
+          "value": "night",
+          "n": 2961,
+          "mae": 3.3393202058068785,
+          "eligible": true
+        }
+      ]
+    },
+    "b0": {
+      "n": 52527,
+      "mae": 3.719862959366929,
+      "rmse": 5.921624934676877,
+      "mean_prediction": 13.195262277812683,
+      "mean_target": 13.54135746060756,
+      "min_slice_size": 250,
+      "slices": [
+        {
+          "slice": "pickup_borough=Bronx",
+          "column": "pickup_borough",
+          "value": "Bronx",
+          "n": 583,
+          "mae": 7.545068610634647,
+          "eligible": true
+        },
+        {
+          "slice": "pickup_borough=Brooklyn",
+          "column": "pickup_borough",
+          "value": "Brooklyn",
+          "n": 6722,
+          "mae": 4.782451899236339,
+          "eligible": true
+        },
+        {
+          "slice": "pickup_borough=Manhattan",
+          "column": "pickup_borough",
+          "value": "Manhattan",
+          "n": 31866,
+          "mae": 3.2510740287453714,
+          "eligible": true
+        },
+        {
+          "slice": "pickup_borough=N/A",
+          "column": "pickup_borough",
+          "value": "N/A",
+          "n": 16,
+          "mae": 10.194270833333334,
+          "eligible": false
+        },
+        {
+          "slice": "pickup_borough=Queens",
+          "column": "pickup_borough",
+          "value": "Queens",
+          "n": 13298,
+          "mae": 4.108603424073796,
+          "eligible": true
+        },
+        {
+          "slice": "pickup_borough=Staten Island",
+          "column": "pickup_borough",
+          "value": "Staten Island",
+          "n": 3,
+          "mae": 10.294444444444444,
+          "eligible": false
+        },
+        {
+          "slice": "pickup_borough=Unknown",
+          "column": "pickup_borough",
+          "value": "Unknown",
+          "n": 39,
+          "mae": 10.715384615384615,
+          "eligible": false
+        },
+        {
+          "slice": "hour_band=evening",
+          "column": "hour_band",
+          "value": "evening",
+          "n": 6944,
+          "mae": 3.6113743279569888,
+          "eligible": true
+        },
+        {
+          "slice": "hour_band=evening_peak",
+          "column": "hour_band",
+          "value": "evening_peak",
+          "n": 15900,
+          "mae": 3.338158280922432,
+          "eligible": true
+        },
+        {
+          "slice": "hour_band=midday",
+          "column": "hour_band",
+          "value": "midday",
+          "n": 18545,
+          "mae": 3.836841017345196,
+          "eligible": true
+        },
+        {
+          "slice": "hour_band=morning_peak",
+          "column": "hour_band",
+          "value": "morning_peak",
+          "n": 8177,
+          "mae": 3.9770321226203578,
+          "eligible": true
+        },
+        {
+          "slice": "hour_band=night",
+          "column": "hour_band",
+          "value": "night",
+          "n": 2961,
+          "mae": 4.581132500281437,
+          "eligible": true
+        }
+      ]
+    },
+    "champion": {
+      "n": 52527,
+      "mae": 2.4665886441499443,
+      "rmse": 3.8918293919570837,
+      "mean_prediction": 13.822083943697075,
+      "mean_target": 13.54135746060756,
+      "min_slice_size": 250,
+      "slices": [
+        {
+          "slice": "pickup_borough=Bronx",
+          "column": "pickup_borough",
+          "value": "Bronx",
+          "n": 583,
+          "mae": 4.005066990448673,
+          "eligible": true
+        },
+        {
+          "slice": "pickup_borough=Brooklyn",
+          "column": "pickup_borough",
+          "value": "Brooklyn",
+          "n": 6722,
+          "mae": 3.169227931964164,
+          "eligible": true
+        },
+        {
+          "slice": "pickup_borough=Manhattan",
+          "column": "pickup_borough",
+          "value": "Manhattan",
+          "n": 31866,
+          "mae": 2.1939667234886393,
+          "eligible": true
+        },
+        {
+          "slice": "pickup_borough=N/A",
+          "column": "pickup_borough",
+          "value": "N/A",
+          "n": 16,
+          "mae": 6.537389036024057,
+          "eligible": false
+        },
+        {
+          "slice": "pickup_borough=Queens",
+          "column": "pickup_borough",
+          "value": "Queens",
+          "n": 13298,
+          "mae": 2.6864466915705196,
+          "eligible": true
+        },
+        {
+          "slice": "pickup_borough=Staten Island",
+          "column": "pickup_borough",
+          "value": "Staten Island",
+          "n": 3,
+          "mae": 5.067001689298287,
+          "eligible": false
+        },
+        {
+          "slice": "pickup_borough=Unknown",
+          "column": "pickup_borough",
+          "value": "Unknown",
+          "n": 39,
+          "mae": 4.279142367471791,
+          "eligible": false
+        },
+        {
+          "slice": "hour_band=evening",
+          "column": "hour_band",
+          "value": "evening",
+          "n": 6944,
+          "mae": 1.9708302791301946,
+          "eligible": true
+        },
+        {
+          "slice": "hour_band=evening_peak",
+          "column": "hour_band",
+          "value": "evening_peak",
+          "n": 15900,
+          "mae": 2.3355701428289084,
+          "eligible": true
+        },
+        {
+          "slice": "hour_band=midday",
+          "column": "hour_band",
+          "value": "midday",
+          "n": 18545,
+          "mae": 2.705740195396733,
+          "eligible": true
+        },
+        {
+          "slice": "hour_band=morning_peak",
+          "column": "hour_band",
+          "value": "morning_peak",
+          "n": 8177,
+          "mae": 2.565604607705746,
+          "eligible": true
+        },
+        {
+          "slice": "hour_band=night",
+          "column": "hour_band",
+          "value": "night",
+          "n": 2961,
+          "mae": 2.561496177359711,
+          "eligible": true
+        }
+      ]
+    },
+    "inner_val_mae": {
+      "a": 2.701525629897359,
+      "b": 3.4220107826518316
+    },
+    "behaviour": {
+      "a": {
+        "passed": true,
+        "n": 52527,
+        "all_positive": true,
+        "n_non_positive": 0,
+        "non_positive_share": 0.0,
+        "max_non_positive_share": 0.0001,
+        "min_prediction": 0.03099739365991143,
+        "max_prediction": 59.6168776104704,
+        "range": [
+          1.0,
+          60.0
+        ],
+        "share_within_range": 0.9998096217183544,
+        "min_within_range_share": 0.999,
+        "within_range_ok": true,
+        "decile_mean_predictions": [
+          4.53873643041596,
+          6.680479401549819,
+          8.207713335695566,
+          9.339102139140289,
+          11.097181260557411,
+          13.07837386710663,
+          15.363991545647933,
+          18.405164272175224,
+          20.996243797669614,
+          29.842104498510857
+        ],
+        "decile_distance_bounds": [
+          [
+            0.01,
+            0.8
+          ],
+          [
+            0.8,
+            1.09
+          ],
+          [
+            1.09,
+            1.33
+          ],
+          [
+            1.33,
+            1.56
+          ],
+          [
+            1.56,
+            1.88
+          ],
+          [
+            1.88,
+            2.29
+          ],
+          [
+            2.29,
+            2.8
+          ],
+          [
+            2.8,
+            3.68
+          ],
+          [
+            3.68,
+            5.63
+          ],
+          [
+            5.63,
+            59.89
+          ]
+        ],
+        "min_decile_step": 1.1313888034447235,
+        "monotone_ok": true,
+        "reasons": []
+      },
+      "b": {
+        "passed": true,
+        "n": 52527,
+        "all_positive": true,
+        "n_non_positive": 0,
+        "non_positive_share": 0.0,
+        "max_non_positive_share": 0.0001,
+        "min_prediction": 0.4122872388676927,
+        "max_prediction": 58.58750568762858,
+        "range": [
+          1.0,
+          60.0
+        ],
+        "share_within_range": 0.9999428865155063,
+        "min_within_range_share": 0.999,
+        "within_range_ok": true,
+        "decile_mean_predictions": [
+          6.958895408154266,
+          7.749929160307872,
+          8.578802475883414,
+          9.302285148115907,
+          10.730598611149345,
+          12.415704596710022,
+          14.614255210540202,
+          17.394185155477963,
+          19.923605349928128,
+          28.586712133761065
+        ],
+        "decile_distance_bounds": [
+          [
+            0.01,
+            0.8
+          ],
+          [
+            0.8,
+            1.09
+          ],
+          [
+            1.09,
+            1.33
+          ],
+          [
+            1.33,
+            1.56
+          ],
+          [
+            1.56,
+            1.88
+          ],
+          [
+            1.88,
+            2.29
+          ],
+          [
+            2.29,
+            2.8
+          ],
+          [
+            2.8,
+            3.68
+          ],
+          [
+            3.68,
+            5.63
+          ],
+          [
+            5.63,
+            59.89
+          ]
+        ],
+        "min_decile_step": 0.7234826722324925,
+        "monotone_ok": true,
+        "reasons": []
+      }
+    },
+    "b0_pair_coverage_validation": 0.9833799760123365,
+    "unseen_categories_validation": {
+      "PULocationID": 1,
+      "DOLocationID": 0,
+      "zone_pair": 8161,
+      "hour_band": 0,
+      "RatecodeID": 0,
+      "trip_type": 0,
+      "VendorID": 0
+    }
+  },
+  "n_trees": {
+    "a": 3000,
+    "b": 2136
+  },
+  "theta": {
+    "a": {
+      "bagging_fraction": 0.957248448528879,
+      "bagging_freq": 1,
+      "cat_smooth": 21.011168876407453,
+      "feature_fraction": 0.677855483140787,
+      "lambda_l2": 0.07360105081983725,
+      "learning_rate": 0.022122477468539417,
+      "min_data_in_leaf": 33,
+      "num_leaves": 104
+    },
+    "b": {
+      "bagging_fraction": 0.957248448528879,
+      "bagging_freq": 1,
+      "cat_smooth": 21.011168876407453,
+      "feature_fraction": 0.677855483140787,
+      "lambda_l2": 0.07360105081983725,
+      "learning_rate": 0.022122477468539417,
+      "min_data_in_leaf": 33,
+      "num_leaves": 104
+    }
+  },
+  "rows": {
+    "2023-10": 60797,
+    "2023-11": 58917,
+    "2023-12": 59061,
+    "2024-01": 52527
+  },
+  "cost": {
+    "wall_time_s": 952.7411196620014,
+    "cpu_time_s": 2980.83,
+    "cpu_utilisation": 3.1286883062814503,
+    "peak_rss_mb": 776.56640625,
+    "process_peak_rss_mb": 776.69140625,
+    "rss_method": "sampled RSS every 0.1s in a background thread (peak_rss_mb); OS peak counter for the process lifetime (process_peak_rss_mb)",
+    "energy_kwh": 0.0049724660571676274,
+    "emissions_kg_co2eq": 0.0023101381156352793,
+    "energy_detail": {
+      "codecarbon_version": "3.3.2",
+      "tracking_mode": "process",
+      "cpu_energy_kwh": 0.0023286359033484103,
+      "ram_energy_kwh": 0.0026438301538192228,
+      "gpu_energy_kwh": 0.0,
+      "cpu_power_w": 8.80543802605758,
+      "ram_power_w": 10.0,
+      "gpu_power_w": 0.0,
+      "cpu_model": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
+      "gpu_model": "",
+      "cpu_measurement": "cpu_load",
+      "duration_s": 952.7561116450015,
+      "pue": 1.0
+    },
+    "energy_error": null,
+    "country_iso_code": "TUR"
+  },
+  "lineage": {
+    "git_commit": "a37d2a972009abc52863843e012ad169a536f19d",
+    "git_dirty": "unknown",
+    "data_hashes": "{\"2023-10\":{\"dvc_md5\":null,\"rows\":66177,\"sha256\":\"2ef902d6c0aa5e17f2feb32e8356db9df7e8cd0110519bcd3bc31f4c35bf6a40\",\"version\":\"sha256-2ef902d6c0aa\"},\"2023-11\":{\"dvc_md5\":null,\"rows\":64025,\"sha256\":\"5b117ff8ee0efe0cf532021588cad7d79c477e6fee3d3a6fb42b6140d4675fbf\",\"version\":\"sha256-5b117ff8ee0e\"},\"2023-12\":{\"dvc_md5\":null,\"rows\":64215,\"sha256\":\"1c43ac95b8b416293ab0b2953824ee5321443fc4c47e4236f295424e48e7aea3\",\"version\":\"sha256-1c43ac95b8b4\"},\"2024-01\":{\"dvc_md5\":null,\"rows\":56551,\"sha256\":\"1512a953bed564ac68dcb622827424dfb4f68ad93c2a4572e50ef6ab0b09c1ad\",\"version\":\"sha256-1512a953bed5\"}}",
+    "train_window": "2023-10..2023-12",
+    "validation_month": "2024-01",
+    "contract_version": "1.1.0",
+    "lock_hash": "ce7f7e3f7a787f9e13a2f11d1b2749e859034cb771d03abd44dc5a7a62956e97",
+    "variant": "a",
+    "seed": "42",
+    "feature_set_version": "1.0.1",
+    "batch": "2024-01",
+    "training_config_sha256": "5ca8fd9b17fe0190d66377736a162b3cb5b4f698fa68ea1bde0ef95b69bb7b8c",
+    "source_sha256": "e22ad74ad2e0d52e59afb78b341230faa32e9422a0ecc89bc7c027dca446ec38"
+  },
+  "booster_sha256": {
+    "a": "7975fea597058d87efeb09e79630ba24a71e9001385fb21316d359c03ee09a34",
+    "b": "30952ea1e7b6c8275828acbcee178fe6ed25a4c95dd4900cf1f5f1de2bcb9693"
+  },
+  "model_size_bytes": {
+    "a": 32993080,
+    "b": 23717981
+  },
+  "search": {
+    "a": [
+      {
+        "index": 0,
+        "best_iteration": 709,
+        "inner_mae": 2.7429052336817934,
+        "stopped_early": true,
+        "fit_seconds": 12.838763635998475,
+        "theta_bagging_fraction": 0.9095824194223854,
+        "theta_bagging_freq": 1,
+        "theta_cat_smooth": 28.75624080330525,
+        "theta_feature_fraction": 0.8789472116237456,
+        "theta_lambda_l2": 0.0023807258718953534,
+        "theta_learning_rate": 0.18908294038694876,
+        "theta_min_data_in_leaf": 232,
+        "theta_num_leaves": 139,
+        "selected": false
+      },
+      {
+        "index": 1,
+        "best_iteration": 1721,
+        "inner_mae": 2.7366664952025936,
+        "stopped_early": true,
+        "fit_seconds": 26.278305636005825,
+        "theta_bagging_fraction": 0.6512454530702183,
+        "theta_bagging_freq": 1,
+        "theta_cat_smooth": 5.823608870233328,
+        "theta_feature_fraction": 0.7483192096930324,
+        "theta_lambda_l2": 5.094011902587738,
+        "theta_learning_rate": 0.08808361210592505,
+        "theta_min_data_in_leaf": 283,
+        "theta_num_leaves": 53,
+        "selected": false
+      },
+      {
+        "index": 2,
+        "best_iteration": 304,
+        "inner_mae": 2.739090875659618,
+        "stopped_early": true,
+        "fit_seconds": 7.90302500299731,
+        "theta_bagging_fraction": 0.6908954887139107,
+        "theta_bagging_freq": 0,
+        "theta_cat_smooth": 1.2835819575490384,
+        "theta_feature_fraction": 0.9310524687970329,
+        "theta_lambda_l2": 0.3362463637644081,
+        "theta_learning_rate": 0.11458235281854848,
+        "theta_min_data_in_leaf": 63,
+        "theta_num_leaves": 235,
+        "selected": false
+      },
+      {
+        "index": 3,
+        "best_iteration": 3000,
+        "inner_mae": 2.701525629897359,
+        "stopped_early": false,
+        "fit_seconds": 52.09121457399306,
+        "theta_bagging_fraction": 0.957248448528879,
+        "theta_bagging_freq": 1,
+        "theta_cat_smooth": 21.011168876407453,
+        "theta_feature_fraction": 0.677855483140787,
+        "theta_lambda_l2": 0.07360105081983725,
+        "theta_learning_rate": 0.022122477468539417,
+        "theta_min_data_in_leaf": 33,
+        "theta_num_leaves": 104,
+        "selected": true
+      },
+      {
+        "index": 4,
+        "best_iteration": 2997,
+        "inner_mae": 2.717484643213581,
+        "stopped_early": false,
+        "fit_seconds": 35.937190270997235,
+        "theta_bagging_fraction": 0.8979048623631268,
+        "theta_bagging_freq": 1,
+        "theta_cat_smooth": 3.5774000615717294,
+        "theta_feature_fraction": 0.7481838824139475,
+        "theta_lambda_l2": 0.07554804756926677,
+        "theta_learning_rate": 0.030938649665106434,
+        "theta_min_data_in_leaf": 30,
+        "theta_num_leaves": 58,
+        "selected": false
+      },
+      {
+        "index": 5,
+        "best_iteration": 548,
+        "inner_mae": 2.729773054802892,
+        "stopped_early": true,
+        "fit_seconds": 24.609911616003956,
+        "theta_bagging_fraction": 0.6907637396203536,
+        "theta_bagging_freq": 5,
+        "theta_cat_smooth": 13.740226296386568,
+        "theta_feature_fraction": 0.7748607675489323,
+        "theta_lambda_l2": 2.141473893047778,
+        "theta_learning_rate": 0.1002986523381775,
+        "theta_min_data_in_leaf": 55,
+        "theta_num_leaves": 159,
+        "selected": false
+      },
+      {
+        "index": 6,
+        "best_iteration": 1965,
+        "inner_mae": 2.7076441537062252,
+        "stopped_early": true,
+        "fit_seconds": 70.73018772399519,
+        "theta_bagging_fraction": 0.9219057429987207,
+        "theta_bagging_freq": 5,
+        "theta_cat_smooth": 3.0893050901115746,
+        "theta_feature_fraction": 0.8729982015899902,
+        "theta_lambda_l2": 0.0036225128477916286,
+        "theta_learning_rate": 0.031691164528679205,
+        "theta_min_data_in_leaf": 20,
+        "theta_num_leaves": 139,
+        "selected": false
+      },
+      {
+        "index": 7,
+        "best_iteration": 2998,
+        "inner_mae": 2.7541667791943705,
+        "stopped_early": false,
+        "fit_seconds": 36.2482871070024,
+        "theta_bagging_fraction": 0.8659403426368129,
+        "theta_bagging_freq": 1,
+        "theta_cat_smooth": 15.778104437211885,
+        "theta_feature_fraction": 0.9122916124087872,
+        "theta_lambda_l2": 0.06849566747840921,
+        "theta_learning_rate": 0.07409197842932158,
+        "theta_min_data_in_leaf": 31,
+        "theta_num_leaves": 21,
+        "selected": false
+      },
+      {
+        "index": 8,
+        "best_iteration": 2969,
+        "inner_mae": 2.740374858793862,
+        "stopped_early": false,
+        "fit_seconds": 51.983115433999046,
+        "theta_bagging_fraction": 0.8673611847161886,
+        "theta_bagging_freq": 1,
+        "theta_cat_smooth": 9.126813797575966,
+        "theta_feature_fraction": 0.9059995429664103,
+        "theta_lambda_l2": 0.34583845312164885,
+        "theta_learning_rate": 0.07154996016778342,
+        "theta_min_data_in_leaf": 121,
+        "theta_num_leaves": 35,
+        "selected": false
+      },
+      {
+        "index": 9,
+        "best_iteration": 2376,
+        "inner_mae": 2.7617866592695255,
+        "stopped_early": true,
+        "fit_seconds": 31.52795742300077,
+        "theta_bagging_fraction": 0.6123271338271757,
+        "theta_bagging_freq": 1,
+        "theta_cat_smooth": 5.520389798949331,
+        "theta_feature_fraction": 0.6858338691278116,
+        "theta_lambda_l2": 0.043064020633992874,
+        "theta_learning_rate": 0.1427029887249408,
+        "theta_min_data_in_leaf": 42,
+        "theta_num_leaves": 18,
+        "selected": false
+      }
+    ],
+    "b": [
+      {
+        "index": 0,
+        "best_iteration": 193,
+        "inner_mae": 3.451641774630417,
+        "stopped_early": true,
+        "fit_seconds": 18.69679030399857,
+        "theta_bagging_fraction": 0.9095824194223854,
+        "theta_bagging_freq": 1,
+        "theta_cat_smooth": 28.75624080330525,
+        "theta_feature_fraction": 0.8789472116237456,
+        "theta_lambda_l2": 0.0023807258718953534,
+        "theta_learning_rate": 0.18908294038694876,
+        "theta_min_data_in_leaf": 232,
+        "theta_num_leaves": 139,
+        "selected": false
+      },
+      {
+        "index": 1,
+        "best_iteration": 796,
+        "inner_mae": 3.4459399396900428,
+        "stopped_early": true,
+        "fit_seconds": 24.298772929003462,
+        "theta_bagging_fraction": 0.6512454530702183,
+        "theta_bagging_freq": 1,
+        "theta_cat_smooth": 5.823608870233328,
+        "theta_feature_fraction": 0.7483192096930324,
+        "theta_lambda_l2": 5.094011902587738,
+        "theta_learning_rate": 0.08808361210592505,
+        "theta_min_data_in_leaf": 283,
+        "theta_num_leaves": 53,
+        "selected": false
+      },
+      {
+        "index": 2,
+        "best_iteration": 142,
+        "inner_mae": 3.4550758039265075,
+        "stopped_early": true,
+        "fit_seconds": 11.425156605000666,
+        "theta_bagging_fraction": 0.6908954887139107,
+        "theta_bagging_freq": 0,
+        "theta_cat_smooth": 1.2835819575490384,
+        "theta_feature_fraction": 0.9310524687970329,
+        "theta_lambda_l2": 0.3362463637644081,
+        "theta_learning_rate": 0.11458235281854848,
+        "theta_min_data_in_leaf": 63,
+        "theta_num_leaves": 235,
+        "selected": false
+      },
+      {
+        "index": 3,
+        "best_iteration": 2136,
+        "inner_mae": 3.4220107826518316,
+        "stopped_early": true,
+        "fit_seconds": 40.186840187998314,
+        "theta_bagging_fraction": 0.957248448528879,
+        "theta_bagging_freq": 1,
+        "theta_cat_smooth": 21.011168876407453,
+        "theta_feature_fraction": 0.677855483140787,
+        "theta_lambda_l2": 0.07360105081983725,
+        "theta_learning_rate": 0.022122477468539417,
+        "theta_min_data_in_leaf": 33,
+        "theta_num_leaves": 104,
+        "selected": true
+      },
+      {
+        "index": 4,
+        "best_iteration": 1982,
+        "inner_mae": 3.4347850616003113,
+        "stopped_early": true,
+        "fit_seconds": 32.58402401800413,
+        "theta_bagging_fraction": 0.8979048623631268,
+        "theta_bagging_freq": 1,
+        "theta_cat_smooth": 3.5774000615717294,
+        "theta_feature_fraction": 0.7481838824139475,
+        "theta_lambda_l2": 0.07554804756926677,
+        "theta_learning_rate": 0.030938649665106434,
+        "theta_min_data_in_leaf": 30,
+        "theta_num_leaves": 58,
+        "selected": false
+      },
+      {
+        "index": 5,
+        "best_iteration": 225,
+        "inner_mae": 3.4487624556261323,
+        "stopped_early": true,
+        "fit_seconds": 7.712083041005826,
+        "theta_bagging_fraction": 0.6907637396203536,
+        "theta_bagging_freq": 5,
+        "theta_cat_smooth": 13.740226296386568,
+        "theta_feature_fraction": 0.7748607675489323,
+        "theta_lambda_l2": 2.141473893047778,
+        "theta_learning_rate": 0.1002986523381775,
+        "theta_min_data_in_leaf": 55,
+        "theta_num_leaves": 159,
+        "selected": false
+      },
+      {
+        "index": 6,
+        "best_iteration": 819,
+        "inner_mae": 3.434092690174046,
+        "stopped_early": true,
+        "fit_seconds": 26.41417308900418,
+        "theta_bagging_fraction": 0.9219057429987207,
+        "theta_bagging_freq": 5,
+        "theta_cat_smooth": 3.0893050901115746,
+        "theta_feature_fraction": 0.8729982015899902,
+        "theta_lambda_l2": 0.0036225128477916286,
+        "theta_learning_rate": 0.031691164528679205,
+        "theta_min_data_in_leaf": 20,
+        "theta_num_leaves": 139,
+        "selected": false
+      },
+      {
+        "index": 7,
+        "best_iteration": 1558,
+        "inner_mae": 3.4606005184081217,
+        "stopped_early": true,
+        "fit_seconds": 22.92276600200421,
+        "theta_bagging_fraction": 0.8659403426368129,
+        "theta_bagging_freq": 1,
+        "theta_cat_smooth": 15.778104437211885,
+        "theta_feature_fraction": 0.9122916124087872,
+        "theta_lambda_l2": 0.06849566747840921,
+        "theta_learning_rate": 0.07409197842932158,
+        "theta_min_data_in_leaf": 31,
+        "theta_num_leaves": 21,
+        "selected": false
+      },
+      {
+        "index": 8,
+        "best_iteration": 1512,
+        "inner_mae": 3.4502188168009664,
+        "stopped_early": true,
+        "fit_seconds": 22.52017231699574,
+        "theta_bagging_fraction": 0.8673611847161886,
+        "theta_bagging_freq": 1,
+        "theta_cat_smooth": 9.126813797575966,
+        "theta_feature_fraction": 0.9059995429664103,
+        "theta_lambda_l2": 0.34583845312164885,
+        "theta_learning_rate": 0.07154996016778342,
+        "theta_min_data_in_leaf": 121,
+        "theta_num_leaves": 35,
+        "selected": false
+      },
+      {
+        "index": 9,
+        "best_iteration": 1372,
+        "inner_mae": 3.4638292872142094,
+        "stopped_early": true,
+        "fit_seconds": 17.499340406997362,
+        "theta_bagging_fraction": 0.6123271338271757,
+        "theta_bagging_freq": 1,
+        "theta_cat_smooth": 5.520389798949331,
+        "theta_feature_fraction": 0.6858338691278116,
+        "theta_lambda_l2": 0.043064020633992874,
+        "theta_learning_rate": 0.1427029887249408,
+        "theta_min_data_in_leaf": 42,
+        "theta_num_leaves": 18,
+        "selected": false
+      }
+    ]
+  }
+}

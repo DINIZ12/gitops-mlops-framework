@@ -1,0 +1,5 @@
+warning: `VIRTUAL_ENV=C:/Users/MSI/Desktop/Special Topics 1/mlops-framework/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
+report: reports\e2e-20261208-login\e2e-20261208T170209Z.json
+[2026-12-08T17:41:45.997+00:00] step s3-parity ...
+[2026-12-08T17:41:50.057+00:00] step s3-parity: passed (4.1 s) 
+overall: passed  report: reports\e2e-20261208-login\e2e-20261208T170209Z.json
