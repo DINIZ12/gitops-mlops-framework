@@ -42,3 +42,10 @@
 - Cause: a file that is not mine, and that changed while I was working.
 - Resolution: none from me (not my file). The owner fixed it while I was working.
 - Verification: at the end of my work, `uv run ruff check .` gives `All checks passed!`, `uv run ruff format --check .` gives `171 files already formatted`, and `uv run pytest -q -p no:cacheprovider` gives `669 passed, 11 deselected`.
+
+### Resampling scenarios S2 and S3 cannot be replayed through ingestion
+- Stage: implementation / harness.replay (M3, replay driver)
+- Detected: 2026-12-08, while applying the R5 scenarios to the raw file of 2024-02 for the replay (the published file must carry the shift, so the scenario is applied to raw records). `resample_rows` with weight 3 gave 41.8 % (S2, Queens pick-ups) and 38.6 % (S3, night hours) exact duplicates on the contract's duplicate key; S1 and S4 gave 0 %.
+- Cause: S2 and S3 resample rows with replacement. The data contract fails a batch with more than 1 % exact duplicates (`checks.duplicates.fail: 0.01`), and the record rules drop exact duplicates (keep first), which would undo the over-representation even if the batch passed.
+- Resolution: the replay driver refuses a scenario whose shifted file is above the contract's duplicate limit, before anything is sent or uploaded (`trips.check_contract_duplicates`). S1 and S4 work at raw level. Making S2/S3 replayable would need a change of the scenario (for example copies that differ in a field of the duplicate key); this is an open question for the owner.
+- Verification: `tests/harness/test_replay_driver.py::test_resampling_scenario_is_refused`; on the real 2024-02 file a one-off script with `harness.replay.trips` printed the two shares above and refused S2 and S3.
