@@ -96,12 +96,12 @@
 - Detected: independent review of the first GitHub run: the matrix jobs have generated names (`unit (api)`, `build (training)`, ...) and a job skipped because a dependency failed counts as passed for branch protection.
 - Cause: the workflow had no aggregate job.
 - Resolution: job `ci-ok` (name `CI result`) in `ci.yml`: `needs` every other job, `if: always()`, fails unless every result is `success` (skipped and cancelled fail too); `tests/ci` fails when a job is missing from its `needs`.
-- Verification: `uv run pytest -q tests/ci` -> `test_ci_ok_aggregates_every_other_job` passes; `actionlint` 0 findings. The job itself has not run on GitHub yet.
+- Verification: `uv run pytest -q tests/ci` -> `test_ci_ok_aggregates_every_other_job` passes; `actionlint` 0 findings. On GitHub the job has run since: `CI result` is reported with the conclusion `SUCCESS` in each of `reports/ci/github/pr-1.json` to `pr-10.json` (21 of 21 checks `SUCCESS` in each). A run in which it failed was not observed, so its red case was exercised only by the unit test and not on GitHub.
 
 ### Released model-api image reported no build date and the tag `dev`
 - Stage: integration / release workflow
 - Detected: 2026-12-07, `/version` of the service deployed by Argo CD from the released image: `"build": {"git_commit": "18a7e50...", "build_date": "unknown", "image_tag": "dev"}`.
 - Cause: `release.yml` passed only `GIT_COMMIT` as a build argument. `services/model-api/Dockerfile` also has `BUILD_DATE` (default `unknown`) and `IMAGE_TAG` (default `dev`); the removed scripted deployment had set them, the release workflow never did.
 - Resolution: the release build passes `BUILD_DATE` (the commit time from `git log -1 --format=%cI`, so the same commit always gives the same value) and `IMAGE_TAG` (the commit SHA, which is the pushed tag), and sets the label `org.opencontainers.image.created`. `tests/ci/test_release_workflow.py` fails when a build argument with the default `unknown` or `dev` is not set by the release build.
-- Verification: `uv run pytest -q tests/ci` -> 54 passed; `actionlint` 0 findings. On GitHub: see "Release" in `docs/ci.md` (the first release after this change).
+- Verification: `uv run pytest -q tests/ci` -> 54 passed; `actionlint` 0 findings. On GitHub: release run 47818352255 (pull request #9, commit `4ef048e`) succeeded, including the scan of both pushed images. The service deployed from that image reported, in `reports/cluster/gitops-deploy-20261207T121600Z.json` (`watch.end.version`): `git_commit` `4ef048e38dd7c02f4648a510a51091723684183b`, `build_date` `2026-12-07T15:16:22+03:00`, `image_tag` `4ef048e38dd7c02f4648a510a51091723684183b`; before it (`watch.start.build_git_commit` `18a7e50...`, first entry of `watch.timeline`) the same fields were `unknown` and `dev`. See also "Release" in `docs/ci.md`.
 
