@@ -4,6 +4,7 @@
 # merge to main.
 #
 #   rules/*.yaml           PrometheusRule objects (Prometheus loads rules of every namespace)
+#   targets/*.yaml         ServiceMonitor objects for scrape targets outside the charts
 #   dashboards/*.json      Grafana dashboards, one ConfigMap each with the label
 #                          grafana_dashboard: "1" (loaded by the Grafana sidecar)
 #   tests/*.test.yaml      promtool unit tests (not deployed; tests/deploy/test_monitoring.py)
@@ -17,6 +18,8 @@ labels:
 resources:
   - rules/model-api.yaml
   - rules/platform.yaml
+  - rules/airflow.yaml
+  - targets/airflow.yaml
 generatorOptions:
   disableNameSuffixHash: true # stable names; the sidecar reloads a changed ConfigMap itself
   labels:
@@ -28,3 +31,6 @@ configMapGenerator:
   - name: dashboard-cluster-resources
     files:
       - dashboards/cluster-resources.json
+  - name: dashboard-airflow
+    files:
+      - dashboards/airflow.json

@@ -1,0 +1,45 @@
+{
+  "command": "airflow-alert",
+  "started_utc": "2026-12-08T13:18:07.443619+00:00",
+  "finished_utc": "2026-12-08T13:20:02.365983+00:00",
+  "note": "timings taken on a shared machine while other jobs were running",
+  "dag_id": "alert_drill_fail",
+  "alertname": "AirflowDagRunFailed",
+  "limit_s": 600.0,
+  "seconds_until_dag_listed": 60.31,
+  "run": {
+    "dag_id": "alert_drill_fail",
+    "run_id": "smoke__20261208T131908_264a3c",
+    "state": "failed",
+    "seconds_trigger_to_final_state": 2.05,
+    "start_date": "2026-12-08T13:19:08.805587Z",
+    "end_date": "2026-12-08T13:19:09.896844Z",
+    "run_duration_s": 1.091257,
+    "tasks": {
+      "fail_on_purpose": {
+        "state": "failed",
+        "try_number": 1,
+        "start_date": "2026-12-08T13:19:08.843536Z",
+        "end_date": "2026-12-08T13:19:08.942649Z",
+        "duration_s": 0.1,
+        "operator": "_PythonDecoratedOperator"
+      }
+    },
+    "pods": [],
+    "pod_watch_errors": []
+  },
+  "seconds_run_end_to_metric": 20.1,
+  "seconds_run_end_to_alert_firing": 52.23,
+  "seconds_run_end_to_email": 52.24,
+  "email": {
+    "id": "75VOSLUHqc0zaDsJTcYNk9",
+    "created": "2026-12-08T13:20:00.798Z",
+    "subject": "[FIRING:1] AirflowDagRunFailed (alert_drill_fail monitoring/kube-prometheus-stack-prometheus warning)",
+    "from": "alertmanager@mlops.local",
+    "to": [
+      "operator@mlops.local"
+    ],
+    "problems": []
+  },
+  "ok": true
+}

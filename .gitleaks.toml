@@ -22,3 +22,13 @@ condition = "AND"
 paths = ['''^tests/deploy/test_chart\.py$''']
 regexTarget = "match"
 regexes = ['''^mlops-model-api:kind-abc1234"?$''']
+
+[[allowlists]]
+description = """deploy/.env.example: AIRFLOW_FERNET_KEY is the same documented, deliberately fake dev
+value as in compose/.env.example (urlsafe base64 of "dev-only-fernet-key-not-secret!!"). Matched by
+rule generic-api-key. Real keys live only in the git-ignored deploy/.env.
+Reviewed 2026-12-08; review again 2027-03-08."""
+condition = "AND"
+paths = ['''^deploy/\.env\.example$''']
+regexTarget = "match"
+regexes = ['''AIRFLOW_FERNET_KEY=ZGV2LW9ubHktZmVybmV0LWtleS1ub3Qtc2VjcmV0ISE=''']

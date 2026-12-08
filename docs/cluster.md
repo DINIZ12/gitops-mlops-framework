@@ -11,15 +11,18 @@ next to it; the two share no containers, volumes, networks or host ports.
 
 | Namespace | Objects | Source |
 |---|---|---|
-| `mlops-core` | PostgreSQL 17 (StatefulSet + 2 Gi PVC), SeaweedFS 4.51 with S3 gateway (StatefulSet + 10 Gi PVC; identity file from the Secret `seaweedfs-s3-config`), bucket Job, MLflow 3.18.0 tracking server (Deployment) | `deploy/core` (kustomize, applied by the bootstrap) |
+| `mlops-core` | PostgreSQL 17 (StatefulSet + 2 Gi PVC), SeaweedFS 4.51 with S3 gateway (StatefulSet + 10 Gi PVC; identity file from the Secret `seaweedfs-s3-config`), bucket Job, MLflow 3.18.0 tracking server (Deployment), Airflow database Job, service account `pipeline` and ConfigMap `pipeline-env` of the pipeline pods | `deploy/core` (kustomize, applied by the bootstrap) |
+| `mlops-core` | Airflow 3.3.2 (scheduler with LocalExecutor, DAG processor, API server, StatsD exporter; DAGs by git-sync from `dags/`), Secrets `airflow-*`, pipeline pods of DAG tasks | Argo CD Application `airflow` (chart `airflow` 1.22.0 with `deploy/kind/airflow-values.yaml`); see `docs/airflow.md` |
 | `argocd` | Argo CD v3.6.3: application controller, repo server, API server with web UI, Redis (ApplicationSet controller at 0 replicas; no Dex, no notifications) | Helm chart argo-cd 10.20.2 with `deploy/argocd/values.yaml` (installed by the bootstrap) |
 | `serving` | model API (Deployment + NodePort Service + ServiceMonitor), Secret `predictions-writer` | `deploy/charts/model-api` + `deploy/kind/model-api-values.yaml`, synced by Argo CD (Application `argocd/model-api`) |
 | `monitoring` | Prometheus Operator, Prometheus, Alertmanager, Grafana, kube-state-metrics, Pushgateway, Mailpit, alert rules and dashboards; Secret `grafana-admin` | Argo CD Applications `kube-prometheus-stack`, `pushgateway`, `mailpit`, `monitoring-config` (`deploy/argocd/apps`) |
 | `kube-system` | (besides the kind system pods) metrics-server | Argo CD Application `metrics-server` |
 | `argo-rollouts` | empty (Pod Security `restricted`); Argo Rollouts arrives in a later work package | `deploy/core/namespaces.yaml` |
 
-**Airflow is not on the cluster yet.** Its host port 18081 (NodePort 30881) is reserved for a
-later M3 work package; the cluster's PostgreSQL has only the MLflow database.
+**Airflow** (M3 work package P2a) runs in `mlops-core` and starts every pipeline step as a pod
+of the released training image (service account `pipeline`, which may only read the Rollout
+`model-api` and list ReplicaSets in `serving`). The cluster's PostgreSQL has the databases
+`mlflow` and `airflow`. Details, checks and measurements: `docs/airflow.md`.
 
 Buckets (Job `create-buckets`): `raw`, `validated`, `quarantine`, `features`, `reference`,
 `predictions`, `monitoring`, `tlc-mirror`, `mlflow-artifacts`, `dvc-store`. Object-store
@@ -52,7 +55,7 @@ requests and limits. MLflow waits for PostgreSQL in an init container (see the i
 | Grafana | http://127.0.0.1:13000 | 30300 | `GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD` in `deploy/.env`; anonymous access off |
 | Prometheus UI / API | http://127.0.0.1:19090 | 30990 | none |
 | Mailpit (web UI and API of the alert mailbox) | http://127.0.0.1:18025 | 30825 | none (local SMTP sink) |
-| Airflow (reserved) | http://127.0.0.1:18081 | 30881 | not deployed yet |
+| Airflow UI / REST API | http://127.0.0.1:18081 | 30881 | `AIRFLOW_ADMIN_USER` / `AIRFLOW_ADMIN_PASSWORD` in `deploy/.env` (FAB login; the API takes a JWT from `POST /auth/token`) |
 
 Alertmanager and the Pushgateway have no host port; the smoke script reads them through the
 API server (`kubectl get --raw /api/v1/namespaces/monitoring/services/<svc>:<port>/proxy/...`),
@@ -118,9 +121,12 @@ already has the same image id; the model API image is NOT built or loaded) -> `s
 (builds every Secret from `deploy/.env` first and stops with the names of missing keys, then
 applies the namespaces and the Secrets `postgres-credentials`, `s3-credentials`,
 `seaweedfs-s3-config` in `mlops-core`, `predictions-writer` in `serving`, `grafana-admin` in
-`monitoring`) -> `core` (delete the finished bucket Job, `kubectl apply -k` on a temporary
-overlay that sets the MLflow image tag and the sha256 annotation of the identity file, wait for
-everything) -> `seed` (only if MLflow has no `@champion`: `mlops
+`monitoring`, the Airflow Secrets `airflow-metadata` (connection URI built with escaping),
+`airflow-fernet-key`, `airflow-api-secret-key`, `airflow-jwt-secret`, `airflow-admin` and, only
+with both GitHub App keys, `github-app` in `mlops-core`) -> `core` (delete the finished bucket
+and Airflow database Jobs, `kubectl apply -k` on a temporary overlay that sets the MLflow image
+tag and the sha256 annotation of the identity file, wait for everything, the Job
+`airflow-db-init` included) -> `seed` (only if MLflow has no `@champion`: `mlops
 training run --batch 2023-12` on the host against `http://127.0.0.1:15000`, then `mlops
 registry bootstrap-champion --version <n>`) -> `argocd` (`helm upgrade --install argocd
 oci://ghcr.io/argoproj/argo-helm/argo-cd --version 10.20.2 -n argocd -f
@@ -128,18 +134,19 @@ deploy/argocd/values.yaml --wait`, then `rollout status` of every Argo CD worklo
 `/healthz` of the UI) -> `platform-apps` (below) -> `application` (see below) -> `smoke`. Flags: `--skip-build` and `--tag`
 (MLflow image only), `--skip-train`, `--retrain`, `--skip-deploy` (no `argocd`, `platform-apps`,
 `application`, `smoke`), `--skip-smoke`, `--revision <ref>` (default `main`; sets `targetRevision` of every source of this repository in
-all six Applications), `--reference <run.json>` (compare
+all seven Applications, and the git-sync revision of `airflow`), `--reference <run.json>` (compare
 MAE and booster sha256 with a host run), `--test-helm-parameter NAME=VALUE` (test only, model-API
 Application only, see "GitOps with Argo CD"). Every wait has a timeout and fails with the last observed state.
 
 The `platform-apps` step applies, in this order, the Applications `metrics-server`,
-`kube-prometheus-stack`, `pushgateway`, `mailpit` and `monitoring-config` from
+`kube-prometheus-stack`, `pushgateway`, `airflow`, `mailpit` and `monitoring-config` from
 `deploy/argocd/apps` (with `targetRevision: <--revision>` on the sources of this repository;
 the chart versions stay pinned), requests a refresh and waits (at most 900 s each) until each is
 `Synced` and `Healthy` with every source of this repository at the head commit of
 `--revision`, before it applies the next one. The order matters: kube-prometheus-stack installs
 the CRDs (`ServiceMonitor`, `PrometheusRule`) that the Pushgateway chart, `monitoring-config`
-and the model API chart use. The report keeps per Application the chart, repository and
+and the model API chart use; `airflow` needs the database Job of `core` and its Secrets, and its
+git-sync parameters `dags.gitSync.ref` / `dags.gitSync.branch` get the same `--revision`. The report keeps per Application the chart, repository and
 version, the repository paths, sync status, health and the seconds from "applied" to "Synced and
 Healthy".
 
@@ -294,6 +301,27 @@ the `[FIRING` e-mail, checks subject, sender `alertmanager@mlops.local`, recipie
 = now) and waits for the `[RESOLVED` e-mail; it records the seconds from the POST to the e-mail
 for both and deletes exactly the e-mails it found (fails after `--limit`, default 180 s per
 e-mail). `footprint` now also sums the containers per namespace (`namespaces` in the report).
+
+## Airflow on the cluster (M3 work package P2a, 2026-12-08; shared machine)
+
+Added by hand to the running cluster (not rebuilt; the bootstrap code paths were called from a
+Python snippet, see `docs/airflow.md`, "How it was set up"), on the branch `m3-airflow-platform`.
+Raw files (new, in `reports/cluster/`): `application-airflow-m3p2a-20261208.json`,
+`application-monitoring-config-m3p2a-20261208.json`,
+`airflow-first-sync-jobs-m3p2a-20261208.json`, `airflow-smoke-m3p2a-20261208.json`
+(`-run2`, `-run3`), `airflow-alert-m3p2a-20261208.json`,
+`pipeline-command-memory-m3p2a-20261208.json`, `footprint-idle-m3p2a-20261208.json` (`-run2`).
+Other agents used the same machine and cluster at the time.
+
+- Application `airflow` Synced and Healthy 101.08 s after it was applied (first install, Airflow
+  image pulled); the admin user Job ended 5 s before the sync operation finished.
+- `cluster_smoke.py airflow`: all seven checks passed in three runs. Smoke DAG run 57.13 s with
+  the first pull of the training image, 22.63 s on a just restarted scheduler, 9.60 s warm; a
+  warm pod task took 7.67-7.79 s for a 2 s `mlops` command.
+- Failed-run alert: e-mail `[FIRING:1] AirflowDagRunFailed (alert_drill_fail ...)` in Mailpit
+  50.9 s after the run of a test-only always-failing DAG ended.
+- Idle: the Airflow pods together 1082.0 MiB working set and 15.13 % of one core
+  (`footprint-idle-m3p2a-20261208.json`; the second idle measurement is in `docs/airflow.md`).
 
 ## Rebuild with the monitoring stack (M3 work package P1a, 2026-12-08; shared machine)
 
