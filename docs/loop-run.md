@@ -371,7 +371,7 @@ PR4 to PR12.
   (`reports/replay/m3-manual-approval-20261209/set-challenger.json`).
 - The workstation restarted in the night; the evidence was collected at 06:36:58 on 9 December
   (`collected/manifest.json`; `docs/issues/cluster.md`, "The workstation restarted in the night;
-  the evidence was collected five hours late").
+  the evidence was collected eight hours late").
 - No Kubernetes events of the rollback or of the manual-approval roll-out are in the collected
   data (the events in `collected/cluster/events-serving.json` and `events-mlops-core.json` start at
   06:31:22 on 9 December), so PR6 `abort_to_stable_seconds` is not assessed
@@ -397,17 +397,6 @@ PR4 to PR12.
 
 **Disagreements between sources** (both values are given; none is chosen):
 
-- `registered` of the training run `manual__2026-12-08T19:16:21.013396+00:00`: the block "The
-  replay summary marked a rejected training run as registered" in `docs/issues/robustness.md`
-  says that `summary.json` keeps `registered: true`; the `summary.json` in `loop/` (written at
-  22:01:55 at commit `62ff64b`, which contains pull request #38) gives `registered: false`, in
-  line with `records.json` (`registered_version: None`).
-- Merge time of pull request #36: 21:24 in the block "The secret scan of the promotion pull
-  request failed on findings of another pushed branch" (`docs/issues/ci.md`); GitHub gives created
-  at 21:24:59 and merged at 21:29:11.
-- Delay of the collection: the title of the block on the restart in `docs/issues/cluster.md` says
-  "five hours late"; its text gives the planned collection at about 22:35 on 8 December and the
-  collection at 06:36 on 9 December (`collected/manifest.json`: 06:36:58).
 - Live trips: `loop/summary.json` gives 104,332 accepted trips; `collected/manifest.json` gives
   104,441 live records. `collected/predictions/counts.csv` differs from `loop/days.csv` on two
   pick-up dates: 2024-01-22 (99 more records, the repeated request) and 2023-12-14 (10 live

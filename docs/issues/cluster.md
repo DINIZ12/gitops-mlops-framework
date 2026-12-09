@@ -133,7 +133,7 @@
 - Resolution: none needed. The retry of the task by Airflow (try 2, pod started 22:21:13Z) opened pull request #43 at 22:21:23Z.
 - Verification: three lookups of `api.github.com` from a pod at 22:21:08Z answered in at most 0.01 s; the run went on to `wait_merge` and ended with success at 22:34:08Z. The run and its task instances are in the collected Airflow data (`reports/replay/m3-loop-20261208/collected-20261209T063658Z/airflow/`).
 
-### The workstation restarted in the night; the evidence was collected five hours late
+### The workstation restarted in the night; the evidence was collected eight hours late
 - Stage: evidence collection after the closed-loop run of M3 (9 December 2026).
 - Detected: the collection planned for about 22:35Z on 8 December did not run: the operator's session had stopped after the memory shortage (see `docs/issues/robustness.md`), and Windows restarted the workstation at 02:35Z (05:35 local time). Docker Desktop was not running after the restart.
 - Cause: not investigated; a Windows servicing process (`TiWorker`) was running before the restart.

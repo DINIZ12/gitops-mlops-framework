@@ -96,7 +96,7 @@
 - Stage: experiment / harness.replay output (M3 closed-loop run, `reports/replay/m3-loop-20261208`)
 - Detected: 2026-12-08, `summary.json` of the run gives `"registered": true` for training run `manual__2026-12-08T19:16:21.013396+00:00` (batch 2024-01), whose gate rejected the challenger (condition (i) failed) and whose `register_challenger` result in `records.json` has `registered_version: None`.
 - Cause: `harness/replay/output.py::training_summary` set the flag from the task state of `register_challenger` alone; in the training DAG that task also succeeds after a rejection and then returns no version.
-- Resolution: the flag is true only when `register_challenger` succeeded and its result holds a `registered_version` that is not `None`. The stored `summary.json` of the run of 8 December 2026 is not rewritten and keeps the wrong flag for that run; `records.json` of the same folder holds the correct task result.
+- Resolution: the flag is true only when `register_challenger` succeeded and its result holds a `registered_version` that is not `None`. The `summary.json` of the run of 8 December 2026 was written again at the end of the run (22:01:55 UTC, after the last resume, at commit `62ff64b`, which contains the correction) and gives `registered: false` for that run, in agreement with the `register_challenger` result in `records.json` of the same folder (`registered_version: None`).
 - Verification: `tests/harness/test_replay_fileops.py::test_rejected_run_is_not_registered` and `::test_registered_only_with_a_version`; `tests/harness/test_replay_driver.py::test_waits_for_triggered_runs` (a registered run gives `registered: true`).
 
 ### A model version from `search_model_versions` has no `model_id`
