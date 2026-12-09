@@ -1,0 +1,12 @@
+[07:51:03] result folder C:\Users\MSI\Desktop\Special Topics 1\mlops-framework\.claude\worktrees\m4-load-test\reports\load-test-trial-20261209T075103Z
+[07:51:03] vegeta 12.13.0 archive sha256 e8759ce45c14e18374bdccd3ba6068197bc3a9f9b7e484db3837f701b9d12e61 verified
+[07:51:06] preconditions met: model version 1, image ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde, 1 ready
+[07:51:07]      0.0s    before ready=1 hpa=1->1 cpu=0 restarts=0
+[07:51:07] level 10/s for 20 s
+[07:51:12]      5.0s   rate-10 ready=1 hpa=1->1 cpu=0 restarts=0
+[07:51:17]     10.0s   rate-10 ready=1 hpa=1->1 cpu=0 restarts=0
+[07:51:22]     15.0s   rate-10 ready=1 hpa=1->1 cpu=6 restarts=0
+[07:51:27]     20.0s   rate-10 ready=1 hpa=1->1 cpu=6 restarts=0
+[07:51:27] levels done; vegeta reports, then the return to the minimum
+[07:51:32]     25.0s    return ready=1 hpa=1->1 cpu=6 restarts=0
+[07:51:32] wrote C:\Users\MSI\Desktop\Special Topics 1\mlops-framework\.claude\worktrees\m4-load-test\reports\load-test-trial-20261209T075103Z\result.json

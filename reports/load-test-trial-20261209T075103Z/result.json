@@ -1,0 +1,282 @@
+{
+  "what": "load test of the model API, kind cluster mlops (experiment E9: PR1, PR2, FR12)",
+  "trial": true,
+  "status": "completed",
+  "error": null,
+  "started_utc": "2026-12-09T07:51:03+00:00",
+  "folder": "reports/load-test-trial-20261209T075103Z",
+  "settings": {
+    "rates_per_s": [
+      10
+    ],
+    "step_seconds": 20,
+    "pause_between_levels_s": 0,
+    "sample_interval_s": 5.0,
+    "return_limit_s": 900.0,
+    "request_timeout_s": 10,
+    "keepalive": true,
+    "trips_per_request": 1,
+    "header": {
+      "X-Traffic-Class": "warmup"
+    }
+  },
+  "rules": {
+    "pr1_met": "At the level of 50 requests/s, the 95th percentile of the latency over the whole level is at most 0.100 s. The value of the last 60 s is reported next to it and does not change the verdict.",
+    "pr2_met": "At the level of 200 requests/s, the error share over the whole level is below 1 %, the rate actually offered is at least 99 % of 200/s, and the maximum of ready replicas is at most 4. The level of 300 requests/s is reported and does not change the verdict.",
+    "client_limited": "A level whose offered rate is below 99 % of its target is marked client_limited: true (the client, not the API, was the limit).",
+    "definitions": {
+      "latency": "per request, from vegeta's raw results: sent to response read or error (time-outs and connection errors included); percentiles linear-interpolated",
+      "error": "every request without a 2xx answer, time-outs and connection errors included",
+      "offered_rate_per_s": "requests / (last send time - first send time), vegeta's 'rate'",
+      "successes_per_s": "2xx answers / (end of the last answer - first send time)",
+      "last_60_s": "requests sent at least step_seconds - 60 s after the level's first one",
+      "ready_replicas": "status.readyReplicas of the Rollout, sampled every 5 s",
+      "replicas_at_start": "the last sample taken at or before the level's start",
+      "scale_up": "seconds from the level's start to the first sample in the level with more desired replicas than at its start, and to the first sample from then on in which the ready replicas reach the desired ones (that sample may lie after the level)",
+      "return_to_minimum": "seconds from the end of the last level to the first sample with the autoscaler's current replicas and the ready replicas equal to its minimum"
+    },
+    "limits": {
+      "pr1_rate_per_s": 50,
+      "pr1_p95_max_s": 0.1,
+      "pr2_rate_per_s": 200,
+      "pr2_error_share_below": 0.01,
+      "pr2_offered_min_share": 0.99,
+      "pr2_max_ready_replicas": 4
+    }
+  },
+  "stated_limits": [
+    "the load generator runs on the same workstation as the cluster (Docker Desktop)",
+    "one node (kind cluster mlops)",
+    "one run per level",
+    "requests of one trip each"
+  ],
+  "git": {
+    "commit": "2272cc8bf5ef8f13b5f957bd8e2b38d4d7b79e41",
+    "dirty": true
+  },
+  "requests": {
+    "month": "2023-12",
+    "stage": "validated",
+    "key": "green/2023-12/green_tripdata_2023-12.parquet",
+    "file_sha256": "8bbf226956a2e66217987170e28e98f4357311655bdb90f5c43cfce55b73fadc",
+    "population": "record rules of configs/data_contract.yaml (evaluation population)",
+    "choice": "numpy default_rng(42).choice(n, 1000, replace=False)",
+    "trips": 1000,
+    "trips_sha256": "c81264d841269259513c77c657274e78e3db1572aebe9c6f2f0046539b6ec2e9",
+    "body_builder": "trip_request of scripts/e2e_compose.py",
+    "checked_with": "PredictRequest of model_api.schemas (configs/serving.yaml limits)",
+    "target_url": "http://mlops-control-plane:30800/v1/predict",
+    "node_port_source": "deploy/kind/model-api-values.yaml (service.nodePort)",
+    "targets_file": "reports/load-test-trial-20261209T075103Z/raw/targets.jsonl",
+    "targets_sha256": "46ee51f6a1761ec54b67bd76b4dce8ad0ae07ec56c33aba86146f6f555019fa9"
+  },
+  "tool": {
+    "vegeta": {
+      "version": "12.13.0",
+      "asset": "vegeta_12.13.0_linux_amd64.tar.gz",
+      "url": "https://github.com/tsenart/vegeta/releases/download/v12.13.0/vegeta_12.13.0_linux_amd64.tar.gz",
+      "archive_sha256": "e8759ce45c14e18374bdccd3ba6068197bc3a9f9b7e484db3837f701b9d12e61",
+      "archive_sha256_expected": "e8759ce45c14e18374bdccd3ba6068197bc3a9f9b7e484db3837f701b9d12e61",
+      "binary_sha256": "c54d905541485153542dfcb850f9ab8ef801e7ab1a652d2cfc69cafdd4a5363f",
+      "downloaded_now": false,
+      "version_output": [
+        "Version: v12.13.0",
+        "Commit: 507c4f028fbad80168f3b734dab9530d3aabfefa",
+        "Runtime: go1.22.12 linux/amd64",
+        "Date: 2025-10-31T11:31:52Z+0000"
+      ]
+    },
+    "image": "alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b",
+    "image_pinned_in": "deploy/kind/airflow-values.yaml",
+    "network": "kind",
+    "container": "mlops-load-test-20261209t075103z"
+  },
+  "preconditions": {
+    "ok": true,
+    "problems": [],
+    "rollout": {
+      "phase": "Healthy",
+      "settled": true,
+      "ready_replicas": 1,
+      "stable_hash": "587d896d7c"
+    },
+    "autoscaler": {
+      "min_replicas": 1,
+      "max_replicas": 4,
+      "target": [
+        {
+          "averageUtilization": 70,
+          "type": "Utilization"
+        }
+      ],
+      "hpa_current_replicas": 1,
+      "hpa_desired_replicas": 1,
+      "cpu_utilization_pct": 0,
+      "rollout_replicas": 1,
+      "ready_pods": 1
+    },
+    "promotion_pods_active": [],
+    "deployed": {
+      "model_version": "1",
+      "image": "ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde",
+      "image_digest": "sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde",
+      "pods": [
+        "model-api-587d896d7c-j6jvt"
+      ],
+      "pod_image_ids": [
+        "ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde"
+      ]
+    },
+    "node_port": {
+      "values_file": 30800,
+      "service": [
+        30800
+      ]
+    },
+    "docker_network": {
+      "name": "kind",
+      "node_container_attached": true
+    }
+  },
+  "docker": {
+    "cpus": 16,
+    "memory_bytes": 16613826560,
+    "version": "29.1.3"
+  },
+  "return_to_minimum": {
+    "min_replicas": 1,
+    "reached": true,
+    "seconds_after_last_level": 4.488,
+    "at_utc": "2026-12-09T07:51:32.166+00:00",
+    "limit_s": 900.0,
+    "limit_reached": false
+  },
+  "samples": {
+    "file": "samples.csv",
+    "count": 6
+  },
+  "levels": [
+    {
+      "target_rate_per_s": 10,
+      "started_utc": "2026-12-09T07:51:07.388+00:00",
+      "ended_utc": "2026-12-09T07:51:27.679+00:00",
+      "start_s": 0.236,
+      "end_s": 20.526,
+      "attack_exit_code": 0,
+      "attack_stderr": null,
+      "report_errors": [],
+      "seconds": 20,
+      "whole_level": {
+        "requests": 200,
+        "offered_rate_per_s": 10.050215,
+        "successes_2xx": 200,
+        "errors": 0,
+        "error_share": 0.0,
+        "successes_per_s": 10.031523,
+        "latency_s": {
+          "mean": 0.033160883,
+          "p50": 0.03108683,
+          "p95": 0.046236573,
+          "p99": 0.053400388,
+          "max": 0.060089215
+        },
+        "status_codes": {
+          "200": 200
+        },
+        "first_errors": []
+      },
+      "last_60_s": {
+        "requests": 200,
+        "offered_rate_per_s": 10.050215,
+        "successes_2xx": 200,
+        "errors": 0,
+        "error_share": 0.0,
+        "successes_per_s": 10.031523,
+        "latency_s": {
+          "mean": 0.033160883,
+          "p50": 0.03108683,
+          "p95": 0.046236573,
+          "p99": 0.053400388,
+          "max": 0.060089215
+        },
+        "status_codes": {
+          "200": 200
+        },
+        "first_errors": []
+      },
+      "client_limited": false,
+      "replicas": {
+        "ready_at_start": 1,
+        "ready_at_end": 1,
+        "ready_max": 1,
+        "desired_at_start": 1,
+        "desired_at_end": 1,
+        "desired_max": 1,
+        "cpu_utilization_pct_max": 6,
+        "pod_restarts_at_start": 0,
+        "pod_restarts_at_end": 0,
+        "samples_in_level": 4
+      },
+      "scale_up": {
+        "desired_before": 1,
+        "desired_after": null,
+        "seconds_to_desired_increase": null,
+        "seconds_to_all_desired_ready": null,
+        "ready_after_level_end": null
+      },
+      "vegeta_report": {
+        "latencies": {
+          "total": 6632176508,
+          "mean": 33160882,
+          "50th": 31028930,
+          "90th": 41756443,
+          "95th": 46438745,
+          "99th": 54859752,
+          "max": 60089215,
+          "min": 26447124
+        },
+        "bytes_in": {
+          "total": 33697,
+          "mean": 168.485
+        },
+        "bytes_out": {
+          "total": 34522,
+          "mean": 172.61
+        },
+        "earliest": "2026-12-09T07:51:07.724444906Z",
+        "latest": "2026-12-09T07:51:27.62451676Z",
+        "end": "2026-12-09T07:51:27.661597232Z",
+        "duration": 19900071854,
+        "wait": 37080472,
+        "requests": 200,
+        "rate": 10.050214967429836,
+        "throughput": 10.031522894028372,
+        "success": 1,
+        "status_codes": {
+          "200": 200
+        },
+        "errors": []
+      },
+      "files": {
+        "vegeta_report": "level-010-report.json",
+        "histogram": "level-010-hist.txt",
+        "raw_results": "raw/level-010.bin",
+        "raw_results_csv": "raw/level-010.csv"
+      }
+    }
+  ],
+  "pr1_met": null,
+  "pr2_met": null,
+  "verdicts": "not evaluated (trial)",
+  "finished_utc": "2026-12-09T07:51:32+00:00",
+  "files": [
+    "console.txt",
+    "level-010-hist.txt",
+    "level-010-report.json",
+    "raw/level-010.bin",
+    "raw/level-010.csv",
+    "raw/targets.jsonl",
+    "result.json",
+    "samples.csv"
+  ]
+}
