@@ -742,7 +742,17 @@ def stage_build(ctx: Context, name: str) -> StageResult:
     text = (ctx.repo / dockerfile).read_text(encoding="utf-8")
     build_args = ["--build-arg", f"GIT_COMMIT={ctx.git_commit}"] if "ARG GIT_COMMIT" in text else []
     res = run(
-        ["docker", "build", "--file", dockerfile, "--tag", ref, *build_args, context],
+        [
+            "docker",
+            "build",
+            "--no-cache",  # as in CI: a cached apt-get upgrade layer never takes new fixes
+            "--file",
+            dockerfile,
+            "--tag",
+            ref,
+            *build_args,
+            context,
+        ],
         ctx.repo,
         timeout=3600,
     )

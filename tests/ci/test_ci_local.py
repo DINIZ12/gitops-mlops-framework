@@ -385,6 +385,43 @@ def test_ci_image_matrices_match_the_local_images() -> None:
     assert {"build", "scan", "dockerfile-lint"} <= set(jobs["ci-ok"]["needs"])
 
 
+def _build_step(job: dict) -> dict:
+    (step,) = [s for s in job["steps"] if "docker/build-push-action" in s.get("uses", "")]
+    return step["with"]
+
+
+def test_ci_build_job_never_reads_the_layer_cache() -> None:
+    """A cached ``apt-get upgrade`` layer never takes new Debian fixes (incident 2026-12-09).
+
+    The build writes its cache for the scan job of the same run, and the scan job reads it.
+    """
+    jobs = _workflow("ci.yml")["jobs"]
+    build = _build_step(jobs["build"])
+    assert build["no-cache"] is True
+    assert "cache-from" not in build
+    assert build["cache-to"] == "type=gha,scope=${{ matrix.image }},mode=max"
+    scan = _build_step(jobs["scan"])
+    assert scan["cache-from"] == "type=gha,scope=${{ matrix.image }}"
+    assert not scan.get("no-cache")
+
+
+def test_local_build_stage_passes_no_cache(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    (tmp_path / "docker" / "mlflow").mkdir(parents=True)
+    (tmp_path / ci.IMAGES["mlflow"][0]).write_text("FROM scratch\n", encoding="utf-8")
+    calls: list[list[str]] = []
+
+    def fake_run(args, cwd, **kwargs):
+        calls.append(list(args))
+        return ci.CmdResult(tuple(args), 1, "", "")
+
+    monkeypatch.setattr(ci, "run", fake_run)
+    ctx = ci.Context(repo=tmp_path, work=tmp_path, trivy_cache=tmp_path, helm=None)
+    ci.stage_build(ctx, "mlflow")
+    build = calls[0]
+    assert build[:2] == ["docker", "build"]
+    assert "--no-cache" in build
+
+
 def test_ci_unit_matrix_matches_the_local_groups() -> None:
     matrix = _workflow("ci.yml")["jobs"]["unit"]["strategy"]["matrix"]["include"]
     groups = {m["group"]: m["paths"].split() for m in matrix}

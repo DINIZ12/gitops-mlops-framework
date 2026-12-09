@@ -275,7 +275,10 @@ jobs:
         with:
           persist-credentials: false
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - name: Build (cached for the scan job)
+      # No layer cache is read here: a cached `apt-get upgrade` layer is never run again, so it
+      # would not take new Debian fixes (incident of 9 December 2026, docs/issues/ci.md). The
+      # cache is only written, for the scan job of this run.
+      - name: Build (no layer cache; written for the scan job)
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: ${{ matrix.context }}
@@ -284,7 +287,7 @@ jobs:
           build-args: GIT_COMMIT=${{ github.sha }}
           load: true
           push: false
-          cache-from: type=gha,scope=${{ matrix.image }}
+          no-cache: true
           cache-to: type=gha,scope=${{ matrix.image }},mode=max
       - name: Image size
         run: |
