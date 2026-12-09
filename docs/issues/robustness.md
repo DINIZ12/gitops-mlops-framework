@@ -96,7 +96,7 @@
 - Stage: experiment / harness.replay output (M3 closed-loop run, `reports/replay/m3-loop-20261208`)
 - Detected: 2026-12-08, `summary.json` of the run gives `"registered": true` for training run `manual__2026-12-08T19:16:21.013396+00:00` (batch 2024-01), whose gate rejected the challenger (condition (i) failed) and whose `register_challenger` result in `records.json` has `registered_version: None`.
 - Cause: `harness/replay/output.py::training_summary` set the flag from the task state of `register_challenger` alone; in the training DAG that task also succeeds after a rejection and then returns no version.
-- Resolution: the flag is true only when `register_challenger` succeeded and its result holds a `registered_version` that is not `None`. The stored `summary.json` of the run of 8 December 2026 is not rewritten and keeps the wrong flag for that run; `records.json` of the same folder holds the correct task result.
+- Resolution: the flag is true only when `register_challenger` succeeded and its result holds a `registered_version` that is not `None`. The `summary.json` of the run of 8 December 2026 was written again at the end of the run (22:01:55 UTC, after the last resume, at commit `62ff64b`, which contains the correction) and gives `registered: false` for that run, in agreement with the `register_challenger` result in `records.json` of the same folder (`registered_version: None`).
 - Verification: `tests/harness/test_replay_fileops.py::test_rejected_run_is_not_registered` and `::test_registered_only_with_a_version`; `tests/harness/test_replay_driver.py::test_waits_for_triggered_runs` (a registered run gives `registered: true`).
 
 ### A model version from `search_model_versions` has no `model_id`
@@ -105,3 +105,17 @@
 - Cause: with the MLflow 3.18 client against the tracking server, the model versions returned by `search_model_versions` carry the logged model only in `source`, not in `model_id`.
 - Resolution: the part takes the model URIs of both variants from the run's stage record `stages/fit.json` (`variants.<v>.model_uri`), falls back to `source` for variant (a), and reads the logged model id from the URI (`models:/m-<id>`).
 - Verification: read-only trial of the part alone against the kind cluster (`--skip` of all other parts, `--keep-models`, output in a scratch folder, not kept): 1 version, 7 files, 56,034,787 bytes, `boosters_matching_logged_sha256: 2`. Scored on the stored table of 2023-12, the collected variant (a), variant (b) and B0 table gave 2.668716115371728, 3.384195994803117 and 4.113162097943934, equal to the run's `val_mae`, `variant_b_val_mae` and `b0_val_mae`. Test: `tests/harness/test_replay_collect.py::test_keep_models_stores_the_files`.
+
+### The runbook registered the faulty version without the alias `challenger`
+- Stage: rollback test through the promotion DAG after the closed-loop run of M3 (9 December 2026).
+- Detected: the promotion run for version 3 failed at `open_pull_request` after three tries: "version 3 of nyc-green-duration does not carry @challenger (aliases: none)" (`reports/replay/m3-rollback-20261209/dag-run.json`).
+- Cause: the operator's command `harness faults register --kind failing --from-version 2` lacked `--alias challenger`, which `docs/robustness.md` names as required for the promotion path. The promotion refuses a version that is not the challenger, as designed.
+- Resolution: version 3 removed; version 4 registered with `--alias challenger`; the runbook corrected.
+- Verification: the promotion run for version 4 opened pull request #41 and ended as an expected rollback (`reports/replay/m3-rollback-20261209/dag-run-run2.json`).
+
+### The host-side watcher of the manual-approval run was stopped; its result file is empty
+- Stage: manual-approval test after the closed-loop run of M3 (9 December 2026, promotion run `replay__promotion__20261208T221837Z_d4e35b`).
+- Detected: at about 22:27Z (01:27 local time) the tool that ran the operator's commands stopped two background commands because the workstation was critically low on memory; one of them was `harness replay dag-run --wait` for this run. 4.0 GB of 31.7 GB were free afterwards; the WSL machine of Docker Desktop held 15.8 GB. The command's result file `dag-run.json` was left with 0 bytes (it is not kept in the repository), and the background client load of that command ended with it.
+- Cause: `replay dag-run --wait` writes its result document only when the wait ends, so a stopped command leaves an empty file. The memory shortage came from other programs on the workstation next to the cluster; it was not investigated further.
+- Resolution: none in the code. The DAG run is independent of the watcher and went on in the cluster: it ended with success at 22:34:08Z. Its record is taken from the collected Airflow data instead of the watcher's file. No statistics of the background client load exist for this run; the request rates per pod are in `reports/replay/m3-manual-approval-20261209/prometheus-request-rate-2218Z-2300Z.json`.
+- Verification: `collected-20261209T063658Z/airflow/dag_runs.json` (run state `success`, configuration `mode: manual`, `version: 1`); `smoke-after-promotion.json` of the same folder (32 checks passed, version 1, run at 06:34Z on 9 December).

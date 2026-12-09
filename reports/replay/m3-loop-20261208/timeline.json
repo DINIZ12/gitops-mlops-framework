@@ -1,0 +1,2174 @@
+{
+  "written_utc": "2026-12-08T22:01:55+00:00",
+  "started_utc": "2026-12-08T18:40:06+00:00",
+  "framework_version": "0.2.0",
+  "framework_source_sha256": "1fa26a1b33ab11d6d636d86bdb34499d303637e5d96452d7a28156a028e7db8a",
+  "harness_source_sha256": "a459a323ab62bfadb9895b4b1158a89741ef9a8a0f47d853cd863ec0e9727674",
+  "git_commit": "62ff64bfe1cb2fc18e25f4681c3d3ec8d3b7f965",
+  "git_dirty": false,
+  "options": {
+    "months": [
+      "2024-01",
+      "2024-02"
+    ],
+    "mirror": "C:/Users/MSI/Desktop/Special Topics 1/tlc-mirror",
+    "out": "reports/replay/m3-loop-20261208",
+    "scenario": "S1",
+    "scenario_month": "2024-02",
+    "api": "http://127.0.0.1:18000",
+    "airflow": "http://127.0.0.1:18081",
+    "object_store": "http://127.0.0.1:18333",
+    "source_in_cluster": "http://seaweedfs.mlops-core.svc.cluster.local:8333/tlc-mirror",
+    "env_file": "C:/Users/MSI/Desktop/Special Topics 1/mlops-framework/deploy/.env",
+    "resume": true,
+    "days": null,
+    "trips_per_request": 100,
+    "background_month": "2023-12",
+    "background_rate": 5.0,
+    "run_limit_s": 3600.0,
+    "wait_limit_s": 10800.0,
+    "poll_s": 5.0,
+    "settle_s": 12.0,
+    "asset_wait_s": 180.0,
+    "strict_counts": false
+  },
+  "timeline": [
+    {
+      "step": "2024-01/01/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-01",
+      "started_utc": "2026-12-08T18:40:07+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1189,
+        "requests": 24,
+        "accepted": 1129,
+        "refused": 60,
+        "versions": {
+          "1": 1129
+        }
+      },
+      "finished_utc": "2026-12-08T18:40:08+00:00",
+      "seconds": 1.52
+    },
+    {
+      "step": "2024-01/01/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-01",
+      "started_utc": "2026-12-08T18:40:08+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-01-monitor__20261208T184021Z_a4ce04",
+        "runs": 0,
+        "trigger": "none"
+      },
+      "finished_utc": "2026-12-08T18:41:37+00:00",
+      "seconds": 88.3
+    },
+    {
+      "step": "2024-01/02/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-02",
+      "started_utc": "2026-12-08T18:41:37+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1668,
+        "requests": 34,
+        "accepted": 1551,
+        "refused": 117,
+        "versions": {
+          "1": 1551
+        }
+      },
+      "finished_utc": "2026-12-08T18:41:38+00:00",
+      "seconds": 1.83
+    },
+    {
+      "step": "2024-01/02/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-02",
+      "started_utc": "2026-12-08T18:41:38+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-02-monitor__20261208T184151Z_97e591",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T18:42:36+00:00",
+      "seconds": 57.97
+    },
+    {
+      "step": "2024-01/03/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-03",
+      "started_utc": "2026-12-08T18:42:36+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1790,
+        "requests": 36,
+        "accepted": 1697,
+        "refused": 93,
+        "versions": {
+          "1": 1697
+        }
+      },
+      "finished_utc": "2026-12-08T18:42:38+00:00",
+      "seconds": 1.94
+    },
+    {
+      "step": "2024-01/03/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-03",
+      "started_utc": "2026-12-08T18:42:38+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-03-monitor__20261208T184250Z_f48dd0",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T18:43:36+00:00",
+      "seconds": 57.98
+    },
+    {
+      "step": "2024-01/04/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-04",
+      "started_utc": "2026-12-08T18:43:36+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 2101,
+        "requests": 42,
+        "accepted": 1987,
+        "refused": 114,
+        "versions": {
+          "1": 1987
+        }
+      },
+      "finished_utc": "2026-12-08T18:43:39+00:00",
+      "seconds": 2.58
+    },
+    {
+      "step": "2024-01/04/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-04",
+      "started_utc": "2026-12-08T18:43:39+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-04-monitor__20261208T184351Z_160c8f",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T18:44:37+00:00",
+      "seconds": 57.92
+    },
+    {
+      "step": "2024-01/05/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-05",
+      "started_utc": "2026-12-08T18:44:37+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 2119,
+        "requests": 43,
+        "accepted": 2031,
+        "refused": 88,
+        "versions": {
+          "1": 2031
+        }
+      },
+      "finished_utc": "2026-12-08T18:44:39+00:00",
+      "seconds": 2.4
+    },
+    {
+      "step": "2024-01/05/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-05",
+      "started_utc": "2026-12-08T18:44:39+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-05-monitor__20261208T184451Z_8a2834",
+        "runs": 0,
+        "trigger": "none"
+      },
+      "finished_utc": "2026-12-08T18:45:22+00:00",
+      "seconds": 42.68
+    },
+    {
+      "step": "2024-01/06/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-06",
+      "started_utc": "2026-12-08T18:45:22+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1628,
+        "requests": 34,
+        "accepted": 1534,
+        "refused": 94,
+        "versions": {
+          "1": 1534
+        }
+      },
+      "finished_utc": "2026-12-08T18:45:24+00:00",
+      "seconds": 2.18
+    },
+    {
+      "step": "2024-01/06/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-06",
+      "started_utc": "2026-12-08T18:45:24+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-06-monitor__20261208T184536Z_217f11",
+        "runs": 0,
+        "trigger": "none"
+      },
+      "finished_utc": "2026-12-08T18:46:07+00:00",
+      "seconds": 42.67
+    },
+    {
+      "step": "2024-01/07/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-07",
+      "started_utc": "2026-12-08T18:46:07+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1129,
+        "requests": 24,
+        "accepted": 1082,
+        "refused": 47,
+        "versions": {
+          "1": 1082
+        }
+      },
+      "finished_utc": "2026-12-08T18:46:08+00:00",
+      "seconds": 1.22
+    },
+    {
+      "step": "2024-01/07/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-07",
+      "started_utc": "2026-12-08T18:46:08+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-07-monitor__20261208T184620Z_e01557",
+        "runs": 0,
+        "trigger": "none"
+      },
+      "finished_utc": "2026-12-08T18:46:56+00:00",
+      "seconds": 47.71
+    },
+    {
+      "step": "2024-01/08/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-08",
+      "started_utc": "2026-12-08T18:46:56+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1952,
+        "requests": 38,
+        "accepted": 1832,
+        "refused": 120,
+        "versions": {
+          "1": 1832
+        }
+      },
+      "finished_utc": "2026-12-08T18:46:59+00:00",
+      "seconds": 2.69
+    },
+    {
+      "step": "2024-01/08/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-08",
+      "started_utc": "2026-12-08T18:46:59+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-08-monitor__20261208T184711Z_45682d",
+        "runs": 0,
+        "trigger": "none"
+      },
+      "finished_utc": "2026-12-08T18:47:41+00:00",
+      "seconds": 42.73
+    },
+    {
+      "step": "2024-01/09/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-09",
+      "started_utc": "2026-12-08T18:47:41+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 2061,
+        "requests": 42,
+        "accepted": 1946,
+        "refused": 115,
+        "versions": {
+          "1": 1946
+        }
+      },
+      "finished_utc": "2026-12-08T18:47:44+00:00",
+      "seconds": 2.7
+    },
+    {
+      "step": "2024-01/09/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-09",
+      "started_utc": "2026-12-08T18:47:44+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-09-monitor__20261208T184756Z_bbe95b",
+        "runs": 0,
+        "trigger": "none"
+      },
+      "finished_utc": "2026-12-08T18:48:27+00:00",
+      "seconds": 42.73
+    },
+    {
+      "step": "2024-01/10/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-10",
+      "started_utc": "2026-12-08T18:48:27+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 2015,
+        "requests": 42,
+        "accepted": 1907,
+        "refused": 108,
+        "versions": {
+          "1": 1907
+        }
+      },
+      "finished_utc": "2026-12-08T18:48:29+00:00",
+      "seconds": 2.38
+    },
+    {
+      "step": "2024-01/10/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-10",
+      "started_utc": "2026-12-08T18:48:29+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-10-monitor__20261208T184841Z_4a283a",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T18:49:32+00:00",
+      "seconds": 63.02
+    },
+    {
+      "step": "2024-01/11/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-11",
+      "started_utc": "2026-12-08T18:49:32+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 2095,
+        "requests": 42,
+        "accepted": 1986,
+        "refused": 109,
+        "versions": {
+          "1": 1986
+        }
+      },
+      "finished_utc": "2026-12-08T18:49:35+00:00",
+      "seconds": 2.39
+    },
+    {
+      "step": "2024-01/11/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-11",
+      "started_utc": "2026-12-08T18:49:35+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-11-monitor__20261208T184947Z_6b8989",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T18:50:33+00:00",
+      "seconds": 57.98
+    },
+    {
+      "step": "2024-01/12/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-12",
+      "started_utc": "2026-12-08T18:50:33+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 2046,
+        "requests": 42,
+        "accepted": 1952,
+        "refused": 94,
+        "versions": {
+          "1": 1952
+        }
+      },
+      "finished_utc": "2026-12-08T18:50:35+00:00",
+      "seconds": 2.35
+    },
+    {
+      "step": "2024-01/12/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-12",
+      "started_utc": "2026-12-08T18:50:35+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-12-monitor__20261208T185047Z_8ab293",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T18:51:33+00:00",
+      "seconds": 58.03
+    },
+    {
+      "step": "2024-01/13/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-13",
+      "started_utc": "2026-12-08T18:51:33+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1699,
+        "requests": 34,
+        "accepted": 1622,
+        "refused": 77,
+        "versions": {
+          "1": 1622
+        }
+      },
+      "finished_utc": "2026-12-08T18:51:35+00:00",
+      "seconds": 1.99
+    },
+    {
+      "step": "2024-01/13/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-13",
+      "started_utc": "2026-12-08T18:51:35+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-13-monitor__20261208T185147Z_c4c2bc",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T18:52:44+00:00",
+      "seconds": 68.51
+    },
+    {
+      "step": "2024-01/14/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-14",
+      "started_utc": "2026-12-08T18:52:44+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1432,
+        "requests": 29,
+        "accepted": 1370,
+        "refused": 62,
+        "versions": {
+          "1": 1370
+        }
+      },
+      "finished_utc": "2026-12-08T18:52:46+00:00",
+      "seconds": 2.75
+    },
+    {
+      "step": "2024-01/14/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-14",
+      "started_utc": "2026-12-08T18:52:46+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-14-monitor__20261208T185258Z_e82109",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T18:53:49+00:00",
+      "seconds": 63.11
+    },
+    {
+      "step": "2024-01/15/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-15",
+      "started_utc": "2026-12-08T18:53:49+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1332,
+        "requests": 28,
+        "accepted": 1242,
+        "refused": 90,
+        "versions": {
+          "1": 1242
+        }
+      },
+      "finished_utc": "2026-12-08T18:53:51+00:00",
+      "seconds": 1.71
+    },
+    {
+      "step": "2024-01/15/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-15",
+      "started_utc": "2026-12-08T18:53:51+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-15-monitor__20261208T185403Z_b9cdbb",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T18:54:49+00:00",
+      "seconds": 58.08
+    },
+    {
+      "step": "2024-01/16/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-16",
+      "started_utc": "2026-12-08T18:54:49+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1877,
+        "requests": 33,
+        "accepted": 1813,
+        "refused": 64,
+        "versions": {
+          "1": 1813
+        }
+      },
+      "finished_utc": "2026-12-08T18:54:52+00:00",
+      "seconds": 2.46
+    },
+    {
+      "step": "2024-01/16/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-16",
+      "started_utc": "2026-12-08T18:54:52+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-16-monitor__20261208T185504Z_5b9edf",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T18:55:55+00:00",
+      "seconds": 63.1
+    },
+    {
+      "step": "2024-01/17/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-17",
+      "started_utc": "2026-12-08T18:55:55+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 2225,
+        "requests": 46,
+        "accepted": 2134,
+        "refused": 91,
+        "versions": {
+          "1": 2134
+        }
+      },
+      "finished_utc": "2026-12-08T18:55:58+00:00",
+      "seconds": 2.78
+    },
+    {
+      "step": "2024-01/17/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-17",
+      "started_utc": "2026-12-08T18:55:58+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-17-monitor__20261208T185610Z_c168dd",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T18:57:01+00:00",
+      "seconds": 63.02
+    },
+    {
+      "step": "2024-01/18/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-18",
+      "started_utc": "2026-12-08T18:57:01+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 2113,
+        "requests": 43,
+        "accepted": 1996,
+        "refused": 117,
+        "versions": {
+          "1": 1996
+        }
+      },
+      "finished_utc": "2026-12-08T18:57:03+00:00",
+      "seconds": 2.74
+    },
+    {
+      "step": "2024-01/18/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-18",
+      "started_utc": "2026-12-08T18:57:03+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-18-monitor__20261208T185716Z_57a258",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T18:58:07+00:00",
+      "seconds": 63.06
+    },
+    {
+      "step": "2024-01/19/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-19",
+      "started_utc": "2026-12-08T18:58:07+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1980,
+        "requests": 40,
+        "accepted": 1878,
+        "refused": 102,
+        "versions": {
+          "1": 1878
+        }
+      },
+      "finished_utc": "2026-12-08T18:58:09+00:00",
+      "seconds": 2.38
+    },
+    {
+      "step": "2024-01/19/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-19",
+      "started_utc": "2026-12-08T18:58:09+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-19-monitor__20261208T185821Z_fb6618",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T18:59:07+00:00",
+      "seconds": 58.0
+    },
+    {
+      "step": "2024-01/20/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-20",
+      "started_utc": "2026-12-08T18:59:07+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1689,
+        "requests": 34,
+        "accepted": 1606,
+        "refused": 83,
+        "versions": {
+          "1": 1606
+        }
+      },
+      "finished_utc": "2026-12-08T18:59:09+00:00",
+      "seconds": 1.81
+    },
+    {
+      "step": "2024-01/20/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-20",
+      "started_utc": "2026-12-08T18:59:09+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-20-monitor__20261208T185921Z_7b1d5c",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T19:00:07+00:00",
+      "seconds": 57.98
+    },
+    {
+      "step": "2024-01/21/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-21",
+      "started_utc": "2026-12-08T19:00:07+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1402,
+        "requests": 29,
+        "accepted": 1339,
+        "refused": 63,
+        "versions": {
+          "1": 1339
+        }
+      },
+      "finished_utc": "2026-12-08T19:00:08+00:00",
+      "seconds": 1.67
+    },
+    {
+      "step": "2024-01/21/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-21",
+      "started_utc": "2026-12-08T19:00:09+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-21-monitor__20261208T190021Z_7d4809",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T19:01:12+00:00",
+      "seconds": 63.06
+    },
+    {
+      "step": "2024-01/22/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-22",
+      "started_utc": "2026-12-08T19:02:14+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1872,
+        "requests": 38,
+        "accepted": 1764,
+        "refused": 108,
+        "versions": {
+          "1": 1764
+        }
+      },
+      "finished_utc": "2026-12-08T19:02:15+00:00",
+      "seconds": 1.11
+    },
+    {
+      "step": "2024-01/22/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-22",
+      "started_utc": "2026-12-08T19:02:15+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-22-monitor__20261208T190227Z_753c14",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T19:03:18+00:00",
+      "seconds": 63.17
+    },
+    {
+      "step": "2024-01/23/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-23",
+      "started_utc": "2026-12-08T19:03:18+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1903,
+        "requests": 40,
+        "accepted": 1792,
+        "refused": 111,
+        "versions": {
+          "1": 1792
+        }
+      },
+      "finished_utc": "2026-12-08T19:03:20+00:00",
+      "seconds": 2.55
+    },
+    {
+      "step": "2024-01/23/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-23",
+      "started_utc": "2026-12-08T19:03:20+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-23-monitor__20261208T190332Z_8a81fb",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T19:04:24+00:00",
+      "seconds": 63.2
+    },
+    {
+      "step": "2024-01/24/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-24",
+      "started_utc": "2026-12-08T19:04:24+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 2026,
+        "requests": 42,
+        "accepted": 1928,
+        "refused": 98,
+        "versions": {
+          "1": 1928
+        }
+      },
+      "finished_utc": "2026-12-08T19:04:27+00:00",
+      "seconds": 3.22
+    },
+    {
+      "step": "2024-01/24/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-24",
+      "started_utc": "2026-12-08T19:04:27+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-24-monitor__20261208T190439Z_18e955",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T19:05:30+00:00",
+      "seconds": 63.1
+    },
+    {
+      "step": "2024-01/25/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-25",
+      "started_utc": "2026-12-08T19:05:30+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 2074,
+        "requests": 42,
+        "accepted": 1962,
+        "refused": 112,
+        "versions": {
+          "1": 1962
+        }
+      },
+      "finished_utc": "2026-12-08T19:05:32+00:00",
+      "seconds": 2.16
+    },
+    {
+      "step": "2024-01/25/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-25",
+      "started_utc": "2026-12-08T19:05:32+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-25-monitor__20261208T190544Z_57ea5d",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T19:06:35+00:00",
+      "seconds": 63.14
+    },
+    {
+      "step": "2024-01/26/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-26",
+      "started_utc": "2026-12-08T19:06:35+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 2032,
+        "requests": 42,
+        "accepted": 1905,
+        "refused": 127,
+        "versions": {
+          "1": 1905
+        }
+      },
+      "finished_utc": "2026-12-08T19:06:38+00:00",
+      "seconds": 2.29
+    },
+    {
+      "step": "2024-01/26/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-26",
+      "started_utc": "2026-12-08T19:06:38+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-26-monitor__20261208T190650Z_304be8",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T19:07:36+00:00",
+      "seconds": 58.0
+    },
+    {
+      "step": "2024-01/27/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-27",
+      "started_utc": "2026-12-08T19:07:36+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1583,
+        "requests": 31,
+        "accepted": 1516,
+        "refused": 67,
+        "versions": {
+          "1": 1516
+        }
+      },
+      "finished_utc": "2026-12-08T19:07:38+00:00",
+      "seconds": 1.97
+    },
+    {
+      "step": "2024-01/27/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-27",
+      "started_utc": "2026-12-08T19:07:38+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-27-monitor__20261208T190750Z_a1ebcd",
+        "runs": 0,
+        "trigger": "none"
+      },
+      "finished_utc": "2026-12-08T19:08:25+00:00",
+      "seconds": 47.71
+    },
+    {
+      "step": "2024-01/28/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-28",
+      "started_utc": "2026-12-08T19:08:25+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1415,
+        "requests": 30,
+        "accepted": 1356,
+        "refused": 59,
+        "versions": {
+          "1": 1356
+        }
+      },
+      "finished_utc": "2026-12-08T19:08:27+00:00",
+      "seconds": 1.95
+    },
+    {
+      "step": "2024-01/28/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-28",
+      "started_utc": "2026-12-08T19:08:27+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-28-monitor__20261208T190839Z_c1dbd9",
+        "runs": 0,
+        "trigger": "none"
+      },
+      "finished_utc": "2026-12-08T19:09:10+00:00",
+      "seconds": 42.77
+    },
+    {
+      "step": "2024-01/29/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-29",
+      "started_utc": "2026-12-08T19:09:10+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1984,
+        "requests": 40,
+        "accepted": 1889,
+        "refused": 95,
+        "versions": {
+          "1": 1889
+        }
+      },
+      "finished_utc": "2026-12-08T19:09:13+00:00",
+      "seconds": 2.51
+    },
+    {
+      "step": "2024-01/29/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-29",
+      "started_utc": "2026-12-08T19:09:13+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-29-monitor__20261208T190925Z_6e42d9",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T19:10:16+00:00",
+      "seconds": 63.03
+    },
+    {
+      "step": "2024-01/30/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-30",
+      "started_utc": "2026-12-08T19:10:16+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 2013,
+        "requests": 41,
+        "accepted": 1896,
+        "refused": 117,
+        "versions": {
+          "1": 1896
+        }
+      },
+      "finished_utc": "2026-12-08T19:10:18+00:00",
+      "seconds": 2.27
+    },
+    {
+      "step": "2024-01/30/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-30",
+      "started_utc": "2026-12-08T19:10:18+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-30-monitor__20261208T191030Z_71418d",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T19:11:16+00:00",
+      "seconds": 57.99
+    },
+    {
+      "step": "2024-01/31/send",
+      "kind": "send",
+      "month": "2024-01",
+      "day": "2024-01-31",
+      "started_utc": "2026-12-08T19:11:16+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 2105,
+        "requests": 42,
+        "accepted": 1991,
+        "refused": 114,
+        "versions": {
+          "1": 1991
+        }
+      },
+      "finished_utc": "2026-12-08T19:11:19+00:00",
+      "seconds": 2.47
+    },
+    {
+      "step": "2024-01/31/monitor",
+      "kind": "monitor",
+      "month": "2024-01",
+      "day": "2024-01-31",
+      "started_utc": "2026-12-08T19:11:19+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-01-31-monitor__20261208T191131Z_f42113",
+        "runs": 0,
+        "trigger": "none"
+      },
+      "finished_utc": "2026-12-08T19:12:01+00:00",
+      "seconds": 42.64
+    },
+    {
+      "step": "2024-01/publish",
+      "kind": "publish",
+      "month": "2024-01",
+      "day": null,
+      "started_utc": "2026-12-08T19:12:01+00:00",
+      "status": "done",
+      "detail": {
+        "bucket": "tlc-mirror",
+        "key": "trip-data/green_tripdata_2024-01.parquet",
+        "status": "uploaded",
+        "bytes": 1362284,
+        "sha256": "1512a953bed564ac68dcb622827424dfb4f68ad93c2a4572e50ef6ab0b09c1ad"
+      },
+      "finished_utc": "2026-12-08T19:12:02+00:00",
+      "seconds": 0.74
+    },
+    {
+      "step": "2024-01/ingest",
+      "kind": "ingest",
+      "month": "2024-01",
+      "day": null,
+      "started_utc": "2026-12-08T19:12:02+00:00",
+      "status": "done",
+      "detail": {
+        "ingestion_run_id": "replay__ingestion__2024-01-ingest__20261208T191202Z_0fa303",
+        "conf": {
+          "month": "2024-01",
+          "source": "http://seaweedfs.mlops-core.svc.cluster.local:8333/tlc-mirror",
+          "as_of": "2024-02-01",
+          "pointer": "publish"
+        },
+        "state": "success",
+        "asset_runs_missing": [],
+        "runs": [
+          "monitoring/asset_triggered__2026-12-08T19:12:32.113779+00:00_ycVdPFnM/success",
+          "training/asset_triggered__2026-12-08T19:12:32.113786+00:00_2JuOKRGn/success"
+        ]
+      },
+      "finished_utc": "2026-12-08T19:14:02+00:00",
+      "seconds": 119.67
+    },
+    {
+      "step": "2024-02/01/send",
+      "kind": "send",
+      "month": "2024-02",
+      "day": "2024-02-01",
+      "started_utc": "2026-12-08T19:14:02+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 2046,
+        "requests": 41,
+        "accepted": 1947,
+        "refused": 99,
+        "versions": {
+          "1": 1947
+        }
+      },
+      "finished_utc": "2026-12-08T19:14:04+00:00",
+      "seconds": 2.68
+    },
+    {
+      "step": "2024-02/01/monitor",
+      "kind": "monitor",
+      "month": "2024-02",
+      "day": "2024-02-01",
+      "started_utc": "2026-12-08T19:14:04+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-02-01-monitor__20261208T191416Z_83077d",
+        "runs": 0,
+        "trigger": "none"
+      },
+      "finished_utc": "2026-12-08T19:14:52+00:00",
+      "seconds": 47.73
+    },
+    {
+      "step": "2024-02/02/send",
+      "kind": "send",
+      "month": "2024-02",
+      "day": "2024-02-02",
+      "started_utc": "2026-12-08T19:14:52+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 2077,
+        "requests": 42,
+        "accepted": 1974,
+        "refused": 103,
+        "versions": {
+          "1": 1974
+        }
+      },
+      "finished_utc": "2026-12-08T19:14:55+00:00",
+      "seconds": 2.69
+    },
+    {
+      "step": "2024-02/02/monitor",
+      "kind": "monitor",
+      "month": "2024-02",
+      "day": "2024-02-02",
+      "started_utc": "2026-12-08T19:14:55+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-02-02-monitor__20261208T191507Z_5ae2dc",
+        "runs": 0,
+        "trigger": "none"
+      },
+      "finished_utc": "2026-12-08T19:15:43+00:00",
+      "seconds": 47.78
+    },
+    {
+      "step": "2024-02/03/send",
+      "kind": "send",
+      "month": "2024-02",
+      "day": "2024-02-03",
+      "started_utc": "2026-12-08T19:15:43+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1708,
+        "requests": 35,
+        "accepted": 1629,
+        "refused": 79,
+        "versions": {
+          "1": 1629
+        }
+      },
+      "finished_utc": "2026-12-08T19:15:45+00:00",
+      "seconds": 2.0
+    },
+    {
+      "step": "2024-02/03/monitor",
+      "kind": "monitor",
+      "month": "2024-02",
+      "day": "2024-02-03",
+      "started_utc": "2026-12-08T19:15:45+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-02-03-monitor__20261208T191557Z_3e4a77",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T19:23:56+00:00",
+      "seconds": 490.91
+    },
+    {
+      "step": "2024-02/04/send",
+      "kind": "send",
+      "month": "2024-02",
+      "day": "2024-02-04",
+      "started_utc": "2026-12-08T19:23:56+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1393,
+        "requests": 28,
+        "accepted": 1309,
+        "refused": 84,
+        "versions": {
+          "1": 1309
+        }
+      },
+      "finished_utc": "2026-12-08T19:23:58+00:00",
+      "seconds": 1.85
+    },
+    {
+      "step": "2024-02/04/monitor",
+      "kind": "monitor",
+      "month": "2024-02",
+      "day": "2024-02-04",
+      "started_utc": "2026-12-08T19:23:58+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-02-04-monitor__20261208T192410Z_2c2d4d",
+        "runs": 0,
+        "trigger": "none"
+      },
+      "finished_utc": "2026-12-08T19:24:45+00:00",
+      "seconds": 47.8
+    },
+    {
+      "step": "2024-02/05/send",
+      "kind": "send",
+      "month": "2024-02",
+      "day": "2024-02-05",
+      "started_utc": "2026-12-08T19:24:45+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1957,
+        "requests": 39,
+        "accepted": 1859,
+        "refused": 98,
+        "versions": {
+          "1": 1859
+        }
+      },
+      "finished_utc": "2026-12-08T19:24:48+00:00",
+      "seconds": 2.29
+    },
+    {
+      "step": "2024-02/05/monitor",
+      "kind": "monitor",
+      "month": "2024-02",
+      "day": "2024-02-05",
+      "started_utc": "2026-12-08T19:24:48+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-02-05-monitor__20261208T192500Z_e2cdd2",
+        "runs": 0,
+        "trigger": "none"
+      },
+      "finished_utc": "2026-12-08T19:25:30+00:00",
+      "seconds": 42.7
+    },
+    {
+      "step": "2024-02/06/send",
+      "kind": "send",
+      "month": "2024-02",
+      "day": "2024-02-06",
+      "started_utc": "2026-12-08T19:25:30+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 2027,
+        "requests": 42,
+        "accepted": 1930,
+        "refused": 97,
+        "versions": {
+          "1": 1930
+        }
+      },
+      "finished_utc": "2026-12-08T19:25:33+00:00",
+      "seconds": 2.81
+    },
+    {
+      "step": "2024-02/06/monitor",
+      "kind": "monitor",
+      "month": "2024-02",
+      "day": "2024-02-06",
+      "started_utc": "2026-12-08T19:25:33+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-02-06-monitor__20261208T192545Z_3aa4e4",
+        "runs": 0,
+        "trigger": "none"
+      },
+      "finished_utc": "2026-12-08T19:26:16+00:00",
+      "seconds": 42.63
+    },
+    {
+      "step": "2024-02/07/send",
+      "kind": "send",
+      "month": "2024-02",
+      "day": "2024-02-07",
+      "started_utc": "2026-12-08T19:26:16+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1973,
+        "requests": 40,
+        "accepted": 1860,
+        "refused": 113,
+        "versions": {
+          "1": 1860
+        }
+      },
+      "finished_utc": "2026-12-08T19:26:18+00:00",
+      "seconds": 2.05
+    },
+    {
+      "step": "2024-02/07/monitor",
+      "kind": "monitor",
+      "month": "2024-02",
+      "day": "2024-02-07",
+      "started_utc": "2026-12-08T19:26:18+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-02-07-monitor__20261208T192630Z_5affa8",
+        "runs": 0,
+        "trigger": "none"
+      },
+      "finished_utc": "2026-12-08T19:27:01+00:00",
+      "seconds": 42.69
+    },
+    {
+      "step": "2024-02/08/send",
+      "kind": "send",
+      "month": "2024-02",
+      "day": "2024-02-08",
+      "started_utc": "2026-12-08T19:27:01+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 2176,
+        "requests": 44,
+        "accepted": 2057,
+        "refused": 119,
+        "versions": {
+          "1": 2057
+        }
+      },
+      "finished_utc": "2026-12-08T19:27:04+00:00",
+      "seconds": 3.17
+    },
+    {
+      "step": "2024-02/08/monitor",
+      "kind": "monitor",
+      "month": "2024-02",
+      "day": "2024-02-08",
+      "started_utc": "2026-12-08T19:27:04+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-02-08-monitor__20261208T192716Z_9340c4",
+        "runs": 0,
+        "trigger": "none"
+      },
+      "finished_utc": "2026-12-08T19:27:47+00:00",
+      "seconds": 42.68
+    },
+    {
+      "step": "2024-02/09/send",
+      "kind": "send",
+      "month": "2024-02",
+      "day": "2024-02-09",
+      "started_utc": "2026-12-08T19:27:47+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 2120,
+        "requests": 42,
+        "accepted": 2016,
+        "refused": 104,
+        "versions": {
+          "1": 2016
+        }
+      },
+      "finished_utc": "2026-12-08T19:27:49+00:00",
+      "seconds": 2.76
+    },
+    {
+      "step": "2024-02/09/monitor",
+      "kind": "monitor",
+      "month": "2024-02",
+      "day": "2024-02-09",
+      "started_utc": "2026-12-08T19:27:49+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-02-09-monitor__20261208T192802Z_03fca2",
+        "runs": 0,
+        "trigger": "none"
+      },
+      "finished_utc": "2026-12-08T19:28:32+00:00",
+      "seconds": 42.67
+    },
+    {
+      "step": "2024-02/10/send",
+      "kind": "send",
+      "month": "2024-02",
+      "day": "2024-02-10",
+      "started_utc": "2026-12-08T19:28:32+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1721,
+        "requests": 36,
+        "accepted": 1645,
+        "refused": 76,
+        "versions": {
+          "1": 1645
+        }
+      },
+      "finished_utc": "2026-12-08T19:28:34+00:00",
+      "seconds": 2.28
+    },
+    {
+      "step": "2024-02/10/monitor",
+      "kind": "monitor",
+      "month": "2024-02",
+      "day": "2024-02-10",
+      "started_utc": "2026-12-08T19:28:35+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-02-10-monitor__20261208T192847Z_927f45",
+        "runs": 0,
+        "trigger": "none"
+      },
+      "finished_utc": "2026-12-08T19:29:17+00:00",
+      "seconds": 42.68
+    },
+    {
+      "step": "2024-02/11/send",
+      "kind": "send",
+      "month": "2024-02",
+      "day": "2024-02-11",
+      "started_utc": "2026-12-08T19:29:17+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1449,
+        "requests": 29,
+        "accepted": 1393,
+        "refused": 56,
+        "versions": {
+          "1": 1393
+        }
+      },
+      "finished_utc": "2026-12-08T19:29:19+00:00",
+      "seconds": 1.67
+    },
+    {
+      "step": "2024-02/11/monitor",
+      "kind": "monitor",
+      "month": "2024-02",
+      "day": "2024-02-11",
+      "started_utc": "2026-12-08T19:29:19+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-02-11-monitor__20261208T192931Z_193a13",
+        "runs": 0,
+        "trigger": "none"
+      },
+      "finished_utc": "2026-12-08T19:30:02+00:00",
+      "seconds": 42.66
+    },
+    {
+      "step": "2024-02/12/send",
+      "kind": "send",
+      "month": "2024-02",
+      "day": "2024-02-12",
+      "started_utc": "2026-12-08T19:30:02+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1992,
+        "requests": 40,
+        "accepted": 1875,
+        "refused": 117,
+        "versions": {
+          "1": 1875
+        }
+      },
+      "finished_utc": "2026-12-08T19:30:05+00:00",
+      "seconds": 3.02
+    },
+    {
+      "step": "2024-02/12/monitor",
+      "kind": "monitor",
+      "month": "2024-02",
+      "day": "2024-02-12",
+      "started_utc": "2026-12-08T19:30:05+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-02-12-monitor__20261208T193017Z_ade638",
+        "runs": 0,
+        "trigger": "none"
+      },
+      "finished_utc": "2026-12-08T19:30:52+00:00",
+      "seconds": 47.71
+    },
+    {
+      "step": "2024-02/13/send",
+      "kind": "send",
+      "month": "2024-02",
+      "day": "2024-02-13",
+      "started_utc": "2026-12-08T19:30:52+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1075,
+        "requests": 22,
+        "accepted": 1003,
+        "refused": 72,
+        "versions": {
+          "1": 1003
+        }
+      },
+      "finished_utc": "2026-12-08T19:30:54+00:00",
+      "seconds": 1.14
+    },
+    {
+      "step": "2024-02/13/monitor",
+      "kind": "monitor",
+      "month": "2024-02",
+      "day": "2024-02-13",
+      "started_utc": "2026-12-08T19:30:54+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-02-13-monitor__20261208T193106Z_a711c9",
+        "runs": 0,
+        "trigger": "none"
+      },
+      "finished_utc": "2026-12-08T19:31:36+00:00",
+      "seconds": 42.67
+    },
+    {
+      "step": "2024-02/14/send",
+      "kind": "send",
+      "month": "2024-02",
+      "day": "2024-02-14",
+      "started_utc": "2026-12-08T19:31:36+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 2378,
+        "requests": 48,
+        "accepted": 2243,
+        "refused": 135,
+        "versions": {
+          "1": 2243
+        }
+      },
+      "finished_utc": "2026-12-08T19:31:39+00:00",
+      "seconds": 2.77
+    },
+    {
+      "step": "2024-02/14/monitor",
+      "kind": "monitor",
+      "month": "2024-02",
+      "day": "2024-02-14",
+      "started_utc": "2026-12-08T19:31:39+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-02-14-monitor__20261208T193151Z_a667b1",
+        "runs": 0,
+        "trigger": "none"
+      },
+      "finished_utc": "2026-12-08T19:32:22+00:00",
+      "seconds": 42.66
+    },
+    {
+      "step": "2024-02/15/send",
+      "kind": "send",
+      "month": "2024-02",
+      "day": "2024-02-15",
+      "started_utc": "2026-12-08T19:32:22+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 2254,
+        "requests": 46,
+        "accepted": 2111,
+        "refused": 143,
+        "versions": {
+          "1": 2111
+        }
+      },
+      "finished_utc": "2026-12-08T19:32:25+00:00",
+      "seconds": 3.11
+    },
+    {
+      "step": "2024-02/15/monitor",
+      "kind": "monitor",
+      "month": "2024-02",
+      "day": "2024-02-15",
+      "started_utc": "2026-12-08T19:32:25+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-02-15-monitor__20261208T193237Z_1b87a9",
+        "runs": 0,
+        "trigger": "none"
+      },
+      "finished_utc": "2026-12-08T19:33:08+00:00",
+      "seconds": 42.74
+    },
+    {
+      "step": "2024-02/16/send",
+      "kind": "send",
+      "month": "2024-02",
+      "day": "2024-02-16",
+      "started_utc": "2026-12-08T19:33:08+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 2027,
+        "requests": 42,
+        "accepted": 1891,
+        "refused": 136,
+        "versions": {
+          "1": 1891
+        }
+      },
+      "finished_utc": "2026-12-08T19:33:10+00:00",
+      "seconds": 2.4
+    },
+    {
+      "step": "2024-02/16/monitor",
+      "kind": "monitor",
+      "month": "2024-02",
+      "day": "2024-02-16",
+      "started_utc": "2026-12-08T19:33:10+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-02-16-monitor__20261208T193322Z_1e6d76",
+        "runs": 0,
+        "trigger": "none"
+      },
+      "finished_utc": "2026-12-08T19:33:53+00:00",
+      "seconds": 42.72
+    },
+    {
+      "step": "2024-02/17/send",
+      "kind": "send",
+      "month": "2024-02",
+      "day": "2024-02-17",
+      "started_utc": "2026-12-08T19:33:53+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1540,
+        "requests": 31,
+        "accepted": 1452,
+        "refused": 88,
+        "versions": {
+          "1": 1452
+        }
+      },
+      "finished_utc": "2026-12-08T19:33:55+00:00",
+      "seconds": 1.99
+    },
+    {
+      "step": "2024-02/17/monitor",
+      "kind": "monitor",
+      "month": "2024-02",
+      "day": "2024-02-17",
+      "started_utc": "2026-12-08T19:33:55+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-02-17-monitor__20261208T193407Z_70c64a",
+        "runs": 0,
+        "trigger": "none"
+      },
+      "finished_utc": "2026-12-08T19:34:38+00:00",
+      "seconds": 42.65
+    },
+    {
+      "step": "2024-02/18/send",
+      "kind": "send",
+      "month": "2024-02",
+      "day": "2024-02-18",
+      "started_utc": "2026-12-08T19:34:38+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1504,
+        "requests": 31,
+        "accepted": 1406,
+        "refused": 98,
+        "versions": {
+          "1": 1406
+        }
+      },
+      "finished_utc": "2026-12-08T19:34:39+00:00",
+      "seconds": 1.7
+    },
+    {
+      "step": "2024-02/18/monitor",
+      "kind": "monitor",
+      "month": "2024-02",
+      "day": "2024-02-18",
+      "started_utc": "2026-12-08T19:34:39+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-02-18-monitor__20261208T193451Z_764e01",
+        "runs": 0,
+        "trigger": "none"
+      },
+      "finished_utc": "2026-12-08T19:35:22+00:00",
+      "seconds": 42.62
+    },
+    {
+      "step": "2024-02/19/send",
+      "kind": "send",
+      "month": "2024-02",
+      "day": "2024-02-19",
+      "started_utc": "2026-12-08T19:35:22+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1538,
+        "requests": 32,
+        "accepted": 1464,
+        "refused": 74,
+        "versions": {
+          "1": 1464
+        }
+      },
+      "finished_utc": "2026-12-08T19:35:24+00:00",
+      "seconds": 2.24
+    },
+    {
+      "step": "2024-02/19/monitor",
+      "kind": "monitor",
+      "month": "2024-02",
+      "day": "2024-02-19",
+      "started_utc": "2026-12-08T19:35:24+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-02-19-monitor__20261208T193536Z_eda296",
+        "runs": 0,
+        "trigger": "none"
+      },
+      "finished_utc": "2026-12-08T19:36:07+00:00",
+      "seconds": 42.76
+    },
+    {
+      "step": "2024-02/20/send",
+      "kind": "send",
+      "month": "2024-02",
+      "day": "2024-02-20",
+      "started_utc": "2026-12-08T19:36:07+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1822,
+        "requests": 37,
+        "accepted": 1709,
+        "refused": 113,
+        "versions": {
+          "1": 1709
+        }
+      },
+      "finished_utc": "2026-12-08T19:36:09+00:00",
+      "seconds": 2.05
+    },
+    {
+      "step": "2024-02/20/monitor",
+      "kind": "monitor",
+      "month": "2024-02",
+      "day": "2024-02-20",
+      "started_utc": "2026-12-08T19:36:09+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-02-20-monitor__20261208T193621Z_45d852",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T19:37:07+00:00",
+      "seconds": 57.9
+    },
+    {
+      "step": "2024-02/21/send",
+      "kind": "send",
+      "month": "2024-02",
+      "day": "2024-02-21",
+      "started_utc": "2026-12-08T19:37:07+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1851,
+        "requests": 38,
+        "accepted": 1720,
+        "refused": 131,
+        "versions": {
+          "1": 1720
+        }
+      },
+      "finished_utc": "2026-12-08T19:37:09+00:00",
+      "seconds": 1.91
+    },
+    {
+      "step": "2024-02/21/monitor",
+      "kind": "monitor",
+      "month": "2024-02",
+      "day": "2024-02-21",
+      "started_utc": "2026-12-08T19:37:09+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-02-21-monitor__20261208T193721Z_6033c8",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T19:38:07+00:00",
+      "seconds": 57.95
+    },
+    {
+      "step": "2024-02/22/send",
+      "kind": "send",
+      "month": "2024-02",
+      "day": "2024-02-22",
+      "started_utc": "2026-12-08T19:38:07+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1955,
+        "requests": 39,
+        "accepted": 1860,
+        "refused": 95,
+        "versions": {
+          "1": 1860
+        }
+      },
+      "finished_utc": "2026-12-08T19:38:09+00:00",
+      "seconds": 2.01
+    },
+    {
+      "step": "2024-02/22/monitor",
+      "kind": "monitor",
+      "month": "2024-02",
+      "day": "2024-02-22",
+      "started_utc": "2026-12-08T19:38:09+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-02-22-monitor__20261208T193821Z_475280",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T19:39:07+00:00",
+      "seconds": 57.89
+    },
+    {
+      "step": "2024-02/23/send",
+      "kind": "send",
+      "month": "2024-02",
+      "day": "2024-02-23",
+      "started_utc": "2026-12-08T19:39:07+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1800,
+        "requests": 36,
+        "accepted": 1681,
+        "refused": 119,
+        "versions": {
+          "1": 1681
+        }
+      },
+      "finished_utc": "2026-12-08T19:39:09+00:00",
+      "seconds": 1.81
+    },
+    {
+      "step": "2024-02/23/monitor",
+      "kind": "monitor",
+      "month": "2024-02",
+      "day": "2024-02-23",
+      "started_utc": "2026-12-08T19:39:09+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-02-23-monitor__20261208T193921Z_a7b2fb",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T19:40:07+00:00",
+      "seconds": 57.91
+    },
+    {
+      "step": "2024-02/24/send",
+      "kind": "send",
+      "month": "2024-02",
+      "day": "2024-02-24",
+      "started_utc": "2026-12-08T19:40:07+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1573,
+        "requests": 32,
+        "accepted": 1500,
+        "refused": 73,
+        "versions": {
+          "1": 1500
+        }
+      },
+      "finished_utc": "2026-12-08T19:40:08+00:00",
+      "seconds": 1.69
+    },
+    {
+      "step": "2024-02/24/monitor",
+      "kind": "monitor",
+      "month": "2024-02",
+      "day": "2024-02-24",
+      "started_utc": "2026-12-08T19:40:09+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-02-24-monitor__20261208T194021Z_e5f84f",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T19:41:06+00:00",
+      "seconds": 57.93
+    },
+    {
+      "step": "2024-02/25/send",
+      "kind": "send",
+      "month": "2024-02",
+      "day": "2024-02-25",
+      "started_utc": "2026-12-08T19:41:06+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1357,
+        "requests": 27,
+        "accepted": 1296,
+        "refused": 61,
+        "versions": {
+          "1": 1296
+        }
+      },
+      "finished_utc": "2026-12-08T19:41:08+00:00",
+      "seconds": 1.38
+    },
+    {
+      "step": "2024-02/25/monitor",
+      "kind": "monitor",
+      "month": "2024-02",
+      "day": "2024-02-25",
+      "started_utc": "2026-12-08T19:41:08+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-02-25-monitor__20261208T194120Z_e40897",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T19:42:06+00:00",
+      "seconds": 57.92
+    },
+    {
+      "step": "2024-02/26/send",
+      "kind": "send",
+      "month": "2024-02",
+      "day": "2024-02-26",
+      "started_utc": "2026-12-08T19:42:06+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 1873,
+        "requests": 37,
+        "accepted": 1772,
+        "refused": 101,
+        "versions": {
+          "1": 1772
+        }
+      },
+      "finished_utc": "2026-12-08T19:42:08+00:00",
+      "seconds": 2.03
+    },
+    {
+      "step": "2024-02/26/monitor",
+      "kind": "monitor",
+      "month": "2024-02",
+      "day": "2024-02-26",
+      "started_utc": "2026-12-08T19:42:08+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-02-26-monitor__20261208T194220Z_ae9533",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T19:43:06+00:00",
+      "seconds": 57.99
+    },
+    {
+      "step": "2024-02/27/send",
+      "kind": "send",
+      "month": "2024-02",
+      "day": "2024-02-27",
+      "started_utc": "2026-12-08T19:43:06+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 2019,
+        "requests": 41,
+        "accepted": 1918,
+        "refused": 101,
+        "versions": {
+          "1": 1918
+        }
+      },
+      "finished_utc": "2026-12-08T19:43:09+00:00",
+      "seconds": 2.55
+    },
+    {
+      "step": "2024-02/27/monitor",
+      "kind": "monitor",
+      "month": "2024-02",
+      "day": "2024-02-27",
+      "started_utc": "2026-12-08T19:43:09+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-02-27-monitor__20261208T194321Z_797ef6",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T19:44:12+00:00",
+      "seconds": 63.14
+    },
+    {
+      "step": "2024-02/28/send",
+      "kind": "send",
+      "month": "2024-02",
+      "day": "2024-02-28",
+      "started_utc": "2026-12-08T19:44:12+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 2106,
+        "requests": 42,
+        "accepted": 2033,
+        "refused": 73,
+        "versions": {
+          "1": 2033
+        }
+      },
+      "finished_utc": "2026-12-08T19:44:15+00:00",
+      "seconds": 2.84
+    },
+    {
+      "step": "2024-02/28/monitor",
+      "kind": "monitor",
+      "month": "2024-02",
+      "day": "2024-02-28",
+      "started_utc": "2026-12-08T19:44:15+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-02-28-monitor__20261208T194427Z_c84c0b",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T19:45:13+00:00",
+      "seconds": 57.98
+    },
+    {
+      "step": "2024-02/29/send",
+      "kind": "send",
+      "month": "2024-02",
+      "day": "2024-02-29",
+      "started_utc": "2026-12-08T19:45:13+00:00",
+      "status": "done",
+      "detail": {
+        "trips": 2260,
+        "requests": 46,
+        "accepted": 2146,
+        "refused": 114,
+        "versions": {
+          "1": 2146
+        }
+      },
+      "finished_utc": "2026-12-08T19:45:15+00:00",
+      "seconds": 2.85
+    },
+    {
+      "step": "2024-02/29/monitor",
+      "kind": "monitor",
+      "month": "2024-02",
+      "day": "2024-02-29",
+      "started_utc": "2026-12-08T19:45:16+00:00",
+      "status": "done",
+      "detail": {
+        "monitoring_run_id": "replay__monitoring__2024-02-29-monitor__20261208T194528Z_5e30d7",
+        "runs": 1,
+        "trigger": "training"
+      },
+      "finished_utc": "2026-12-08T19:46:13+00:00",
+      "seconds": 57.91
+    },
+    {
+      "step": "2024-02/publish",
+      "kind": "publish",
+      "month": "2024-02",
+      "day": null,
+      "started_utc": "2026-12-08T19:46:13+00:00",
+      "status": "done",
+      "detail": {
+        "bucket": "tlc-mirror",
+        "key": "trip-data/green_tripdata_2024-02.parquet",
+        "status": "uploaded",
+        "bytes": 1440902,
+        "sha256": "de464a58ca0d89aa34bb621d8b41434d46b13f77f10491d2d4dad3065790f019"
+      },
+      "finished_utc": "2026-12-08T19:46:14+00:00",
+      "seconds": 0.04
+    },
+    {
+      "step": "2024-02/ingest",
+      "kind": "ingest",
+      "month": "2024-02",
+      "day": null,
+      "started_utc": "2026-12-08T19:46:14+00:00",
+      "status": "stopped",
+      "detail": {
+        "error": "run manual__2026-12-08T19:52:06.673106+00:00 of promotion failed (failed tasks: not_merged)"
+      },
+      "finished_utc": "2026-12-08T19:56:08+00:00",
+      "seconds": 594.57
+    },
+    {
+      "step": "2024-02/ingest",
+      "kind": "ingest",
+      "month": "2024-02",
+      "day": null,
+      "started_utc": "2026-12-08T22:00:22+00:00",
+      "status": "done",
+      "detail": {
+        "ingestion_run_id": "replay__ingestion__2024-02-ingest__20261208T220023Z_f1bfbc",
+        "conf": {
+          "month": "2024-02",
+          "source": "http://seaweedfs.mlops-core.svc.cluster.local:8333/tlc-mirror",
+          "as_of": "2024-03-01",
+          "pointer": "skip"
+        },
+        "state": "success",
+        "asset_runs_missing": [],
+        "runs": [
+          "monitoring/asset_triggered__2026-12-08T22:00:51.158475+00:00_IJXRkbSg/success",
+          "training/asset_triggered__2026-12-08T22:00:51.158470+00:00_zPCOODsP/success"
+        ]
+      },
+      "finished_utc": "2026-12-08T22:01:55+00:00",
+      "seconds": 92.29
+    }
+  ]
+}

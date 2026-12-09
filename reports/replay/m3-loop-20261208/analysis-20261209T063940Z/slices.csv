@@ -1,0 +1,49 @@
+month,series,slice_kind,slice_value,rows,mae,eligible
+2024-01,loop,pickup_borough,Bronx,583,4.004231647279498,True
+2024-01,loop,pickup_borough,Brooklyn,6722,3.1690027823254083,True
+2024-01,loop,pickup_borough,Manhattan,31866,2.193956815866214,True
+2024-01,loop,pickup_borough,N/A,16,6.537389036024057,False
+2024-01,loop,pickup_borough,Queens,13298,2.6862876847445896,True
+2024-01,loop,pickup_borough,Staten Island,3,5.067001689298287,False
+2024-01,loop,pickup_borough,Unknown,39,4.279142367471791,False
+2024-01,loop,hour_band,evening,6944,1.9707245788893408,True
+2024-01,loop,hour_band,evening_peak,15900,2.33543591708579,True
+2024-01,loop,hour_band,midday,18545,2.7057394605618543,True
+2024-01,loop,hour_band,morning_peak,8177,2.5654577792859357,True
+2024-01,loop,hour_band,night,2961,2.5613785702279714,True
+2024-01,l0,pickup_borough,Bronx,583,4.004231647279498,True
+2024-01,l0,pickup_borough,Brooklyn,6722,3.1690027823254083,True
+2024-01,l0,pickup_borough,Manhattan,31866,2.193956815866214,True
+2024-01,l0,pickup_borough,N/A,16,6.537389036024057,False
+2024-01,l0,pickup_borough,Queens,13298,2.6862876847445896,True
+2024-01,l0,pickup_borough,Staten Island,3,5.067001689298287,False
+2024-01,l0,pickup_borough,Unknown,39,4.279142367471791,False
+2024-01,l0,hour_band,evening,6944,1.9707245788893408,True
+2024-01,l0,hour_band,evening_peak,15900,2.33543591708579,True
+2024-01,l0,hour_band,midday,18545,2.7057394605618543,True
+2024-01,l0,hour_band,morning_peak,8177,2.5654577792859357,True
+2024-01,l0,hour_band,night,2961,2.5613785702279714,True
+2024-02,loop,pickup_borough,Bronx,474,4.363353041334269,True
+2024-02,loop,pickup_borough,Brooklyn,6711,3.9436125277044445,True
+2024-02,loop,pickup_borough,Manhattan,30341,3.0023530743865563,True
+2024-02,loop,pickup_borough,N/A,24,5.8392210436184575,False
+2024-02,loop,pickup_borough,Queens,12075,3.3996070993705523,True
+2024-02,loop,pickup_borough,Staten Island,1,10.272865985162607,False
+2024-02,loop,pickup_borough,Unknown,29,3.055323326809314,False
+2024-02,loop,hour_band,evening,6990,2.688159226685599,True
+2024-02,loop,hour_band,evening_peak,15383,3.2205789172580874,True
+2024-02,loop,hour_band,midday,17140,3.5212521104366483,True
+2024-02,loop,hour_band,morning_peak,7661,3.1412745861445384,True
+2024-02,loop,hour_band,night,2481,3.2912203391122183,True
+2024-02,l0,pickup_borough,Bronx,474,4.363353041334269,True
+2024-02,l0,pickup_borough,Brooklyn,6711,3.9436125277044445,True
+2024-02,l0,pickup_borough,Manhattan,30341,3.0023530743865563,True
+2024-02,l0,pickup_borough,N/A,24,5.8392210436184575,False
+2024-02,l0,pickup_borough,Queens,12075,3.3996070993705523,True
+2024-02,l0,pickup_borough,Staten Island,1,10.272865985162607,False
+2024-02,l0,pickup_borough,Unknown,29,3.055323326809314,False
+2024-02,l0,hour_band,evening,6990,2.688159226685599,True
+2024-02,l0,hour_band,evening_peak,15383,3.2205789172580874,True
+2024-02,l0,hour_band,midday,17140,3.5212521104366483,True
+2024-02,l0,hour_band,morning_peak,7661,3.1412745861445384,True
+2024-02,l0,hour_band,night,2481,3.2912203391122183,True

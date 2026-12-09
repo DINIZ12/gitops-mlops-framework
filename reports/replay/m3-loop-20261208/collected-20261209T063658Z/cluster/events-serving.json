@@ -1,0 +1,147 @@
+{
+  "kind": "List",
+  "projection": "event",
+  "items": [
+    {
+      "type": "Normal",
+      "reason": "SandboxChanged",
+      "message": "Pod sandbox changed, it will be killed and re-created.",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T06:31:22Z",
+      "lastTimestamp": "2026-12-09T06:31:22Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-587d896d7c-bh4bq"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T06:31:26Z",
+      "lastTimestamp": "2026-12-09T06:31:26Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-587d896d7c-bh4bq"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T06:31:27Z",
+      "lastTimestamp": "2026-12-09T06:31:27Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-587d896d7c-bh4bq"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T06:31:28Z",
+      "lastTimestamp": "2026-12-09T06:31:28Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-587d896d7c-bh4bq"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Warning",
+      "reason": "Unhealthy",
+      "message": "Startup probe failed: HTTP probe failed with statuscode: 503",
+      "count": 19,
+      "firstTimestamp": "2026-12-09T06:31:32Z",
+      "lastTimestamp": "2026-12-09T06:33:02Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-587d896d7c-bh4bq"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "RolloutAddedToInformer",
+      "message": "Rollout resource added to informer: serving/model-api",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T06:32:06Z",
+      "lastTimestamp": "2026-12-09T06:32:06Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Rollout",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Warning",
+      "reason": "FailedGetResourceMetric",
+      "message": "failed to get cpu utilization: unable to get metrics for resource cpu: unable to fetch metrics from resource metrics API: the server is currently unable to handle the request (get pods.metrics.k8s.io)",
+      "count": 2,
+      "firstTimestamp": "2026-12-09T06:32:27Z",
+      "lastTimestamp": "2026-12-09T06:32:42Z",
+      "eventTime": null,
+      "object": {
+        "kind": "HorizontalPodAutoscaler",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "horizontal-pod-autoscaler"
+      }
+    },
+    {
+      "type": "Warning",
+      "reason": "FailedComputeMetricsReplicas",
+      "message": "invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: unable to fetch metrics from resource metrics API: the server is currently unable to handle the request (get pods.metrics.k8s.io)",
+      "count": 2,
+      "firstTimestamp": "2026-12-09T06:32:27Z",
+      "lastTimestamp": "2026-12-09T06:32:42Z",
+      "eventTime": null,
+      "object": {
+        "kind": "HorizontalPodAutoscaler",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "horizontal-pod-autoscaler"
+      }
+    }
+  ]
+}

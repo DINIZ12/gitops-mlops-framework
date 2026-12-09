@@ -1,0 +1,574 @@
+{
+  "kind": "List",
+  "projection": "generic",
+  "items": [
+    {
+      "kind": "ReplicaSet",
+      "metadata": {
+        "name": "model-api-587d896d7c",
+        "namespace": "serving",
+        "labels": {
+          "app.kubernetes.io/instance": "model-api",
+          "app.kubernetes.io/name": "model-api",
+          "mlops-framework/model-version": "1",
+          "rollouts-pod-template-hash": "587d896d7c"
+        },
+        "creationTimestamp": "2026-12-08T18:35:01Z",
+        "owners": [
+          {
+            "kind": "Rollout",
+            "name": "model-api"
+          }
+        ]
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/instance": "model-api",
+            "app.kubernetes.io/name": "model-api",
+            "rollouts-pod-template-hash": "587d896d7c"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/instance": "model-api",
+              "app.kubernetes.io/name": "model-api",
+              "mlops-framework/model-version": "1",
+              "mlops-framework/track": "stable",
+              "rollouts-pod-template-hash": "587d896d7c"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "containers": [
+              {
+                "env": [
+                  {
+                    "name": "MODEL_SOURCE"
+                  },
+                  {
+                    "name": "MODEL_NAME"
+                  },
+                  {
+                    "name": "MODEL_VERSION"
+                  },
+                  {
+                    "name": "MLFLOW_TRACKING_URI"
+                  },
+                  {
+                    "name": "MLFLOW_ENABLE_PROXY_MULTIPART_DOWNLOAD"
+                  },
+                  {
+                    "name": "MODEL_LOAD_ATTEMPTS"
+                  },
+                  {
+                    "name": "MODEL_LOAD_BACKOFF_S"
+                  },
+                  {
+                    "name": "LOG_LEVEL"
+                  },
+                  {
+                    "name": "PREDICTION_LOG_SINK"
+                  },
+                  {
+                    "name": "PREDICTION_LOG_S3_ENDPOINT_URL"
+                  },
+                  {
+                    "name": "PREDICTION_LOG_WRITER_ID"
+                  },
+                  {
+                    "name": "PREDICTION_LOG_S3_REGION"
+                  },
+                  {
+                    "name": "AWS_ACCESS_KEY_ID"
+                  },
+                  {
+                    "name": "AWS_SECRET_ACCESS_KEY"
+                  },
+                  {
+                    "name": "PORT"
+                  },
+                  {
+                    "name": "TMPDIR"
+                  }
+                ],
+                "image": "ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde",
+                "imagePullPolicy": "IfNotPresent",
+                "lifecycle": {
+                  "preStop": {
+                    "sleep": {
+                      "seconds": 5
+                    }
+                  }
+                },
+                "livenessProbe": {
+                  "failureThreshold": 3,
+                  "httpGet": {
+                    "path": "/health",
+                    "port": "http",
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 10,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 3
+                },
+                "name": "model-api",
+                "ports": [
+                  {
+                    "containerPort": 8000,
+                    "name": "http",
+                    "protocol": "TCP"
+                  }
+                ],
+                "readinessProbe": {
+                  "failureThreshold": 2,
+                  "httpGet": {
+                    "path": "/ready",
+                    "port": "http",
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 5,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 3
+                },
+                "resources": {
+                  "limits": {
+                    "cpu": "1",
+                    "memory": "1Gi"
+                  },
+                  "requests": {
+                    "cpu": "250m",
+                    "memory": "384Mi"
+                  }
+                },
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  },
+                  "readOnlyRootFilesystem": true,
+                  "runAsNonRoot": true
+                },
+                "startupProbe": {
+                  "failureThreshold": 60,
+                  "httpGet": {
+                    "path": "/ready",
+                    "port": "http",
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 5,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 3
+                },
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "File"
+              }
+            ],
+            "dnsPolicy": "ClusterFirst",
+            "enableServiceLinks": false,
+            "restartPolicy": "Always",
+            "schedulerName": "default-scheduler",
+            "securityContext": {
+              "fsGroup": 10001,
+              "runAsGroup": 10001,
+              "runAsNonRoot": true,
+              "runAsUser": 10001,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "terminationGracePeriodSeconds": 30
+          }
+        }
+      },
+      "status": {
+        "availableReplicas": 1,
+        "fullyLabeledReplicas": 1,
+        "observedGeneration": 19,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0
+      }
+    },
+    {
+      "kind": "ReplicaSet",
+      "metadata": {
+        "name": "model-api-7c94d9547c",
+        "namespace": "serving",
+        "labels": {
+          "app.kubernetes.io/instance": "model-api",
+          "app.kubernetes.io/name": "model-api",
+          "mlops-framework/model-version": "2",
+          "rollouts-pod-template-hash": "7c94d9547c"
+        },
+        "creationTimestamp": "2026-12-08T21:48:13Z",
+        "owners": [
+          {
+            "kind": "Rollout",
+            "name": "model-api"
+          }
+        ]
+      },
+      "spec": {
+        "replicas": 0,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/instance": "model-api",
+            "app.kubernetes.io/name": "model-api",
+            "rollouts-pod-template-hash": "7c94d9547c"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/instance": "model-api",
+              "app.kubernetes.io/name": "model-api",
+              "mlops-framework/model-version": "2",
+              "rollouts-pod-template-hash": "7c94d9547c"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "containers": [
+              {
+                "env": [
+                  {
+                    "name": "MODEL_SOURCE"
+                  },
+                  {
+                    "name": "MODEL_NAME"
+                  },
+                  {
+                    "name": "MODEL_VERSION"
+                  },
+                  {
+                    "name": "MLFLOW_TRACKING_URI"
+                  },
+                  {
+                    "name": "MLFLOW_ENABLE_PROXY_MULTIPART_DOWNLOAD"
+                  },
+                  {
+                    "name": "MODEL_LOAD_ATTEMPTS"
+                  },
+                  {
+                    "name": "MODEL_LOAD_BACKOFF_S"
+                  },
+                  {
+                    "name": "LOG_LEVEL"
+                  },
+                  {
+                    "name": "PREDICTION_LOG_SINK"
+                  },
+                  {
+                    "name": "PREDICTION_LOG_S3_ENDPOINT_URL"
+                  },
+                  {
+                    "name": "PREDICTION_LOG_WRITER_ID"
+                  },
+                  {
+                    "name": "PREDICTION_LOG_S3_REGION"
+                  },
+                  {
+                    "name": "AWS_ACCESS_KEY_ID"
+                  },
+                  {
+                    "name": "AWS_SECRET_ACCESS_KEY"
+                  },
+                  {
+                    "name": "PORT"
+                  },
+                  {
+                    "name": "TMPDIR"
+                  }
+                ],
+                "image": "ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde",
+                "imagePullPolicy": "IfNotPresent",
+                "lifecycle": {
+                  "preStop": {
+                    "sleep": {
+                      "seconds": 5
+                    }
+                  }
+                },
+                "livenessProbe": {
+                  "failureThreshold": 3,
+                  "httpGet": {
+                    "path": "/health",
+                    "port": "http",
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 10,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 3
+                },
+                "name": "model-api",
+                "ports": [
+                  {
+                    "containerPort": 8000,
+                    "name": "http",
+                    "protocol": "TCP"
+                  }
+                ],
+                "readinessProbe": {
+                  "failureThreshold": 2,
+                  "httpGet": {
+                    "path": "/ready",
+                    "port": "http",
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 5,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 3
+                },
+                "resources": {
+                  "limits": {
+                    "cpu": "1",
+                    "memory": "1Gi"
+                  },
+                  "requests": {
+                    "cpu": "250m",
+                    "memory": "384Mi"
+                  }
+                },
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  },
+                  "readOnlyRootFilesystem": true,
+                  "runAsNonRoot": true
+                },
+                "startupProbe": {
+                  "failureThreshold": 60,
+                  "httpGet": {
+                    "path": "/ready",
+                    "port": "http",
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 5,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 3
+                },
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "File"
+              }
+            ],
+            "dnsPolicy": "ClusterFirst",
+            "enableServiceLinks": false,
+            "restartPolicy": "Always",
+            "schedulerName": "default-scheduler",
+            "securityContext": {
+              "fsGroup": 10001,
+              "runAsGroup": 10001,
+              "runAsNonRoot": true,
+              "runAsUser": 10001,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "terminationGracePeriodSeconds": 30
+          }
+        }
+      },
+      "status": {
+        "observedGeneration": 12,
+        "replicas": 0,
+        "terminatingReplicas": 0
+      }
+    },
+    {
+      "kind": "ReplicaSet",
+      "metadata": {
+        "name": "model-api-86d99cb4d9",
+        "namespace": "serving",
+        "labels": {
+          "app.kubernetes.io/instance": "model-api",
+          "app.kubernetes.io/name": "model-api",
+          "mlops-framework/model-version": "4",
+          "rollouts-pod-template-hash": "86d99cb4d9"
+        },
+        "creationTimestamp": "2026-12-08T22:10:14Z",
+        "owners": [
+          {
+            "kind": "Rollout",
+            "name": "model-api"
+          }
+        ]
+      },
+      "spec": {
+        "replicas": 0,
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/instance": "model-api",
+            "app.kubernetes.io/name": "model-api",
+            "rollouts-pod-template-hash": "86d99cb4d9"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/instance": "model-api",
+              "app.kubernetes.io/name": "model-api",
+              "mlops-framework/model-version": "4",
+              "rollouts-pod-template-hash": "86d99cb4d9"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "containers": [
+              {
+                "env": [
+                  {
+                    "name": "MODEL_SOURCE"
+                  },
+                  {
+                    "name": "MODEL_NAME"
+                  },
+                  {
+                    "name": "MODEL_VERSION"
+                  },
+                  {
+                    "name": "MLFLOW_TRACKING_URI"
+                  },
+                  {
+                    "name": "MLFLOW_ENABLE_PROXY_MULTIPART_DOWNLOAD"
+                  },
+                  {
+                    "name": "MODEL_LOAD_ATTEMPTS"
+                  },
+                  {
+                    "name": "MODEL_LOAD_BACKOFF_S"
+                  },
+                  {
+                    "name": "LOG_LEVEL"
+                  },
+                  {
+                    "name": "PREDICTION_LOG_SINK"
+                  },
+                  {
+                    "name": "PREDICTION_LOG_S3_ENDPOINT_URL"
+                  },
+                  {
+                    "name": "PREDICTION_LOG_WRITER_ID"
+                  },
+                  {
+                    "name": "PREDICTION_LOG_S3_REGION"
+                  },
+                  {
+                    "name": "AWS_ACCESS_KEY_ID"
+                  },
+                  {
+                    "name": "AWS_SECRET_ACCESS_KEY"
+                  },
+                  {
+                    "name": "PORT"
+                  },
+                  {
+                    "name": "TMPDIR"
+                  }
+                ],
+                "image": "ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde",
+                "imagePullPolicy": "IfNotPresent",
+                "lifecycle": {
+                  "preStop": {
+                    "sleep": {
+                      "seconds": 5
+                    }
+                  }
+                },
+                "livenessProbe": {
+                  "failureThreshold": 3,
+                  "httpGet": {
+                    "path": "/health",
+                    "port": "http",
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 10,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 3
+                },
+                "name": "model-api",
+                "ports": [
+                  {
+                    "containerPort": 8000,
+                    "name": "http",
+                    "protocol": "TCP"
+                  }
+                ],
+                "readinessProbe": {
+                  "failureThreshold": 2,
+                  "httpGet": {
+                    "path": "/ready",
+                    "port": "http",
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 5,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 3
+                },
+                "resources": {
+                  "limits": {
+                    "cpu": "1",
+                    "memory": "1Gi"
+                  },
+                  "requests": {
+                    "cpu": "250m",
+                    "memory": "384Mi"
+                  }
+                },
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  },
+                  "readOnlyRootFilesystem": true,
+                  "runAsNonRoot": true
+                },
+                "startupProbe": {
+                  "failureThreshold": 60,
+                  "httpGet": {
+                    "path": "/ready",
+                    "port": "http",
+                    "scheme": "HTTP"
+                  },
+                  "periodSeconds": 5,
+                  "successThreshold": 1,
+                  "timeoutSeconds": 3
+                },
+                "terminationMessagePath": "/dev/termination-log",
+                "terminationMessagePolicy": "File"
+              }
+            ],
+            "dnsPolicy": "ClusterFirst",
+            "enableServiceLinks": false,
+            "restartPolicy": "Always",
+            "schedulerName": "default-scheduler",
+            "securityContext": {
+              "fsGroup": 10001,
+              "runAsGroup": 10001,
+              "runAsNonRoot": true,
+              "runAsUser": 10001,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "terminationGracePeriodSeconds": 30
+          }
+        }
+      },
+      "status": {
+        "observedGeneration": 4,
+        "replicas": 0,
+        "terminatingReplicas": 0
+      }
+    }
+  ]
+}

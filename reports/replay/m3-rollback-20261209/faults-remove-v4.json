@@ -1,0 +1,8 @@
+{
+  "model": "nyc-green-duration",
+  "version": 4,
+  "removed": true,
+  "aliases_removed": [
+    "challenger"
+  ]
+}

@@ -1,0 +1,576 @@
+{
+  "cluster": "mlops",
+  "started_utc": "2026-12-08T18:28:05.333087+00:00",
+  "finished_utc": "2026-12-08T18:39:45.847314+00:00",
+  "ok": true,
+  "total_seconds": 700.33,
+  "args": {
+    "destroy": false,
+    "skip_build": false,
+    "skip_train": false,
+    "retrain": false,
+    "skip_deploy": false,
+    "skip_smoke": false,
+    "batch": "2023-12",
+    "revision": "main",
+    "test_helm_parameter": [],
+    "reference": null,
+    "mirror": "C:\\Users\\MSI\\Desktop\\Special Topics 1\\tlc-mirror",
+    "tag": null
+  },
+  "git": {
+    "short": "02a4374",
+    "commit": "02a43748bb496986b7f11d413a25dccd1c6218c4",
+    "dirty": true
+  },
+  "state": {
+    "mlflow_image_tag": "kind-02a4374",
+    "revision": "main",
+    "test_only_helm_parameters": null,
+    "argocd": {
+      "chart_version": "10.20.2",
+      "app_version": "v3.6.3",
+      "ui": "http://127.0.0.1:18080"
+    },
+    "applications": {
+      "metrics-server": {
+        "chart_sources": [
+          {
+            "chart": "metrics-server",
+            "repo_url": "https://kubernetes-sigs.github.io/metrics-server/",
+            "version": "3.14.0"
+          }
+        ],
+        "repository_paths": [],
+        "target_revision": "main",
+        "sync_status": "Synced",
+        "health_status": "Healthy",
+        "seconds_applied_to_synced_healthy": 0.4
+      },
+      "kube-prometheus-stack": {
+        "chart_sources": [
+          {
+            "chart": "kube-prometheus-stack",
+            "repo_url": "https://prometheus-community.github.io/helm-charts",
+            "version": "94.4.0"
+          }
+        ],
+        "repository_paths": [],
+        "target_revision": "main",
+        "sync_status": "Synced",
+        "health_status": "Healthy",
+        "seconds_applied_to_synced_healthy": 0.43
+      },
+      "pushgateway": {
+        "chart_sources": [
+          {
+            "chart": "prometheus-pushgateway",
+            "repo_url": "https://prometheus-community.github.io/helm-charts",
+            "version": "3.11.2"
+          }
+        ],
+        "repository_paths": [],
+        "target_revision": "main",
+        "sync_status": "Synced",
+        "health_status": "Healthy",
+        "seconds_applied_to_synced_healthy": 26.74
+      },
+      "airflow": {
+        "chart_sources": [
+          {
+            "chart": "airflow",
+            "repo_url": "https://airflow.apache.org",
+            "version": "1.22.0"
+          }
+        ],
+        "repository_paths": [],
+        "target_revision": "main",
+        "sync_status": "Synced",
+        "health_status": "Healthy",
+        "seconds_applied_to_synced_healthy": 201.08
+      },
+      "mailpit": {
+        "chart_sources": [],
+        "repository_paths": [
+          "deploy/charts/mailpit"
+        ],
+        "target_revision": "main",
+        "sync_status": "Synced",
+        "health_status": "Healthy",
+        "seconds_applied_to_synced_healthy": 20.25
+      },
+      "monitoring-config": {
+        "chart_sources": [],
+        "repository_paths": [
+          "monitoring"
+        ],
+        "target_revision": "main",
+        "sync_status": "Synced",
+        "health_status": "Healthy",
+        "seconds_applied_to_synced_healthy": 4.84
+      },
+      "argo-rollouts": {
+        "chart_sources": [
+          {
+            "chart": "argo-rollouts",
+            "repo_url": "https://argoproj.github.io/argo-helm",
+            "version": "2.43.12"
+          }
+        ],
+        "repository_paths": [],
+        "target_revision": "main",
+        "sync_status": "Synced",
+        "health_status": "Healthy",
+        "seconds_applied_to_synced_healthy": 53.19
+      },
+      "model-api": {
+        "chart_sources": [],
+        "repository_paths": [
+          "deploy/charts/model-api"
+        ],
+        "target_revision": "main",
+        "sync_status": "Synced",
+        "health_status": "Healthy",
+        "seconds_applied_to_synced_healthy": 94.44
+      }
+    },
+    "application": {
+      "target_revision": "main",
+      "head_sha": "02a43748bb496986b7f11d413a25dccd1c6218c4",
+      "sync_status": "Synced",
+      "health_status": "Healthy",
+      "synced_revision": "02a43748bb496986b7f11d413a25dccd1c6218c4",
+      "seconds_applied_to_synced_healthy_ready": 94.44,
+      "pod_images": [
+        "ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde"
+      ],
+      "model_version": 1,
+      "model_version_source": "values file"
+    }
+  },
+  "steps": [
+    {
+      "name": "preflight",
+      "status": "ok",
+      "seconds": 3.43,
+      "detail": {
+        "tools": {
+          "docker": "29.1.3",
+          "kind": "kind v0.33.0 go1.26.7 windows/amd64",
+          "kubectl": "Client Version: v1.34.1",
+          "helm": "v4.3.1+gc0d08d0",
+          "git": "git version 2.55.0.windows.3"
+        },
+        "env_file_created_from_example": false
+      }
+    },
+    {
+      "name": "cluster",
+      "status": "skipped",
+      "seconds": 0.4,
+      "detail": {
+        "skipped": "cluster exists"
+      }
+    },
+    {
+      "name": "images",
+      "status": "ok",
+      "seconds": 54.12,
+      "detail": {
+        "image": "mlops-mlflow:kind-02a4374",
+        "built": true,
+        "mlflow_build_s": 3.76,
+        "image_id": "sha256:741e54e8c49b6432d5db6fbc0790ed390e56479a9d106157a3b2afe9007af528",
+        "loaded": true,
+        "kind_load_s": 49.91
+      }
+    },
+    {
+      "name": "secrets",
+      "status": "ok",
+      "seconds": 1.61,
+      "detail": {
+        "secrets": [
+          "mlops-core/postgres-credentials",
+          "mlops-core/s3-credentials",
+          "mlops-core/seaweedfs-s3-config",
+          "serving/predictions-writer",
+          "monitoring/grafana-admin",
+          "mlops-core/airflow-fernet-key",
+          "mlops-core/airflow-api-secret-key",
+          "mlops-core/airflow-jwt-secret",
+          "mlops-core/airflow-admin",
+          "mlops-core/airflow-metadata",
+          "mlops-core/github-app"
+        ],
+        "github_app": "enabled"
+      }
+    },
+    {
+      "name": "core",
+      "status": "ok",
+      "seconds": 17.22,
+      "detail": {
+        "applied": [
+          "namespace/argo-rollouts configured",
+          "namespace/argocd configured",
+          "namespace/mlops-core configured",
+          "namespace/monitoring configured",
+          "namespace/serving configured",
+          "serviceaccount/pipeline unchanged",
+          "role.rbac.authorization.k8s.io/pipeline-rollout-reader unchanged",
+          "rolebinding.rbac.authorization.k8s.io/pipeline-rollout-reader unchanged",
+          "configmap/airflow-db-init-h7m5964dg7 unchanged",
+          "configmap/pipeline-env unchanged",
+          "configmap/postgres-init-2fdgbf5475 unchanged",
+          "service/mlflow unchanged",
+          "service/postgres unchanged",
+          "service/seaweedfs unchanged",
+          "service/seaweedfs-headless unchanged",
+          "deployment.apps/mlflow configured",
+          "statefulset.apps/postgres configured",
+          "statefulset.apps/seaweedfs configured",
+          "job.batch/airflow-db-init created",
+          "job.batch/create-buckets created"
+        ],
+        "wait_seconds": {
+          "postgres": 0.2,
+          "seaweedfs": 0.22,
+          "create-buckets": 4.7,
+          "airflow-db-init": 0.29,
+          "mlflow": 10.03,
+          "mlflow_http_from_host": 0.07
+        }
+      }
+    },
+    {
+      "name": "seed",
+      "status": "ok",
+      "seconds": 11.06,
+      "detail": {
+        "data": {
+          "months": [
+            "2023-09",
+            "2023-10",
+            "2023-11",
+            "2023-12"
+          ],
+          "already_stored": [
+            "2023-09",
+            "2023-10",
+            "2023-11",
+            "2023-12"
+          ],
+          "seeded": {}
+        },
+        "store": "http://127.0.0.1:18333",
+        "skipped_training": "registry already has @champion = version 1",
+        "publish_reference": {
+          "model": "nyc-green-duration",
+          "version": "1",
+          "months": [
+            "2023-09",
+            "2023-10",
+            "2023-11"
+          ],
+          "rows": 180050,
+          "columns": [
+            {
+              "name": "PULocationID",
+              "kind": "categorical",
+              "dtype": "str"
+            },
+            {
+              "name": "DOLocationID",
+              "kind": "categorical",
+              "dtype": "str"
+            },
+            {
+              "name": "RatecodeID",
+              "kind": "categorical",
+              "dtype": "str"
+            },
+            {
+              "name": "trip_type",
+              "kind": "categorical",
+              "dtype": "str"
+            },
+            {
+              "name": "VendorID",
+              "kind": "categorical",
+              "dtype": "str"
+            },
+            {
+              "name": "trip_distance",
+              "kind": "numerical",
+              "dtype": "float64"
+            },
+            {
+              "name": "pickup_hour",
+              "kind": "numerical",
+              "dtype": "int64"
+            },
+            {
+              "name": "passenger_count",
+              "kind": "numerical",
+              "dtype": "float64"
+            }
+          ],
+          "key": "nyc-green-duration/v1/reference.parquet",
+          "meta_key": "nyc-green-duration/v1/reference_meta.json",
+          "content_sha256": "e84dcc4a55973fda39234e0f25382ba92030c3cb863d6498dc7ecc25c6e01cb2",
+          "written": false
+        },
+        "publish_reference_seconds": 5.39
+      }
+    },
+    {
+      "name": "argocd",
+      "status": "ok",
+      "seconds": 13.62,
+      "detail": {
+        "chart": "oci://ghcr.io/argoproj/argo-helm/argo-cd",
+        "chart_version": "10.20.2",
+        "release": {
+          "chart": "argo-cd-10.20.2",
+          "app_version": "v3.6.3",
+          "revision": "2",
+          "status": "deployed"
+        },
+        "helm_seconds": 11.98,
+        "workloads": {
+          "deployment/argocd-applicationset-controller": {
+            "replicas": 0,
+            "seconds": 0.22
+          },
+          "deployment/argocd-redis": {
+            "replicas": 1,
+            "seconds": 0.21
+          },
+          "deployment/argocd-repo-server": {
+            "replicas": 1,
+            "seconds": 0.21
+          },
+          "deployment/argocd-server": {
+            "replicas": 1,
+            "seconds": 0.21
+          },
+          "statefulset/argocd-application-controller": {
+            "replicas": 1,
+            "seconds": 0.2
+          }
+        },
+        "ui": "http://127.0.0.1:18080",
+        "ui_healthz_seconds": 0.02
+      }
+    },
+    {
+      "name": "platform-apps",
+      "status": "ok",
+      "seconds": 309.8,
+      "detail": {
+        "repo_url": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+        "target_revision": "main",
+        "head_sha": "02a43748bb496986b7f11d413a25dccd1c6218c4",
+        "applications": {
+          "metrics-server": {
+            "chart_sources": [
+              {
+                "chart": "metrics-server",
+                "repo_url": "https://kubernetes-sigs.github.io/metrics-server/",
+                "version": "3.14.0"
+              }
+            ],
+            "repository_paths": [],
+            "target_revision": "main",
+            "sync_status": "Synced",
+            "health_status": "Healthy",
+            "synced_revisions": [
+              "3.14.0",
+              "02a43748bb496986b7f11d413a25dccd1c6218c4"
+            ],
+            "seconds_applied_to_synced_healthy": 0.4
+          },
+          "kube-prometheus-stack": {
+            "chart_sources": [
+              {
+                "chart": "kube-prometheus-stack",
+                "repo_url": "https://prometheus-community.github.io/helm-charts",
+                "version": "94.4.0"
+              }
+            ],
+            "repository_paths": [],
+            "target_revision": "main",
+            "sync_status": "Synced",
+            "health_status": "Healthy",
+            "synced_revisions": [
+              "94.4.0",
+              "02a43748bb496986b7f11d413a25dccd1c6218c4"
+            ],
+            "seconds_applied_to_synced_healthy": 0.43
+          },
+          "pushgateway": {
+            "chart_sources": [
+              {
+                "chart": "prometheus-pushgateway",
+                "repo_url": "https://prometheus-community.github.io/helm-charts",
+                "version": "3.11.2"
+              }
+            ],
+            "repository_paths": [],
+            "target_revision": "main",
+            "sync_status": "Synced",
+            "health_status": "Healthy",
+            "synced_revisions": [
+              "3.11.2",
+              "02a43748bb496986b7f11d413a25dccd1c6218c4"
+            ],
+            "seconds_applied_to_synced_healthy": 26.74
+          },
+          "airflow": {
+            "chart_sources": [
+              {
+                "chart": "airflow",
+                "repo_url": "https://airflow.apache.org",
+                "version": "1.22.0"
+              }
+            ],
+            "repository_paths": [],
+            "target_revision": "main",
+            "revision_parameters": {
+              "dags.gitSync.ref": "main",
+              "dags.gitSync.branch": "main"
+            },
+            "sync_status": "Synced",
+            "health_status": "Healthy",
+            "synced_revisions": [
+              "1.22.0",
+              "02a43748bb496986b7f11d413a25dccd1c6218c4"
+            ],
+            "seconds_applied_to_synced_healthy": 201.08
+          },
+          "mailpit": {
+            "chart_sources": [],
+            "repository_paths": [
+              "deploy/charts/mailpit"
+            ],
+            "target_revision": "main",
+            "sync_status": "Synced",
+            "health_status": "Healthy",
+            "synced_revisions": [
+              "02a43748bb496986b7f11d413a25dccd1c6218c4"
+            ],
+            "seconds_applied_to_synced_healthy": 20.25
+          },
+          "monitoring-config": {
+            "chart_sources": [],
+            "repository_paths": [
+              "monitoring"
+            ],
+            "target_revision": "main",
+            "sync_status": "Synced",
+            "health_status": "Healthy",
+            "synced_revisions": [
+              "02a43748bb496986b7f11d413a25dccd1c6218c4"
+            ],
+            "seconds_applied_to_synced_healthy": 4.84
+          },
+          "argo-rollouts": {
+            "chart_sources": [
+              {
+                "chart": "argo-rollouts",
+                "repo_url": "https://argoproj.github.io/argo-helm",
+                "version": "2.43.12"
+              }
+            ],
+            "repository_paths": [],
+            "target_revision": "main",
+            "sync_status": "Synced",
+            "health_status": "Healthy",
+            "synced_revisions": [
+              "2.43.12",
+              "02a43748bb496986b7f11d413a25dccd1c6218c4"
+            ],
+            "seconds_applied_to_synced_healthy": 53.19
+          }
+        }
+      }
+    },
+    {
+      "name": "application",
+      "status": "ok",
+      "seconds": 96.1,
+      "detail": {
+        "repo_url": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+        "target_revision": "main",
+        "head_sha": "02a43748bb496986b7f11d413a25dccd1c6218c4",
+        "values_file": "deploy/kind/model-api-values.yaml",
+        "model_version": 1,
+        "model_version_source": "values file",
+        "test_only_helm_parameters": null,
+        "registry": {
+          "version": 1,
+          "exists": true,
+          "champion_version": 1,
+          "is_champion": true,
+          "warning": null
+        },
+        "expected_image": "ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde",
+        "pod_images": [
+          "ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde"
+        ],
+        "pod_image_ids": [
+          "ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde"
+        ],
+        "sync_status": "Synced",
+        "health_status": "Healthy",
+        "synced_revision": "02a43748bb496986b7f11d413a25dccd1c6218c4",
+        "seconds_applied_to_synced_healthy_ready": 94.44
+      }
+    },
+    {
+      "name": "smoke",
+      "status": "ok",
+      "seconds": 192.95,
+      "detail": {
+        "ok": true,
+        "output": "smoke-20261208T182805Z.json",
+        "checks": [
+          "mlflow_health",
+          "s3_buckets",
+          "argocd_application",
+          "registry_version",
+          "api_health_ready",
+          "api_version",
+          "api_predict",
+          "api_pods",
+          "pod_security",
+          "pod_security_argocd",
+          "platform_applications",
+          "prometheus",
+          "alertmanager",
+          "grafana",
+          "pushgateway",
+          "mailpit_api",
+          "metrics_server",
+          "predictions_writer",
+          "tlc_mirror_anonymous",
+          "pod_security_monitoring",
+          "rollout",
+          "autoscaler",
+          "prediction_log",
+          "argo_rollouts_controller",
+          "pod_security_argo_rollouts",
+          "airflow_application",
+          "airflow_login",
+          "airflow_dags",
+          "airflow_smoke_run",
+          "airflow_pipeline_rbac",
+          "airflow_statsd",
+          "airflow_promotion"
+        ]
+      }
+    }
+  ],
+  "note": "timings taken on a shared machine while other jobs were running"
+}

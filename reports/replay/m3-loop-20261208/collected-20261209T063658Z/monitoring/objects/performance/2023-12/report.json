@@ -1,0 +1,69 @@
+{
+  "month": "2023-12",
+  "generated_at": "2026-12-08T18:40:38+00:00",
+  "champion_version": "1",
+  "reference_mae": 2.668716115371728,
+  "reference_validation_month": "2023-12",
+  "champion_mae": 2.668716115371728,
+  "ratio": 1.0,
+  "margin": 0.1,
+  "performance_condition": false,
+  "rows": 59061,
+  "online": {
+    "mae": null,
+    "per_version": {},
+    "matched": 0,
+    "unmatched_log": 2,
+    "unmatched_labels": 59061,
+    "excluded_keys": 0,
+    "excluded_records": 0
+  },
+  "prediction_log": {
+    "start": "2023-12-01",
+    "end": "2024-01-01",
+    "objects": 2,
+    "records": 3,
+    "live_records": 2,
+    "warmup_records_excluded": 1,
+    "unparsed_records": 0,
+    "unreadable_objects": 0,
+    "duplicates_dropped": 0
+  },
+  "status": "ok",
+  "tracking": {
+    "experiment": "nyc-green-duration-monitoring",
+    "run_id": "efbaf88ba41247259cf4386a1bf54bea"
+  },
+  "cost": {
+    "wall_time_s": 45.49799146800069,
+    "cpu_time_s": 44.93,
+    "cpu_utilisation": 0.9875161199500385,
+    "peak_rss_mb": 497.55859375,
+    "process_peak_rss_mb": 502.99609375,
+    "rss_method": "sampled RSS every 0.1s in a background thread (peak_rss_mb); OS peak counter for the process lifetime (process_peak_rss_mb)",
+    "energy_kwh": 0.0001615102202715558,
+    "emissions_kg_co2eq": 7.503538719508101e-05,
+    "energy_detail": {
+      "codecarbon_version": "3.3.2",
+      "tracking_mode": "process",
+      "cpu_energy_kwh": 3.514505980767025e-05,
+      "ram_energy_kwh": 0.00012636516046388553,
+      "gpu_energy_kwh": 0.0,
+      "cpu_power_w": 2.5463058177629936,
+      "ram_power_w": 10.0,
+      "gpu_power_w": 0.0,
+      "cpu_model": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
+      "gpu_model": "",
+      "cpu_measurement": "cpu_load",
+      "duration_s": 45.50465598900337,
+      "pue": 1.0
+    },
+    "energy_error": null,
+    "country_iso_code": "TUR"
+  },
+  "pushgateway": {
+    "pushed": true,
+    "job": "mlops_monitoring_performance",
+    "reason": null
+  }
+}

@@ -1,0 +1,352 @@
+{
+  "dag_id": "promotion",
+  "run_id": "replay__promotion__20261208T220609Z_7fbc45",
+  "conf": {
+    "version": 4
+  },
+  "started_utc": "2026-12-08T22:06:09+00:00",
+  "waited": true,
+  "runs": [
+    {
+      "dag_id": "promotion",
+      "run_id": "replay__promotion__20261208T220609Z_7fbc45",
+      "conf": {
+        "version": 4
+      },
+      "state": "failed",
+      "run_type": "manual",
+      "triggered_by": "rest_api",
+      "run_after": "2026-12-08T22:06:09.304715Z",
+      "start_date": "2026-12-08T22:06:09.768114Z",
+      "end_date": "2026-12-08T22:15:37.744795Z",
+      "seconds": 568.0,
+      "tasks": {
+        "resolve_version": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T22:06:09.808843Z",
+          "end_date": "2026-12-08T22:06:10.495712Z",
+          "seconds": 0.69
+        },
+        "open_pull_request": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T22:06:10.888835Z",
+          "end_date": "2026-12-08T22:06:23.734243Z",
+          "seconds": 12.85
+        },
+        "after_open": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T22:06:23.800260Z",
+          "end_date": "2026-12-08T22:06:24.474233Z",
+          "seconds": 0.67
+        },
+        "already_deployed": {
+          "state": "skipped",
+          "try_number": 0,
+          "start_date": "2026-12-08T22:06:24.467978Z",
+          "end_date": "2026-12-08T22:06:24.467978Z",
+          "seconds": null
+        },
+        "wait_merge": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T22:06:24.905056Z",
+          "end_date": "2026-12-08T22:09:50.115237Z",
+          "seconds": 205.21
+        },
+        "after_merge": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T22:09:50.295779Z",
+          "end_date": "2026-12-08T22:09:50.949558Z",
+          "seconds": 0.65
+        },
+        "not_merged": {
+          "state": "skipped",
+          "try_number": 0,
+          "start_date": "2026-12-08T22:09:50.944837Z",
+          "end_date": "2026-12-08T22:09:50.944837Z",
+          "seconds": null
+        },
+        "wait_rollout": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T22:09:51.387456Z",
+          "end_date": "2026-12-08T22:11:46.484229Z",
+          "seconds": 115.1
+        },
+        "after_rollout": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T22:11:47.200527Z",
+          "end_date": "2026-12-08T22:11:48.019942Z",
+          "seconds": 0.82
+        },
+        "finalize": {
+          "state": "skipped",
+          "try_number": 0,
+          "start_date": "2026-12-08T22:11:48.014214Z",
+          "end_date": "2026-12-08T22:11:48.014214Z",
+          "seconds": null
+        },
+        "revert": {
+          "state": "success",
+          "try_number": 1,
+          "start_date": "2026-12-08T22:11:48.986455Z",
+          "end_date": "2026-12-08T22:15:36.586280Z",
+          "seconds": 227.6
+        },
+        "release_failed": {
+          "state": "failed",
+          "try_number": 1,
+          "start_date": "2026-12-08T22:15:36.689879Z",
+          "end_date": "2026-12-08T22:15:37.357003Z",
+          "seconds": 0.67
+        }
+      },
+      "results": {
+        "resolve_version": {
+          "mode": "auto",
+          "version": 4
+        },
+        "open_pull_request": {
+          "pr": 41,
+          "url": "https://github.com/DINIZ12/gitops-mlops-framework/pull/41",
+          "branch": "promote/model-v4",
+          "reused": false,
+          "status": "opened",
+          "updated": false,
+          "version": 4,
+          "base_sha": "62ff64bfe1cb2fc18e25f4681c3d3ec8d3b7f965",
+          "head_sha": "fcc0c927cb69f1a585447cd3f192e842ee0ebecc",
+          "values_file": "deploy/kind/model-api-values.yaml",
+          "previous_version": 2
+        },
+        "wait_merge": {
+          "pr": 41,
+          "url": "https://github.com/DINIZ12/gitops-mlops-framework/pull/41",
+          "mode": "auto",
+          "check": {
+            "url": "https://github.com/DINIZ12/gitops-mlops-framework/actions/runs/48172672381/job/147856445936",
+            "name": "CI result",
+            "state": "success",
+            "conclusion": "success"
+          },
+          "title": "Promote nyc-green-duration to model version 4",
+          "merged": true,
+          "reason": null,
+          "version": 4,
+          "head_sha": "fcc0c927cb69f1a585447cd3f192e842ee0ebecc",
+          "waited_s": 200.33,
+          "merge_sha": "7b046e8840ce7185e9eab9c5804203e4bb63daf4",
+          "merged_at": "2026-12-08T22:09:45Z",
+          "merged_by": "gitops-mlops-bot[bot]"
+        },
+        "wait_rollout": {
+          "name": "model-api",
+          "phase": "Degraded",
+          "steps": [
+            {
+              "share": 0.3333,
+              "reached": true,
+              "new_pods": 1,
+              "old_pods": 2,
+              "new_ready": 1,
+              "old_ready": 2,
+              "set_weight": 25,
+              "step_index": 0
+            },
+            {
+              "reached": false,
+              "set_weight": 50,
+              "step_index": 3
+            },
+            {
+              "reached": false,
+              "set_weight": 100,
+              "step_index": 6
+            }
+          ],
+          "result": "aborted",
+          "message": "RolloutAborted: Rollout aborted update to revision 3: Step-based analysis phase error/failed: Metric \"error-rate\" assessed Failed due to failed (1) > failureLimit (0)",
+          "version": 4,
+          "timeline": [
+            {
+              "t": "2026-12-08T22:09:53Z",
+              "phase": "Healthy",
+              "ready": 1,
+              "aborted": false,
+              "message": null,
+              "new_pods": 1,
+              "old_pods": 0,
+              "elapsed_s": 0.015,
+              "new_ready": 1,
+              "old_ready": 0,
+              "set_weight": 100,
+              "step_index": 9,
+              "on_new_version": false,
+              "template_version": "2",
+              "generation_observed": true
+            },
+            {
+              "t": "2026-12-08T22:10:18Z",
+              "phase": "Progressing",
+              "ready": 1,
+              "aborted": false,
+              "message": "old replicas are pending termination",
+              "new_pods": 1,
+              "old_pods": 1,
+              "elapsed_s": 25.065,
+              "new_ready": 0,
+              "old_ready": 1,
+              "set_weight": 25,
+              "step_index": 0,
+              "on_new_version": true,
+              "template_version": "4",
+              "generation_observed": true
+            },
+            {
+              "t": "2026-12-08T22:10:23Z",
+              "phase": "Progressing",
+              "ready": 2,
+              "aborted": false,
+              "message": "old replicas are pending termination",
+              "new_pods": 1,
+              "old_pods": 1,
+              "elapsed_s": 30.074,
+              "new_ready": 1,
+              "old_ready": 1,
+              "set_weight": 25,
+              "step_index": 1,
+              "on_new_version": true,
+              "template_version": "4",
+              "generation_observed": true
+            },
+            {
+              "t": "2026-12-08T22:10:59Z",
+              "phase": "Progressing",
+              "ready": 2,
+              "aborted": false,
+              "message": "more replicas need to be updated",
+              "new_pods": 1,
+              "old_pods": 2,
+              "elapsed_s": 65.135,
+              "new_ready": 1,
+              "old_ready": 1,
+              "set_weight": 25,
+              "step_index": 1,
+              "on_new_version": true,
+              "template_version": "4",
+              "generation_observed": true
+            },
+            {
+              "t": "2026-12-08T22:11:04Z",
+              "phase": "Progressing",
+              "ready": 3,
+              "aborted": false,
+              "message": "more replicas need to be updated",
+              "new_pods": 1,
+              "old_pods": 2,
+              "elapsed_s": 70.146,
+              "new_ready": 1,
+              "old_ready": 2,
+              "set_weight": 25,
+              "step_index": 1,
+              "on_new_version": true,
+              "template_version": "4",
+              "generation_observed": true
+            },
+            {
+              "t": "2026-12-08T22:11:14Z",
+              "phase": "Progressing",
+              "ready": 3,
+              "aborted": false,
+              "message": "more replicas need to be updated",
+              "new_pods": 1,
+              "old_pods": 2,
+              "elapsed_s": 80.164,
+              "new_ready": 1,
+              "old_ready": 2,
+              "set_weight": 25,
+              "step_index": 2,
+              "on_new_version": true,
+              "template_version": "4",
+              "generation_observed": true
+            },
+            {
+              "t": "2026-12-08T22:11:44Z",
+              "phase": "Degraded",
+              "ready": 3,
+              "aborted": true,
+              "message": "RolloutAborted: Rollout aborted update to revision 3: Step-based analysis phase error/failed: Metric \"error-rate\" assessed Failed due to failed (1) > failureLimit (0)",
+              "new_pods": 1,
+              "old_pods": 2,
+              "elapsed_s": 110.219,
+              "new_ready": 1,
+              "old_ready": 2,
+              "set_weight": 25,
+              "step_index": 0,
+              "on_new_version": true,
+              "template_version": "4",
+              "generation_observed": true
+            }
+          ],
+          "waited_s": 110.22,
+          "namespace": "serving",
+          "pushgateway": {
+            "job": "mlops_promotion",
+            "pushed": true,
+            "reason": null
+          },
+          "rollout_seconds": 119.115,
+          "desired_replicas": 2
+        },
+        "revert": {
+          "pr": 42,
+          "url": "https://github.com/DINIZ12/gitops-mlops-framework/pull/42",
+          "reused": false,
+          "status": "reverted",
+          "updated": false,
+          "version": 4,
+          "merge_sha": "d24de1c4ac4768c3998d3f3bc1323bbf7c5bf6e6",
+          "merged_by": "gitops-mlops-bot[bot]",
+          "pushgateway": {
+            "job": "mlops_promotion",
+            "pushed": true,
+            "reason": null
+          },
+          "reverted_pr": 41,
+          "tags_written": {
+            "revert_pr": "42",
+            "reverted_at": "2026-12-08T22:15:32+00:00",
+            "release_result": "reverted"
+          },
+          "restored_version": 2
+        }
+      },
+      "expected_rollback": true
+    }
+  ],
+  "background": [
+    {
+      "promotion_run_id": "replay__promotion__20261208T220609Z_7fbc45",
+      "started_utc": "2026-12-08T22:09:52+00:00",
+      "stopped_utc": "2026-12-08T22:11:49+00:00",
+      "rate_per_s": 5.0,
+      "requests_sent": 584,
+      "requests_failed": 0,
+      "versions": {
+        "2": 584
+      },
+      "last_error": null
+    }
+  ],
+  "finished_utc": "2026-12-08T22:15:43+00:00",
+  "failures": [],
+  "counts": {
+    "promotion:failed": 1
+  },
+  "rollout_task": "wait_rollout"
+}

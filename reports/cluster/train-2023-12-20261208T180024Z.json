@@ -1,0 +1,1042 @@
+{
+  "batch": "2023-12",
+  "seed": 42,
+  "run_id": "56bf5b6fe8784fadb298688df5bb57d1",
+  "variant_b_run_id": "fdf07bcadeaf499795af79883ecd78d2",
+  "model_uri": "models:/m-9284163ed719489a8914cbdf3d0af76a",
+  "variant_b_model_uri": "models:/m-6c48fe61a35e47c8a33147fd8fe04ee9",
+  "registered_version": "1",
+  "champion_version": null,
+  "gate": {
+    "verdict": "pass",
+    "passed": true,
+    "champion_present": false,
+    "applicable_conditions": [
+      "ii",
+      "iv"
+    ],
+    "parameters": {
+      "delta": 0.01,
+      "epsilon": 0.05,
+      "min_slice_size": 250
+    },
+    "conditions": [
+      {
+        "id": "i",
+        "name": "challenger MAE <= (1 - delta) * champion MAE",
+        "applies": false,
+        "verdict": "n/a",
+        "passed": null,
+        "values": {
+          "challenger_mae": 2.668716115371728
+        },
+        "margin": null,
+        "detail": "not applicable: no champion (initial model)"
+      },
+      {
+        "id": "ii",
+        "name": "challenger MAE < B0 MAE",
+        "applies": true,
+        "verdict": "pass",
+        "passed": true,
+        "values": {
+          "challenger_mae": 2.668716115371728,
+          "b0_mae": 4.113162097943934
+        },
+        "margin": 1.4444459825722058,
+        "detail": "2.6687 vs B0 4.1132"
+      },
+      {
+        "id": "iii",
+        "name": "challenger slice MAE <= (1 + epsilon) * champion slice MAE",
+        "applies": false,
+        "verdict": "n/a",
+        "passed": null,
+        "values": {},
+        "margin": null,
+        "detail": "not applicable: no champion (initial model)"
+      },
+      {
+        "id": "iv",
+        "name": "behaviour tests on raw predictions",
+        "applies": true,
+        "verdict": "pass",
+        "passed": true,
+        "values": {
+          "passed": true,
+          "n": 59061,
+          "all_positive": true,
+          "n_non_positive": 0,
+          "non_positive_share": 0.0,
+          "max_non_positive_share": 0.0001,
+          "min_prediction": 0.45828548576985734,
+          "max_prediction": 61.10809513476463,
+          "range": [
+            1.0,
+            60.0
+          ],
+          "share_within_range": 0.9997629569428218,
+          "min_within_range_share": 0.999,
+          "within_range_ok": true,
+          "decile_mean_predictions": [
+            4.600809786671681,
+            6.743400862079498,
+            8.280703491067076,
+            9.712245813457722,
+            11.42465608178521,
+            13.459620234042214,
+            15.71890287858506,
+            18.388113005575825,
+            22.137620220452508,
+            30.581660018878974
+          ],
+          "decile_distance_bounds": [
+            [
+              0.01,
+              0.81
+            ],
+            [
+              0.81,
+              1.1
+            ],
+            [
+              1.1,
+              1.36
+            ],
+            [
+              1.36,
+              1.61
+            ],
+            [
+              1.61,
+              1.95
+            ],
+            [
+              1.95,
+              2.37
+            ],
+            [
+              2.37,
+              2.91
+            ],
+            [
+              2.91,
+              3.81
+            ],
+            [
+              3.81,
+              6.07
+            ],
+            [
+              6.07,
+              46.61
+            ]
+          ],
+          "min_decile_step": 1.431542322390646,
+          "monotone_ok": true,
+          "reasons": []
+        },
+        "margin": 0.0007629569428218019,
+        "detail": "all behaviour tests pass"
+      }
+    ],
+    "reasons": [
+      "no champion: only conditions (ii) and (iv) apply",
+      "(ii) passed: challenger MAE < B0 MAE -- 2.6687 vs B0 4.1132",
+      "(iv) passed: behaviour tests on raw predictions -- all behaviour tests pass"
+    ]
+  },
+  "metrics": {
+    "challenger": {
+      "n": 59061,
+      "mae": 2.668716115371728,
+      "rmse": 4.312259049044433,
+      "mean_prediction": 14.104612321505854,
+      "mean_target": 14.41735296275602,
+      "min_slice_size": 250,
+      "slices": [
+        {
+          "slice": "pickup_borough=Bronx",
+          "column": "pickup_borough",
+          "value": "Bronx",
+          "n": 807,
+          "mae": 3.57507647244505,
+          "eligible": true
+        },
+        {
+          "slice": "pickup_borough=Brooklyn",
+          "column": "pickup_borough",
+          "value": "Brooklyn",
+          "n": 8201,
+          "mae": 3.5120232050264564,
+          "eligible": true
+        },
+        {
+          "slice": "pickup_borough=Manhattan",
+          "column": "pickup_borough",
+          "value": "Manhattan",
+          "n": 34747,
+          "mae": 2.3183560854146057,
+          "eligible": true
+        },
+        {
+          "slice": "pickup_borough=N/A",
+          "column": "pickup_borough",
+          "value": "N/A",
+          "n": 25,
+          "mae": 5.130933961557694,
+          "eligible": false
+        },
+        {
+          "slice": "pickup_borough=Queens",
+          "column": "pickup_borough",
+          "value": "Queens",
+          "n": 15262,
+          "mae": 2.954792565963898,
+          "eligible": true
+        },
+        {
+          "slice": "pickup_borough=Staten Island",
+          "column": "pickup_borough",
+          "value": "Staten Island",
+          "n": 2,
+          "mae": 3.1467351675027544,
+          "eligible": false
+        },
+        {
+          "slice": "pickup_borough=Unknown",
+          "column": "pickup_borough",
+          "value": "Unknown",
+          "n": 17,
+          "mae": 8.430800662839665,
+          "eligible": false
+        },
+        {
+          "slice": "hour_band=evening",
+          "column": "hour_band",
+          "value": "evening",
+          "n": 8735,
+          "mae": 2.345075594814432,
+          "eligible": true
+        },
+        {
+          "slice": "hour_band=evening_peak",
+          "column": "hour_band",
+          "value": "evening_peak",
+          "n": 17449,
+          "mae": 2.55088686555707,
+          "eligible": true
+        },
+        {
+          "slice": "hour_band=midday",
+          "column": "hour_band",
+          "value": "midday",
+          "n": 21155,
+          "mae": 2.8382032130421133,
+          "eligible": true
+        },
+        {
+          "slice": "hour_band=morning_peak",
+          "column": "hour_band",
+          "value": "morning_peak",
+          "n": 8156,
+          "mae": 2.8482061563950585,
+          "eligible": true
+        },
+        {
+          "slice": "hour_band=night",
+          "column": "hour_band",
+          "value": "night",
+          "n": 3566,
+          "mae": 2.622048196493627,
+          "eligible": true
+        }
+      ]
+    },
+    "variant_b": {
+      "n": 59061,
+      "mae": 3.384195994803117,
+      "rmse": 5.318766172109435,
+      "mean_prediction": 13.912821316166212,
+      "mean_target": 14.41735296275602,
+      "min_slice_size": 250,
+      "slices": [
+        {
+          "slice": "pickup_borough=Bronx",
+          "column": "pickup_borough",
+          "value": "Bronx",
+          "n": 807,
+          "mae": 4.279080337005165,
+          "eligible": true
+        },
+        {
+          "slice": "pickup_borough=Brooklyn",
+          "column": "pickup_borough",
+          "value": "Brooklyn",
+          "n": 8201,
+          "mae": 4.205823803854973,
+          "eligible": true
+        },
+        {
+          "slice": "pickup_borough=Manhattan",
+          "column": "pickup_borough",
+          "value": "Manhattan",
+          "n": 34747,
+          "mae": 2.953150573887016,
+          "eligible": true
+        },
+        {
+          "slice": "pickup_borough=N/A",
+          "column": "pickup_borough",
+          "value": "N/A",
+          "n": 25,
+          "mae": 8.567925682104395,
+          "eligible": false
+        },
+        {
+          "slice": "pickup_borough=Queens",
+          "column": "pickup_borough",
+          "value": "Queens",
+          "n": 15262,
+          "mae": 3.85882354425726,
+          "eligible": true
+        },
+        {
+          "slice": "pickup_borough=Staten Island",
+          "column": "pickup_borough",
+          "value": "Staten Island",
+          "n": 2,
+          "mae": 3.5249766806225495,
+          "eligible": false
+        },
+        {
+          "slice": "pickup_borough=Unknown",
+          "column": "pickup_borough",
+          "value": "Unknown",
+          "n": 17,
+          "mae": 11.828516645220827,
+          "eligible": false
+        },
+        {
+          "slice": "hour_band=evening",
+          "column": "hour_band",
+          "value": "evening",
+          "n": 8735,
+          "mae": 3.0210823047369377,
+          "eligible": true
+        },
+        {
+          "slice": "hour_band=evening_peak",
+          "column": "hour_band",
+          "value": "evening_peak",
+          "n": 17449,
+          "mae": 3.2957150617743043,
+          "eligible": true
+        },
+        {
+          "slice": "hour_band=midday",
+          "column": "hour_band",
+          "value": "midday",
+          "n": 21155,
+          "mae": 3.6053852188178888,
+          "eligible": true
+        },
+        {
+          "slice": "hour_band=morning_peak",
+          "column": "hour_band",
+          "value": "morning_peak",
+          "n": 8156,
+          "mae": 3.4139267009751912,
+          "eligible": true
+        },
+        {
+          "slice": "hour_band=night",
+          "column": "hour_band",
+          "value": "night",
+          "n": 3566,
+          "mae": 3.3264170294570348,
+          "eligible": true
+        }
+      ]
+    },
+    "b0": {
+      "n": 59061,
+      "mae": 4.113162097943934,
+      "rmse": 6.682132784930896,
+      "mean_prediction": 13.47093626363703,
+      "mean_target": 14.41735296275602,
+      "min_slice_size": 250,
+      "slices": [
+        {
+          "slice": "pickup_borough=Bronx",
+          "column": "pickup_borough",
+          "value": "Bronx",
+          "n": 807,
+          "mae": 7.67399834779017,
+          "eligible": true
+        },
+        {
+          "slice": "pickup_borough=Brooklyn",
+          "column": "pickup_borough",
+          "value": "Brooklyn",
+          "n": 8201,
+          "mae": 5.581802016014308,
+          "eligible": true
+        },
+        {
+          "slice": "pickup_borough=Manhattan",
+          "column": "pickup_borough",
+          "value": "Manhattan",
+          "n": 34747,
+          "mae": 3.4621283851843323,
+          "eligible": true
+        },
+        {
+          "slice": "pickup_borough=N/A",
+          "column": "pickup_borough",
+          "value": "N/A",
+          "n": 25,
+          "mae": 12.722000000000001,
+          "eligible": false
+        },
+        {
+          "slice": "pickup_borough=Queens",
+          "column": "pickup_borough",
+          "value": "Queens",
+          "n": 15262,
+          "mae": 4.594844493950116,
+          "eligible": true
+        },
+        {
+          "slice": "pickup_borough=Staten Island",
+          "column": "pickup_borough",
+          "value": "Staten Island",
+          "n": 2,
+          "mae": 15.525,
+          "eligible": false
+        },
+        {
+          "slice": "pickup_borough=Unknown",
+          "column": "pickup_borough",
+          "value": "Unknown",
+          "n": 17,
+          "mae": 10.823529411764707,
+          "eligible": false
+        },
+        {
+          "slice": "hour_band=evening",
+          "column": "hour_band",
+          "value": "evening",
+          "n": 8735,
+          "mae": 3.909869299751956,
+          "eligible": true
+        },
+        {
+          "slice": "hour_band=evening_peak",
+          "column": "hour_band",
+          "value": "evening_peak",
+          "n": 17449,
+          "mae": 3.8078419011595703,
+          "eligible": true
+        },
+        {
+          "slice": "hour_band=midday",
+          "column": "hour_band",
+          "value": "midday",
+          "n": 21155,
+          "mae": 4.2236988891515015,
+          "eligible": true
+        },
+        {
+          "slice": "hour_band=morning_peak",
+          "column": "hour_band",
+          "value": "morning_peak",
+          "n": 8156,
+          "mae": 4.374554520189636,
+          "eligible": true
+        },
+        {
+          "slice": "hour_band=night",
+          "column": "hour_band",
+          "value": "night",
+          "n": 3566,
+          "mae": 4.851516638624043,
+          "eligible": true
+        }
+      ]
+    },
+    "champion": null,
+    "inner_val_mae": {
+      "a": 2.73367439314571,
+      "b": 3.472277161580189
+    },
+    "behaviour": {
+      "a": {
+        "passed": true,
+        "n": 59061,
+        "all_positive": true,
+        "n_non_positive": 0,
+        "non_positive_share": 0.0,
+        "max_non_positive_share": 0.0001,
+        "min_prediction": 0.45828548576985734,
+        "max_prediction": 61.10809513476463,
+        "range": [
+          1.0,
+          60.0
+        ],
+        "share_within_range": 0.9997629569428218,
+        "min_within_range_share": 0.999,
+        "within_range_ok": true,
+        "decile_mean_predictions": [
+          4.600809786671681,
+          6.743400862079498,
+          8.280703491067076,
+          9.712245813457722,
+          11.42465608178521,
+          13.459620234042214,
+          15.71890287858506,
+          18.388113005575825,
+          22.137620220452508,
+          30.581660018878974
+        ],
+        "decile_distance_bounds": [
+          [
+            0.01,
+            0.81
+          ],
+          [
+            0.81,
+            1.1
+          ],
+          [
+            1.1,
+            1.36
+          ],
+          [
+            1.36,
+            1.61
+          ],
+          [
+            1.61,
+            1.95
+          ],
+          [
+            1.95,
+            2.37
+          ],
+          [
+            2.37,
+            2.91
+          ],
+          [
+            2.91,
+            3.81
+          ],
+          [
+            3.81,
+            6.07
+          ],
+          [
+            6.07,
+            46.61
+          ]
+        ],
+        "min_decile_step": 1.431542322390646,
+        "monotone_ok": true,
+        "reasons": []
+      },
+      "b": {
+        "passed": true,
+        "n": 59061,
+        "all_positive": true,
+        "n_non_positive": 0,
+        "non_positive_share": 0.0,
+        "max_non_positive_share": 0.0001,
+        "min_prediction": 0.4279474312299116,
+        "max_prediction": 59.65840051229884,
+        "range": [
+          1.0,
+          60.0
+        ],
+        "share_within_range": 0.9999830683530587,
+        "min_within_range_share": 0.999,
+        "within_range_ok": true,
+        "decile_mean_predictions": [
+          6.99464412460074,
+          7.718572286902124,
+          8.666304780435421,
+          9.568989694079002,
+          11.056567942673365,
+          12.879917658864919,
+          14.917621511790786,
+          17.30266272763656,
+          20.80502962651859,
+          29.21907418933088
+        ],
+        "decile_distance_bounds": [
+          [
+            0.01,
+            0.81
+          ],
+          [
+            0.81,
+            1.1
+          ],
+          [
+            1.1,
+            1.36
+          ],
+          [
+            1.36,
+            1.61
+          ],
+          [
+            1.61,
+            1.95
+          ],
+          [
+            1.95,
+            2.37
+          ],
+          [
+            2.37,
+            2.91
+          ],
+          [
+            2.91,
+            3.81
+          ],
+          [
+            3.81,
+            6.07
+          ],
+          [
+            6.07,
+            46.61
+          ]
+        ],
+        "min_decile_step": 0.7239281623013847,
+        "monotone_ok": true,
+        "reasons": []
+      }
+    },
+    "b0_pair_coverage_validation": 0.9785983982661993,
+    "unseen_categories_validation": {
+      "PULocationID": 5,
+      "DOLocationID": 1,
+      "zone_pair": 9850,
+      "hour_band": 0,
+      "RatecodeID": 0,
+      "trip_type": 0,
+      "VendorID": 0
+    }
+  },
+  "n_trees": {
+    "a": 2996,
+    "b": 2029
+  },
+  "theta": {
+    "a": {
+      "bagging_fraction": 0.957248448528879,
+      "bagging_freq": 1,
+      "cat_smooth": 21.011168876407453,
+      "feature_fraction": 0.677855483140787,
+      "lambda_l2": 0.07360105081983725,
+      "learning_rate": 0.022122477468539417,
+      "min_data_in_leaf": 33,
+      "num_leaves": 104
+    },
+    "b": {
+      "bagging_fraction": 0.957248448528879,
+      "bagging_freq": 1,
+      "cat_smooth": 21.011168876407453,
+      "feature_fraction": 0.677855483140787,
+      "lambda_l2": 0.07360105081983725,
+      "learning_rate": 0.022122477468539417,
+      "min_data_in_leaf": 33,
+      "num_leaves": 104
+    }
+  },
+  "rows": {
+    "2023-09": 60336,
+    "2023-10": 60797,
+    "2023-11": 58917,
+    "2023-12": 59061
+  },
+  "cost": {
+    "wall_time_s": 338.99527669999225,
+    "cpu_time_s": 1200.46875,
+    "cpu_utilisation": 3.5412550926554767,
+    "peak_rss_mb": 660.08203125,
+    "process_peak_rss_mb": 696.98046875,
+    "rss_method": "sampled RSS every 0.1s in a background thread (peak_rss_mb); OS peak counter for the process lifetime (process_peak_rss_mb)",
+    "energy_kwh": 0.009905854560598342,
+    "emissions_kg_co2eq": 0.004602121346890141,
+    "energy_detail": {
+      "codecarbon_version": "3.3.2",
+      "tracking_mode": "process",
+      "cpu_energy_kwh": 0.0062965864113889965,
+      "ram_energy_kwh": 0.000939074068611242,
+      "gpu_energy_kwh": 0.0026701940805980984,
+      "cpu_power_w": 67.2322961752688,
+      "ram_power_w": 10.0,
+      "gpu_power_w": 27.96215452849946,
+      "cpu_model": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
+      "gpu_model": "1 x NVIDIA GeForce RTX 3070 Laptop GPU",
+      "cpu_measurement": "windows_emi",
+      "duration_s": 339.09873929999594,
+      "pue": 1.0
+    },
+    "energy_error": null,
+    "country_iso_code": "TUR"
+  },
+  "lineage": {
+    "git_commit": "f6e69aacf97141174cecd9c9044ebaf6afc0995d",
+    "git_dirty": "false",
+    "data_hashes": "{\"2023-09\":{\"dvc_md5\":\"303ca21af9718a3f88f1129f56ccefaf\",\"rows\":65471,\"sha256\":\"d5fa110f59c10387fc2e4d3bbc4edd572291392bc209f972ce52387a8dd81c90\",\"version\":\"sha256-d5fa110f59c1\"},\"2023-10\":{\"dvc_md5\":\"9a9a3ae3070db06c6996e47be287e0c8\",\"rows\":66177,\"sha256\":\"2ef902d6c0aa5e17f2feb32e8356db9df7e8cd0110519bcd3bc31f4c35bf6a40\",\"version\":\"sha256-2ef902d6c0aa\"},\"2023-11\":{\"dvc_md5\":\"3d2a531f7466ae30692fc07435f70fb5\",\"rows\":64025,\"sha256\":\"5b117ff8ee0efe0cf532021588cad7d79c477e6fee3d3a6fb42b6140d4675fbf\",\"version\":\"sha256-5b117ff8ee0e\"},\"2023-12\":{\"dvc_md5\":\"d7df327688000f2d098dee038bc3fb67\",\"rows\":64215,\"sha256\":\"1c43ac95b8b416293ab0b2953824ee5321443fc4c47e4236f295424e48e7aea3\",\"version\":\"sha256-1c43ac95b8b4\"}}",
+    "train_window": "2023-09..2023-11",
+    "validation_month": "2023-12",
+    "contract_version": "1.1.0",
+    "lock_hash": "ce7f7e3f7a787f9e13a2f11d1b2749e859034cb771d03abd44dc5a7a62956e97",
+    "variant": "a",
+    "seed": "42",
+    "feature_set_version": "1.0.1",
+    "batch": "2023-12",
+    "training_config_sha256": "5ca8fd9b17fe0190d66377736a162b3cb5b4f698fa68ea1bde0ef95b69bb7b8c",
+    "source_sha256": "1fa26a1b33ab11d6d636d86bdb34499d303637e5d96452d7a28156a028e7db8a"
+  },
+  "booster_sha256": {
+    "a": "62cfe5cfc22105e3425ef8cab8308c55b2a038e776f9654df63b8513955179af",
+    "b": "b50f1a0e37783a5c2875ec75fd982f993f2d3e97d8e7e47ed8fe05cdbaf9c084"
+  },
+  "model_size_bytes": {
+    "a": 33244350,
+    "b": 22698251
+  },
+  "search": {
+    "a": [
+      {
+        "index": 0,
+        "best_iteration": 378,
+        "inner_mae": 2.7765056002224777,
+        "stopped_early": true,
+        "fit_seconds": 4.350300999998581,
+        "theta_bagging_fraction": 0.9095824194223854,
+        "theta_bagging_freq": 1,
+        "theta_cat_smooth": 28.75624080330525,
+        "theta_feature_fraction": 0.8789472116237456,
+        "theta_lambda_l2": 0.0023807258718953534,
+        "theta_learning_rate": 0.18908294038694876,
+        "theta_min_data_in_leaf": 232,
+        "theta_num_leaves": 139,
+        "selected": false
+      },
+      {
+        "index": 1,
+        "best_iteration": 964,
+        "inner_mae": 2.7703588029631545,
+        "stopped_early": true,
+        "fit_seconds": 7.009146199998213,
+        "theta_bagging_fraction": 0.6512454530702183,
+        "theta_bagging_freq": 1,
+        "theta_cat_smooth": 5.823608870233328,
+        "theta_feature_fraction": 0.7483192096930324,
+        "theta_lambda_l2": 5.094011902587738,
+        "theta_learning_rate": 0.08808361210592505,
+        "theta_min_data_in_leaf": 283,
+        "theta_num_leaves": 53,
+        "selected": false
+      },
+      {
+        "index": 2,
+        "best_iteration": 449,
+        "inner_mae": 2.7649021399060913,
+        "stopped_early": true,
+        "fit_seconds": 6.044907299990882,
+        "theta_bagging_fraction": 0.6908954887139107,
+        "theta_bagging_freq": 0,
+        "theta_cat_smooth": 1.2835819575490384,
+        "theta_feature_fraction": 0.9310524687970329,
+        "theta_lambda_l2": 0.3362463637644081,
+        "theta_learning_rate": 0.11458235281854848,
+        "theta_min_data_in_leaf": 63,
+        "theta_num_leaves": 235,
+        "selected": false
+      },
+      {
+        "index": 3,
+        "best_iteration": 2996,
+        "inner_mae": 2.73367439314571,
+        "stopped_early": false,
+        "fit_seconds": 20.50867670000298,
+        "theta_bagging_fraction": 0.957248448528879,
+        "theta_bagging_freq": 1,
+        "theta_cat_smooth": 21.011168876407453,
+        "theta_feature_fraction": 0.677855483140787,
+        "theta_lambda_l2": 0.07360105081983725,
+        "theta_learning_rate": 0.022122477468539417,
+        "theta_min_data_in_leaf": 33,
+        "theta_num_leaves": 104,
+        "selected": true
+      },
+      {
+        "index": 4,
+        "best_iteration": 3000,
+        "inner_mae": 2.7444220932290313,
+        "stopped_early": false,
+        "fit_seconds": 19.289590799991856,
+        "theta_bagging_fraction": 0.8979048623631268,
+        "theta_bagging_freq": 1,
+        "theta_cat_smooth": 3.5774000615717294,
+        "theta_feature_fraction": 0.7481838824139475,
+        "theta_lambda_l2": 0.07554804756926677,
+        "theta_learning_rate": 0.030938649665106434,
+        "theta_min_data_in_leaf": 30,
+        "theta_num_leaves": 58,
+        "selected": false
+      },
+      {
+        "index": 5,
+        "best_iteration": 444,
+        "inner_mae": 2.7566686104544713,
+        "stopped_early": true,
+        "fit_seconds": 7.505998900000122,
+        "theta_bagging_fraction": 0.6907637396203536,
+        "theta_bagging_freq": 5,
+        "theta_cat_smooth": 13.740226296386568,
+        "theta_feature_fraction": 0.7748607675489323,
+        "theta_lambda_l2": 2.141473893047778,
+        "theta_learning_rate": 0.1002986523381775,
+        "theta_min_data_in_leaf": 55,
+        "theta_num_leaves": 159,
+        "selected": false
+      },
+      {
+        "index": 6,
+        "best_iteration": 3000,
+        "inner_mae": 2.7341869972172015,
+        "stopped_early": false,
+        "fit_seconds": 40.150187700011884,
+        "theta_bagging_fraction": 0.9219057429987207,
+        "theta_bagging_freq": 5,
+        "theta_cat_smooth": 3.0893050901115746,
+        "theta_feature_fraction": 0.8729982015899902,
+        "theta_lambda_l2": 0.0036225128477916286,
+        "theta_learning_rate": 0.031691164528679205,
+        "theta_min_data_in_leaf": 20,
+        "theta_num_leaves": 139,
+        "selected": false
+      },
+      {
+        "index": 7,
+        "best_iteration": 2998,
+        "inner_mae": 2.791865964965926,
+        "stopped_early": false,
+        "fit_seconds": 14.992146499993396,
+        "theta_bagging_fraction": 0.8659403426368129,
+        "theta_bagging_freq": 1,
+        "theta_cat_smooth": 15.778104437211885,
+        "theta_feature_fraction": 0.9122916124087872,
+        "theta_lambda_l2": 0.06849566747840921,
+        "theta_learning_rate": 0.07409197842932158,
+        "theta_min_data_in_leaf": 31,
+        "theta_num_leaves": 21,
+        "selected": false
+      },
+      {
+        "index": 8,
+        "best_iteration": 2323,
+        "inner_mae": 2.7733204879650333,
+        "stopped_early": true,
+        "fit_seconds": 12.90984930000559,
+        "theta_bagging_fraction": 0.8673611847161886,
+        "theta_bagging_freq": 1,
+        "theta_cat_smooth": 9.126813797575966,
+        "theta_feature_fraction": 0.9059995429664103,
+        "theta_lambda_l2": 0.34583845312164885,
+        "theta_learning_rate": 0.07154996016778342,
+        "theta_min_data_in_leaf": 121,
+        "theta_num_leaves": 35,
+        "selected": false
+      },
+      {
+        "index": 9,
+        "best_iteration": 2530,
+        "inner_mae": 2.801048550977971,
+        "stopped_early": true,
+        "fit_seconds": 12.059151500012376,
+        "theta_bagging_fraction": 0.6123271338271757,
+        "theta_bagging_freq": 1,
+        "theta_cat_smooth": 5.520389798949331,
+        "theta_feature_fraction": 0.6858338691278116,
+        "theta_lambda_l2": 0.043064020633992874,
+        "theta_learning_rate": 0.1427029887249408,
+        "theta_min_data_in_leaf": 42,
+        "theta_num_leaves": 18,
+        "selected": false
+      }
+    ],
+    "b": [
+      {
+        "index": 0,
+        "best_iteration": 135,
+        "inner_mae": 3.505414025133162,
+        "stopped_early": true,
+        "fit_seconds": 2.710567499991157,
+        "theta_bagging_fraction": 0.9095824194223854,
+        "theta_bagging_freq": 1,
+        "theta_cat_smooth": 28.75624080330525,
+        "theta_feature_fraction": 0.8789472116237456,
+        "theta_lambda_l2": 0.0023807258718953534,
+        "theta_learning_rate": 0.18908294038694876,
+        "theta_min_data_in_leaf": 232,
+        "theta_num_leaves": 139,
+        "selected": false
+      },
+      {
+        "index": 1,
+        "best_iteration": 790,
+        "inner_mae": 3.4950663911198854,
+        "stopped_early": true,
+        "fit_seconds": 6.764779800010729,
+        "theta_bagging_fraction": 0.6512454530702183,
+        "theta_bagging_freq": 1,
+        "theta_cat_smooth": 5.823608870233328,
+        "theta_feature_fraction": 0.7483192096930324,
+        "theta_lambda_l2": 5.094011902587738,
+        "theta_learning_rate": 0.08808361210592505,
+        "theta_min_data_in_leaf": 283,
+        "theta_num_leaves": 53,
+        "selected": false
+      },
+      {
+        "index": 2,
+        "best_iteration": 123,
+        "inner_mae": 3.5056136570097363,
+        "stopped_early": true,
+        "fit_seconds": 2.719246099994052,
+        "theta_bagging_fraction": 0.6908954887139107,
+        "theta_bagging_freq": 0,
+        "theta_cat_smooth": 1.2835819575490384,
+        "theta_feature_fraction": 0.9310524687970329,
+        "theta_lambda_l2": 0.3362463637644081,
+        "theta_learning_rate": 0.11458235281854848,
+        "theta_min_data_in_leaf": 63,
+        "theta_num_leaves": 235,
+        "selected": false
+      },
+      {
+        "index": 3,
+        "best_iteration": 2029,
+        "inner_mae": 3.472277161580189,
+        "stopped_early": true,
+        "fit_seconds": 16.933178300008876,
+        "theta_bagging_fraction": 0.957248448528879,
+        "theta_bagging_freq": 1,
+        "theta_cat_smooth": 21.011168876407453,
+        "theta_feature_fraction": 0.677855483140787,
+        "theta_lambda_l2": 0.07360105081983725,
+        "theta_learning_rate": 0.022122477468539417,
+        "theta_min_data_in_leaf": 33,
+        "theta_num_leaves": 104,
+        "selected": true
+      },
+      {
+        "index": 4,
+        "best_iteration": 2196,
+        "inner_mae": 3.4814556837764443,
+        "stopped_early": true,
+        "fit_seconds": 14.61838010000065,
+        "theta_bagging_fraction": 0.8979048623631268,
+        "theta_bagging_freq": 1,
+        "theta_cat_smooth": 3.5774000615717294,
+        "theta_feature_fraction": 0.7481838824139475,
+        "theta_lambda_l2": 0.07554804756926677,
+        "theta_learning_rate": 0.030938649665106434,
+        "theta_min_data_in_leaf": 30,
+        "theta_num_leaves": 58,
+        "selected": false
+      },
+      {
+        "index": 5,
+        "best_iteration": 248,
+        "inner_mae": 3.4935264603591065,
+        "stopped_early": true,
+        "fit_seconds": 3.896433000001707,
+        "theta_bagging_fraction": 0.6907637396203536,
+        "theta_bagging_freq": 5,
+        "theta_cat_smooth": 13.740226296386568,
+        "theta_feature_fraction": 0.7748607675489323,
+        "theta_lambda_l2": 2.141473893047778,
+        "theta_learning_rate": 0.1002986523381775,
+        "theta_min_data_in_leaf": 55,
+        "theta_num_leaves": 159,
+        "selected": false
+      },
+      {
+        "index": 6,
+        "best_iteration": 977,
+        "inner_mae": 3.480599274528483,
+        "stopped_early": true,
+        "fit_seconds": 13.246781299996655,
+        "theta_bagging_fraction": 0.9219057429987207,
+        "theta_bagging_freq": 5,
+        "theta_cat_smooth": 3.0893050901115746,
+        "theta_feature_fraction": 0.8729982015899902,
+        "theta_lambda_l2": 0.0036225128477916286,
+        "theta_learning_rate": 0.031691164528679205,
+        "theta_min_data_in_leaf": 20,
+        "theta_num_leaves": 139,
+        "selected": false
+      },
+      {
+        "index": 7,
+        "best_iteration": 2342,
+        "inner_mae": 3.5029891136078017,
+        "stopped_early": true,
+        "fit_seconds": 12.69013139999879,
+        "theta_bagging_fraction": 0.8659403426368129,
+        "theta_bagging_freq": 1,
+        "theta_cat_smooth": 15.778104437211885,
+        "theta_feature_fraction": 0.9122916124087872,
+        "theta_lambda_l2": 0.06849566747840921,
+        "theta_learning_rate": 0.07409197842932158,
+        "theta_min_data_in_leaf": 31,
+        "theta_num_leaves": 21,
+        "selected": false
+      },
+      {
+        "index": 8,
+        "best_iteration": 1548,
+        "inner_mae": 3.4958394757935114,
+        "stopped_early": true,
+        "fit_seconds": 10.398992100002943,
+        "theta_bagging_fraction": 0.8673611847161886,
+        "theta_bagging_freq": 1,
+        "theta_cat_smooth": 9.126813797575966,
+        "theta_feature_fraction": 0.9059995429664103,
+        "theta_lambda_l2": 0.34583845312164885,
+        "theta_learning_rate": 0.07154996016778342,
+        "theta_min_data_in_leaf": 121,
+        "theta_num_leaves": 35,
+        "selected": false
+      },
+      {
+        "index": 9,
+        "best_iteration": 1560,
+        "inner_mae": 3.513729783886146,
+        "stopped_early": true,
+        "fit_seconds": 8.368184799997834,
+        "theta_bagging_fraction": 0.6123271338271757,
+        "theta_bagging_freq": 1,
+        "theta_cat_smooth": 5.520389798949331,
+        "theta_feature_fraction": 0.6858338691278116,
+        "theta_lambda_l2": 0.043064020633992874,
+        "theta_learning_rate": 0.1427029887249408,
+        "theta_min_data_in_leaf": 42,
+        "theta_num_leaves": 18,
+        "selected": false
+      }
+    ]
+  }
+}

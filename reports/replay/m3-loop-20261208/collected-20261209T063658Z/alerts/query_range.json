@@ -1,0 +1,1319 @@
+{
+  "query": "ALERTS",
+  "step_s": 30,
+  "since": "2026-12-08T18:40:06+00:00",
+  "chunks": [
+    {
+      "start": "2026-12-08T18:40:06+00:00",
+      "end": "2026-12-09T06:37:16+00:00",
+      "response": {
+        "status": "success",
+        "data": {
+          "resultType": "matrix",
+          "result": [
+            {
+              "metric": {
+                "__name__": "ALERTS",
+                "alertname": "AirflowDagRunFailed",
+                "alertstate": "firing",
+                "dag_id": "promotion",
+                "severity": "warning"
+              },
+              "values": [
+                [
+                  1796759796,
+                  "1"
+                ],
+                [
+                  1796759826,
+                  "1"
+                ],
+                [
+                  1796759856,
+                  "1"
+                ],
+                [
+                  1796759886,
+                  "1"
+                ],
+                [
+                  1796759916,
+                  "1"
+                ],
+                [
+                  1796759946,
+                  "1"
+                ],
+                [
+                  1796759976,
+                  "1"
+                ],
+                [
+                  1796760006,
+                  "1"
+                ],
+                [
+                  1796760036,
+                  "1"
+                ],
+                [
+                  1796760066,
+                  "1"
+                ],
+                [
+                  1796760096,
+                  "1"
+                ],
+                [
+                  1796760126,
+                  "1"
+                ],
+                [
+                  1796760156,
+                  "1"
+                ],
+                [
+                  1796760186,
+                  "1"
+                ],
+                [
+                  1796760216,
+                  "1"
+                ],
+                [
+                  1796760246,
+                  "1"
+                ],
+                [
+                  1796760276,
+                  "1"
+                ],
+                [
+                  1796760306,
+                  "1"
+                ],
+                [
+                  1796760336,
+                  "1"
+                ],
+                [
+                  1796760366,
+                  "1"
+                ],
+                [
+                  1796760396,
+                  "1"
+                ],
+                [
+                  1796760426,
+                  "1"
+                ],
+                [
+                  1796760456,
+                  "1"
+                ],
+                [
+                  1796760486,
+                  "1"
+                ],
+                [
+                  1796760516,
+                  "1"
+                ],
+                [
+                  1796760546,
+                  "1"
+                ],
+                [
+                  1796760576,
+                  "1"
+                ],
+                [
+                  1796760606,
+                  "1"
+                ],
+                [
+                  1796760636,
+                  "1"
+                ],
+                [
+                  1796760666,
+                  "1"
+                ],
+                [
+                  1796767536,
+                  "1"
+                ],
+                [
+                  1796767566,
+                  "1"
+                ],
+                [
+                  1796767596,
+                  "1"
+                ],
+                [
+                  1796767626,
+                  "1"
+                ],
+                [
+                  1796767656,
+                  "1"
+                ],
+                [
+                  1796767686,
+                  "1"
+                ],
+                [
+                  1796767716,
+                  "1"
+                ],
+                [
+                  1796767746,
+                  "1"
+                ],
+                [
+                  1796767776,
+                  "1"
+                ],
+                [
+                  1796767806,
+                  "1"
+                ],
+                [
+                  1796767836,
+                  "1"
+                ],
+                [
+                  1796767866,
+                  "1"
+                ],
+                [
+                  1796767896,
+                  "1"
+                ],
+                [
+                  1796767926,
+                  "1"
+                ],
+                [
+                  1796767956,
+                  "1"
+                ],
+                [
+                  1796767986,
+                  "1"
+                ],
+                [
+                  1796768016,
+                  "1"
+                ],
+                [
+                  1796768046,
+                  "1"
+                ],
+                [
+                  1796768076,
+                  "1"
+                ],
+                [
+                  1796768106,
+                  "1"
+                ],
+                [
+                  1796768136,
+                  "1"
+                ],
+                [
+                  1796768166,
+                  "1"
+                ],
+                [
+                  1796768196,
+                  "1"
+                ],
+                [
+                  1796768226,
+                  "1"
+                ],
+                [
+                  1796768256,
+                  "1"
+                ],
+                [
+                  1796768286,
+                  "1"
+                ],
+                [
+                  1796768316,
+                  "1"
+                ],
+                [
+                  1796768346,
+                  "1"
+                ],
+                [
+                  1796768376,
+                  "1"
+                ],
+                [
+                  1796768406,
+                  "1"
+                ],
+                [
+                  1796768436,
+                  "1"
+                ],
+                [
+                  1796768466,
+                  "1"
+                ],
+                [
+                  1796768496,
+                  "1"
+                ],
+                [
+                  1796768526,
+                  "1"
+                ],
+                [
+                  1796768556,
+                  "1"
+                ],
+                [
+                  1796768586,
+                  "1"
+                ],
+                [
+                  1796768616,
+                  "1"
+                ],
+                [
+                  1796768646,
+                  "1"
+                ],
+                [
+                  1796768676,
+                  "1"
+                ],
+                [
+                  1796768706,
+                  "1"
+                ],
+                [
+                  1796768736,
+                  "1"
+                ],
+                [
+                  1796768766,
+                  "1"
+                ],
+                [
+                  1796768796,
+                  "1"
+                ],
+                [
+                  1796768826,
+                  "1"
+                ],
+                [
+                  1796768856,
+                  "1"
+                ],
+                [
+                  1796768886,
+                  "1"
+                ],
+                [
+                  1796768916,
+                  "1"
+                ],
+                [
+                  1796768946,
+                  "1"
+                ],
+                [
+                  1796768976,
+                  "1"
+                ],
+                [
+                  1796769006,
+                  "1"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "ALERTS",
+                "alertname": "AirflowSchedulerDown",
+                "alertstate": "pending",
+                "severity": "critical"
+              },
+              "values": [
+                [
+                  1796797956,
+                  "1"
+                ],
+                [
+                  1796797986,
+                  "1"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "ALERTS",
+                "alertname": "ModelApiDown",
+                "alertstate": "pending",
+                "severity": "critical"
+              },
+              "values": [
+                [
+                  1796797986,
+                  "1"
+                ],
+                [
+                  1796798016,
+                  "1"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "ALERTS",
+                "alertname": "ModelApiHighErrorRate",
+                "alertstate": "firing",
+                "severity": "critical"
+              },
+              "values": [
+                [
+                  1796767896,
+                  "1"
+                ],
+                [
+                  1796767926,
+                  "1"
+                ],
+                [
+                  1796767956,
+                  "1"
+                ],
+                [
+                  1796767986,
+                  "1"
+                ],
+                [
+                  1796768016,
+                  "1"
+                ],
+                [
+                  1796768046,
+                  "1"
+                ],
+                [
+                  1796768076,
+                  "1"
+                ],
+                [
+                  1796768106,
+                  "1"
+                ],
+                [
+                  1796768136,
+                  "1"
+                ],
+                [
+                  1796768166,
+                  "1"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "ALERTS",
+                "alertname": "ModelApiHighLatency",
+                "alertstate": "firing",
+                "severity": "warning"
+              },
+              "values": [
+                [
+                  1796755266,
+                  "1"
+                ],
+                [
+                  1796755296,
+                  "1"
+                ],
+                [
+                  1796755326,
+                  "1"
+                ],
+                [
+                  1796755356,
+                  "1"
+                ],
+                [
+                  1796755386,
+                  "1"
+                ],
+                [
+                  1796755416,
+                  "1"
+                ],
+                [
+                  1796755446,
+                  "1"
+                ],
+                [
+                  1796755476,
+                  "1"
+                ],
+                [
+                  1796755506,
+                  "1"
+                ],
+                [
+                  1796755536,
+                  "1"
+                ],
+                [
+                  1796755566,
+                  "1"
+                ],
+                [
+                  1796755596,
+                  "1"
+                ],
+                [
+                  1796755626,
+                  "1"
+                ],
+                [
+                  1796755656,
+                  "1"
+                ],
+                [
+                  1796755686,
+                  "1"
+                ],
+                [
+                  1796755716,
+                  "1"
+                ],
+                [
+                  1796755746,
+                  "1"
+                ],
+                [
+                  1796755776,
+                  "1"
+                ],
+                [
+                  1796755806,
+                  "1"
+                ],
+                [
+                  1796755836,
+                  "1"
+                ],
+                [
+                  1796755866,
+                  "1"
+                ],
+                [
+                  1796755896,
+                  "1"
+                ],
+                [
+                  1796755926,
+                  "1"
+                ],
+                [
+                  1796755956,
+                  "1"
+                ],
+                [
+                  1796755986,
+                  "1"
+                ],
+                [
+                  1796756016,
+                  "1"
+                ],
+                [
+                  1796756046,
+                  "1"
+                ],
+                [
+                  1796756076,
+                  "1"
+                ],
+                [
+                  1796756106,
+                  "1"
+                ],
+                [
+                  1796756136,
+                  "1"
+                ],
+                [
+                  1796756166,
+                  "1"
+                ],
+                [
+                  1796756196,
+                  "1"
+                ],
+                [
+                  1796756226,
+                  "1"
+                ],
+                [
+                  1796756256,
+                  "1"
+                ],
+                [
+                  1796756286,
+                  "1"
+                ],
+                [
+                  1796756316,
+                  "1"
+                ],
+                [
+                  1796756346,
+                  "1"
+                ],
+                [
+                  1796756376,
+                  "1"
+                ],
+                [
+                  1796756406,
+                  "1"
+                ],
+                [
+                  1796756436,
+                  "1"
+                ],
+                [
+                  1796756466,
+                  "1"
+                ],
+                [
+                  1796756496,
+                  "1"
+                ],
+                [
+                  1796756526,
+                  "1"
+                ],
+                [
+                  1796756556,
+                  "1"
+                ],
+                [
+                  1796756586,
+                  "1"
+                ],
+                [
+                  1796756616,
+                  "1"
+                ],
+                [
+                  1796756646,
+                  "1"
+                ],
+                [
+                  1796756676,
+                  "1"
+                ],
+                [
+                  1796756706,
+                  "1"
+                ],
+                [
+                  1796756736,
+                  "1"
+                ],
+                [
+                  1796756766,
+                  "1"
+                ],
+                [
+                  1796756796,
+                  "1"
+                ],
+                [
+                  1796756826,
+                  "1"
+                ],
+                [
+                  1796756856,
+                  "1"
+                ],
+                [
+                  1796756886,
+                  "1"
+                ],
+                [
+                  1796756916,
+                  "1"
+                ],
+                [
+                  1796756946,
+                  "1"
+                ],
+                [
+                  1796756976,
+                  "1"
+                ],
+                [
+                  1796757006,
+                  "1"
+                ],
+                [
+                  1796757036,
+                  "1"
+                ],
+                [
+                  1796757066,
+                  "1"
+                ],
+                [
+                  1796757096,
+                  "1"
+                ],
+                [
+                  1796757126,
+                  "1"
+                ],
+                [
+                  1796757156,
+                  "1"
+                ],
+                [
+                  1796757186,
+                  "1"
+                ],
+                [
+                  1796757216,
+                  "1"
+                ],
+                [
+                  1796757246,
+                  "1"
+                ],
+                [
+                  1796757276,
+                  "1"
+                ],
+                [
+                  1796757306,
+                  "1"
+                ],
+                [
+                  1796757336,
+                  "1"
+                ],
+                [
+                  1796757366,
+                  "1"
+                ],
+                [
+                  1796757396,
+                  "1"
+                ],
+                [
+                  1796757426,
+                  "1"
+                ],
+                [
+                  1796757456,
+                  "1"
+                ],
+                [
+                  1796757486,
+                  "1"
+                ],
+                [
+                  1796757516,
+                  "1"
+                ],
+                [
+                  1796757546,
+                  "1"
+                ],
+                [
+                  1796757576,
+                  "1"
+                ],
+                [
+                  1796757606,
+                  "1"
+                ],
+                [
+                  1796757636,
+                  "1"
+                ],
+                [
+                  1796757666,
+                  "1"
+                ],
+                [
+                  1796757906,
+                  "1"
+                ],
+                [
+                  1796757936,
+                  "1"
+                ],
+                [
+                  1796757966,
+                  "1"
+                ],
+                [
+                  1796757996,
+                  "1"
+                ],
+                [
+                  1796758026,
+                  "1"
+                ],
+                [
+                  1796758056,
+                  "1"
+                ],
+                [
+                  1796758086,
+                  "1"
+                ],
+                [
+                  1796758116,
+                  "1"
+                ],
+                [
+                  1796758146,
+                  "1"
+                ],
+                [
+                  1796758176,
+                  "1"
+                ],
+                [
+                  1796758206,
+                  "1"
+                ],
+                [
+                  1796758236,
+                  "1"
+                ],
+                [
+                  1796758266,
+                  "1"
+                ],
+                [
+                  1796758296,
+                  "1"
+                ],
+                [
+                  1796758326,
+                  "1"
+                ],
+                [
+                  1796758356,
+                  "1"
+                ],
+                [
+                  1796758386,
+                  "1"
+                ],
+                [
+                  1796758416,
+                  "1"
+                ],
+                [
+                  1796758446,
+                  "1"
+                ],
+                [
+                  1796758476,
+                  "1"
+                ],
+                [
+                  1796758506,
+                  "1"
+                ],
+                [
+                  1796758536,
+                  "1"
+                ],
+                [
+                  1796758566,
+                  "1"
+                ],
+                [
+                  1796758596,
+                  "1"
+                ],
+                [
+                  1796758626,
+                  "1"
+                ],
+                [
+                  1796758656,
+                  "1"
+                ],
+                [
+                  1796758686,
+                  "1"
+                ],
+                [
+                  1796758716,
+                  "1"
+                ],
+                [
+                  1796758746,
+                  "1"
+                ],
+                [
+                  1796758776,
+                  "1"
+                ],
+                [
+                  1796758806,
+                  "1"
+                ],
+                [
+                  1796758836,
+                  "1"
+                ],
+                [
+                  1796758866,
+                  "1"
+                ],
+                [
+                  1796758896,
+                  "1"
+                ],
+                [
+                  1796758926,
+                  "1"
+                ],
+                [
+                  1796758956,
+                  "1"
+                ],
+                [
+                  1796758986,
+                  "1"
+                ],
+                [
+                  1796759016,
+                  "1"
+                ],
+                [
+                  1796759046,
+                  "1"
+                ],
+                [
+                  1796759076,
+                  "1"
+                ],
+                [
+                  1796759106,
+                  "1"
+                ],
+                [
+                  1796759136,
+                  "1"
+                ],
+                [
+                  1796759166,
+                  "1"
+                ],
+                [
+                  1796759196,
+                  "1"
+                ],
+                [
+                  1796759226,
+                  "1"
+                ],
+                [
+                  1796759256,
+                  "1"
+                ],
+                [
+                  1796759286,
+                  "1"
+                ],
+                [
+                  1796759316,
+                  "1"
+                ],
+                [
+                  1796759346,
+                  "1"
+                ],
+                [
+                  1796759376,
+                  "1"
+                ],
+                [
+                  1796759406,
+                  "1"
+                ],
+                [
+                  1796759436,
+                  "1"
+                ],
+                [
+                  1796768766,
+                  "1"
+                ],
+                [
+                  1796768796,
+                  "1"
+                ],
+                [
+                  1796768826,
+                  "1"
+                ],
+                [
+                  1796798226,
+                  "1"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "ALERTS",
+                "alertname": "ModelApiModelNotLoaded",
+                "alertstate": "pending",
+                "container": "model-api",
+                "endpoint": "http",
+                "instance": "10.244.0.5:8000",
+                "job": "model-api",
+                "mlops_framework_model_version": "1",
+                "namespace": "serving",
+                "pod": "model-api-587d896d7c-bh4bq",
+                "rollouts_pod_template_hash": "587d896d7c",
+                "service": "model-api",
+                "severity": "warning"
+              },
+              "values": [
+                [
+                  1796798016,
+                  "1"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "ALERTS",
+                "alertname": "ModelApiModelNotLoaded",
+                "alertstate": "pending",
+                "container": "model-api",
+                "endpoint": "http",
+                "instance": "10.244.0.96:8000",
+                "job": "model-api",
+                "mlops_framework_model_version": "2",
+                "namespace": "serving",
+                "pod": "model-api-7c94d9547c-qznc5",
+                "rollouts_pod_template_hash": "7c94d9547c",
+                "service": "model-api",
+                "severity": "warning"
+              },
+              "values": [
+                [
+                  1796767896,
+                  "1"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "ALERTS",
+                "alertname": "ModelReleaseAborted",
+                "alertstate": "firing",
+                "exported_namespace": "serving",
+                "name": "model-api",
+                "phase": "Abort",
+                "severity": "critical"
+              },
+              "values": [
+                [
+                  1796767956,
+                  "1"
+                ],
+                [
+                  1796767986,
+                  "1"
+                ],
+                [
+                  1796768016,
+                  "1"
+                ],
+                [
+                  1796768046,
+                  "1"
+                ],
+                [
+                  1796768076,
+                  "1"
+                ],
+                [
+                  1796768106,
+                  "1"
+                ],
+                [
+                  1796768136,
+                  "1"
+                ],
+                [
+                  1796768166,
+                  "1"
+                ],
+                [
+                  1796768196,
+                  "1"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "ALERTS",
+                "alertname": "MonitoringTargetDown",
+                "alertstate": "pending",
+                "container": "alertmanager",
+                "endpoint": "http-web",
+                "instance": "10.244.0.21:9093",
+                "job": "kube-prometheus-stack-alertmanager",
+                "namespace": "monitoring",
+                "pod": "alertmanager-kube-prometheus-stack-alertmanager-0",
+                "service": "kube-prometheus-stack-alertmanager",
+                "severity": "warning"
+              },
+              "values": [
+                [
+                  1796797956,
+                  "1"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "ALERTS",
+                "alertname": "MonitoringTargetDown",
+                "alertstate": "pending",
+                "container": "argo-rollouts",
+                "endpoint": "metrics",
+                "instance": "10.244.0.36:8090",
+                "job": "argo-rollouts-metrics",
+                "namespace": "argo-rollouts",
+                "pod": "argo-rollouts-576cd54cd8-mvjv4",
+                "service": "argo-rollouts-metrics",
+                "severity": "warning"
+              },
+              "values": [
+                [
+                  1796797956,
+                  "1"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "ALERTS",
+                "alertname": "MonitoringTargetDown",
+                "alertstate": "pending",
+                "container": "config-reloader",
+                "endpoint": "reloader-web",
+                "instance": "10.244.0.21:8080",
+                "job": "kube-prometheus-stack-alertmanager",
+                "namespace": "monitoring",
+                "pod": "alertmanager-kube-prometheus-stack-alertmanager-0",
+                "service": "kube-prometheus-stack-alertmanager",
+                "severity": "warning"
+              },
+              "values": [
+                [
+                  1796797956,
+                  "1"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "ALERTS",
+                "alertname": "MonitoringTargetDown",
+                "alertstate": "pending",
+                "container": "config-reloader",
+                "endpoint": "reloader-web",
+                "instance": "10.244.0.23:8080",
+                "job": "kube-prometheus-stack-prometheus",
+                "namespace": "monitoring",
+                "pod": "prometheus-kube-prometheus-stack-prometheus-0",
+                "service": "kube-prometheus-stack-prometheus",
+                "severity": "warning"
+              },
+              "values": [
+                [
+                  1796797956,
+                  "1"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "ALERTS",
+                "alertname": "MonitoringTargetDown",
+                "alertstate": "pending",
+                "container": "grafana",
+                "endpoint": "http-web",
+                "instance": "10.244.0.18:3000",
+                "job": "kube-prometheus-stack-grafana",
+                "namespace": "monitoring",
+                "pod": "kube-prometheus-stack-grafana-7b566c8976-888nc",
+                "service": "kube-prometheus-stack-grafana",
+                "severity": "warning"
+              },
+              "values": [
+                [
+                  1796797956,
+                  "1"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "ALERTS",
+                "alertname": "MonitoringTargetDown",
+                "alertstate": "pending",
+                "container": "kube-prometheus-stack",
+                "endpoint": "http",
+                "instance": "10.244.0.19:8080",
+                "job": "kube-prometheus-stack-operator",
+                "namespace": "monitoring",
+                "pod": "kube-prometheus-stack-operator-79f6fdf5f7-7ksgz",
+                "service": "kube-prometheus-stack-operator",
+                "severity": "warning"
+              },
+              "values": [
+                [
+                  1796797956,
+                  "1"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "ALERTS",
+                "alertname": "MonitoringTargetDown",
+                "alertstate": "pending",
+                "container": "model-api",
+                "endpoint": "http",
+                "instance": "10.244.0.108:8000",
+                "job": "model-api",
+                "mlops_framework_model_version": "1",
+                "namespace": "serving",
+                "pod": "model-api-587d896d7c-bh4bq",
+                "rollouts_pod_template_hash": "587d896d7c",
+                "service": "model-api",
+                "severity": "warning"
+              },
+              "values": [
+                [
+                  1796797956,
+                  "1"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "ALERTS",
+                "alertname": "MonitoringTargetDown",
+                "alertstate": "pending",
+                "container": "prometheus",
+                "endpoint": "http-web",
+                "instance": "10.244.0.23:9090",
+                "job": "kube-prometheus-stack-prometheus",
+                "namespace": "monitoring",
+                "pod": "prometheus-kube-prometheus-stack-prometheus-0",
+                "service": "kube-prometheus-stack-prometheus",
+                "severity": "warning"
+              },
+              "values": [
+                [
+                  1796797956,
+                  "1"
+                ],
+                [
+                  1796797986,
+                  "1"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "ALERTS",
+                "alertname": "MonitoringTargetDown",
+                "alertstate": "pending",
+                "container": "pushgateway",
+                "endpoint": "http",
+                "instance": "10.244.0.28:9091",
+                "job": "pushgateway",
+                "namespace": "monitoring",
+                "pod": "pushgateway-56df854578-kg6vc",
+                "service": "pushgateway",
+                "severity": "warning"
+              },
+              "values": [
+                [
+                  1796797956,
+                  "1"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "ALERTS",
+                "alertname": "MonitoringTargetDown",
+                "alertstate": "pending",
+                "container": "statsd",
+                "endpoint": "statsd-scrape",
+                "instance": "10.244.0.32:9102",
+                "job": "statsd",
+                "namespace": "mlops-core",
+                "pod": "airflow-statsd-868bcbfbc5-t4ppj",
+                "service": "airflow-statsd",
+                "severity": "warning"
+              },
+              "values": [
+                [
+                  1796797956,
+                  "1"
+                ]
+              ]
+            },
+            {
+              "metric": {
+                "__name__": "ALERTS",
+                "alertname": "PushgatewayDown",
+                "alertstate": "pending",
+                "severity": "warning"
+              },
+              "values": [
+                [
+                  1796797956,
+                  "1"
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

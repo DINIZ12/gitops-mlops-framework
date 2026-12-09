@@ -1,0 +1,2136 @@
+{
+  "since": "2026-12-08T18:40:06+00:00",
+  "airflow": "http://127.0.0.1:18081",
+  "dags": [
+    "ingestion",
+    "training",
+    "monitoring",
+    "promotion"
+  ],
+  "dag_runs": [
+    {
+      "dag_id": "ingestion",
+      "run_id": "replay__ingestion__2024-01-ingest__20261208T191202Z_0fa303",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:12:02.570582Z",
+      "queued_at": "2026-12-08T19:12:02.578628Z",
+      "start_date": "2026-12-08T19:12:03.368821Z",
+      "end_date": "2026-12-08T19:12:32.790046Z",
+      "conf": {
+        "as_of": "2024-02-01",
+        "month": "2024-01",
+        "source": "http://seaweedfs.mlops-core.svc.cluster.local:8333/tlc-mirror",
+        "pointer": "publish"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "ingestion",
+      "run_id": "replay__ingestion__2024-02-ingest__20261208T194614Z_a5fbf6",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:46:14.121295Z",
+      "queued_at": "2026-12-08T19:46:14.129286Z",
+      "start_date": "2026-12-08T19:46:14.542427Z",
+      "end_date": "2026-12-08T19:46:42.686055Z",
+      "conf": {
+        "as_of": "2024-03-01",
+        "month": "2024-02",
+        "source": "http://seaweedfs.mlops-core.svc.cluster.local:8333/tlc-mirror",
+        "pointer": "skip"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "ingestion",
+      "run_id": "replay__ingestion__2024-02-ingest__20261208T220023Z_f1bfbc",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T22:00:23.127172Z",
+      "queued_at": "2026-12-08T22:00:23.135501Z",
+      "start_date": "2026-12-08T22:00:23.864837Z",
+      "end_date": "2026-12-08T22:00:51.676352Z",
+      "conf": {
+        "as_of": "2024-03-01",
+        "month": "2024-02",
+        "source": "http://seaweedfs.mlops-core.svc.cluster.local:8333/tlc-mirror",
+        "pointer": "skip"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T18:42:14.927153+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T18:42:14.927153Z",
+      "run_after": "2026-12-08T18:42:15.307900Z",
+      "queued_at": "2026-12-08T18:42:15.320307Z",
+      "start_date": "2026-12-08T18:42:16.350004Z",
+      "end_date": "2026-12-08T18:42:31.604589Z",
+      "conf": {
+        "as_of": "2024-01-03",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T18:43:14.593971+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T18:43:14.593971Z",
+      "run_after": "2026-12-08T18:43:14.736655Z",
+      "queued_at": "2026-12-08T18:43:14.745147Z",
+      "start_date": "2026-12-08T18:43:14.994864Z",
+      "end_date": "2026-12-08T18:43:30.151299Z",
+      "conf": {
+        "as_of": "2024-01-04",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T18:44:15.360627+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T18:44:15.360627Z",
+      "run_after": "2026-12-08T18:44:15.509940Z",
+      "queued_at": "2026-12-08T18:44:15.520957Z",
+      "start_date": "2026-12-08T18:44:15.793257Z",
+      "end_date": "2026-12-08T18:44:30.956293Z",
+      "conf": {
+        "as_of": "2024-01-05",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T18:49:05.923821+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T18:49:05.923821Z",
+      "run_after": "2026-12-08T18:49:06.076736Z",
+      "queued_at": "2026-12-08T18:49:06.085288Z",
+      "start_date": "2026-12-08T18:49:07.101659Z",
+      "end_date": "2026-12-08T18:49:22.479636Z",
+      "conf": {
+        "as_of": "2024-01-11",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T18:50:09.318805+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T18:50:09.318805Z",
+      "run_after": "2026-12-08T18:50:09.471016Z",
+      "queued_at": "2026-12-08T18:50:09.479894Z",
+      "start_date": "2026-12-08T18:50:09.723060Z",
+      "end_date": "2026-12-08T18:50:24.796815Z",
+      "conf": {
+        "as_of": "2024-01-12",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T18:51:10.572284+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T18:51:10.572284Z",
+      "run_after": "2026-12-08T18:51:10.723327Z",
+      "queued_at": "2026-12-08T18:51:10.732209Z",
+      "start_date": "2026-12-08T18:51:11.005204Z",
+      "end_date": "2026-12-08T18:51:27.059836Z",
+      "conf": {
+        "as_of": "2024-01-13",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T18:52:14.434386+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T18:52:14.434386Z",
+      "run_after": "2026-12-08T18:52:14.633099Z",
+      "queued_at": "2026-12-08T18:52:14.641847Z",
+      "start_date": "2026-12-08T18:52:14.919252Z",
+      "end_date": "2026-12-08T18:52:37.136910Z",
+      "conf": {
+        "as_of": "2024-01-14",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T18:53:23.295653+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T18:53:23.295653Z",
+      "run_after": "2026-12-08T18:53:23.447767Z",
+      "queued_at": "2026-12-08T18:53:23.456224Z",
+      "start_date": "2026-12-08T18:53:24.312028Z",
+      "end_date": "2026-12-08T18:53:40.665618Z",
+      "conf": {
+        "as_of": "2024-01-15",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T18:54:27.975085+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T18:54:27.975085Z",
+      "run_after": "2026-12-08T18:54:28.123435Z",
+      "queued_at": "2026-12-08T18:54:28.131972Z",
+      "start_date": "2026-12-08T18:54:28.309807Z",
+      "end_date": "2026-12-08T18:54:43.442320Z",
+      "conf": {
+        "as_of": "2024-01-16",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T18:55:28.518636+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T18:55:28.518636Z",
+      "run_after": "2026-12-08T18:55:28.676620Z",
+      "queued_at": "2026-12-08T18:55:28.685644Z",
+      "start_date": "2026-12-08T18:55:28.896720Z",
+      "end_date": "2026-12-08T18:55:46.114859Z",
+      "conf": {
+        "as_of": "2024-01-17",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T18:56:35.203933+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T18:56:35.203933Z",
+      "run_after": "2026-12-08T18:56:35.376042Z",
+      "queued_at": "2026-12-08T18:56:35.385186Z",
+      "start_date": "2026-12-08T18:56:35.932944Z",
+      "end_date": "2026-12-08T18:56:51.718568Z",
+      "conf": {
+        "as_of": "2024-01-18",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T18:57:41.611564+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T18:57:41.611564Z",
+      "run_after": "2026-12-08T18:57:41.762849Z",
+      "queued_at": "2026-12-08T18:57:41.773897Z",
+      "start_date": "2026-12-08T18:57:41.979828Z",
+      "end_date": "2026-12-08T18:57:59.271871Z",
+      "conf": {
+        "as_of": "2024-01-19",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T18:58:45.313924+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T18:58:45.313924Z",
+      "run_after": "2026-12-08T18:58:45.454753Z",
+      "queued_at": "2026-12-08T18:58:45.465230Z",
+      "start_date": "2026-12-08T18:58:45.741295Z",
+      "end_date": "2026-12-08T18:59:00.132392Z",
+      "conf": {
+        "as_of": "2024-01-20",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T18:59:45.943932+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T18:59:45.943932Z",
+      "run_after": "2026-12-08T18:59:46.100766Z",
+      "queued_at": "2026-12-08T18:59:46.110186Z",
+      "start_date": "2026-12-08T18:59:46.317806Z",
+      "end_date": "2026-12-08T19:00:01.418628Z",
+      "conf": {
+        "as_of": "2024-01-21",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T19:00:44.475294+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T19:00:44.475294Z",
+      "run_after": "2026-12-08T19:00:44.645023Z",
+      "queued_at": "2026-12-08T19:00:44.654374Z",
+      "start_date": "2026-12-08T19:00:44.737630Z",
+      "end_date": "2026-12-08T19:01:02.740522Z",
+      "conf": {
+        "as_of": "2024-01-22",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T19:02:53.048250+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T19:02:53.048250Z",
+      "run_after": "2026-12-08T19:02:53.259006Z",
+      "queued_at": "2026-12-08T19:02:53.272180Z",
+      "start_date": "2026-12-08T19:02:53.384445Z",
+      "end_date": "2026-12-08T19:03:09.423856Z",
+      "conf": {
+        "as_of": "2024-01-23",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T19:03:57.222683+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T19:03:57.222683Z",
+      "run_after": "2026-12-08T19:03:57.410425Z",
+      "queued_at": "2026-12-08T19:03:57.418687Z",
+      "start_date": "2026-12-08T19:03:57.701764Z",
+      "end_date": "2026-12-08T19:04:13.913933Z",
+      "conf": {
+        "as_of": "2024-01-24",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T19:05:04.013033+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T19:05:04.013033Z",
+      "run_after": "2026-12-08T19:05:04.205644Z",
+      "queued_at": "2026-12-08T19:05:04.214968Z",
+      "start_date": "2026-12-08T19:05:04.420981Z",
+      "end_date": "2026-12-08T19:05:20.662752Z",
+      "conf": {
+        "as_of": "2024-01-25",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T19:06:08.508999+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T19:06:08.508999Z",
+      "run_after": "2026-12-08T19:06:08.691719Z",
+      "queued_at": "2026-12-08T19:06:08.701932Z",
+      "start_date": "2026-12-08T19:06:09.003009Z",
+      "end_date": "2026-12-08T19:06:25.907414Z",
+      "conf": {
+        "as_of": "2024-01-26",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T19:07:12.879104+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T19:07:12.879104Z",
+      "run_after": "2026-12-08T19:07:13.074660Z",
+      "queued_at": "2026-12-08T19:07:13.082632Z",
+      "start_date": "2026-12-08T19:07:13.233565Z",
+      "end_date": "2026-12-08T19:07:28.307906Z",
+      "conf": {
+        "as_of": "2024-01-27",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T19:09:50.030235+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T19:09:50.030235Z",
+      "run_after": "2026-12-08T19:09:50.182314Z",
+      "queued_at": "2026-12-08T19:09:50.191231Z",
+      "start_date": "2026-12-08T19:09:51.124749Z",
+      "end_date": "2026-12-08T19:10:07.001071Z",
+      "conf": {
+        "as_of": "2024-01-30",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T19:10:55.005766+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T19:10:55.005766Z",
+      "run_after": "2026-12-08T19:10:55.161301Z",
+      "queued_at": "2026-12-08T19:10:55.171249Z",
+      "start_date": "2026-12-08T19:10:55.351113Z",
+      "end_date": "2026-12-08T19:11:10.308318Z",
+      "conf": {
+        "as_of": "2024-01-31",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "asset_triggered__2026-12-08T19:12:32.113786+00:00_2JuOKRGn",
+      "run_type": "asset_triggered",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:12:32.113786Z",
+      "queued_at": "2026-12-08T19:12:32.687279Z",
+      "start_date": "2026-12-08T19:12:32.741958Z",
+      "end_date": "2026-12-08T19:12:48.965206Z",
+      "conf": {},
+      "triggered_by": "asset",
+      "note": null,
+      "asset_events": [
+        {
+          "id": 1,
+          "asset_id": 1,
+          "uri": "validated-batch",
+          "name": "validated-batch",
+          "group": "asset",
+          "extra": {
+            "month": "2024-01",
+            "as_of": "2024-02-01"
+          },
+          "source_task_id": "publish_asset",
+          "source_dag_id": "ingestion",
+          "source_run_id": "replay__ingestion__2024-01-ingest__20261208T191202Z_0fa303",
+          "source_map_index": -1,
+          "created_dagruns": [
+            {
+              "run_id": "asset_triggered__2026-12-08T19:12:32.113786+00:00_2JuOKRGn",
+              "dag_id": "training",
+              "logical_date": null,
+              "start_date": "2026-12-08T19:12:32.741958Z",
+              "end_date": "2026-12-08T19:12:48.965206Z",
+              "state": "success",
+              "data_interval_start": null,
+              "data_interval_end": null,
+              "partition_key": null,
+              "triggering": true
+            },
+            {
+              "run_id": "asset_triggered__2026-12-08T19:12:32.113779+00:00_ycVdPFnM",
+              "dag_id": "monitoring",
+              "logical_date": null,
+              "start_date": "2026-12-08T19:12:32.739861Z",
+              "end_date": "2026-12-08T19:13:51.948099Z",
+              "state": "success",
+              "data_interval_start": null,
+              "data_interval_end": null,
+              "partition_key": null,
+              "triggering": true
+            }
+          ],
+          "timestamp": "2026-12-08T19:12:32.104735Z",
+          "partition_key": null
+        }
+      ]
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T19:16:21.013396+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T19:16:21.013396Z",
+      "run_after": "2026-12-08T19:16:21.165191Z",
+      "queued_at": "2026-12-08T19:16:21.175203Z",
+      "start_date": "2026-12-08T19:16:21.364787Z",
+      "end_date": "2026-12-08T19:23:48.134585Z",
+      "conf": {
+        "as_of": "2024-02-04",
+        "batch": "2024-01",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T19:36:45.159925+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T19:36:45.159925Z",
+      "run_after": "2026-12-08T19:36:45.302329Z",
+      "queued_at": "2026-12-08T19:36:45.310837Z",
+      "start_date": "2026-12-08T19:36:45.573258Z",
+      "end_date": "2026-12-08T19:37:01.744264Z",
+      "conf": {
+        "as_of": "2024-02-21",
+        "batch": "2024-01",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T19:37:43.579128+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T19:37:43.579128Z",
+      "run_after": "2026-12-08T19:37:43.724064Z",
+      "queued_at": "2026-12-08T19:37:43.732035Z",
+      "start_date": "2026-12-08T19:37:43.975961Z",
+      "end_date": "2026-12-08T19:38:00.173475Z",
+      "conf": {
+        "as_of": "2024-02-22",
+        "batch": "2024-01",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T19:38:44.154738+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T19:38:44.154738Z",
+      "run_after": "2026-12-08T19:38:44.307558Z",
+      "queued_at": "2026-12-08T19:38:44.316061Z",
+      "start_date": "2026-12-08T19:38:44.512434Z",
+      "end_date": "2026-12-08T19:38:59.615474Z",
+      "conf": {
+        "as_of": "2024-02-23",
+        "batch": "2024-01",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T19:39:43.540693+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T19:39:43.540693Z",
+      "run_after": "2026-12-08T19:39:43.688179Z",
+      "queued_at": "2026-12-08T19:39:43.696440Z",
+      "start_date": "2026-12-08T19:39:43.943752Z",
+      "end_date": "2026-12-08T19:39:59.132516Z",
+      "conf": {
+        "as_of": "2024-02-24",
+        "batch": "2024-01",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T19:40:43.331621+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T19:40:43.331621Z",
+      "run_after": "2026-12-08T19:40:43.485510Z",
+      "queued_at": "2026-12-08T19:40:43.493913Z",
+      "start_date": "2026-12-08T19:40:44.229747Z",
+      "end_date": "2026-12-08T19:40:59.670330Z",
+      "conf": {
+        "as_of": "2024-02-25",
+        "batch": "2024-01",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T19:41:42.752087+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T19:41:42.752087Z",
+      "run_after": "2026-12-08T19:41:42.902162Z",
+      "queued_at": "2026-12-08T19:41:42.912059Z",
+      "start_date": "2026-12-08T19:41:43.188547Z",
+      "end_date": "2026-12-08T19:41:58.302609Z",
+      "conf": {
+        "as_of": "2024-02-26",
+        "batch": "2024-01",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T19:42:43.380447+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T19:42:43.380447Z",
+      "run_after": "2026-12-08T19:42:43.538047Z",
+      "queued_at": "2026-12-08T19:42:43.547141Z",
+      "start_date": "2026-12-08T19:42:43.670970Z",
+      "end_date": "2026-12-08T19:42:59.946707Z",
+      "conf": {
+        "as_of": "2024-02-27",
+        "batch": "2024-01",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T19:43:45.809775+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T19:43:45.809775Z",
+      "run_after": "2026-12-08T19:43:45.961332Z",
+      "queued_at": "2026-12-08T19:43:45.971023Z",
+      "start_date": "2026-12-08T19:43:46.124217Z",
+      "end_date": "2026-12-08T19:44:02.356686Z",
+      "conf": {
+        "as_of": "2024-02-28",
+        "batch": "2024-01",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T19:44:51.224657+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T19:44:51.224657Z",
+      "run_after": "2026-12-08T19:44:51.375190Z",
+      "queued_at": "2026-12-08T19:44:51.384301Z",
+      "start_date": "2026-12-08T19:44:51.581501Z",
+      "end_date": "2026-12-08T19:45:06.519908Z",
+      "conf": {
+        "as_of": "2024-02-29",
+        "batch": "2024-01",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T19:45:51.314622+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T19:45:51.314622Z",
+      "run_after": "2026-12-08T19:45:51.460643Z",
+      "queued_at": "2026-12-08T19:45:51.469000Z",
+      "start_date": "2026-12-08T19:45:51.726139Z",
+      "end_date": "2026-12-08T19:46:06.716403Z",
+      "conf": {
+        "as_of": "2024-03-01",
+        "batch": "2024-01",
+        "reason": "drift"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "asset_triggered__2026-12-08T19:46:42.234335+00:00_MxX0PYA0",
+      "run_type": "asset_triggered",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:46:42.234335Z",
+      "queued_at": "2026-12-08T19:46:42.616110Z",
+      "start_date": "2026-12-08T19:46:42.655156Z",
+      "end_date": "2026-12-08T19:52:07.184985Z",
+      "conf": {},
+      "triggered_by": "asset",
+      "note": null,
+      "asset_events": [
+        {
+          "id": 2,
+          "asset_id": 1,
+          "uri": "validated-batch",
+          "name": "validated-batch",
+          "group": "asset",
+          "extra": {
+            "month": "2024-02",
+            "as_of": "2024-03-01"
+          },
+          "source_task_id": "publish_asset",
+          "source_dag_id": "ingestion",
+          "source_run_id": "replay__ingestion__2024-02-ingest__20261208T194614Z_a5fbf6",
+          "source_map_index": -1,
+          "created_dagruns": [
+            {
+              "run_id": "asset_triggered__2026-12-08T19:46:42.234335+00:00_MxX0PYA0",
+              "dag_id": "training",
+              "logical_date": null,
+              "start_date": "2026-12-08T19:46:42.655156Z",
+              "end_date": "2026-12-08T19:52:07.184985Z",
+              "state": "success",
+              "data_interval_start": null,
+              "data_interval_end": null,
+              "partition_key": null,
+              "triggering": true
+            },
+            {
+              "run_id": "asset_triggered__2026-12-08T19:46:42.234332+00:00_5GCS8uea",
+              "dag_id": "monitoring",
+              "logical_date": null,
+              "start_date": "2026-12-08T19:46:42.653278Z",
+              "end_date": "2026-12-08T19:48:07.704035Z",
+              "state": "success",
+              "data_interval_start": null,
+              "data_interval_end": null,
+              "partition_key": null,
+              "triggering": true
+            }
+          ],
+          "timestamp": "2026-12-08T19:46:42.230785Z",
+          "partition_key": null
+        }
+      ]
+    },
+    {
+      "dag_id": "training",
+      "run_id": "manual__2026-12-08T19:48:07.401486+00:00",
+      "run_type": "operator_triggered",
+      "state": "success",
+      "logical_date": "2026-12-08T19:48:07.401486Z",
+      "run_after": "2026-12-08T19:48:07.569018Z",
+      "queued_at": "2026-12-08T19:48:07.579009Z",
+      "start_date": "2026-12-08T19:52:07.236551Z",
+      "end_date": "2026-12-08T19:52:22.196390Z",
+      "conf": {
+        "as_of": "2024-03-01",
+        "batch": "2024-02",
+        "reason": "drift+performance"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "training",
+      "run_id": "asset_triggered__2026-12-08T22:00:51.158470+00:00_zPCOODsP",
+      "run_type": "asset_triggered",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T22:00:51.158470Z",
+      "queued_at": "2026-12-08T22:00:51.596995Z",
+      "start_date": "2026-12-08T22:00:51.630515Z",
+      "end_date": "2026-12-08T22:01:07.193662Z",
+      "conf": {},
+      "triggered_by": "asset",
+      "note": null,
+      "asset_events": [
+        {
+          "id": 3,
+          "asset_id": 1,
+          "uri": "validated-batch",
+          "name": "validated-batch",
+          "group": "asset",
+          "extra": {
+            "month": "2024-02",
+            "as_of": "2024-03-01"
+          },
+          "source_task_id": "publish_asset",
+          "source_dag_id": "ingestion",
+          "source_run_id": "replay__ingestion__2024-02-ingest__20261208T220023Z_f1bfbc",
+          "source_map_index": -1,
+          "created_dagruns": [
+            {
+              "run_id": "asset_triggered__2026-12-08T22:00:51.158475+00:00_IJXRkbSg",
+              "dag_id": "monitoring",
+              "logical_date": null,
+              "start_date": "2026-12-08T22:00:51.633041Z",
+              "end_date": "2026-12-08T22:01:45.222427Z",
+              "state": "success",
+              "data_interval_start": null,
+              "data_interval_end": null,
+              "partition_key": null,
+              "triggering": true
+            },
+            {
+              "run_id": "asset_triggered__2026-12-08T22:00:51.158470+00:00_zPCOODsP",
+              "dag_id": "training",
+              "logical_date": null,
+              "start_date": "2026-12-08T22:00:51.630515Z",
+              "end_date": "2026-12-08T22:01:07.193662Z",
+              "state": "success",
+              "data_interval_start": null,
+              "data_interval_end": null,
+              "partition_key": null,
+              "triggering": true
+            }
+          ],
+          "timestamp": "2026-12-08T22:00:51.152269Z",
+          "partition_key": null
+        }
+      ]
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-01-monitor__20261208T184021Z_a4ce04",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T18:40:21.093126Z",
+      "queued_at": "2026-12-08T18:40:21.100491Z",
+      "start_date": "2026-12-08T18:40:21.706339Z",
+      "end_date": "2026-12-08T18:41:29.642011Z",
+      "conf": {
+        "date": "2024-01-02",
+        "as_of": "2024-01-02"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-02-monitor__20261208T184151Z_97e591",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T18:41:51.050261Z",
+      "queued_at": "2026-12-08T18:41:51.056898Z",
+      "start_date": "2026-12-08T18:41:51.847543Z",
+      "end_date": "2026-12-08T18:42:16.376128Z",
+      "conf": {
+        "date": "2024-01-03",
+        "as_of": "2024-01-03"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-03-monitor__20261208T184250Z_f48dd0",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T18:42:50.975119Z",
+      "queued_at": "2026-12-08T18:42:50.981747Z",
+      "start_date": "2026-12-08T18:42:51.513808Z",
+      "end_date": "2026-12-08T18:43:15.047198Z",
+      "conf": {
+        "date": "2024-01-04",
+        "as_of": "2024-01-04"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-04-monitor__20261208T184351Z_160c8f",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T18:43:51.574554Z",
+      "queued_at": "2026-12-08T18:43:51.583789Z",
+      "start_date": "2026-12-08T18:43:52.345971Z",
+      "end_date": "2026-12-08T18:44:15.820208Z",
+      "conf": {
+        "date": "2024-01-05",
+        "as_of": "2024-01-05"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-05-monitor__20261208T184451Z_8a2834",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T18:44:51.908899Z",
+      "queued_at": "2026-12-08T18:44:51.916735Z",
+      "start_date": "2026-12-08T18:44:52.933353Z",
+      "end_date": "2026-12-08T18:45:15.315311Z",
+      "conf": {
+        "date": "2024-01-06",
+        "as_of": "2024-01-06"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-06-monitor__20261208T184536Z_217f11",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T18:45:36.797789Z",
+      "queued_at": "2026-12-08T18:45:36.804120Z",
+      "start_date": "2026-12-08T18:45:37.216210Z",
+      "end_date": "2026-12-08T18:46:00.671493Z",
+      "conf": {
+        "date": "2024-01-07",
+        "as_of": "2024-01-07"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-07-monitor__20261208T184620Z_e01557",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T18:46:20.716627Z",
+      "queued_at": "2026-12-08T18:46:20.723965Z",
+      "start_date": "2026-12-08T18:46:20.898980Z",
+      "end_date": "2026-12-08T18:46:46.527613Z",
+      "conf": {
+        "date": "2024-01-08",
+        "as_of": "2024-01-08"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-08-monitor__20261208T184711Z_45682d",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T18:47:11.136797Z",
+      "queued_at": "2026-12-08T18:47:11.143679Z",
+      "start_date": "2026-12-08T18:47:11.957328Z",
+      "end_date": "2026-12-08T18:47:35.147206Z",
+      "conf": {
+        "date": "2024-01-09",
+        "as_of": "2024-01-09"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-09-monitor__20261208T184756Z_bbe95b",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T18:47:56.592392Z",
+      "queued_at": "2026-12-08T18:47:56.598829Z",
+      "start_date": "2026-12-08T18:47:56.903022Z",
+      "end_date": "2026-12-08T18:48:20.293880Z",
+      "conf": {
+        "date": "2024-01-10",
+        "as_of": "2024-01-10"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-10-monitor__20261208T184841Z_4a283a",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T18:48:41.744324Z",
+      "queued_at": "2026-12-08T18:48:41.754572Z",
+      "start_date": "2026-12-08T18:48:41.812510Z",
+      "end_date": "2026-12-08T18:49:07.121372Z",
+      "conf": {
+        "date": "2024-01-11",
+        "as_of": "2024-01-11"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-11-monitor__20261208T184947Z_6b8989",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T18:49:47.206514Z",
+      "queued_at": "2026-12-08T18:49:47.213759Z",
+      "start_date": "2026-12-08T18:49:47.367968Z",
+      "end_date": "2026-12-08T18:50:09.744186Z",
+      "conf": {
+        "date": "2024-01-12",
+        "as_of": "2024-01-12"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-12-monitor__20261208T185047Z_8ab293",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T18:50:47.523981Z",
+      "queued_at": "2026-12-08T18:50:47.530727Z",
+      "start_date": "2026-12-08T18:50:47.634960Z",
+      "end_date": "2026-12-08T18:51:11.027566Z",
+      "conf": {
+        "date": "2024-01-13",
+        "as_of": "2024-01-13"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-13-monitor__20261208T185147Z_c4c2bc",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T18:51:47.613370Z",
+      "queued_at": "2026-12-08T18:51:47.622148Z",
+      "start_date": "2026-12-08T18:51:47.908843Z",
+      "end_date": "2026-12-08T18:52:15.026229Z",
+      "conf": {
+        "date": "2024-01-14",
+        "as_of": "2024-01-14"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-14-monitor__20261208T185258Z_e82109",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T18:52:58.900371Z",
+      "queued_at": "2026-12-08T18:52:58.907501Z",
+      "start_date": "2026-12-08T18:52:59.616246Z",
+      "end_date": "2026-12-08T18:53:24.334439Z",
+      "conf": {
+        "date": "2024-01-15",
+        "as_of": "2024-01-15"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-15-monitor__20261208T185403Z_b9cdbb",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T18:54:03.755816Z",
+      "queued_at": "2026-12-08T18:54:03.766618Z",
+      "start_date": "2026-12-08T18:54:03.943371Z",
+      "end_date": "2026-12-08T18:54:28.331773Z",
+      "conf": {
+        "date": "2024-01-16",
+        "as_of": "2024-01-16"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-16-monitor__20261208T185504Z_5b9edf",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T18:55:04.321895Z",
+      "queued_at": "2026-12-08T18:55:04.328396Z",
+      "start_date": "2026-12-08T18:55:04.576924Z",
+      "end_date": "2026-12-08T18:55:28.921793Z",
+      "conf": {
+        "date": "2024-01-17",
+        "as_of": "2024-01-17"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-17-monitor__20261208T185610Z_c168dd",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T18:56:10.270971Z",
+      "queued_at": "2026-12-08T18:56:10.277540Z",
+      "start_date": "2026-12-08T18:56:10.426011Z",
+      "end_date": "2026-12-08T18:56:35.955616Z",
+      "conf": {
+        "date": "2024-01-18",
+        "as_of": "2024-01-18"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-18-monitor__20261208T185716Z_57a258",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T18:57:16.047834Z",
+      "queued_at": "2026-12-08T18:57:16.056820Z",
+      "start_date": "2026-12-08T18:57:16.835318Z",
+      "end_date": "2026-12-08T18:57:42.006055Z",
+      "conf": {
+        "date": "2024-01-19",
+        "as_of": "2024-01-19"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-19-monitor__20261208T185821Z_fb6618",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T18:58:21.523463Z",
+      "queued_at": "2026-12-08T18:58:21.530532Z",
+      "start_date": "2026-12-08T18:58:22.007478Z",
+      "end_date": "2026-12-08T18:58:45.761777Z",
+      "conf": {
+        "date": "2024-01-20",
+        "as_of": "2024-01-20"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-20-monitor__20261208T185921Z_7b1d5c",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T18:59:21.364551Z",
+      "queued_at": "2026-12-08T18:59:21.370750Z",
+      "start_date": "2026-12-08T18:59:22.254607Z",
+      "end_date": "2026-12-08T18:59:46.347025Z",
+      "conf": {
+        "date": "2024-01-21",
+        "as_of": "2024-01-21"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-21-monitor__20261208T190021Z_7d4809",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:00:21.066005Z",
+      "queued_at": "2026-12-08T19:00:21.072595Z",
+      "start_date": "2026-12-08T19:00:21.474623Z",
+      "end_date": "2026-12-08T19:00:44.761516Z",
+      "conf": {
+        "date": "2024-01-22",
+        "as_of": "2024-01-22"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-22-monitor__20261208T190227Z_753c14",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:02:27.382435Z",
+      "queued_at": "2026-12-08T19:02:27.389584Z",
+      "start_date": "2026-12-08T19:02:28.004907Z",
+      "end_date": "2026-12-08T19:02:53.423271Z",
+      "conf": {
+        "date": "2024-01-23",
+        "as_of": "2024-01-23"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-23-monitor__20261208T190332Z_8a81fb",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:03:32.978268Z",
+      "queued_at": "2026-12-08T19:03:32.986999Z",
+      "start_date": "2026-12-08T19:03:33.733523Z",
+      "end_date": "2026-12-08T19:03:57.726349Z",
+      "conf": {
+        "date": "2024-01-24",
+        "as_of": "2024-01-24"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-24-monitor__20261208T190439Z_18e955",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:04:39.453444Z",
+      "queued_at": "2026-12-08T19:04:39.460405Z",
+      "start_date": "2026-12-08T19:04:40.106604Z",
+      "end_date": "2026-12-08T19:05:04.444462Z",
+      "conf": {
+        "date": "2024-01-25",
+        "as_of": "2024-01-25"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-25-monitor__20261208T190544Z_57ea5d",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:05:44.744746Z",
+      "queued_at": "2026-12-08T19:05:44.752598Z",
+      "start_date": "2026-12-08T19:05:44.783782Z",
+      "end_date": "2026-12-08T19:06:09.025273Z",
+      "conf": {
+        "date": "2024-01-26",
+        "as_of": "2024-01-26"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-26-monitor__20261208T190650Z_304be8",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:06:50.220964Z",
+      "queued_at": "2026-12-08T19:06:50.228027Z",
+      "start_date": "2026-12-08T19:06:50.349602Z",
+      "end_date": "2026-12-08T19:07:13.255051Z",
+      "conf": {
+        "date": "2024-01-27",
+        "as_of": "2024-01-27"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-27-monitor__20261208T190750Z_a1ebcd",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:07:50.247066Z",
+      "queued_at": "2026-12-08T19:07:50.254390Z",
+      "start_date": "2026-12-08T19:07:50.874116Z",
+      "end_date": "2026-12-08T19:08:16.214652Z",
+      "conf": {
+        "date": "2024-01-28",
+        "as_of": "2024-01-28"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-28-monitor__20261208T190839Z_c1dbd9",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:08:39.970220Z",
+      "queued_at": "2026-12-08T19:08:39.978116Z",
+      "start_date": "2026-12-08T19:08:40.366720Z",
+      "end_date": "2026-12-08T19:09:03.770017Z",
+      "conf": {
+        "date": "2024-01-29",
+        "as_of": "2024-01-29"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-29-monitor__20261208T190925Z_6e42d9",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:09:25.278198Z",
+      "queued_at": "2026-12-08T19:09:25.285122Z",
+      "start_date": "2026-12-08T19:09:25.838955Z",
+      "end_date": "2026-12-08T19:09:51.148549Z",
+      "conf": {
+        "date": "2024-01-30",
+        "as_of": "2024-01-30"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-30-monitor__20261208T191030Z_71418d",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:10:30.642373Z",
+      "queued_at": "2026-12-08T19:10:30.649880Z",
+      "start_date": "2026-12-08T19:10:31.448080Z",
+      "end_date": "2026-12-08T19:10:55.373071Z",
+      "conf": {
+        "date": "2024-01-31",
+        "as_of": "2024-01-31"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-01-31-monitor__20261208T191131Z_f42113",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:11:31.155325Z",
+      "queued_at": "2026-12-08T19:11:31.163636Z",
+      "start_date": "2026-12-08T19:11:31.802117Z",
+      "end_date": "2026-12-08T19:11:55.513124Z",
+      "conf": {
+        "date": "2024-02-01",
+        "as_of": "2024-02-01"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "asset_triggered__2026-12-08T19:12:32.113779+00:00_ycVdPFnM",
+      "run_type": "asset_triggered",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:12:32.113779Z",
+      "queued_at": "2026-12-08T19:12:32.717132Z",
+      "start_date": "2026-12-08T19:12:32.739861Z",
+      "end_date": "2026-12-08T19:13:51.948099Z",
+      "conf": {},
+      "triggered_by": "asset",
+      "note": null,
+      "asset_events": [
+        {
+          "id": 1,
+          "asset_id": 1,
+          "uri": "validated-batch",
+          "name": "validated-batch",
+          "group": "asset",
+          "extra": {
+            "month": "2024-01",
+            "as_of": "2024-02-01"
+          },
+          "source_task_id": "publish_asset",
+          "source_dag_id": "ingestion",
+          "source_run_id": "replay__ingestion__2024-01-ingest__20261208T191202Z_0fa303",
+          "source_map_index": -1,
+          "created_dagruns": [
+            {
+              "run_id": "asset_triggered__2026-12-08T19:12:32.113786+00:00_2JuOKRGn",
+              "dag_id": "training",
+              "logical_date": null,
+              "start_date": "2026-12-08T19:12:32.741958Z",
+              "end_date": "2026-12-08T19:12:48.965206Z",
+              "state": "success",
+              "data_interval_start": null,
+              "data_interval_end": null,
+              "partition_key": null,
+              "triggering": true
+            },
+            {
+              "run_id": "asset_triggered__2026-12-08T19:12:32.113779+00:00_ycVdPFnM",
+              "dag_id": "monitoring",
+              "logical_date": null,
+              "start_date": "2026-12-08T19:12:32.739861Z",
+              "end_date": "2026-12-08T19:13:51.948099Z",
+              "state": "success",
+              "data_interval_start": null,
+              "data_interval_end": null,
+              "partition_key": null,
+              "triggering": true
+            }
+          ],
+          "timestamp": "2026-12-08T19:12:32.104735Z",
+          "partition_key": null
+        }
+      ]
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-02-01-monitor__20261208T191416Z_83077d",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:14:16.987526Z",
+      "queued_at": "2026-12-08T19:14:16.995928Z",
+      "start_date": "2026-12-08T19:14:17.407750Z",
+      "end_date": "2026-12-08T19:14:42.530099Z",
+      "conf": {
+        "date": "2024-02-02",
+        "as_of": "2024-02-02"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-02-02-monitor__20261208T191507Z_5ae2dc",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:15:07.490852Z",
+      "queued_at": "2026-12-08T19:15:07.501879Z",
+      "start_date": "2026-12-08T19:15:08.505695Z",
+      "end_date": "2026-12-08T19:15:32.966603Z",
+      "conf": {
+        "date": "2024-02-03",
+        "as_of": "2024-02-03"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-02-03-monitor__20261208T191557Z_3e4a77",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:15:57.314175Z",
+      "queued_at": "2026-12-08T19:15:57.320643Z",
+      "start_date": "2026-12-08T19:15:57.770869Z",
+      "end_date": "2026-12-08T19:16:21.393197Z",
+      "conf": {
+        "date": "2024-02-04",
+        "as_of": "2024-02-04"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-02-04-monitor__20261208T192410Z_2c2d4d",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:24:10.175493Z",
+      "queued_at": "2026-12-08T19:24:10.186950Z",
+      "start_date": "2026-12-08T19:24:11.161222Z",
+      "end_date": "2026-12-08T19:24:36.387105Z",
+      "conf": {
+        "date": "2024-02-05",
+        "as_of": "2024-02-05"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-02-05-monitor__20261208T192500Z_e2cdd2",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:25:00.306288Z",
+      "queued_at": "2026-12-08T19:25:00.315047Z",
+      "start_date": "2026-12-08T19:25:00.549345Z",
+      "end_date": "2026-12-08T19:25:23.963591Z",
+      "conf": {
+        "date": "2024-02-06",
+        "as_of": "2024-02-06"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-02-06-monitor__20261208T192545Z_3aa4e4",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:25:45.877049Z",
+      "queued_at": "2026-12-08T19:25:45.883334Z",
+      "start_date": "2026-12-08T19:25:45.943264Z",
+      "end_date": "2026-12-08T19:26:09.378110Z",
+      "conf": {
+        "date": "2024-02-07",
+        "as_of": "2024-02-07"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-02-07-monitor__20261208T192630Z_5affa8",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:26:30.604022Z",
+      "queued_at": "2026-12-08T19:26:30.614207Z",
+      "start_date": "2026-12-08T19:26:31.269623Z",
+      "end_date": "2026-12-08T19:26:54.767271Z",
+      "conf": {
+        "date": "2024-02-08",
+        "as_of": "2024-02-08"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-02-08-monitor__20261208T192716Z_9340c4",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:27:16.549054Z",
+      "queued_at": "2026-12-08T19:27:16.557130Z",
+      "start_date": "2026-12-08T19:27:16.777444Z",
+      "end_date": "2026-12-08T19:27:40.804841Z",
+      "conf": {
+        "date": "2024-02-09",
+        "as_of": "2024-02-09"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-02-09-monitor__20261208T192802Z_03fca2",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:28:02.051543Z",
+      "queued_at": "2026-12-08T19:28:02.058646Z",
+      "start_date": "2026-12-08T19:28:02.232684Z",
+      "end_date": "2026-12-08T19:28:26.784588Z",
+      "conf": {
+        "date": "2024-02-10",
+        "as_of": "2024-02-10"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-02-10-monitor__20261208T192847Z_927f45",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:28:47.105047Z",
+      "queued_at": "2026-12-08T19:28:47.111981Z",
+      "start_date": "2026-12-08T19:28:47.648873Z",
+      "end_date": "2026-12-08T19:29:11.144287Z",
+      "conf": {
+        "date": "2024-02-11",
+        "as_of": "2024-02-11"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-02-11-monitor__20261208T192931Z_193a13",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:29:31.511677Z",
+      "queued_at": "2026-12-08T19:29:31.519407Z",
+      "start_date": "2026-12-08T19:29:31.773493Z",
+      "end_date": "2026-12-08T19:29:55.521234Z",
+      "conf": {
+        "date": "2024-02-12",
+        "as_of": "2024-02-12"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-02-12-monitor__20261208T193017Z_ade638",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:30:17.286061Z",
+      "queued_at": "2026-12-08T19:30:17.293772Z",
+      "start_date": "2026-12-08T19:30:17.951769Z",
+      "end_date": "2026-12-08T19:30:42.670182Z",
+      "conf": {
+        "date": "2024-02-13",
+        "as_of": "2024-02-13"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-02-13-monitor__20261208T193106Z_a711c9",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:31:06.180373Z",
+      "queued_at": "2026-12-08T19:31:06.187188Z",
+      "start_date": "2026-12-08T19:31:07.197580Z",
+      "end_date": "2026-12-08T19:31:30.356661Z",
+      "conf": {
+        "date": "2024-02-14",
+        "as_of": "2024-02-14"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-02-14-monitor__20261208T193151Z_a667b1",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:31:51.712571Z",
+      "queued_at": "2026-12-08T19:31:51.720271Z",
+      "start_date": "2026-12-08T19:31:51.924093Z",
+      "end_date": "2026-12-08T19:32:16.310839Z",
+      "conf": {
+        "date": "2024-02-15",
+        "as_of": "2024-02-15"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-02-15-monitor__20261208T193237Z_1b87a9",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:32:37.522233Z",
+      "queued_at": "2026-12-08T19:32:37.532923Z",
+      "start_date": "2026-12-08T19:32:38.028124Z",
+      "end_date": "2026-12-08T19:33:01.436458Z",
+      "conf": {
+        "date": "2024-02-16",
+        "as_of": "2024-02-16"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-02-16-monitor__20261208T193322Z_1e6d76",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:33:22.763905Z",
+      "queued_at": "2026-12-08T19:33:22.771911Z",
+      "start_date": "2026-12-08T19:33:23.384505Z",
+      "end_date": "2026-12-08T19:33:45.755191Z",
+      "conf": {
+        "date": "2024-02-17",
+        "as_of": "2024-02-17"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-02-17-monitor__20261208T193407Z_70c64a",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:34:07.511932Z",
+      "queued_at": "2026-12-08T19:34:07.518462Z",
+      "start_date": "2026-12-08T19:34:07.980873Z",
+      "end_date": "2026-12-08T19:34:31.177444Z",
+      "conf": {
+        "date": "2024-02-18",
+        "as_of": "2024-02-18"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-02-18-monitor__20261208T193451Z_764e01",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:34:51.914406Z",
+      "queued_at": "2026-12-08T19:34:51.921598Z",
+      "start_date": "2026-12-08T19:34:52.682624Z",
+      "end_date": "2026-12-08T19:35:16.669897Z",
+      "conf": {
+        "date": "2024-02-19",
+        "as_of": "2024-02-19"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-02-19-monitor__20261208T193536Z_eda296",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:35:36.864618Z",
+      "queued_at": "2026-12-08T19:35:36.870776Z",
+      "start_date": "2026-12-08T19:35:37.829193Z",
+      "end_date": "2026-12-08T19:36:01.857938Z",
+      "conf": {
+        "date": "2024-02-20",
+        "as_of": "2024-02-20"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-02-20-monitor__20261208T193621Z_45d852",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:36:21.769659Z",
+      "queued_at": "2026-12-08T19:36:21.776865Z",
+      "start_date": "2026-12-08T19:36:22.024152Z",
+      "end_date": "2026-12-08T19:36:45.595759Z",
+      "conf": {
+        "date": "2024-02-21",
+        "as_of": "2024-02-21"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-02-21-monitor__20261208T193721Z_6033c8",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:37:21.627597Z",
+      "queued_at": "2026-12-08T19:37:21.633902Z",
+      "start_date": "2026-12-08T19:37:21.752188Z",
+      "end_date": "2026-12-08T19:37:44.007503Z",
+      "conf": {
+        "date": "2024-02-22",
+        "as_of": "2024-02-22"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-02-22-monitor__20261208T193821Z_475280",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:38:21.646524Z",
+      "queued_at": "2026-12-08T19:38:21.653298Z",
+      "start_date": "2026-12-08T19:38:22.315720Z",
+      "end_date": "2026-12-08T19:38:44.532741Z",
+      "conf": {
+        "date": "2024-02-23",
+        "as_of": "2024-02-23"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-02-23-monitor__20261208T193921Z_a7b2fb",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:39:21.415796Z",
+      "queued_at": "2026-12-08T19:39:21.422062Z",
+      "start_date": "2026-12-08T19:39:21.810611Z",
+      "end_date": "2026-12-08T19:39:43.977187Z",
+      "conf": {
+        "date": "2024-02-24",
+        "as_of": "2024-02-24"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-02-24-monitor__20261208T194021Z_e5f84f",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:40:21.083851Z",
+      "queued_at": "2026-12-08T19:40:21.090513Z",
+      "start_date": "2026-12-08T19:40:21.358415Z",
+      "end_date": "2026-12-08T19:40:44.253539Z",
+      "conf": {
+        "date": "2024-02-25",
+        "as_of": "2024-02-25"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-02-25-monitor__20261208T194120Z_e40897",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:41:20.477176Z",
+      "queued_at": "2026-12-08T19:41:20.483601Z",
+      "start_date": "2026-12-08T19:41:20.828928Z",
+      "end_date": "2026-12-08T19:41:43.208930Z",
+      "conf": {
+        "date": "2024-02-26",
+        "as_of": "2024-02-26"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-02-26-monitor__20261208T194220Z_ae9533",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:42:20.498940Z",
+      "queued_at": "2026-12-08T19:42:20.506151Z",
+      "start_date": "2026-12-08T19:42:21.320528Z",
+      "end_date": "2026-12-08T19:42:43.694701Z",
+      "conf": {
+        "date": "2024-02-27",
+        "as_of": "2024-02-27"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-02-27-monitor__20261208T194321Z_797ef6",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:43:21.121759Z",
+      "queued_at": "2026-12-08T19:43:21.129379Z",
+      "start_date": "2026-12-08T19:43:21.959093Z",
+      "end_date": "2026-12-08T19:43:46.158476Z",
+      "conf": {
+        "date": "2024-02-28",
+        "as_of": "2024-02-28"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-02-28-monitor__20261208T194427Z_c84c0b",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:44:27.193890Z",
+      "queued_at": "2026-12-08T19:44:27.202417Z",
+      "start_date": "2026-12-08T19:44:27.525780Z",
+      "end_date": "2026-12-08T19:44:51.603820Z",
+      "conf": {
+        "date": "2024-02-29",
+        "as_of": "2024-02-29"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "replay__monitoring__2024-02-29-monitor__20261208T194528Z_5e30d7",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:45:28.089872Z",
+      "queued_at": "2026-12-08T19:45:28.096046Z",
+      "start_date": "2026-12-08T19:45:29.091201Z",
+      "end_date": "2026-12-08T19:45:51.751197Z",
+      "conf": {
+        "date": "2024-03-01",
+        "as_of": "2024-03-01"
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "asset_triggered__2026-12-08T19:46:42.234332+00:00_5GCS8uea",
+      "run_type": "asset_triggered",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T19:46:42.234332Z",
+      "queued_at": "2026-12-08T19:46:42.636119Z",
+      "start_date": "2026-12-08T19:46:42.653278Z",
+      "end_date": "2026-12-08T19:48:07.704035Z",
+      "conf": {},
+      "triggered_by": "asset",
+      "note": null,
+      "asset_events": [
+        {
+          "id": 2,
+          "asset_id": 1,
+          "uri": "validated-batch",
+          "name": "validated-batch",
+          "group": "asset",
+          "extra": {
+            "month": "2024-02",
+            "as_of": "2024-03-01"
+          },
+          "source_task_id": "publish_asset",
+          "source_dag_id": "ingestion",
+          "source_run_id": "replay__ingestion__2024-02-ingest__20261208T194614Z_a5fbf6",
+          "source_map_index": -1,
+          "created_dagruns": [
+            {
+              "run_id": "asset_triggered__2026-12-08T19:46:42.234335+00:00_MxX0PYA0",
+              "dag_id": "training",
+              "logical_date": null,
+              "start_date": "2026-12-08T19:46:42.655156Z",
+              "end_date": "2026-12-08T19:52:07.184985Z",
+              "state": "success",
+              "data_interval_start": null,
+              "data_interval_end": null,
+              "partition_key": null,
+              "triggering": true
+            },
+            {
+              "run_id": "asset_triggered__2026-12-08T19:46:42.234332+00:00_5GCS8uea",
+              "dag_id": "monitoring",
+              "logical_date": null,
+              "start_date": "2026-12-08T19:46:42.653278Z",
+              "end_date": "2026-12-08T19:48:07.704035Z",
+              "state": "success",
+              "data_interval_start": null,
+              "data_interval_end": null,
+              "partition_key": null,
+              "triggering": true
+            }
+          ],
+          "timestamp": "2026-12-08T19:46:42.230785Z",
+          "partition_key": null
+        }
+      ]
+    },
+    {
+      "dag_id": "monitoring",
+      "run_id": "asset_triggered__2026-12-08T22:00:51.158475+00:00_IJXRkbSg",
+      "run_type": "asset_triggered",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T22:00:51.158475Z",
+      "queued_at": "2026-12-08T22:00:51.562325Z",
+      "start_date": "2026-12-08T22:00:51.633041Z",
+      "end_date": "2026-12-08T22:01:45.222427Z",
+      "conf": {},
+      "triggered_by": "asset",
+      "note": null,
+      "asset_events": [
+        {
+          "id": 3,
+          "asset_id": 1,
+          "uri": "validated-batch",
+          "name": "validated-batch",
+          "group": "asset",
+          "extra": {
+            "month": "2024-02",
+            "as_of": "2024-03-01"
+          },
+          "source_task_id": "publish_asset",
+          "source_dag_id": "ingestion",
+          "source_run_id": "replay__ingestion__2024-02-ingest__20261208T220023Z_f1bfbc",
+          "source_map_index": -1,
+          "created_dagruns": [
+            {
+              "run_id": "asset_triggered__2026-12-08T22:00:51.158475+00:00_IJXRkbSg",
+              "dag_id": "monitoring",
+              "logical_date": null,
+              "start_date": "2026-12-08T22:00:51.633041Z",
+              "end_date": "2026-12-08T22:01:45.222427Z",
+              "state": "success",
+              "data_interval_start": null,
+              "data_interval_end": null,
+              "partition_key": null,
+              "triggering": true
+            },
+            {
+              "run_id": "asset_triggered__2026-12-08T22:00:51.158470+00:00_zPCOODsP",
+              "dag_id": "training",
+              "logical_date": null,
+              "start_date": "2026-12-08T22:00:51.630515Z",
+              "end_date": "2026-12-08T22:01:07.193662Z",
+              "state": "success",
+              "data_interval_start": null,
+              "data_interval_end": null,
+              "partition_key": null,
+              "triggering": true
+            }
+          ],
+          "timestamp": "2026-12-08T22:00:51.152269Z",
+          "partition_key": null
+        }
+      ]
+    },
+    {
+      "dag_id": "promotion",
+      "run_id": "manual__2026-12-08T19:52:06.673106+00:00",
+      "run_type": "operator_triggered",
+      "state": "failed",
+      "logical_date": "2026-12-08T19:52:06.673106Z",
+      "run_after": "2026-12-08T19:52:06.822508Z",
+      "queued_at": "2026-12-08T19:52:06.830654Z",
+      "start_date": "2026-12-08T19:52:07.161733Z",
+      "end_date": "2026-12-08T19:56:02.538336Z",
+      "conf": {
+        "version": "2"
+      },
+      "triggered_by": "operator",
+      "note": null
+    },
+    {
+      "dag_id": "promotion",
+      "run_id": "replay__promotion__20261208T214245Z_4bd488",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T21:42:46.008879Z",
+      "queued_at": "2026-12-08T21:42:46.085511Z",
+      "start_date": "2026-12-08T21:42:46.955264Z",
+      "end_date": "2026-12-08T21:55:52.229301Z",
+      "conf": {
+        "version": 2
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "promotion",
+      "run_id": "replay__promotion__20261208T220241Z_2468e1",
+      "run_type": "manual",
+      "state": "failed",
+      "logical_date": null,
+      "run_after": "2026-12-08T22:02:41.203153Z",
+      "queued_at": "2026-12-08T22:02:41.210229Z",
+      "start_date": "2026-12-08T22:02:41.916501Z",
+      "end_date": "2026-12-08T22:05:10.473020Z",
+      "conf": {
+        "version": 3
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "promotion",
+      "run_id": "replay__promotion__20261208T220609Z_7fbc45",
+      "run_type": "manual",
+      "state": "failed",
+      "logical_date": null,
+      "run_after": "2026-12-08T22:06:09.304715Z",
+      "queued_at": "2026-12-08T22:06:09.312172Z",
+      "start_date": "2026-12-08T22:06:09.768114Z",
+      "end_date": "2026-12-08T22:15:37.744795Z",
+      "conf": {
+        "version": 4
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    },
+    {
+      "dag_id": "promotion",
+      "run_id": "replay__promotion__20261208T221837Z_d4e35b",
+      "run_type": "manual",
+      "state": "success",
+      "logical_date": null,
+      "run_after": "2026-12-08T22:18:37.630474Z",
+      "queued_at": "2026-12-08T22:18:37.641377Z",
+      "start_date": "2026-12-08T22:18:37.763576Z",
+      "end_date": "2026-12-08T22:34:08.226989Z",
+      "conf": {
+        "mode": "manual",
+        "version": 1
+      },
+      "triggered_by": "rest_api",
+      "note": null
+    }
+  ]
+}

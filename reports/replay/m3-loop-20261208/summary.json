@@ -1,0 +1,3000 @@
+{
+  "written_utc": "2026-12-08T22:01:55+00:00",
+  "started_utc": "2026-12-08T18:40:06+00:00",
+  "framework_version": "0.2.0",
+  "framework_source_sha256": "1fa26a1b33ab11d6d636d86bdb34499d303637e5d96452d7a28156a028e7db8a",
+  "harness_source_sha256": "a459a323ab62bfadb9895b4b1158a89741ef9a8a0f47d853cd863ec0e9727674",
+  "git_commit": "62ff64bfe1cb2fc18e25f4681c3d3ec8d3b7f965",
+  "git_dirty": false,
+  "options": {
+    "months": [
+      "2024-01",
+      "2024-02"
+    ],
+    "mirror": "C:/Users/MSI/Desktop/Special Topics 1/tlc-mirror",
+    "out": "reports/replay/m3-loop-20261208",
+    "scenario": "S1",
+    "scenario_month": "2024-02",
+    "api": "http://127.0.0.1:18000",
+    "airflow": "http://127.0.0.1:18081",
+    "object_store": "http://127.0.0.1:18333",
+    "source_in_cluster": "http://seaweedfs.mlops-core.svc.cluster.local:8333/tlc-mirror",
+    "env_file": "C:/Users/MSI/Desktop/Special Topics 1/mlops-framework/deploy/.env",
+    "resume": true,
+    "days": null,
+    "trips_per_request": 100,
+    "background_month": "2023-12",
+    "background_rate": 5.0,
+    "run_limit_s": 3600.0,
+    "wait_limit_s": 10800.0,
+    "poll_s": 5.0,
+    "settle_s": 12.0,
+    "asset_wait_s": 180.0,
+    "strict_counts": false
+  },
+  "finished": true,
+  "stopped": null,
+  "steps_total": 124,
+  "steps_done": 124,
+  "scenario": {
+    "id": "S1_covariate_distance_x1.2",
+    "month": "2024-02",
+    "parameters": {
+      "factor": 1.2
+    },
+    "applied": {
+      "scenario": "S1_covariate_distance_x1.2",
+      "level": "raw records",
+      "rows_before": 53577,
+      "changed_rows": 50731,
+      "rows_after": 53577,
+      "duplicate_share": 0.0
+    }
+  },
+  "files": {
+    "2024-02": {
+      "path": "files/green_tripdata_2024-02.parquet",
+      "sha256": "de464a58ca0d89aa34bb621d8b41434d46b13f77f10491d2d4dad3065790f019",
+      "scenario": {
+        "scenario": "S1_covariate_distance_x1.2",
+        "level": "raw records",
+        "rows_before": 53577,
+        "changed_rows": 50731,
+        "rows_after": 53577,
+        "duplicate_share": 0.0
+      },
+      "upload": {
+        "bucket": "tlc-mirror",
+        "key": "trip-data/green_tripdata_2024-02.parquet",
+        "status": "uploaded",
+        "bytes": 1440902,
+        "sha256": "de464a58ca0d89aa34bb621d8b41434d46b13f77f10491d2d4dad3065790f019",
+        "file": "green_tripdata_2024-02.parquet",
+        "utc": "2026-12-08T19:46:14+00:00"
+      }
+    },
+    "2024-01": {
+      "upload": {
+        "bucket": "tlc-mirror",
+        "key": "trip-data/green_tripdata_2024-01.parquet",
+        "status": "uploaded",
+        "bytes": 1362284,
+        "sha256": "1512a953bed564ac68dcb622827424dfb4f68ad93c2a4572e50ef6ab0b09c1ad",
+        "file": "green_tripdata_2024-01.parquet",
+        "utc": "2026-12-08T19:12:02+00:00"
+      }
+    }
+  },
+  "days_replayed": 60,
+  "trips_sent": 110120,
+  "trips_accepted": 104332,
+  "trips_refused": 5788,
+  "requests": 2232,
+  "dag_runs": {
+    "monitoring:success": 63,
+    "training:success": 37,
+    "ingestion:success": 3,
+    "promotion:failed": 1
+  },
+  "monitoring_triggers": {
+    "none": 27,
+    "training": 33
+  },
+  "retraining_decisions": {
+    "skip": 35,
+    "retrain": 2
+  },
+  "trainings": [
+    {
+      "run_id": "manual__2026-12-08T18:42:14.927153+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-01-03",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-01-03",
+        "batch": "2023-12",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-01-03/report.json",
+          "report_date": "2024-01-03",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID",
+            "DOLocationID",
+            "pickup_hour"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "56bf5b6fe8784fadb298688df5bb57d1"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "932100eac41340eb9aa581c2c675f8b1",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T18:42:20+00:00",
+        "record_key": "decisions/2023-12/20261208T184220Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 1.0,
+          "reason": "not_degraded",
+          "report_key": "performance/2023-12/report.json",
+          "champion_mae": 2.668716115371728,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 15.3
+    },
+    {
+      "run_id": "manual__2026-12-08T18:43:14.593971+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-01-04",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-01-04",
+        "batch": "2023-12",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-01-04/report.json",
+          "report_date": "2024-01-04",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID",
+            "DOLocationID",
+            "pickup_hour"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "56bf5b6fe8784fadb298688df5bb57d1"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "4b69e1a73c994a16b6655c143c98bacf",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T18:43:20+00:00",
+        "record_key": "decisions/2023-12/20261208T184320Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 1.0,
+          "reason": "not_degraded",
+          "report_key": "performance/2023-12/report.json",
+          "champion_mae": 2.668716115371728,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 15.2
+    },
+    {
+      "run_id": "manual__2026-12-08T18:44:15.360627+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-01-05",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-01-05",
+        "batch": "2023-12",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-01-05/report.json",
+          "report_date": "2024-01-05",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "56bf5b6fe8784fadb298688df5bb57d1"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "4e11cb951be445938b748ec6fda58c5d",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T18:44:19+00:00",
+        "record_key": "decisions/2023-12/20261208T184419Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 1.0,
+          "reason": "not_degraded",
+          "report_key": "performance/2023-12/report.json",
+          "champion_mae": 2.668716115371728,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 15.2
+    },
+    {
+      "run_id": "manual__2026-12-08T18:49:05.923821+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-01-11",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-01-11",
+        "batch": "2023-12",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-01-11/report.json",
+          "report_date": "2024-01-11",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID",
+            "trip_distance"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "56bf5b6fe8784fadb298688df5bb57d1"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "031c387b00b046cc83ab8f216bf23936",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T18:49:11+00:00",
+        "record_key": "decisions/2023-12/20261208T184911Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 1.0,
+          "reason": "not_degraded",
+          "report_key": "performance/2023-12/report.json",
+          "champion_mae": 2.668716115371728,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 15.4
+    },
+    {
+      "run_id": "manual__2026-12-08T18:50:09.318805+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-01-12",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-01-12",
+        "batch": "2023-12",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-01-12/report.json",
+          "report_date": "2024-01-12",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID",
+            "trip_distance"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "56bf5b6fe8784fadb298688df5bb57d1"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "171608edd9e840f1b61c1a1fc987dfcd",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T18:50:14+00:00",
+        "record_key": "decisions/2023-12/20261208T185014Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 1.0,
+          "reason": "not_degraded",
+          "report_key": "performance/2023-12/report.json",
+          "champion_mae": 2.668716115371728,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 15.1
+    },
+    {
+      "run_id": "manual__2026-12-08T18:51:10.572284+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-01-13",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-01-13",
+        "batch": "2023-12",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-01-13/report.json",
+          "report_date": "2024-01-13",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID",
+            "trip_distance"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "56bf5b6fe8784fadb298688df5bb57d1"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "078da29307634436b4edace09c09f996",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T18:51:15+00:00",
+        "record_key": "decisions/2023-12/20261208T185115Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 1.0,
+          "reason": "not_degraded",
+          "report_key": "performance/2023-12/report.json",
+          "champion_mae": 2.668716115371728,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 16.1
+    },
+    {
+      "run_id": "manual__2026-12-08T18:52:14.434386+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-01-14",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-01-14",
+        "batch": "2023-12",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-01-14/report.json",
+          "report_date": "2024-01-14",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID",
+            "trip_distance"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "56bf5b6fe8784fadb298688df5bb57d1"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "fb87cabeb6914ef3baf3de755de9d90e",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T18:52:22+00:00",
+        "record_key": "decisions/2023-12/20261208T185222Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 1.0,
+          "reason": "not_degraded",
+          "report_key": "performance/2023-12/report.json",
+          "champion_mae": 2.668716115371728,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 22.2
+    },
+    {
+      "run_id": "manual__2026-12-08T18:53:23.295653+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-01-15",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-01-15",
+        "batch": "2023-12",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-01-15/report.json",
+          "report_date": "2024-01-15",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID",
+            "trip_distance"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "56bf5b6fe8784fadb298688df5bb57d1"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "e704c42f8f564a34840c4e61aaaa65c5",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T18:53:29+00:00",
+        "record_key": "decisions/2023-12/20261208T185329Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 1.0,
+          "reason": "not_degraded",
+          "report_key": "performance/2023-12/report.json",
+          "champion_mae": 2.668716115371728,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 16.4
+    },
+    {
+      "run_id": "manual__2026-12-08T18:54:27.975085+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-01-16",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-01-16",
+        "batch": "2023-12",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-01-16/report.json",
+          "report_date": "2024-01-16",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID",
+            "trip_distance"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "56bf5b6fe8784fadb298688df5bb57d1"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "f215a9c38aee41f8b1a5a3249fc28f6a",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T18:54:33+00:00",
+        "record_key": "decisions/2023-12/20261208T185433Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 1.0,
+          "reason": "not_degraded",
+          "report_key": "performance/2023-12/report.json",
+          "champion_mae": 2.668716115371728,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 15.1
+    },
+    {
+      "run_id": "manual__2026-12-08T18:55:28.518636+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-01-17",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-01-17",
+        "batch": "2023-12",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-01-17/report.json",
+          "report_date": "2024-01-17",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "56bf5b6fe8784fadb298688df5bb57d1"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "c6dd0870e6934a809388fd3646674204",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T18:55:33+00:00",
+        "record_key": "decisions/2023-12/20261208T185533Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 1.0,
+          "reason": "not_degraded",
+          "report_key": "performance/2023-12/report.json",
+          "champion_mae": 2.668716115371728,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 17.2
+    },
+    {
+      "run_id": "manual__2026-12-08T18:56:35.203933+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-01-18",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-01-18",
+        "batch": "2023-12",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-01-18/report.json",
+          "report_date": "2024-01-18",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "56bf5b6fe8784fadb298688df5bb57d1"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "e39386aae33040538a6889b64eb8f55e",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T18:56:40+00:00",
+        "record_key": "decisions/2023-12/20261208T185640Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 1.0,
+          "reason": "not_degraded",
+          "report_key": "performance/2023-12/report.json",
+          "champion_mae": 2.668716115371728,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 15.8
+    },
+    {
+      "run_id": "manual__2026-12-08T18:57:41.611564+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-01-19",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-01-19",
+        "batch": "2023-12",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-01-19/report.json",
+          "report_date": "2024-01-19",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID",
+            "trip_distance"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "56bf5b6fe8784fadb298688df5bb57d1"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "84d18408fc2a412d8f59d9b62cda3520",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T18:57:46+00:00",
+        "record_key": "decisions/2023-12/20261208T185746Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 1.0,
+          "reason": "not_degraded",
+          "report_key": "performance/2023-12/report.json",
+          "champion_mae": 2.668716115371728,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 17.3
+    },
+    {
+      "run_id": "manual__2026-12-08T18:58:45.313924+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-01-20",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-01-20",
+        "batch": "2023-12",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-01-20/report.json",
+          "report_date": "2024-01-20",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID",
+            "trip_distance"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "56bf5b6fe8784fadb298688df5bb57d1"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "f9cde766a9e14495951ef6685ec5cfee",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T18:58:50+00:00",
+        "record_key": "decisions/2023-12/20261208T185850Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 1.0,
+          "reason": "not_degraded",
+          "report_key": "performance/2023-12/report.json",
+          "champion_mae": 2.668716115371728,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 14.4
+    },
+    {
+      "run_id": "manual__2026-12-08T18:59:45.943932+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-01-21",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-01-21",
+        "batch": "2023-12",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-01-21/report.json",
+          "report_date": "2024-01-21",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID",
+            "trip_distance"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "56bf5b6fe8784fadb298688df5bb57d1"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "9f3fac0b485841d9858b94e8c68afef4",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T18:59:50+00:00",
+        "record_key": "decisions/2023-12/20261208T185950Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 1.0,
+          "reason": "not_degraded",
+          "report_key": "performance/2023-12/report.json",
+          "champion_mae": 2.668716115371728,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 15.1
+    },
+    {
+      "run_id": "manual__2026-12-08T19:00:44.475294+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-01-22",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-01-22",
+        "batch": "2023-12",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-01-22/report.json",
+          "report_date": "2024-01-22",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID",
+            "trip_distance"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "56bf5b6fe8784fadb298688df5bb57d1"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "990a9a0553a64ba8adccb7bbd3814d8b",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T19:00:49+00:00",
+        "record_key": "decisions/2023-12/20261208T190049Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 1.0,
+          "reason": "not_degraded",
+          "report_key": "performance/2023-12/report.json",
+          "champion_mae": 2.668716115371728,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 18.0
+    },
+    {
+      "run_id": "manual__2026-12-08T19:02:53.048250+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-01-23",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-01-23",
+        "batch": "2023-12",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-01-23/report.json",
+          "report_date": "2024-01-23",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID",
+            "trip_distance"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "56bf5b6fe8784fadb298688df5bb57d1"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "e9ceda7567434192afa87816538c4124",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T19:02:57+00:00",
+        "record_key": "decisions/2023-12/20261208T190257Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 1.0,
+          "reason": "not_degraded",
+          "report_key": "performance/2023-12/report.json",
+          "champion_mae": 2.668716115371728,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 16.0
+    },
+    {
+      "run_id": "manual__2026-12-08T19:03:57.222683+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-01-24",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-01-24",
+        "batch": "2023-12",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-01-24/report.json",
+          "report_date": "2024-01-24",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID",
+            "trip_distance"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "56bf5b6fe8784fadb298688df5bb57d1"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "dd7aaa4181a94f078760f4dff329e2c6",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T19:04:02+00:00",
+        "record_key": "decisions/2023-12/20261208T190402Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 1.0,
+          "reason": "not_degraded",
+          "report_key": "performance/2023-12/report.json",
+          "champion_mae": 2.668716115371728,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 16.2
+    },
+    {
+      "run_id": "manual__2026-12-08T19:05:04.013033+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-01-25",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-01-25",
+        "batch": "2023-12",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-01-25/report.json",
+          "report_date": "2024-01-25",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID",
+            "trip_distance"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "56bf5b6fe8784fadb298688df5bb57d1"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "c2ec8d9374474e7f92cad3de97f07380",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T19:05:08+00:00",
+        "record_key": "decisions/2023-12/20261208T190508Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 1.0,
+          "reason": "not_degraded",
+          "report_key": "performance/2023-12/report.json",
+          "champion_mae": 2.668716115371728,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 16.2
+    },
+    {
+      "run_id": "manual__2026-12-08T19:06:08.508999+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-01-26",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-01-26",
+        "batch": "2023-12",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-01-26/report.json",
+          "report_date": "2024-01-26",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID",
+            "trip_distance"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "56bf5b6fe8784fadb298688df5bb57d1"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "4364f970e8c148498ec457763d514caf",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T19:06:13+00:00",
+        "record_key": "decisions/2023-12/20261208T190613Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 1.0,
+          "reason": "not_degraded",
+          "report_key": "performance/2023-12/report.json",
+          "champion_mae": 2.668716115371728,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 16.9
+    },
+    {
+      "run_id": "manual__2026-12-08T19:07:12.879104+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-01-27",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-01-27",
+        "batch": "2023-12",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-01-27/report.json",
+          "report_date": "2024-01-27",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "56bf5b6fe8784fadb298688df5bb57d1"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "5422cc1eb7fe45e78ab76324e1a7b912",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T19:07:18+00:00",
+        "record_key": "decisions/2023-12/20261208T190718Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 1.0,
+          "reason": "not_degraded",
+          "report_key": "performance/2023-12/report.json",
+          "champion_mae": 2.668716115371728,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 15.1
+    },
+    {
+      "run_id": "manual__2026-12-08T19:09:50.030235+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-01-30",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-01-30",
+        "batch": "2023-12",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-01-30/report.json",
+          "report_date": "2024-01-30",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "56bf5b6fe8784fadb298688df5bb57d1"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "6748bb8b65ca4a63b1adff8fd7c1ba22",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T19:09:55+00:00",
+        "record_key": "decisions/2023-12/20261208T190955Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 1.0,
+          "reason": "not_degraded",
+          "report_key": "performance/2023-12/report.json",
+          "champion_mae": 2.668716115371728,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 15.9
+    },
+    {
+      "run_id": "manual__2026-12-08T19:10:55.005766+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-01-31",
+        "batch": "2023-12",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-01-31",
+        "batch": "2023-12",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-01-31/report.json",
+          "report_date": "2024-01-31",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "56bf5b6fe8784fadb298688df5bb57d1"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "54f5934d3cd447e584f68096c965e9af",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T19:11:00+00:00",
+        "record_key": "decisions/2023-12/20261208T191100Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 1.0,
+          "reason": "not_degraded",
+          "report_key": "performance/2023-12/report.json",
+          "champion_mae": 2.668716115371728,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 15.0
+    },
+    {
+      "run_id": "asset_triggered__2026-12-08T19:12:32.113786+00:00_2JuOKRGn",
+      "state": "success",
+      "conf": {},
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-02-01",
+        "batch": "2024-01",
+        "drift": {
+          "met": false,
+          "reason": "not_significant",
+          "report_key": "drift/dt=2024-02-01/report.json",
+          "report_date": "2024-02-01",
+          "report_status": "ok",
+          "persistent_features": [],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "no_condition"
+        ],
+        "trigger": "asset:validated-batch",
+        "cooldown": {
+          "met": false,
+          "run_id": null
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "4eff92e6fe164f8fb46ff1b576077a72",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T19:12:38+00:00",
+        "record_key": "decisions/2024-01/20261208T191238Z.json",
+        "performance": {
+          "met": false,
+          "ratio": null,
+          "reason": "missing",
+          "report_key": null,
+          "champion_mae": null,
+          "reference_mae": null,
+          "report_status": null,
+          "report_champion_version": null
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 16.2
+    },
+    {
+      "run_id": "manual__2026-12-08T19:16:21.013396+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-02-04",
+        "batch": "2024-01",
+        "reason": "drift"
+      },
+      "decision": "retrain",
+      "decision_result": {
+        "as_of": "2024-02-04",
+        "batch": "2024-01",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-02-04/report.json",
+          "report_date": "2024-02-04",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "drift"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": false,
+          "run_id": null
+        },
+        "decision": "retrain",
+        "tracking": {
+          "run_id": "4eeab2a43d5c45da8da8dc7a7b1f0c89",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T19:16:26+00:00",
+        "record_key": "decisions/2024-01/20261208T191626Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 0.9242604074455371,
+          "reason": "not_degraded",
+          "report_key": "performance/2024-01/report.json",
+          "champion_mae": 2.4665886441499443,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "success",
+      "gate_result": {
+        "passed": false,
+        "reasons": [
+          "(i) FAILED: challenger MAE <= (1 - delta) * champion MAE -- 2.4437 vs limit 2.4419",
+          "(ii) passed: challenger MAE < B0 MAE -- 2.4437 vs B0 3.7199",
+          "(iii) passed: challenger slice MAE <= (1 + epsilon) * champion slice MAE -- 9 eligible slices within tolerance",
+          "(iv) passed: behaviour tests on raw predictions -- all behaviour tests pass"
+        ],
+        "verdict": "reject",
+        "conditions": [
+          {
+            "id": "i",
+            "name": "challenger MAE <= (1 - delta) * champion MAE",
+            "detail": "2.4437 vs limit 2.4419",
+            "margin": -0.0017412452129486056,
+            "passed": false,
+            "values": {
+              "delta": 0.01,
+              "limit": 2.441922757708445,
+              "champion_mae": 2.4665886441499443,
+              "challenger_mae": 2.4436640029213934
+            },
+            "applies": true,
+            "verdict": "fail"
+          },
+          {
+            "id": "ii",
+            "name": "challenger MAE < B0 MAE",
+            "detail": "2.4437 vs B0 3.7199",
+            "margin": 1.2761989564455356,
+            "passed": true,
+            "values": {
+              "b0_mae": 3.719862959366929,
+              "challenger_mae": 2.4436640029213934
+            },
+            "applies": true,
+            "verdict": "pass"
+          },
+          {
+            "id": "iii",
+            "name": "challenger slice MAE <= (1 + epsilon) * champion slice MAE",
+            "detail": "9 eligible slices within tolerance",
+            "margin": 0.09617747137607546,
+            "passed": true,
+            "values": {
+              "epsilon": 0.05,
+              "min_slice_size": 250,
+              "eligible_slices": [
+                {
+                  "n": 583,
+                  "limit": 4.205320339971107,
+                  "slice": "pickup_borough=Bronx",
+                  "margin": 0.33073650150279876,
+                  "passed": true,
+                  "champion_mae": 4.005066990448673,
+                  "challenger_mae": 3.874583838468308
+                },
+                {
+                  "n": 6722,
+                  "limit": 3.3276893285623723,
+                  "slice": "pickup_borough=Brooklyn",
+                  "margin": 0.2202278915941953,
+                  "passed": true,
+                  "champion_mae": 3.169227931964164,
+                  "challenger_mae": 3.107461436968177
+                },
+                {
+                  "n": 31866,
+                  "limit": 2.3036650596630714,
+                  "slice": "pickup_borough=Manhattan",
+                  "margin": 0.11911227072639541,
+                  "passed": true,
+                  "champion_mae": 2.1939667234886393,
+                  "challenger_mae": 2.184552788936676
+                },
+                {
+                  "n": 13298,
+                  "limit": 2.820769026149046,
+                  "slice": "pickup_borough=Queens",
+                  "margin": 0.1658878548246232,
+                  "passed": true,
+                  "champion_mae": 2.6864466915705196,
+                  "challenger_mae": 2.6548811713244227
+                },
+                {
+                  "n": 6944,
+                  "limit": 2.0693717930867046,
+                  "slice": "hour_band=evening",
+                  "margin": 0.09617747137607546,
+                  "passed": true,
+                  "champion_mae": 1.9708302791301946,
+                  "challenger_mae": 1.9731943217106291
+                },
+                {
+                  "n": 15900,
+                  "limit": 2.4523486499703537,
+                  "slice": "hour_band=evening_peak",
+                  "margin": 0.12519380548608483,
+                  "passed": true,
+                  "champion_mae": 2.3355701428289084,
+                  "challenger_mae": 2.327154844484269
+                },
+                {
+                  "n": 18545,
+                  "limit": 2.84102720516657,
+                  "slice": "hour_band=midday",
+                  "margin": 0.17471593031040733,
+                  "passed": true,
+                  "champion_mae": 2.705740195396733,
+                  "challenger_mae": 2.6663112748561626
+                },
+                {
+                  "n": 8177,
+                  "limit": 2.6938848380910336,
+                  "slice": "hour_band=morning_peak",
+                  "margin": 0.1761727083222815,
+                  "passed": true,
+                  "champion_mae": 2.565604607705746,
+                  "challenger_mae": 2.517712129768752
+                },
+                {
+                  "n": 2961,
+                  "limit": 2.6895709862276966,
+                  "slice": "hour_band=night",
+                  "margin": 0.1158995891095218,
+                  "passed": true,
+                  "champion_mae": 2.561496177359711,
+                  "challenger_mae": 2.573671397118175
+                }
+              ],
+              "ineligible_slices": [
+                "pickup_borough=N/A",
+                "pickup_borough=Staten Island",
+                "pickup_borough=Unknown"
+              ]
+            },
+            "applies": true,
+            "verdict": "pass"
+          },
+          {
+            "id": "iv",
+            "name": "behaviour tests on raw predictions",
+            "detail": "all behaviour tests pass",
+            "margin": 0.0008096217183544141,
+            "passed": true,
+            "values": {
+              "n": 52527,
+              "range": [
+                1.0,
+                60.0
+              ],
+              "passed": true,
+              "reasons": [],
+              "monotone_ok": true,
+              "all_positive": true,
+              "max_prediction": 59.6168776104704,
+              "min_prediction": 0.03099739365991143,
+              "n_non_positive": 0,
+              "min_decile_step": 1.1313888034447235,
+              "within_range_ok": true,
+              "non_positive_share": 0.0,
+              "share_within_range": 0.9998096217183544,
+              "decile_distance_bounds": [
+                [
+                  0.01,
+                  0.8
+                ],
+                [
+                  0.8,
+                  1.09
+                ],
+                [
+                  1.09,
+                  1.33
+                ],
+                [
+                  1.33,
+                  1.56
+                ],
+                [
+                  1.56,
+                  1.88
+                ],
+                [
+                  1.88,
+                  2.29
+                ],
+                [
+                  2.29,
+                  2.8
+                ],
+                [
+                  2.8,
+                  3.68
+                ],
+                [
+                  3.68,
+                  5.63
+                ],
+                [
+                  5.63,
+                  59.89
+                ]
+              ],
+              "max_non_positive_share": 0.0001,
+              "min_within_range_share": 0.999,
+              "decile_mean_predictions": [
+                4.53873643041596,
+                6.680479401549819,
+                8.207713335695566,
+                9.339102139140289,
+                11.097181260557411,
+                13.07837386710663,
+                15.363991545647933,
+                18.405164272175224,
+                20.996243797669614,
+                29.842104498510857
+              ]
+            },
+            "applies": true,
+            "verdict": "pass"
+          }
+        ],
+        "parameters": {
+          "delta": 0.01,
+          "epsilon": 0.05,
+          "min_slice_size": 250
+        },
+        "champion_present": true,
+        "applicable_conditions": [
+          "i",
+          "ii",
+          "iii",
+          "iv"
+        ]
+      },
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 446.8
+    },
+    {
+      "run_id": "manual__2026-12-08T19:36:45.159925+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-02-21",
+        "batch": "2024-01",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-02-21",
+        "batch": "2024-01",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-02-21/report.json",
+          "report_date": "2024-02-21",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID",
+            "trip_distance"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "e80c46eef87b4373a2e8fef19fcfc880"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "f8ceae16e1174bdab9d455892fbcebcd",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T19:36:49+00:00",
+        "record_key": "decisions/2024-01/20261208T193649Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 0.9242604074455371,
+          "reason": "not_degraded",
+          "report_key": "performance/2024-01/report.json",
+          "champion_mae": 2.4665886441499443,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 16.2
+    },
+    {
+      "run_id": "manual__2026-12-08T19:37:43.579128+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-02-22",
+        "batch": "2024-01",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-02-22",
+        "batch": "2024-01",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-02-22/report.json",
+          "report_date": "2024-02-22",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID",
+            "trip_distance"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "e80c46eef87b4373a2e8fef19fcfc880"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "ca70003c46614e92933f56ac15dad4a4",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T19:37:48+00:00",
+        "record_key": "decisions/2024-01/20261208T193748Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 0.9242604074455371,
+          "reason": "not_degraded",
+          "report_key": "performance/2024-01/report.json",
+          "champion_mae": 2.4665886441499443,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 16.2
+    },
+    {
+      "run_id": "manual__2026-12-08T19:38:44.154738+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-02-23",
+        "batch": "2024-01",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-02-23",
+        "batch": "2024-01",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-02-23/report.json",
+          "report_date": "2024-02-23",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID",
+            "trip_distance"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "e80c46eef87b4373a2e8fef19fcfc880"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "d129d7bc60114aa1a61be6377a2ea094",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T19:38:48+00:00",
+        "record_key": "decisions/2024-01/20261208T193848Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 0.9242604074455371,
+          "reason": "not_degraded",
+          "report_key": "performance/2024-01/report.json",
+          "champion_mae": 2.4665886441499443,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 15.1
+    },
+    {
+      "run_id": "manual__2026-12-08T19:39:43.540693+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-02-24",
+        "batch": "2024-01",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-02-24",
+        "batch": "2024-01",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-02-24/report.json",
+          "report_date": "2024-02-24",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID",
+            "trip_distance"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "e80c46eef87b4373a2e8fef19fcfc880"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "3bd29fa2f74d47ef8ec5422c7c6877bb",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T19:39:48+00:00",
+        "record_key": "decisions/2024-01/20261208T193948Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 0.9242604074455371,
+          "reason": "not_degraded",
+          "report_key": "performance/2024-01/report.json",
+          "champion_mae": 2.4665886441499443,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 15.2
+    },
+    {
+      "run_id": "manual__2026-12-08T19:40:43.331621+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-02-25",
+        "batch": "2024-01",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-02-25",
+        "batch": "2024-01",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-02-25/report.json",
+          "report_date": "2024-02-25",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID",
+            "trip_distance"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "e80c46eef87b4373a2e8fef19fcfc880"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "82d647f2c37d423a8791ae4c4d205e43",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T19:40:48+00:00",
+        "record_key": "decisions/2024-01/20261208T194048Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 0.9242604074455371,
+          "reason": "not_degraded",
+          "report_key": "performance/2024-01/report.json",
+          "champion_mae": 2.4665886441499443,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 15.4
+    },
+    {
+      "run_id": "manual__2026-12-08T19:41:42.752087+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-02-26",
+        "batch": "2024-01",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-02-26",
+        "batch": "2024-01",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-02-26/report.json",
+          "report_date": "2024-02-26",
+          "report_status": "ok",
+          "persistent_features": [
+            "trip_distance"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "e80c46eef87b4373a2e8fef19fcfc880"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "e54954167d64430fb8addc9b232837c1",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T19:41:47+00:00",
+        "record_key": "decisions/2024-01/20261208T194147Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 0.9242604074455371,
+          "reason": "not_degraded",
+          "report_key": "performance/2024-01/report.json",
+          "champion_mae": 2.4665886441499443,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 15.1
+    },
+    {
+      "run_id": "manual__2026-12-08T19:42:43.380447+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-02-27",
+        "batch": "2024-01",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-02-27",
+        "batch": "2024-01",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-02-27/report.json",
+          "report_date": "2024-02-27",
+          "report_status": "ok",
+          "persistent_features": [
+            "trip_distance"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "e80c46eef87b4373a2e8fef19fcfc880"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "d03097ae6c3a43db8676ea5a8e4ba2c4",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T19:42:48+00:00",
+        "record_key": "decisions/2024-01/20261208T194248Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 0.9242604074455371,
+          "reason": "not_degraded",
+          "report_key": "performance/2024-01/report.json",
+          "champion_mae": 2.4665886441499443,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 16.3
+    },
+    {
+      "run_id": "manual__2026-12-08T19:43:45.809775+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-02-28",
+        "batch": "2024-01",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-02-28",
+        "batch": "2024-01",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-02-28/report.json",
+          "report_date": "2024-02-28",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "e80c46eef87b4373a2e8fef19fcfc880"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "7266709d24d14b2e8e798db3170bce0c",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T19:43:50+00:00",
+        "record_key": "decisions/2024-01/20261208T194350Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 0.9242604074455371,
+          "reason": "not_degraded",
+          "report_key": "performance/2024-01/report.json",
+          "champion_mae": 2.4665886441499443,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 16.2
+    },
+    {
+      "run_id": "manual__2026-12-08T19:44:51.224657+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-02-29",
+        "batch": "2024-01",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-02-29",
+        "batch": "2024-01",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-02-29/report.json",
+          "report_date": "2024-02-29",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "e80c46eef87b4373a2e8fef19fcfc880"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "1d0dbf1326aa4999ba2bea0bba0ef615",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T19:44:56+00:00",
+        "record_key": "decisions/2024-01/20261208T194456Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 0.9242604074455371,
+          "reason": "not_degraded",
+          "report_key": "performance/2024-01/report.json",
+          "champion_mae": 2.4665886441499443,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 14.9
+    },
+    {
+      "run_id": "manual__2026-12-08T19:45:51.314622+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-03-01",
+        "batch": "2024-01",
+        "reason": "drift"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-03-01",
+        "batch": "2024-01",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-03-01/report.json",
+          "report_date": "2024-03-01",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift",
+        "cooldown": {
+          "met": true,
+          "run_id": "e80c46eef87b4373a2e8fef19fcfc880"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "a26cf81f3d1d40ac91524864f1ff0752",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T19:45:56+00:00",
+        "record_key": "decisions/2024-01/20261208T194556Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 0.9242604074455371,
+          "reason": "not_degraded",
+          "report_key": "performance/2024-01/report.json",
+          "champion_mae": 2.4665886441499443,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 15.0
+    },
+    {
+      "run_id": "manual__2026-12-08T19:48:07.401486+00:00",
+      "state": "success",
+      "conf": {
+        "as_of": "2024-03-01",
+        "batch": "2024-02",
+        "reason": "drift+performance"
+      },
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-03-01",
+        "batch": "2024-02",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-03-01/report.json",
+          "report_date": "2024-03-01",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "drift+performance",
+        "cooldown": {
+          "met": true,
+          "run_id": "11b206345c0c4549a5b3e941cb04c253"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "b2fa5fa83c5d4368b4ec66e07b2ba3c9",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T19:52:12+00:00",
+        "record_key": "decisions/2024-02/20261208T195212Z.json",
+        "performance": {
+          "met": true,
+          "ratio": 1.2143665846749072,
+          "reason": "degraded",
+          "report_key": "performance/2024-02/report.json",
+          "champion_mae": 3.240799674490851,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 15.0
+    },
+    {
+      "run_id": "asset_triggered__2026-12-08T19:46:42.234335+00:00_MxX0PYA0",
+      "state": "success",
+      "conf": {},
+      "decision": "retrain",
+      "decision_result": {
+        "as_of": "2024-03-01",
+        "batch": "2024-02",
+        "drift": {
+          "met": true,
+          "reason": "significant_drift",
+          "report_key": "drift/dt=2024-03-01/report.json",
+          "report_date": "2024-03-01",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "drift"
+        ],
+        "trigger": "asset:validated-batch",
+        "cooldown": {
+          "met": false,
+          "run_id": null
+        },
+        "decision": "retrain",
+        "tracking": {
+          "run_id": "769076e36bc9443db95891996dc30b2e",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T19:46:47+00:00",
+        "record_key": "decisions/2024-02/20261208T194647Z.json",
+        "performance": {
+          "met": false,
+          "ratio": null,
+          "reason": "missing",
+          "report_key": null,
+          "champion_mae": null,
+          "reference_mae": null,
+          "report_status": null,
+          "report_champion_version": null
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "1"
+      },
+      "gate_state": "success",
+      "gate_result": {
+        "passed": true,
+        "reasons": [
+          "(i) passed: challenger MAE <= (1 - delta) * champion MAE -- 3.0031 vs limit 3.2084",
+          "(ii) passed: challenger MAE < B0 MAE -- 3.0031 vs B0 3.6822",
+          "(iii) passed: challenger slice MAE <= (1 + epsilon) * champion slice MAE -- 9 eligible slices within tolerance",
+          "(iv) passed: behaviour tests on raw predictions -- all behaviour tests pass"
+        ],
+        "verdict": "pass",
+        "conditions": [
+          {
+            "id": "i",
+            "name": "challenger MAE <= (1 - delta) * champion MAE",
+            "detail": "3.0031 vs limit 3.2084",
+            "margin": 0.20526081757078574,
+            "passed": true,
+            "values": {
+              "delta": 0.01,
+              "limit": 3.2083916777459427,
+              "champion_mae": 3.240799674490851,
+              "challenger_mae": 3.003130860175157
+            },
+            "applies": true,
+            "verdict": "pass"
+          },
+          {
+            "id": "ii",
+            "name": "challenger MAE < B0 MAE",
+            "detail": "3.0031 vs B0 3.6822",
+            "margin": 0.6790733488672358,
+            "passed": true,
+            "values": {
+              "b0_mae": 3.6822042090423928,
+              "challenger_mae": 3.003130860175157
+            },
+            "applies": true,
+            "verdict": "pass"
+          },
+          {
+            "id": "iii",
+            "name": "challenger slice MAE <= (1 + epsilon) * champion slice MAE",
+            "detail": "9 eligible slices within tolerance",
+            "margin": 0.19118180875908974,
+            "passed": true,
+            "values": {
+              "epsilon": 0.05,
+              "min_slice_size": 250,
+              "eligible_slices": [
+                {
+                  "n": 474,
+                  "limit": 4.581520693400983,
+                  "slice": "pickup_borough=Bronx",
+                  "margin": 0.4637262829300832,
+                  "passed": true,
+                  "champion_mae": 4.363353041334269,
+                  "challenger_mae": 4.1177944104709
+                },
+                {
+                  "n": 6711,
+                  "limit": 4.140866591617215,
+                  "slice": "pickup_borough=Brooklyn",
+                  "margin": 0.694581580198097,
+                  "passed": true,
+                  "champion_mae": 3.943682468206871,
+                  "challenger_mae": 3.4462850114191177
+                },
+                {
+                  "n": 30341,
+                  "limit": 3.1525928524626607,
+                  "slice": "pickup_borough=Manhattan",
+                  "margin": 0.37013825967801095,
+                  "passed": true,
+                  "champion_mae": 3.002469383297772,
+                  "challenger_mae": 2.78245459278465
+                },
+                {
+                  "n": 12075,
+                  "limit": 3.5696246386928077,
+                  "slice": "pickup_borough=Queens",
+                  "margin": 0.30886468096794095,
+                  "passed": true,
+                  "champion_mae": 3.399642513040769,
+                  "challenger_mae": 3.2607599577248667
+                },
+                {
+                  "n": 6990,
+                  "limit": 2.8227659340844466,
+                  "slice": "hour_band=evening",
+                  "margin": 0.26540178430234285,
+                  "passed": true,
+                  "champion_mae": 2.688348508651854,
+                  "challenger_mae": 2.557364149782104
+                },
+                {
+                  "n": 15383,
+                  "limit": 3.3816399010360527,
+                  "slice": "hour_band=evening_peak",
+                  "margin": 0.3923768899295612,
+                  "passed": true,
+                  "champion_mae": 3.220609429558145,
+                  "challenger_mae": 2.9892630111064915
+                },
+                {
+                  "n": 17140,
+                  "limit": 3.697390974704292,
+                  "slice": "hour_band=midday",
+                  "margin": 0.4969620220527462,
+                  "passed": true,
+                  "champion_mae": 3.521324737813611,
+                  "challenger_mae": 3.2004289526515457
+                },
+                {
+                  "n": 7661,
+                  "limit": 3.2985286386844592,
+                  "slice": "hour_band=morning_peak",
+                  "margin": 0.3869203852124721,
+                  "passed": true,
+                  "champion_mae": 3.1414558463661515,
+                  "challenger_mae": 2.911608253471987
+                },
+                {
+                  "n": 2481,
+                  "limit": 3.4557813560678294,
+                  "slice": "hour_band=night",
+                  "margin": 0.19118180875908974,
+                  "passed": true,
+                  "champion_mae": 3.2912203391122183,
+                  "challenger_mae": 3.2645995473087397
+                }
+              ],
+              "ineligible_slices": [
+                "pickup_borough=N/A",
+                "pickup_borough=Staten Island",
+                "pickup_borough=Unknown"
+              ]
+            },
+            "applies": true,
+            "verdict": "pass"
+          },
+          {
+            "id": "iv",
+            "name": "behaviour tests on raw predictions",
+            "detail": "all behaviour tests pass",
+            "margin": 0.0007784714530258974,
+            "passed": true,
+            "values": {
+              "n": 49655,
+              "range": [
+                1.0,
+                60.0
+              ],
+              "passed": true,
+              "reasons": [],
+              "monotone_ok": true,
+              "all_positive": true,
+              "max_prediction": 59.792431534932454,
+              "min_prediction": 0.3922779115793151,
+              "n_non_positive": 0,
+              "min_decile_step": 1.5119244075677365,
+              "within_range_ok": true,
+              "non_positive_share": 0.0,
+              "share_within_range": 0.9997784714530259,
+              "decile_distance_bounds": [
+                [
+                  0.012,
+                  0.96
+                ],
+                [
+                  0.96,
+                  1.32
+                ],
+                [
+                  1.32,
+                  1.608
+                ],
+                [
+                  1.608,
+                  1.896
+                ],
+                [
+                  1.896,
+                  2.268
+                ],
+                [
+                  2.268,
+                  2.7479999999999998
+                ],
+                [
+                  2.7479999999999998,
+                  3.372
+                ],
+                [
+                  3.372,
+                  4.476
+                ],
+                [
+                  4.476,
+                  6.936
+                ],
+                [
+                  6.936,
+                  66.05999999999999
+                ]
+              ],
+              "max_non_positive_share": 0.0001,
+              "min_within_range_share": 0.999,
+              "decile_mean_predictions": [
+                5.027782751772677,
+                7.624337155926869,
+                9.434163247460642,
+                10.946087655028379,
+                12.621727472005446,
+                14.73289340011846,
+                17.118233397631595,
+                19.646359699133964,
+                22.452304736087473,
+                31.686341107252964
+              ]
+            },
+            "applies": true,
+            "verdict": "pass"
+          }
+        ],
+        "parameters": {
+          "delta": 0.01,
+          "epsilon": 0.05,
+          "min_slice_size": 250
+        },
+        "champion_present": true,
+        "applicable_conditions": [
+          "i",
+          "ii",
+          "iii",
+          "iv"
+        ]
+      },
+      "registered": true,
+      "promotion_triggered": true,
+      "seconds": 324.5
+    },
+    {
+      "run_id": "asset_triggered__2026-12-08T22:00:51.158470+00:00_zPCOODsP",
+      "state": "success",
+      "conf": {},
+      "decision": "skip",
+      "decision_result": {
+        "as_of": "2024-03-01",
+        "batch": "2024-02",
+        "drift": {
+          "met": false,
+          "reason": "other_champion",
+          "report_key": "drift/dt=2024-03-01/report.json",
+          "report_date": "2024-03-01",
+          "report_status": "ok",
+          "persistent_features": [
+            "PULocationID"
+          ],
+          "report_champion_version": "1"
+        },
+        "reasons": [
+          "cooldown"
+        ],
+        "trigger": "asset:validated-batch",
+        "cooldown": {
+          "met": true,
+          "run_id": "11b206345c0c4549a5b3e941cb04c253"
+        },
+        "decision": "skip",
+        "tracking": {
+          "run_id": "6507d800985d41d49726627c49462b53",
+          "experiment": "nyc-green-duration-monitoring"
+        },
+        "warnings": [],
+        "decided_at": "2026-12-08T22:00:56+00:00",
+        "record_key": "decisions/2024-02/20261208T220056Z.json",
+        "performance": {
+          "met": false,
+          "ratio": 1.2143665846749072,
+          "reason": "other_champion",
+          "report_key": "performance/2024-02/report.json",
+          "champion_mae": 3.240799674490851,
+          "reference_mae": 2.668716115371728,
+          "report_status": "ok",
+          "report_champion_version": "1"
+        },
+        "pushgateway": {
+          "job": "mlops_training_decision",
+          "pushed": true,
+          "reason": null
+        },
+        "champion_version": "2"
+      },
+      "gate_state": "skipped",
+      "gate_result": null,
+      "registered": false,
+      "promotion_triggered": false,
+      "seconds": 15.6
+    }
+  ],
+  "gate_verdicts": {
+    "skipped": 35,
+    "success": 2
+  },
+  "promotions": [
+    {
+      "run_id": "manual__2026-12-08T19:52:06.673106+00:00",
+      "state": "failed",
+      "version": "2",
+      "outcome": "failed",
+      "seconds": 235.4
+    }
+  ],
+  "promotions_done": 0,
+  "rollbacks": 0,
+  "serving_version_by_day": {
+    "2024-01-01": "1",
+    "2024-01-02": "1",
+    "2024-01-03": "1",
+    "2024-01-04": "1",
+    "2024-01-05": "1",
+    "2024-01-06": "1",
+    "2024-01-07": "1",
+    "2024-01-08": "1",
+    "2024-01-09": "1",
+    "2024-01-10": "1",
+    "2024-01-11": "1",
+    "2024-01-12": "1",
+    "2024-01-13": "1",
+    "2024-01-14": "1",
+    "2024-01-15": "1",
+    "2024-01-16": "1",
+    "2024-01-17": "1",
+    "2024-01-18": "1",
+    "2024-01-19": "1",
+    "2024-01-20": "1",
+    "2024-01-21": "1",
+    "2024-01-22": "1",
+    "2024-01-23": "1",
+    "2024-01-24": "1",
+    "2024-01-25": "1",
+    "2024-01-26": "1",
+    "2024-01-27": "1",
+    "2024-01-28": "1",
+    "2024-01-29": "1",
+    "2024-01-30": "1",
+    "2024-01-31": "1",
+    "2024-02-01": "1",
+    "2024-02-02": "1",
+    "2024-02-03": "1",
+    "2024-02-04": "1",
+    "2024-02-05": "1",
+    "2024-02-06": "1",
+    "2024-02-07": "1",
+    "2024-02-08": "1",
+    "2024-02-09": "1",
+    "2024-02-10": "1",
+    "2024-02-11": "1",
+    "2024-02-12": "1",
+    "2024-02-13": "1",
+    "2024-02-14": "1",
+    "2024-02-15": "1",
+    "2024-02-16": "1",
+    "2024-02-17": "1",
+    "2024-02-18": "1",
+    "2024-02-19": "1",
+    "2024-02-20": "1",
+    "2024-02-21": "1",
+    "2024-02-22": "1",
+    "2024-02-23": "1",
+    "2024-02-24": "1",
+    "2024-02-25": "1",
+    "2024-02-26": "1",
+    "2024-02-27": "1",
+    "2024-02-28": "1",
+    "2024-02-29": "1"
+  },
+  "count_mismatches": [
+    "2024-01-22",
+    "2024-01-23",
+    "2024-01-24",
+    "2024-01-25",
+    "2024-01-26",
+    "2024-01-27",
+    "2024-01-28"
+  ],
+  "background_load": [],
+  "warnings": [
+    {
+      "utc": "2026-12-08T19:03:18+00:00",
+      "message": "drift window of 2024-01-23: 12629 live rows in the report, 12530 trips accepted by the API for the replayed dates ['2024-01-16', '2024-01-17', '2024-01-18', '2024-01-19', '2024-01-20', '2024-01-21', '2024-01-22']"
+    },
+    {
+      "utc": "2026-12-08T19:04:24+00:00",
+      "message": "drift window of 2024-01-24: 12608 live rows in the report, 12509 trips accepted by the API for the replayed dates ['2024-01-17', '2024-01-18', '2024-01-19', '2024-01-20', '2024-01-21', '2024-01-22', '2024-01-23']"
+    },
+    {
+      "utc": "2026-12-08T19:05:30+00:00",
+      "message": "drift window of 2024-01-25: 12402 live rows in the report, 12303 trips accepted by the API for the replayed dates ['2024-01-18', '2024-01-19', '2024-01-20', '2024-01-21', '2024-01-22', '2024-01-23', '2024-01-24']"
+    },
+    {
+      "utc": "2026-12-08T19:06:35+00:00",
+      "message": "drift window of 2024-01-26: 12368 live rows in the report, 12269 trips accepted by the API for the replayed dates ['2024-01-19', '2024-01-20', '2024-01-21', '2024-01-22', '2024-01-23', '2024-01-24', '2024-01-25']"
+    },
+    {
+      "utc": "2026-12-08T19:07:36+00:00",
+      "message": "drift window of 2024-01-27: 12395 live rows in the report, 12296 trips accepted by the API for the replayed dates ['2024-01-20', '2024-01-21', '2024-01-22', '2024-01-23', '2024-01-24', '2024-01-25', '2024-01-26']"
+    },
+    {
+      "utc": "2026-12-08T19:08:25+00:00",
+      "message": "drift window of 2024-01-28: 12305 live rows in the report, 12206 trips accepted by the API for the replayed dates ['2024-01-21', '2024-01-22', '2024-01-23', '2024-01-24', '2024-01-25', '2024-01-26', '2024-01-27']"
+    },
+    {
+      "utc": "2026-12-08T19:09:10+00:00",
+      "message": "drift window of 2024-01-29: 12322 live rows in the report, 12223 trips accepted by the API for the replayed dates ['2024-01-22', '2024-01-23', '2024-01-24', '2024-01-25', '2024-01-26', '2024-01-27', '2024-01-28']"
+    }
+  ],
+  "seconds_in_steps": 4588.4
+}

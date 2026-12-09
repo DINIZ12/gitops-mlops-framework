@@ -1,0 +1,111 @@
+{
+  "months": [
+    "2024-01",
+    "2024-02"
+  ],
+  "months_cut_off": [],
+  "family_wise_level": 0.05,
+  "adjustment": "Holm",
+  "min_pairs": 6,
+  "tests": {
+    "variant_b_below_b0": {
+      "pairs": 2,
+      "zero_differences": 0,
+      "differences": [
+        -0.541880372587682,
+        -0.5888363106042451
+      ],
+      "statistic": 0.0,
+      "pvalue": 0.25,
+      "method": "exact",
+      "zero_method": "wilcox",
+      "scipy_version": "1.18.1",
+      "note": null,
+      "hypothesis": "E_m^b < E_m^B (H2b)",
+      "x": "E_b",
+      "y": "E_B",
+      "alternative": "less (x < y)",
+      "months": [
+        "2024-01",
+        "2024-02"
+      ],
+      "cannot_reach_significance": true,
+      "pvalue_holm": 0.5,
+      "significant": false
+    },
+    "loop_below_variant_b": {
+      "pairs": 2,
+      "zero_differences": 0,
+      "differences": [
+        -0.717081918654459,
+        0.10369799457138607
+      ],
+      "statistic": 1.0,
+      "pvalue": 0.5,
+      "method": "exact",
+      "zero_method": "wilcox",
+      "scipy_version": "1.18.1",
+      "note": null,
+      "hypothesis": "E_m < E_m^b (H2b)",
+      "x": "E",
+      "y": "E_b",
+      "alternative": "less (x < y)",
+      "months": [
+        "2024-01",
+        "2024-02"
+      ],
+      "cannot_reach_significance": true,
+      "pvalue_holm": 0.5,
+      "significant": false
+    },
+    "loop_below_l0": {
+      "pairs": 2,
+      "zero_differences": 2,
+      "differences": [
+        0.0,
+        0.0
+      ],
+      "statistic": null,
+      "pvalue": null,
+      "method": null,
+      "zero_method": "wilcox",
+      "scipy_version": "1.18.1",
+      "note": "no pair with a non-zero difference: not computable",
+      "hypothesis": "E_m < E_m^0 (H3)",
+      "x": "E",
+      "y": "E_0",
+      "alternative": "less (x < y)",
+      "months": [
+        "2024-01",
+        "2024-02"
+      ],
+      "cannot_reach_significance": true,
+      "pvalue_holm": null,
+      "significant": false
+    }
+  },
+  "effect_sizes": {
+    "rho_B": {
+      "value": 0.23406613513029628,
+      "sum_E": 5.707214835277686,
+      "sum_E_B": 7.451315442552686,
+      "months": [
+        "2024-01",
+        "2024-02"
+      ],
+      "target": ">= 0.15 (PR9, H2a)",
+      "met": true
+    },
+    "rho_L": {
+      "value": 0.0,
+      "sum_E": 5.707214835277686,
+      "sum_E_0": 5.707214835277686,
+      "months": [
+        "2024-01",
+        "2024-02"
+      ],
+      "target": "> 0 (H3)",
+      "met": false
+    }
+  }
+}
