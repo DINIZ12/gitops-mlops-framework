@@ -34,3 +34,10 @@
 - Cause: not investigated (outside this work package); the unchanged data of July 2025 are harder for the model of batch 2025-06 than its validation month June 2025.
 - Resolution: none; reported as measured. PR7B still counts 5 of 5 months detected, as the definition (condition at the first check) asks.
 - Verification: the repeat of PR7B (`reports/detection-20261208/repeat-pr7b/`) gives the same row.
+
+### No alert rule covered drift alarms
+- Stage: check of the report's commitments against the repository, 9 December 2026
+- Detected: the report promises (requirement FR13, sub-system requirement SR2.7) that Prometheus alert rules cover drift alarms and that Alertmanager sends them by e-mail. The 11 alert rules under `monitoring/rules/` covered the model API, Airflow, the platform and releases, but none covered drift. The daily drift run already pushed the gauge `mlops_drift_significant` (1 when significant drift was reported, else 0) through the Pushgateway (`src/mlops_framework/monitoring/metrics.py`, `docs/monitoring.md`).
+- Cause: the rule was not part of the monitoring package of M3.
+- Resolution: new PrometheusRule `drift` (`monitoring/rules/drift.yaml`) with the alert `ModelInputDriftSignificant` (`max(mlops_drift_significant) == 1`, severity `warning`, no `for`), deployed through `monitoring/kustomization.yaml`; promtool tests in `monitoring/tests/drift.test.yaml`; `tests/deploy/test_monitoring.py` expects the new alert; `docs/monitoring.md` and `docs/monitoring-stack.md` describe it. Added after the M3 closed-loop run, so that run has no e-mail of this alert.
+- Verification: `uv run pytest -q -m integration tests/deploy/test_monitoring.py::test_promtool_rules` (promtool check and test of all five rule files in the pinned Prometheus image) -> `1 passed`; a copy of the rule with `== 0` instead of `== 1` fails the drift test file; `uv run pytest -q tests/deploy tests/ci` -> `250 passed, 1 deselected`; `uv run ruff check .` and `uv run ruff format --check .` pass; `kubectl kustomize monitoring` renders five PrometheusRules, among them `drift`.

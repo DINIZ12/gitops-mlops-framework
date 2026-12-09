@@ -194,6 +194,15 @@ Pushgateway (only when a URL is configured; a failed push is logged and reported
 A gauge without a value (no score, no online MAE) is not pushed. A push replaces every metric of
 its job on the gateway.
 
+Alert (requirement FR13): `ModelInputDriftSignificant` (`monitoring/rules/drift.yaml`, severity
+`warning`, no `for`) fires while `max(mlops_drift_significant) == 1`, that is while the last
+daily drift run reported significant drift (the same feature drifted, score >= 0.1, in 2 daily
+runs in a row against the champion's reference data). The drifted features are in
+`mlops_drift_feature_drifted` and in the run's report. The Pushgateway keeps the last pushed
+value, so the alert stays until a later daily run reports no significant drift; Alertmanager
+e-mails it like every other alert (`docs/monitoring-stack.md`). The rule was added on
+9 December 2026, after the M3 closed-loop run, so that run has no e-mail of this alert.
+
 MLflow: every drift and performance run is a run in `nyc-green-duration-monitoring`
 (`drift-<date>`, `performance-<month>`), with tags `monitoring`, `status`, `champion_version`
 and the date or month; metrics (scores and flags per feature, window rows; MAEs, ratio,

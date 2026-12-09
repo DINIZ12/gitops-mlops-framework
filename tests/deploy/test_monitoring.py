@@ -39,6 +39,7 @@ EXPECTED_ALERTS = {
     "AirflowSchedulerDown",
     "ModelReleaseAborted",
     "ModelApiReplicasAtMaximum",
+    "ModelInputDriftSignificant",
 }
 
 
