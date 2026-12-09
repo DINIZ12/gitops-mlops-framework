@@ -51,8 +51,9 @@ data/                    working data, git-ignored (raw files tracked by DVC)
   `deploy/argocd/apps` deploy Airflow, the model API, Argo Rollouts, metrics-server and the
   monitoring stack (Prometheus, Alertmanager, Grafana, Pushgateway, Mailpit for alert e-mails;
   `docs/monitoring-stack.md`). The cluster has one node and the web interfaces use plain HTTP
-  on loopback NodePorts. Argo CD and Grafana ask for credentials; MLflow, Prometheus, Mailpit
-  and the model API in the cluster do not (endpoint table in `docs/cluster.md`).
+  on loopback NodePorts. Argo CD, Grafana, Airflow and the S3 gateway ask for credentials;
+  MLflow, Prometheus, Mailpit and the model API in the cluster do not (endpoint table in
+  `docs/cluster.md`).
 - **Pipeline DAGs**: `ingestion`, `training`, `monitoring` and `promotion` run in the cluster's
   Airflow; every heavy step is a pod of the released training image (`docs/airflow.md`,
   `docs/dags.md`, `docs/training.md`).
