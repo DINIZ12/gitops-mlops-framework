@@ -52,3 +52,7 @@ reports/replay/**/collected-*/predictions/objects/
 reports/replay/**/collected-*/mlflow/models/v*/a/
 reports/replay/**/collected-*/mlflow/models/v*/b/
 reports/replay/**/collected-*/mlflow/models/v*/b0/
+
+# Load-test evidence kept only in the local run folder (vegeta raw results, their CSV encoding,
+# the targets file; docs/load-test.md)
+reports/load-test*/raw/
