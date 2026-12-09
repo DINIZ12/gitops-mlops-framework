@@ -76,6 +76,15 @@ kubectl --context kind-mlops get --raw /api/v1/namespaces/monitoring/services/ht
 | `PredictionLogUploadFailing` | `increase(model_api_prediction_log_upload_failures_total[10m]) > 0` | – | warning |
 | `PushgatewayDown` | no Pushgateway target with `up == 1` | 2m | warning |
 | `MonitoringTargetDown` | any target with `up == 0` | 5m | warning |
+| `ModelInputDriftSignificant` | `max(mlops_drift_significant) == 1`: the last daily drift run reported significant input drift | – | warning |
+
+`ModelInputDriftSignificant` (`monitoring/rules/drift.yaml`, requirement FR13) reads the gauge
+that `mlops monitoring drift` pushes as job `mlops_monitoring_drift` (`docs/monitoring.md`,
+"Metrics and tracking"); `max()` drops the labels of the Pushgateway group and of the scrape
+target. The Pushgateway keeps the last pushed value, so the alert stays until a later daily run
+reports no significant drift; without any drift push the series is absent and the rule stays
+silent. The rule was added on 9 December 2026, after the M3 closed-loop run, so that run has
+no e-mail of this alert.
 
 `PredictionLogUploadFailing` uses a counter that the model API does not have yet (it arrives with
 the upload of the prediction log in another work package). While the metric is absent the

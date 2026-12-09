@@ -1,0 +1,95 @@
+# promtool unit tests of monitoring/rules/drift.yaml (see model-api.test.yaml for how
+# tests/deploy/test_monitoring.py runs them). The series carry the labels of a group pushed as
+# job "mlops_monitoring_drift" and scraped from the Pushgateway with honorLabels.
+rule_files:
+  - drift.rules.yaml
+evaluation_interval: 30s
+
+tests:
+  - name: significant drift fires at once
+    interval: 30s
+    input_series:
+      - series: 'mlops_drift_significant{job="mlops_monitoring_drift", namespace="monitoring", service="pushgateway", pod="pushgateway-a"}'
+        values: "1x10"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ModelInputDriftSignificant
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations:
+              summary: Significant input drift in the last daily drift run
+              description: >-
+                The last daily drift run reported significant input drift: the same feature
+                was drifted (score at least 0.1) in 2 daily runs in a row against the reference
+                data of the champion. The drifted features are in mlops_drift_feature_drifted
+                and in the drift report of the run (stage monitoring,
+                drift/dt=YYYY-MM-DD/report.json). The alert stays until a later daily run
+                reports no significant drift, because the Pushgateway keeps the last pushed
+                value.
+
+  - name: a run without significant drift stays silent
+    interval: 30s
+    input_series:
+      - series: 'mlops_drift_significant{job="mlops_monitoring_drift", namespace="monitoring", service="pushgateway", pod="pushgateway-a"}'
+        values: "0x10"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ModelInputDriftSignificant
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: ModelInputDriftSignificant
+        exp_alerts: []
+
+  - name: no drift run pushed yet stays silent
+    interval: 30s
+    input_series:
+      - series: 'up{namespace="monitoring", job="pushgateway", instance="10.0.0.9:9091"}'
+        values: "1x10"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ModelInputDriftSignificant
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: ModelInputDriftSignificant
+        exp_alerts: []
+
+  - name: the alert resolves when a later run reports no significant drift
+    interval: 30s
+    input_series:
+      - series: 'mlops_drift_significant{job="mlops_monitoring_drift", namespace="monitoring", service="pushgateway", pod="pushgateway-a"}'
+        values: "0x4 1x8 0x6"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ModelInputDriftSignificant
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: ModelInputDriftSignificant
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations:
+              summary: Significant input drift in the last daily drift run
+              description: >-
+                The last daily drift run reported significant input drift: the same feature
+                was drifted (score at least 0.1) in 2 daily runs in a row against the reference
+                data of the champion. The drifted features are in mlops_drift_feature_drifted
+                and in the drift report of the run (stage monitoring,
+                drift/dt=YYYY-MM-DD/report.json). The alert stays until a later daily run
+                reports no significant drift, because the Pushgateway keeps the last pushed
+                value.
+      - eval_time: 6m
+        alertname: ModelInputDriftSignificant
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations:
+              summary: Significant input drift in the last daily drift run
+              description: >-
+                The last daily drift run reported significant input drift: the same feature
+                was drifted (score at least 0.1) in 2 daily runs in a row against the reference
+                data of the champion. The drifted features are in mlops_drift_feature_drifted
+                and in the drift report of the run (stage monitoring,
+                drift/dt=YYYY-MM-DD/report.json). The alert stays until a later daily run
+                reports no significant drift, because the Pushgateway keeps the last pushed
+                value.
+      - eval_time: 8m
+        alertname: ModelInputDriftSignificant
+        exp_alerts: []
