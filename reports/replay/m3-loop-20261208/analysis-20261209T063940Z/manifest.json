@@ -1,0 +1,244 @@
+{
+  "format": 1,
+  "written_utc": "2026-12-09T06:39:40+00:00",
+  "framework_version": "0.2.0",
+  "framework_source_sha256": "1fa26a1b33ab11d6d636d86bdb34499d303637e5d96452d7a28156a028e7db8a",
+  "harness_source_sha256": "a459a323ab62bfadb9895b4b1158a89741ef9a8a0f47d853cd863ec0e9727674",
+  "git_commit": "ebd0828e5645919f3e84674705537b6ea9b5f2a0",
+  "git_dirty": false,
+  "inputs": {
+    "data_dir": "data",
+    "files": {
+      "run/state.json": "1de80812a2e6e087e76a95e8af09d80fab2f7a0f4a78e4de5def235caf0c927a",
+      "run/records.json": "0c3f0c3d0711ca9f9b43f2f022677d6bfe153fe64f02f5e6e34a39c1e186fd7c",
+      "run/summary.json": "4d1bc3fb3c1b50c66cf77e6010b67f50f4cc42969d194c7ea9dfe8502eddc7f1",
+      "run/dag_runs.json": "6c79acddb230d34b8f219e05f1327e7b44543fef2ad1be66f23cfd2c5e56f080",
+      "run/days.json": "633e99ddeb02f8f6a8e8eec20079f305188ff825a43a738d59ff169992b77708",
+      "run/timeline.json": "4f96ecf400efff6388f629e19e9e0e1574740c39f4bf74948187c570edddccfb",
+      "collected/manifest.json": "34abf49cec15d7de271fd7754e2bea16a8e8abeecbe2fa8f936426e1a21e173e",
+      "collected/mlflow/runs.json": "0311ea9dc461867c9380e2bdc7eaa0ef5e9b6eb15ef52cfd9145c5edf084ccec",
+      "collected/mlflow/versions.json": "223ab2d816d5c03b0bcecad85a19fac50735c7cdaee87a8ffe46bbb263fd6e3d",
+      "collected/mlflow/models/index.csv": "4d2ed095ad09e5873e9c96b57a7170997f2e430353d2c533f84466474baef960",
+      "collected/airflow/dag_runs.json": "d0ee4b0b069ea64d90d8444013c314ed1ab2690d33477169fb9f3198d92911d8",
+      "collected/airflow/task_instances.json": "28c3dc32cba186809044ff919f3a573319dde2e601d5f31c2c7f469c73b28773",
+      "collected/github/pull_requests.json": "5ed99f4c37018d28f72c61cabb8039d636d04e58309e347e22e3c7f07f2426f9",
+      "collected/predictions/index.csv": "776053cc4c3de8a045d7988aa112393395e4dc38d4693244c660978155816651",
+      "collected/stores/raw.csv": "e55f4b13a09d3752241ce4736f9f3ca587835e3efa0d19e1bc84cd4d18b43098",
+      "collected/stores/features.csv": "0fb711396a645eb3bc3808d73a556f1bbe5414673293004f94e44d17eaa40bb0",
+      "run/files/green_tripdata_2024-02.parquet": "de464a58ca0d89aa34bb621d8b41434d46b13f77f10491d2d4dad3065790f019"
+    }
+  },
+  "months": [
+    "2024-01",
+    "2024-02"
+  ],
+  "months_cut_off": [],
+  "monthly_detail": [
+    {
+      "month": "2024-01",
+      "rows": 52527,
+      "E": 2.4665042941964583,
+      "E_B": 3.7254665854385993,
+      "E_b": 3.1835862128509174,
+      "E_0": 2.4665042941964583,
+      "rows_by_version": {
+        "1": 52527
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "1"
+      ],
+      "log_records_repeated_key": 408,
+      "label_rows_repeated_key": 211,
+      "log_records_beyond_labels": 1205,
+      "unmatched_log": 1205,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 2.4665042941964583,
+        "per_version": {
+          "1": {
+            "mae": 2.4665042941964583,
+            "matched": 52527
+          }
+        },
+        "matched": 52527,
+        "unmatched_log": 1205,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2024-01-01",
+        "end": "2024-02-01",
+        "objects": 34,
+        "records": 53732,
+        "live_records": 53732,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 2.4665042941964583,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "1",
+      "trainings": 0,
+      "promotions": 0,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2024-02",
+      "rows": 49655,
+      "E": 3.240710541081228,
+      "E_B": 3.725848857114087,
+      "E_b": 3.1370125465098417,
+      "E_0": 3.240710541081228,
+      "rows_by_version": {
+        "1": 49655
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "1"
+      ],
+      "log_records_repeated_key": 212,
+      "label_rows_repeated_key": 120,
+      "log_records_beyond_labels": 1044,
+      "unmatched_log": 1044,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 3.240710541081228,
+        "per_version": {
+          "1": {
+            "mae": 3.240710541081228,
+            "matched": 49655
+          }
+        },
+        "matched": 49655,
+        "unmatched_log": 1044,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2024-02-01",
+        "end": "2024-03-01",
+        "objects": 33,
+        "records": 50699,
+        "live_records": 50699,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 3.240710541081228,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "2",
+      "trainings": 2,
+      "promotions": 0,
+      "rollbacks": 0,
+      "labels_source": "feature table built from the shifted file kept by the driver"
+    }
+  ],
+  "labels": {
+    "2023-12": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "1c43ac95b8b416293ab0b2953824ee5321443fc4c47e4236f295424e48e7aea3",
+      "features_meta_source_sha256": "1c43ac95b8b416293ab0b2953824ee5321443fc4c47e4236f295424e48e7aea3",
+      "raw_md5": "d7df327688000f2d098dee038bc3fb67",
+      "cluster_raw_etag": "d7df327688000f2d098dee038bc3fb67",
+      "feature_table_sha256": "72fc0084e79fed0c9d83bbfe62666b33ccb9c97aa8f7ae05e49cbd9e5ac38fb9",
+      "feature_table_md5": "89cfe063ddf3e232ea2fc1d790435166",
+      "cluster_features_etag": "89cfe063ddf3e232ea2fc1d790435166",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2024-01": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "1512a953bed564ac68dcb622827424dfb4f68ad93c2a4572e50ef6ab0b09c1ad",
+      "features_meta_source_sha256": "1512a953bed564ac68dcb622827424dfb4f68ad93c2a4572e50ef6ab0b09c1ad",
+      "raw_md5": "33f3af0093a4bea95512fbd0df7f1b84",
+      "cluster_raw_etag": "33f3af0093a4bea95512fbd0df7f1b84",
+      "feature_table_sha256": "6f2a3bb8cb1d86d6b17c1f159f44781bd3c8165fa0714872f2858db38ba0649c",
+      "feature_table_md5": "7e71b1f41b5c0b482d11f0d725535019",
+      "cluster_features_etag": "7e71b1f41b5c0b482d11f0d725535019",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2024-02": {
+      "source": "feature table built from the shifted file kept by the driver",
+      "shifted_file": "files/green_tripdata_2024-02.parquet",
+      "shifted_file_sha256": "de464a58ca0d89aa34bb621d8b41434d46b13f77f10491d2d4dad3065790f019",
+      "scenario": {
+        "scenario": "S1_covariate_distance_x1.2",
+        "level": "raw records",
+        "rows_before": 53577,
+        "changed_rows": 50731,
+        "rows_after": 53577,
+        "duplicate_share": 0.0
+      },
+      "validation_status": "pass",
+      "feature_table_sha256": "f43bccb2a799002f35a1c2a098218cda07d127262f96ec3b3ac6da17eac6501e",
+      "feature_table_md5": "9db0c8a9c96aa47c9093d9af7a136338",
+      "cluster_features_etag": "c07dd90d6a5b0157d103819319a883f9",
+      "feature_table_md5_equals_cluster_etag": false
+    }
+  },
+  "serving_fits": {
+    "1": {
+      "error": null,
+      "folder": "reports/replay/m3-loop-20261208/collected-20261209T063658Z/mlflow/models/v1",
+      "booster_sha256_a": {
+        "collected": "62cfe5cfc22105e3425ef8cab8308c55b2a038e776f9654df63b8513955179af",
+        "logged": "62cfe5cfc22105e3425ef8cab8308c55b2a038e776f9654df63b8513955179af"
+      },
+      "booster_sha256_b": {
+        "collected": "b50f1a0e37783a5c2875ec75fd982f993f2d3e97d8e7e47ed8fe05cdbaf9c084",
+        "logged": "b50f1a0e37783a5c2875ec75fd982f993f2d3e97d8e7e47ed8fe05cdbaf9c084"
+      },
+      "b0_source": "b0/b0_table.parquet of the run",
+      "val_mae_a": {
+        "scored": 2.668716115371728,
+        "logged": 2.668716115371728
+      },
+      "val_mae_b": {
+        "scored": 3.384195994803117,
+        "logged": 3.384195994803117
+      },
+      "val_mae_b0": {
+        "scored": 4.113162097943934,
+        "logged": 4.113162097943934
+      }
+    }
+  },
+  "l0": {
+    "version": "1",
+    "batch": "2023-12",
+    "seed": 42,
+    "val_mae": 2.668716115371728,
+    "folder": "reports/replay/m3-loop-20261208/collected-20261209T063658Z/mlflow/models/v1",
+    "booster_sha256_a": {
+      "collected": "62cfe5cfc22105e3425ef8cab8308c55b2a038e776f9654df63b8513955179af",
+      "logged": "62cfe5cfc22105e3425ef8cab8308c55b2a038e776f9654df63b8513955179af"
+    },
+    "booster_sha256_b": {
+      "collected": "b50f1a0e37783a5c2875ec75fd982f993f2d3e97d8e7e47ed8fe05cdbaf9c084",
+      "logged": "b50f1a0e37783a5c2875ec75fd982f993f2d3e97d8e7e47ed8fe05cdbaf9c084"
+    },
+    "b0_source": "b0/b0_table.parquet of the run",
+    "val_mae_a": {
+      "scored": 2.668716115371728,
+      "logged": 2.668716115371728
+    },
+    "val_mae_b": {
+      "scored": 3.384195994803117,
+      "logged": 3.384195994803117
+    },
+    "val_mae_b0": {
+      "scored": 4.113162097943934,
+      "logged": 4.113162097943934
+    }
+  },
+  "errors": []
+}

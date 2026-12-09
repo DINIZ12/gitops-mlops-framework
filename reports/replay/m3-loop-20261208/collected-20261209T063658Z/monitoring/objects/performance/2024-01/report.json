@@ -1,0 +1,74 @@
+{
+  "month": "2024-01",
+  "generated_at": "2026-12-08T19:12:49+00:00",
+  "champion_version": "1",
+  "reference_mae": 2.668716115371728,
+  "reference_validation_month": "2023-12",
+  "champion_mae": 2.4665886441499443,
+  "ratio": 0.9242604074455371,
+  "margin": 0.1,
+  "performance_condition": false,
+  "rows": 52527,
+  "online": {
+    "mae": 2.4665042941964583,
+    "per_version": {
+      "1": {
+        "mae": 2.4665042941964583,
+        "matched": 52527
+      }
+    },
+    "matched": 52527,
+    "unmatched_log": 1205,
+    "unmatched_labels": 0,
+    "excluded_keys": 0,
+    "excluded_records": 0
+  },
+  "prediction_log": {
+    "start": "2024-01-01",
+    "end": "2024-02-01",
+    "objects": 34,
+    "records": 53732,
+    "live_records": 53732,
+    "warmup_records_excluded": 0,
+    "unparsed_records": 0,
+    "unreadable_objects": 0,
+    "duplicates_dropped": 0
+  },
+  "status": "ok",
+  "tracking": {
+    "experiment": "nyc-green-duration-monitoring",
+    "run_id": "bb8d9eafd8cd430285c54c7cfca2fff1"
+  },
+  "cost": {
+    "wall_time_s": 56.379328765004175,
+    "cpu_time_s": 55.809999999999995,
+    "cpu_utilisation": 0.9899018172533197,
+    "peak_rss_mb": 549.33984375,
+    "process_peak_rss_mb": 549.33984375,
+    "rss_method": "sampled RSS every 0.1s in a background thread (peak_rss_mb); OS peak counter for the process lifetime (process_peak_rss_mb)",
+    "energy_kwh": 0.00019931068897162117,
+    "emissions_kg_co2eq": 9.259695574656959e-05,
+    "energy_detail": {
+      "codecarbon_version": "3.3.2",
+      "tracking_mode": "process",
+      "cpu_energy_kwh": 4.354979626054346e-05,
+      "ram_energy_kwh": 0.00015576089271107773,
+      "gpu_energy_kwh": 0.0,
+      "cpu_power_w": 4.68465532401166,
+      "ram_power_w": 10.0,
+      "gpu_power_w": 0.0,
+      "cpu_model": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
+      "gpu_model": "",
+      "cpu_measurement": "cpu_load",
+      "duration_s": 56.386473645994556,
+      "pue": 1.0
+    },
+    "energy_error": null,
+    "country_iso_code": "TUR"
+  },
+  "pushgateway": {
+    "pushed": true,
+    "job": "mlops_monitoring_performance",
+    "reason": null
+  }
+}

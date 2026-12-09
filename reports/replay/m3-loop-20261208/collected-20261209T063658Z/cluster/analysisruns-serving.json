@@ -1,0 +1,1060 @@
+{
+  "kind": "List",
+  "projection": "generic",
+  "items": [
+    {
+      "kind": "AnalysisRun",
+      "metadata": {
+        "name": "model-api-587d896d7c-5-1",
+        "namespace": "serving",
+        "labels": {
+          "app.kubernetes.io/instance": "model-api",
+          "app.kubernetes.io/name": "model-api",
+          "rollout-type": "Step",
+          "rollouts-pod-template-hash": "587d896d7c",
+          "step-index": "1"
+        },
+        "creationTimestamp": "2026-12-08T22:26:24Z",
+        "owners": [
+          {
+            "kind": "Rollout",
+            "name": "model-api"
+          }
+        ]
+      },
+      "spec": {
+        "args": [
+          {
+            "name": "canary-hash",
+            "value": "587d896d7c"
+          }
+        ],
+        "metrics": [
+          {
+            "name": "warmup",
+            "provider": {
+              "job": {
+                "metadata": {
+                  "labels": {
+                    "app.kubernetes.io/name": "model-api-warmup",
+                    "app.kubernetes.io/part-of": "mlops-framework"
+                  }
+                },
+                "spec": {
+                  "activeDeadlineSeconds": 600,
+                  "backoffLimit": 0,
+                  "template": {
+                    "metadata": {
+                      "labels": {
+                        "app.kubernetes.io/name": "model-api-warmup",
+                        "app.kubernetes.io/part-of": "mlops-framework"
+                      }
+                    },
+                    "spec": {
+                      "automountServiceAccountToken": false,
+                      "containers": [
+                        {
+                          "command": [
+                            "python",
+                            "-I",
+                            "/warmup/warmup.py"
+                          ],
+                          "env": [
+                            {
+                              "name": "WARMUP_URL"
+                            },
+                            {
+                              "name": "WARMUP_REQUESTS"
+                            },
+                            {
+                              "name": "WARMUP_INTERVAL_SECONDS"
+                            },
+                            {
+                              "name": "WARMUP_TIMEOUT_SECONDS"
+                            },
+                            {
+                              "name": "WARMUP_ATTEMPTS"
+                            },
+                            {
+                              "name": "WARMUP_READY_TIMEOUT_SECONDS"
+                            },
+                            {
+                              "name": "CANARY_HASH"
+                            }
+                          ],
+                          "image": "ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde",
+                          "imagePullPolicy": "IfNotPresent",
+                          "name": "warmup",
+                          "resources": {
+                            "limits": {
+                              "cpu": "200m",
+                              "memory": "128Mi"
+                            },
+                            "requests": {
+                              "cpu": "20m",
+                              "memory": "32Mi"
+                            }
+                          },
+                          "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                              "drop": [
+                                "ALL"
+                              ]
+                            },
+                            "readOnlyRootFilesystem": true,
+                            "runAsNonRoot": true
+                          },
+                          "volumeMounts": [
+                            {
+                              "mountPath": "/warmup",
+                              "name": "script",
+                              "readOnly": true
+                            }
+                          ]
+                        }
+                      ],
+                      "enableServiceLinks": false,
+                      "restartPolicy": "Never",
+                      "securityContext": {
+                        "fsGroup": 10001,
+                        "runAsGroup": 10001,
+                        "runAsNonRoot": true,
+                        "runAsUser": 10001,
+                        "seccompProfile": {
+                          "type": "RuntimeDefault"
+                        }
+                      },
+                      "volumes": [
+                        {
+                          "configMap": {
+                            "name": "model-api-warmup"
+                          },
+                          "name": "script"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "status": {
+        "completedAt": "2026-12-08T22:27:28Z",
+        "dryRunSummary": {},
+        "metricResults": [
+          {
+            "consecutiveSuccess": 1,
+            "count": 1,
+            "measurements": [
+              {
+                "finishedAt": "2026-12-08T22:27:28Z",
+                "metadata": {
+                  "job-name": "07c74391-ce50-480f-b854-020b101f6ae5.warmup.1",
+                  "job-namespace": "serving"
+                },
+                "phase": "Successful",
+                "resumeAt": "2026-12-08T22:27:28Z",
+                "startedAt": "2026-12-08T22:26:24Z"
+              }
+            ],
+            "name": "warmup",
+            "phase": "Successful",
+            "successful": 1
+          }
+        ],
+        "phase": "Successful",
+        "runSummary": {
+          "count": 1,
+          "successful": 1
+        },
+        "startedAt": "2026-12-08T22:26:24Z"
+      }
+    },
+    {
+      "kind": "AnalysisRun",
+      "metadata": {
+        "name": "model-api-587d896d7c-5-2",
+        "namespace": "serving",
+        "labels": {
+          "app.kubernetes.io/instance": "model-api",
+          "app.kubernetes.io/name": "model-api",
+          "rollout-type": "Step",
+          "rollouts-pod-template-hash": "587d896d7c",
+          "step-index": "2"
+        },
+        "creationTimestamp": "2026-12-08T22:27:28Z",
+        "owners": [
+          {
+            "kind": "Rollout",
+            "name": "model-api"
+          }
+        ]
+      },
+      "spec": {
+        "args": [
+          {
+            "name": "canary-hash",
+            "value": "587d896d7c"
+          }
+        ],
+        "metrics": [
+          {
+            "count": 3,
+            "failureCondition": "len(result) == 0 || result[0] >= 0.01",
+            "failureLimit": 0,
+            "initialDelay": "30s",
+            "interval": "30s",
+            "name": "error-rate",
+            "provider": {
+              "prometheus": {
+                "address": "http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090",
+                "authentication": {
+                  "oauth2": {},
+                  "sigv4": {}
+                },
+                "query": "(\n  sum(rate(model_api_http_requests_total{namespace=\"serving\", job=\"model-api\", endpoint=\"/v1/predict\", rollouts_pod_template_hash=\"{{args.canary-hash}}\", status=~\"5..\"}[2m]))\n  or vector(0)\n)\n/\n(sum(rate(model_api_http_requests_total{namespace=\"serving\", job=\"model-api\", endpoint=\"/v1/predict\", rollouts_pod_template_hash=\"{{args.canary-hash}}\"}[2m])) > 0)\n"
+              }
+            },
+            "successCondition": "len(result) > 0 && result[0] < 0.01"
+          },
+          {
+            "count": 3,
+            "failureCondition": "len(result) == 0 || result[0] > 0.1",
+            "failureLimit": 0,
+            "initialDelay": "30s",
+            "interval": "30s",
+            "name": "p95-latency",
+            "provider": {
+              "prometheus": {
+                "address": "http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090",
+                "authentication": {
+                  "oauth2": {},
+                  "sigv4": {}
+                },
+                "query": "histogram_quantile(0.95,\n  sum by (le) (rate(model_api_http_request_duration_seconds_bucket{namespace=\"serving\", job=\"model-api\", endpoint=\"/v1/predict\", rollouts_pod_template_hash=\"{{args.canary-hash}}\"}[2m]))\n) >= 0\n"
+              }
+            },
+            "successCondition": "len(result) > 0 && result[0] <= 0.1"
+          }
+        ]
+      },
+      "status": {
+        "completedAt": "2026-12-08T22:28:58Z",
+        "dryRunSummary": {},
+        "metricResults": [
+          {
+            "consecutiveSuccess": 3,
+            "count": 3,
+            "measurements": [
+              {
+                "finishedAt": "2026-12-08T22:27:58Z",
+                "phase": "Successful",
+                "startedAt": "2026-12-08T22:27:58Z",
+                "value": "[0]"
+              },
+              {
+                "finishedAt": "2026-12-08T22:28:28Z",
+                "phase": "Successful",
+                "startedAt": "2026-12-08T22:28:28Z",
+                "value": "[0]"
+              },
+              {
+                "finishedAt": "2026-12-08T22:28:58Z",
+                "phase": "Successful",
+                "startedAt": "2026-12-08T22:28:58Z",
+                "value": "[0]"
+              }
+            ],
+            "metadata": {
+              "ResolvedPrometheusQuery": "(\n  sum(rate(model_api_http_requests_total{namespace=\"serving\", job=\"model-api\", endpoint=\"/v1/predict\", rollouts_pod_template_hash=\"587d896d7c\", status=~\"5..\"}[2m]))\n  or vector(0)\n)\n/\n(sum(rate(model_api_http_requests_total{namespace=\"serving\", job=\"model-api\", endpoint=\"/v1/predict\", rollouts_pod_template_hash=\"587d896d7c\"}[2m])) > 0)\n"
+            },
+            "name": "error-rate",
+            "phase": "Successful",
+            "successful": 3
+          },
+          {
+            "consecutiveSuccess": 3,
+            "count": 3,
+            "measurements": [
+              {
+                "finishedAt": "2026-12-08T22:27:58Z",
+                "phase": "Successful",
+                "startedAt": "2026-12-08T22:27:58Z",
+                "value": "[0.041411764705882356]"
+              },
+              {
+                "finishedAt": "2026-12-08T22:28:28Z",
+                "phase": "Successful",
+                "startedAt": "2026-12-08T22:28:28Z",
+                "value": "[0.041411764705882335]"
+              },
+              {
+                "finishedAt": "2026-12-08T22:28:58Z",
+                "phase": "Successful",
+                "startedAt": "2026-12-08T22:28:58Z",
+                "value": "[0.04299999999999998]"
+              }
+            ],
+            "metadata": {
+              "ResolvedPrometheusQuery": "histogram_quantile(0.95,\n  sum by (le) (rate(model_api_http_request_duration_seconds_bucket{namespace=\"serving\", job=\"model-api\", endpoint=\"/v1/predict\", rollouts_pod_template_hash=\"587d896d7c\"}[2m]))\n) >= 0\n"
+            },
+            "name": "p95-latency",
+            "phase": "Successful",
+            "successful": 3
+          }
+        ],
+        "phase": "Successful",
+        "runSummary": {
+          "count": 2,
+          "successful": 2
+        },
+        "startedAt": "2026-12-08T22:27:28Z"
+      }
+    },
+    {
+      "kind": "AnalysisRun",
+      "metadata": {
+        "name": "model-api-587d896d7c-5-4",
+        "namespace": "serving",
+        "labels": {
+          "app.kubernetes.io/instance": "model-api",
+          "app.kubernetes.io/name": "model-api",
+          "rollout-type": "Step",
+          "rollouts-pod-template-hash": "587d896d7c",
+          "step-index": "4"
+        },
+        "creationTimestamp": "2026-12-08T22:29:03Z",
+        "owners": [
+          {
+            "kind": "Rollout",
+            "name": "model-api"
+          }
+        ]
+      },
+      "spec": {
+        "args": [
+          {
+            "name": "canary-hash",
+            "value": "587d896d7c"
+          }
+        ],
+        "metrics": [
+          {
+            "name": "warmup",
+            "provider": {
+              "job": {
+                "metadata": {
+                  "labels": {
+                    "app.kubernetes.io/name": "model-api-warmup",
+                    "app.kubernetes.io/part-of": "mlops-framework"
+                  }
+                },
+                "spec": {
+                  "activeDeadlineSeconds": 600,
+                  "backoffLimit": 0,
+                  "template": {
+                    "metadata": {
+                      "labels": {
+                        "app.kubernetes.io/name": "model-api-warmup",
+                        "app.kubernetes.io/part-of": "mlops-framework"
+                      }
+                    },
+                    "spec": {
+                      "automountServiceAccountToken": false,
+                      "containers": [
+                        {
+                          "command": [
+                            "python",
+                            "-I",
+                            "/warmup/warmup.py"
+                          ],
+                          "env": [
+                            {
+                              "name": "WARMUP_URL"
+                            },
+                            {
+                              "name": "WARMUP_REQUESTS"
+                            },
+                            {
+                              "name": "WARMUP_INTERVAL_SECONDS"
+                            },
+                            {
+                              "name": "WARMUP_TIMEOUT_SECONDS"
+                            },
+                            {
+                              "name": "WARMUP_ATTEMPTS"
+                            },
+                            {
+                              "name": "WARMUP_READY_TIMEOUT_SECONDS"
+                            },
+                            {
+                              "name": "CANARY_HASH"
+                            }
+                          ],
+                          "image": "ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde",
+                          "imagePullPolicy": "IfNotPresent",
+                          "name": "warmup",
+                          "resources": {
+                            "limits": {
+                              "cpu": "200m",
+                              "memory": "128Mi"
+                            },
+                            "requests": {
+                              "cpu": "20m",
+                              "memory": "32Mi"
+                            }
+                          },
+                          "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                              "drop": [
+                                "ALL"
+                              ]
+                            },
+                            "readOnlyRootFilesystem": true,
+                            "runAsNonRoot": true
+                          },
+                          "volumeMounts": [
+                            {
+                              "mountPath": "/warmup",
+                              "name": "script",
+                              "readOnly": true
+                            }
+                          ]
+                        }
+                      ],
+                      "enableServiceLinks": false,
+                      "restartPolicy": "Never",
+                      "securityContext": {
+                        "fsGroup": 10001,
+                        "runAsGroup": 10001,
+                        "runAsNonRoot": true,
+                        "runAsUser": 10001,
+                        "seccompProfile": {
+                          "type": "RuntimeDefault"
+                        }
+                      },
+                      "volumes": [
+                        {
+                          "configMap": {
+                            "name": "model-api-warmup"
+                          },
+                          "name": "script"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "status": {
+        "completedAt": "2026-12-08T22:29:57Z",
+        "dryRunSummary": {},
+        "metricResults": [
+          {
+            "consecutiveSuccess": 1,
+            "count": 1,
+            "measurements": [
+              {
+                "finishedAt": "2026-12-08T22:29:57Z",
+                "metadata": {
+                  "job-name": "5107931a-cf40-4a84-8346-af1b22d8e997.warmup.1",
+                  "job-namespace": "serving"
+                },
+                "phase": "Successful",
+                "resumeAt": "2026-12-08T22:29:57Z",
+                "startedAt": "2026-12-08T22:29:03Z"
+              }
+            ],
+            "name": "warmup",
+            "phase": "Successful",
+            "successful": 1
+          }
+        ],
+        "phase": "Successful",
+        "runSummary": {
+          "count": 1,
+          "successful": 1
+        },
+        "startedAt": "2026-12-08T22:29:03Z"
+      }
+    },
+    {
+      "kind": "AnalysisRun",
+      "metadata": {
+        "name": "model-api-587d896d7c-5-5",
+        "namespace": "serving",
+        "labels": {
+          "app.kubernetes.io/instance": "model-api",
+          "app.kubernetes.io/name": "model-api",
+          "rollout-type": "Step",
+          "rollouts-pod-template-hash": "587d896d7c",
+          "step-index": "5"
+        },
+        "creationTimestamp": "2026-12-08T22:29:57Z",
+        "owners": [
+          {
+            "kind": "Rollout",
+            "name": "model-api"
+          }
+        ]
+      },
+      "spec": {
+        "args": [
+          {
+            "name": "canary-hash",
+            "value": "587d896d7c"
+          }
+        ],
+        "metrics": [
+          {
+            "count": 3,
+            "failureCondition": "len(result) == 0 || result[0] >= 0.01",
+            "failureLimit": 0,
+            "initialDelay": "30s",
+            "interval": "30s",
+            "name": "error-rate",
+            "provider": {
+              "prometheus": {
+                "address": "http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090",
+                "authentication": {
+                  "oauth2": {},
+                  "sigv4": {}
+                },
+                "query": "(\n  sum(rate(model_api_http_requests_total{namespace=\"serving\", job=\"model-api\", endpoint=\"/v1/predict\", rollouts_pod_template_hash=\"{{args.canary-hash}}\", status=~\"5..\"}[2m]))\n  or vector(0)\n)\n/\n(sum(rate(model_api_http_requests_total{namespace=\"serving\", job=\"model-api\", endpoint=\"/v1/predict\", rollouts_pod_template_hash=\"{{args.canary-hash}}\"}[2m])) > 0)\n"
+              }
+            },
+            "successCondition": "len(result) > 0 && result[0] < 0.01"
+          },
+          {
+            "count": 3,
+            "failureCondition": "len(result) == 0 || result[0] > 0.1",
+            "failureLimit": 0,
+            "initialDelay": "30s",
+            "interval": "30s",
+            "name": "p95-latency",
+            "provider": {
+              "prometheus": {
+                "address": "http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090",
+                "authentication": {
+                  "oauth2": {},
+                  "sigv4": {}
+                },
+                "query": "histogram_quantile(0.95,\n  sum by (le) (rate(model_api_http_request_duration_seconds_bucket{namespace=\"serving\", job=\"model-api\", endpoint=\"/v1/predict\", rollouts_pod_template_hash=\"{{args.canary-hash}}\"}[2m]))\n) >= 0\n"
+              }
+            },
+            "successCondition": "len(result) > 0 && result[0] <= 0.1"
+          }
+        ]
+      },
+      "status": {
+        "completedAt": "2026-12-08T22:31:27Z",
+        "dryRunSummary": {},
+        "metricResults": [
+          {
+            "consecutiveSuccess": 3,
+            "count": 3,
+            "measurements": [
+              {
+                "finishedAt": "2026-12-08T22:30:27Z",
+                "phase": "Successful",
+                "startedAt": "2026-12-08T22:30:27Z",
+                "value": "[0]"
+              },
+              {
+                "finishedAt": "2026-12-08T22:30:57Z",
+                "phase": "Successful",
+                "startedAt": "2026-12-08T22:30:57Z",
+                "value": "[0]"
+              },
+              {
+                "finishedAt": "2026-12-08T22:31:27Z",
+                "phase": "Successful",
+                "startedAt": "2026-12-08T22:31:27Z",
+                "value": "[0]"
+              }
+            ],
+            "metadata": {
+              "ResolvedPrometheusQuery": "(\n  sum(rate(model_api_http_requests_total{namespace=\"serving\", job=\"model-api\", endpoint=\"/v1/predict\", rollouts_pod_template_hash=\"587d896d7c\", status=~\"5..\"}[2m]))\n  or vector(0)\n)\n/\n(sum(rate(model_api_http_requests_total{namespace=\"serving\", job=\"model-api\", endpoint=\"/v1/predict\", rollouts_pod_template_hash=\"587d896d7c\"}[2m])) > 0)\n"
+            },
+            "name": "error-rate",
+            "phase": "Successful",
+            "successful": 3
+          },
+          {
+            "consecutiveSuccess": 3,
+            "count": 3,
+            "measurements": [
+              {
+                "finishedAt": "2026-12-08T22:30:27Z",
+                "phase": "Successful",
+                "startedAt": "2026-12-08T22:30:27Z",
+                "value": "[0.06711850551347325]"
+              },
+              {
+                "finishedAt": "2026-12-08T22:30:57Z",
+                "phase": "Successful",
+                "startedAt": "2026-12-08T22:30:57Z",
+                "value": "[0.06699029499922611]"
+              },
+              {
+                "finishedAt": "2026-12-08T22:31:27Z",
+                "phase": "Successful",
+                "startedAt": "2026-12-08T22:31:27Z",
+                "value": "[0.04426666755561989]"
+              }
+            ],
+            "metadata": {
+              "ResolvedPrometheusQuery": "histogram_quantile(0.95,\n  sum by (le) (rate(model_api_http_request_duration_seconds_bucket{namespace=\"serving\", job=\"model-api\", endpoint=\"/v1/predict\", rollouts_pod_template_hash=\"587d896d7c\"}[2m]))\n) >= 0\n"
+            },
+            "name": "p95-latency",
+            "phase": "Successful",
+            "successful": 3
+          }
+        ],
+        "phase": "Successful",
+        "runSummary": {
+          "count": 2,
+          "successful": 2
+        },
+        "startedAt": "2026-12-08T22:29:57Z"
+      }
+    },
+    {
+      "kind": "AnalysisRun",
+      "metadata": {
+        "name": "model-api-587d896d7c-5-7",
+        "namespace": "serving",
+        "labels": {
+          "app.kubernetes.io/instance": "model-api",
+          "app.kubernetes.io/name": "model-api",
+          "rollout-type": "Step",
+          "rollouts-pod-template-hash": "587d896d7c",
+          "step-index": "7"
+        },
+        "creationTimestamp": "2026-12-08T22:31:28Z",
+        "owners": [
+          {
+            "kind": "Rollout",
+            "name": "model-api"
+          }
+        ]
+      },
+      "spec": {
+        "args": [
+          {
+            "name": "canary-hash",
+            "value": "587d896d7c"
+          }
+        ],
+        "metrics": [
+          {
+            "name": "warmup",
+            "provider": {
+              "job": {
+                "metadata": {
+                  "labels": {
+                    "app.kubernetes.io/name": "model-api-warmup",
+                    "app.kubernetes.io/part-of": "mlops-framework"
+                  }
+                },
+                "spec": {
+                  "activeDeadlineSeconds": 600,
+                  "backoffLimit": 0,
+                  "template": {
+                    "metadata": {
+                      "labels": {
+                        "app.kubernetes.io/name": "model-api-warmup",
+                        "app.kubernetes.io/part-of": "mlops-framework"
+                      }
+                    },
+                    "spec": {
+                      "automountServiceAccountToken": false,
+                      "containers": [
+                        {
+                          "command": [
+                            "python",
+                            "-I",
+                            "/warmup/warmup.py"
+                          ],
+                          "env": [
+                            {
+                              "name": "WARMUP_URL"
+                            },
+                            {
+                              "name": "WARMUP_REQUESTS"
+                            },
+                            {
+                              "name": "WARMUP_INTERVAL_SECONDS"
+                            },
+                            {
+                              "name": "WARMUP_TIMEOUT_SECONDS"
+                            },
+                            {
+                              "name": "WARMUP_ATTEMPTS"
+                            },
+                            {
+                              "name": "WARMUP_READY_TIMEOUT_SECONDS"
+                            },
+                            {
+                              "name": "CANARY_HASH"
+                            }
+                          ],
+                          "image": "ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde",
+                          "imagePullPolicy": "IfNotPresent",
+                          "name": "warmup",
+                          "resources": {
+                            "limits": {
+                              "cpu": "200m",
+                              "memory": "128Mi"
+                            },
+                            "requests": {
+                              "cpu": "20m",
+                              "memory": "32Mi"
+                            }
+                          },
+                          "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                              "drop": [
+                                "ALL"
+                              ]
+                            },
+                            "readOnlyRootFilesystem": true,
+                            "runAsNonRoot": true
+                          },
+                          "volumeMounts": [
+                            {
+                              "mountPath": "/warmup",
+                              "name": "script",
+                              "readOnly": true
+                            }
+                          ]
+                        }
+                      ],
+                      "enableServiceLinks": false,
+                      "restartPolicy": "Never",
+                      "securityContext": {
+                        "fsGroup": 10001,
+                        "runAsGroup": 10001,
+                        "runAsNonRoot": true,
+                        "runAsUser": 10001,
+                        "seccompProfile": {
+                          "type": "RuntimeDefault"
+                        }
+                      },
+                      "volumes": [
+                        {
+                          "configMap": {
+                            "name": "model-api-warmup"
+                          },
+                          "name": "script"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "status": {
+        "completedAt": "2026-12-08T22:32:22Z",
+        "dryRunSummary": {},
+        "metricResults": [
+          {
+            "consecutiveSuccess": 1,
+            "count": 1,
+            "measurements": [
+              {
+                "finishedAt": "2026-12-08T22:32:22Z",
+                "metadata": {
+                  "job-name": "bd066e26-9de4-4cd5-b47e-0e3004c9b33a.warmup.1",
+                  "job-namespace": "serving"
+                },
+                "phase": "Successful",
+                "resumeAt": "2026-12-08T22:32:22Z",
+                "startedAt": "2026-12-08T22:31:28Z"
+              }
+            ],
+            "name": "warmup",
+            "phase": "Successful",
+            "successful": 1
+          }
+        ],
+        "phase": "Successful",
+        "runSummary": {
+          "count": 1,
+          "successful": 1
+        },
+        "startedAt": "2026-12-08T22:31:28Z"
+      }
+    },
+    {
+      "kind": "AnalysisRun",
+      "metadata": {
+        "name": "model-api-587d896d7c-5-8",
+        "namespace": "serving",
+        "labels": {
+          "app.kubernetes.io/instance": "model-api",
+          "app.kubernetes.io/name": "model-api",
+          "rollout-type": "Step",
+          "rollouts-pod-template-hash": "587d896d7c",
+          "step-index": "8"
+        },
+        "creationTimestamp": "2026-12-08T22:32:22Z",
+        "owners": [
+          {
+            "kind": "Rollout",
+            "name": "model-api"
+          }
+        ]
+      },
+      "spec": {
+        "args": [
+          {
+            "name": "canary-hash",
+            "value": "587d896d7c"
+          }
+        ],
+        "metrics": [
+          {
+            "count": 3,
+            "failureCondition": "len(result) == 0 || result[0] >= 0.01",
+            "failureLimit": 0,
+            "initialDelay": "30s",
+            "interval": "30s",
+            "name": "error-rate",
+            "provider": {
+              "prometheus": {
+                "address": "http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090",
+                "authentication": {
+                  "oauth2": {},
+                  "sigv4": {}
+                },
+                "query": "(\n  sum(rate(model_api_http_requests_total{namespace=\"serving\", job=\"model-api\", endpoint=\"/v1/predict\", rollouts_pod_template_hash=\"{{args.canary-hash}}\", status=~\"5..\"}[2m]))\n  or vector(0)\n)\n/\n(sum(rate(model_api_http_requests_total{namespace=\"serving\", job=\"model-api\", endpoint=\"/v1/predict\", rollouts_pod_template_hash=\"{{args.canary-hash}}\"}[2m])) > 0)\n"
+              }
+            },
+            "successCondition": "len(result) > 0 && result[0] < 0.01"
+          },
+          {
+            "count": 3,
+            "failureCondition": "len(result) == 0 || result[0] > 0.1",
+            "failureLimit": 0,
+            "initialDelay": "30s",
+            "interval": "30s",
+            "name": "p95-latency",
+            "provider": {
+              "prometheus": {
+                "address": "http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090",
+                "authentication": {
+                  "oauth2": {},
+                  "sigv4": {}
+                },
+                "query": "histogram_quantile(0.95,\n  sum by (le) (rate(model_api_http_request_duration_seconds_bucket{namespace=\"serving\", job=\"model-api\", endpoint=\"/v1/predict\", rollouts_pod_template_hash=\"{{args.canary-hash}}\"}[2m]))\n) >= 0\n"
+              }
+            },
+            "successCondition": "len(result) > 0 && result[0] <= 0.1"
+          }
+        ]
+      },
+      "status": {
+        "completedAt": "2026-12-08T22:33:52Z",
+        "dryRunSummary": {},
+        "metricResults": [
+          {
+            "consecutiveSuccess": 3,
+            "count": 3,
+            "measurements": [
+              {
+                "finishedAt": "2026-12-08T22:32:52Z",
+                "phase": "Successful",
+                "startedAt": "2026-12-08T22:32:52Z",
+                "value": "[0]"
+              },
+              {
+                "finishedAt": "2026-12-08T22:33:22Z",
+                "phase": "Successful",
+                "startedAt": "2026-12-08T22:33:22Z",
+                "value": "[0]"
+              },
+              {
+                "finishedAt": "2026-12-08T22:33:52Z",
+                "phase": "Successful",
+                "startedAt": "2026-12-08T22:33:52Z",
+                "value": "[0]"
+              }
+            ],
+            "metadata": {
+              "ResolvedPrometheusQuery": "(\n  sum(rate(model_api_http_requests_total{namespace=\"serving\", job=\"model-api\", endpoint=\"/v1/predict\", rollouts_pod_template_hash=\"587d896d7c\", status=~\"5..\"}[2m]))\n  or vector(0)\n)\n/\n(sum(rate(model_api_http_requests_total{namespace=\"serving\", job=\"model-api\", endpoint=\"/v1/predict\", rollouts_pod_template_hash=\"587d896d7c\"}[2m])) > 0)\n"
+            },
+            "name": "error-rate",
+            "phase": "Successful",
+            "successful": 3
+          },
+          {
+            "consecutiveSuccess": 3,
+            "count": 3,
+            "measurements": [
+              {
+                "finishedAt": "2026-12-08T22:32:52Z",
+                "phase": "Successful",
+                "startedAt": "2026-12-08T22:32:52Z",
+                "value": "[0.043793120073884736]"
+              },
+              {
+                "finishedAt": "2026-12-08T22:33:22Z",
+                "phase": "Successful",
+                "startedAt": "2026-12-08T22:33:22Z",
+                "value": "[0.04379313669914417]"
+              },
+              {
+                "finishedAt": "2026-12-08T22:33:52Z",
+                "phase": "Successful",
+                "startedAt": "2026-12-08T22:33:52Z",
+                "value": "[0.04390910177183098]"
+              }
+            ],
+            "metadata": {
+              "ResolvedPrometheusQuery": "histogram_quantile(0.95,\n  sum by (le) (rate(model_api_http_request_duration_seconds_bucket{namespace=\"serving\", job=\"model-api\", endpoint=\"/v1/predict\", rollouts_pod_template_hash=\"587d896d7c\"}[2m]))\n) >= 0\n"
+            },
+            "name": "p95-latency",
+            "phase": "Successful",
+            "successful": 3
+          }
+        ],
+        "phase": "Successful",
+        "runSummary": {
+          "count": 2,
+          "successful": 2
+        },
+        "startedAt": "2026-12-08T22:32:22Z"
+      }
+    },
+    {
+      "kind": "AnalysisRun",
+      "metadata": {
+        "name": "model-api-86d99cb4d9-3-2",
+        "namespace": "serving",
+        "labels": {
+          "app.kubernetes.io/instance": "model-api",
+          "app.kubernetes.io/name": "model-api",
+          "rollout-type": "Step",
+          "rollouts-pod-template-hash": "86d99cb4d9",
+          "step-index": "2"
+        },
+        "creationTimestamp": "2026-12-08T22:11:14Z",
+        "owners": [
+          {
+            "kind": "Rollout",
+            "name": "model-api"
+          }
+        ]
+      },
+      "spec": {
+        "args": [
+          {
+            "name": "canary-hash",
+            "value": "86d99cb4d9"
+          }
+        ],
+        "metrics": [
+          {
+            "count": 3,
+            "failureCondition": "len(result) == 0 || result[0] >= 0.01",
+            "failureLimit": 0,
+            "initialDelay": "30s",
+            "interval": "30s",
+            "name": "error-rate",
+            "provider": {
+              "prometheus": {
+                "address": "http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090",
+                "authentication": {
+                  "oauth2": {},
+                  "sigv4": {}
+                },
+                "query": "(\n  sum(rate(model_api_http_requests_total{namespace=\"serving\", job=\"model-api\", endpoint=\"/v1/predict\", rollouts_pod_template_hash=\"{{args.canary-hash}}\", status=~\"5..\"}[2m]))\n  or vector(0)\n)\n/\n(sum(rate(model_api_http_requests_total{namespace=\"serving\", job=\"model-api\", endpoint=\"/v1/predict\", rollouts_pod_template_hash=\"{{args.canary-hash}}\"}[2m])) > 0)\n"
+              }
+            },
+            "successCondition": "len(result) > 0 && result[0] < 0.01"
+          },
+          {
+            "count": 3,
+            "failureCondition": "len(result) == 0 || result[0] > 0.1",
+            "failureLimit": 0,
+            "initialDelay": "30s",
+            "interval": "30s",
+            "name": "p95-latency",
+            "provider": {
+              "prometheus": {
+                "address": "http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090",
+                "authentication": {
+                  "oauth2": {},
+                  "sigv4": {}
+                },
+                "query": "histogram_quantile(0.95,\n  sum by (le) (rate(model_api_http_request_duration_seconds_bucket{namespace=\"serving\", job=\"model-api\", endpoint=\"/v1/predict\", rollouts_pod_template_hash=\"{{args.canary-hash}}\"}[2m]))\n) >= 0\n"
+              }
+            },
+            "successCondition": "len(result) > 0 && result[0] <= 0.1"
+          }
+        ]
+      },
+      "status": {
+        "completedAt": "2026-12-08T22:11:44Z",
+        "dryRunSummary": {},
+        "message": "Metric \"error-rate\" assessed Failed due to failed (1) > failureLimit (0)",
+        "metricResults": [
+          {
+            "count": 1,
+            "failed": 1,
+            "measurements": [
+              {
+                "finishedAt": "2026-12-08T22:11:44Z",
+                "phase": "Failed",
+                "startedAt": "2026-12-08T22:11:44Z",
+                "value": "[1]"
+              }
+            ],
+            "metadata": {
+              "ResolvedPrometheusQuery": "(\n  sum(rate(model_api_http_requests_total{namespace=\"serving\", job=\"model-api\", endpoint=\"/v1/predict\", rollouts_pod_template_hash=\"86d99cb4d9\", status=~\"5..\"}[2m]))\n  or vector(0)\n)\n/\n(sum(rate(model_api_http_requests_total{namespace=\"serving\", job=\"model-api\", endpoint=\"/v1/predict\", rollouts_pod_template_hash=\"86d99cb4d9\"}[2m])) > 0)\n"
+            },
+            "name": "error-rate",
+            "phase": "Failed"
+          },
+          {
+            "consecutiveSuccess": 1,
+            "count": 1,
+            "measurements": [
+              {
+                "finishedAt": "2026-12-08T22:11:44Z",
+                "phase": "Successful",
+                "startedAt": "2026-12-08T22:11:44Z",
+                "value": "[0.019416058394160586]"
+              }
+            ],
+            "metadata": {
+              "ResolvedPrometheusQuery": "histogram_quantile(0.95,\n  sum by (le) (rate(model_api_http_request_duration_seconds_bucket{namespace=\"serving\", job=\"model-api\", endpoint=\"/v1/predict\", rollouts_pod_template_hash=\"86d99cb4d9\"}[2m]))\n) >= 0\n"
+            },
+            "name": "p95-latency",
+            "phase": "Successful",
+            "successful": 1
+          }
+        ],
+        "phase": "Failed",
+        "runSummary": {
+          "count": 2,
+          "failed": 1,
+          "successful": 1
+        },
+        "startedAt": "2026-12-08T22:11:14Z"
+      }
+    }
+  ]
+}

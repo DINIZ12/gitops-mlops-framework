@@ -1,0 +1,3116 @@
+{
+  "written_utc": "2026-12-08T22:01:55+00:00",
+  "started_utc": "2026-12-08T18:40:06+00:00",
+  "framework_version": "0.2.0",
+  "framework_source_sha256": "1fa26a1b33ab11d6d636d86bdb34499d303637e5d96452d7a28156a028e7db8a",
+  "harness_source_sha256": "a459a323ab62bfadb9895b4b1158a89741ef9a8a0f47d853cd863ec0e9727674",
+  "git_commit": "62ff64bfe1cb2fc18e25f4681c3d3ec8d3b7f965",
+  "git_dirty": false,
+  "options": {
+    "months": [
+      "2024-01",
+      "2024-02"
+    ],
+    "mirror": "C:/Users/MSI/Desktop/Special Topics 1/tlc-mirror",
+    "out": "reports/replay/m3-loop-20261208",
+    "scenario": "S1",
+    "scenario_month": "2024-02",
+    "api": "http://127.0.0.1:18000",
+    "airflow": "http://127.0.0.1:18081",
+    "object_store": "http://127.0.0.1:18333",
+    "source_in_cluster": "http://seaweedfs.mlops-core.svc.cluster.local:8333/tlc-mirror",
+    "env_file": "C:/Users/MSI/Desktop/Special Topics 1/mlops-framework/deploy/.env",
+    "resume": true,
+    "days": null,
+    "trips_per_request": 100,
+    "background_month": "2023-12",
+    "background_rate": 5.0,
+    "run_limit_s": 3600.0,
+    "wait_limit_s": 10800.0,
+    "poll_s": 5.0,
+    "settle_s": 12.0,
+    "asset_wait_s": 180.0,
+    "strict_counts": false
+  },
+  "days": [
+    {
+      "date": "2024-01-01",
+      "month": "2024-01",
+      "trips": 1189,
+      "requests": 24,
+      "refused_requests": 12,
+      "accepted": 1129,
+      "refused": 60,
+      "refused_reasons": {
+        "trip_distance:greater_than": 58,
+        "trip_distance:less_than_equal": 2
+      },
+      "send_seconds": 1.413,
+      "versions": {
+        "1": 1129
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-02",
+      "monitoring_run_id": "replay__monitoring__2024-01-01-monitor__20261208T184021Z_a4ce04",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": false,
+      "drifted_features": [
+        "PULocationID",
+        "DOLocationID",
+        "pickup_hour"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.2342785911099564,
+        "DOLocationID": 0.2117389891543302,
+        "RatecodeID": 0.06258491766860441,
+        "trip_type": 0.06308580730875503,
+        "VendorID": 0.015074667663716151,
+        "trip_distance": 0.06802986726656043,
+        "pickup_hour": 0.48183023199769526,
+        "passenger_count": 0.042404129156254744
+      },
+      "trigger": "none",
+      "window_rows_reported": 1129,
+      "window_rows_expected": 1129,
+      "window_dates_replayed": [
+        "2024-01-01"
+      ],
+      "counts_match": true,
+      "runs_in_period": []
+    },
+    {
+      "date": "2024-01-02",
+      "month": "2024-01",
+      "trips": 1668,
+      "requests": 34,
+      "refused_requests": 17,
+      "accepted": 1551,
+      "refused": 117,
+      "refused_reasons": {
+        "trip_distance:greater_than": 115,
+        "trip_distance:less_than_equal": 2
+      },
+      "send_seconds": 1.782,
+      "versions": {
+        "1": 1551
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-03",
+      "monitoring_run_id": "replay__monitoring__2024-01-02-monitor__20261208T184151Z_97e591",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID",
+        "DOLocationID",
+        "pickup_hour"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.13725550639039139,
+        "DOLocationID": 0.1340264290242209,
+        "RatecodeID": 0.029901289775290607,
+        "trip_type": 0.02733136356102266,
+        "VendorID": 0.0028639971115348942,
+        "trip_distance": 0.03199181368734224,
+        "pickup_hour": 0.2561498230247748,
+        "passenger_count": 0.04113243026147457
+      },
+      "trigger": "training",
+      "window_rows_reported": 2680,
+      "window_rows_expected": 2680,
+      "window_dates_replayed": [
+        "2024-01-01",
+        "2024-01-02"
+      ],
+      "counts_match": true,
+      "runs_in_period": [
+        "training/manual__2026-12-08T18:42:14.927153+00:00/success"
+      ]
+    },
+    {
+      "date": "2024-01-03",
+      "month": "2024-01",
+      "trips": 1790,
+      "requests": 36,
+      "refused_requests": 18,
+      "accepted": 1697,
+      "refused": 93,
+      "refused_reasons": {
+        "trip_distance:greater_than": 92,
+        "trip_distance:less_than_equal": 1
+      },
+      "send_seconds": 1.891,
+      "versions": {
+        "1": 1697
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-04",
+      "monitoring_run_id": "replay__monitoring__2024-01-03-monitor__20261208T184250Z_f48dd0",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID",
+        "DOLocationID",
+        "pickup_hour"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.11446230095489031,
+        "DOLocationID": 0.10653359655285315,
+        "RatecodeID": 0.020326494786232788,
+        "trip_type": 0.017770311275503395,
+        "VendorID": 0.0009629957081234474,
+        "trip_distance": 0.03585676343341062,
+        "pickup_hour": 0.16999695892633918,
+        "passenger_count": 0.020196061927722532
+      },
+      "trigger": "training",
+      "window_rows_reported": 4377,
+      "window_rows_expected": 4377,
+      "window_dates_replayed": [
+        "2024-01-01",
+        "2024-01-02",
+        "2024-01-03"
+      ],
+      "counts_match": true,
+      "runs_in_period": [
+        "training/manual__2026-12-08T18:43:14.593971+00:00/success"
+      ]
+    },
+    {
+      "date": "2024-01-04",
+      "month": "2024-01",
+      "trips": 2101,
+      "requests": 42,
+      "refused_requests": 20,
+      "accepted": 1987,
+      "refused": 114,
+      "refused_reasons": {
+        "trip_distance:greater_than": 112,
+        "trip_distance:less_than_equal": 2
+      },
+      "send_seconds": 2.524,
+      "versions": {
+        "1": 1987
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-05",
+      "monitoring_run_id": "replay__monitoring__2024-01-04-monitor__20261208T184351Z_160c8f",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.10374598823348362,
+        "DOLocationID": 0.09186871047413096,
+        "RatecodeID": 0.017286275078581447,
+        "trip_type": 0.0159867882891126,
+        "VendorID": 0.003688883691710498,
+        "trip_distance": 0.054030702645632735,
+        "pickup_hour": 0.08602674264865325,
+        "passenger_count": 0.021313248687879673
+      },
+      "trigger": "training",
+      "window_rows_reported": 6364,
+      "window_rows_expected": 6364,
+      "window_dates_replayed": [
+        "2024-01-01",
+        "2024-01-02",
+        "2024-01-03",
+        "2024-01-04"
+      ],
+      "counts_match": true,
+      "runs_in_period": [
+        "training/manual__2026-12-08T18:44:15.360627+00:00/success"
+      ]
+    },
+    {
+      "date": "2024-01-05",
+      "month": "2024-01",
+      "trips": 2119,
+      "requests": 43,
+      "refused_requests": 21,
+      "accepted": 2031,
+      "refused": 88,
+      "refused_reasons": {
+        "trip_distance:greater_than": 88
+      },
+      "send_seconds": 2.344,
+      "versions": {
+        "1": 2031
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-06",
+      "monitoring_run_id": "replay__monitoring__2024-01-05-monitor__20261208T184451Z_8a2834",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": false,
+      "drifted_features": [],
+      "drift_scores": {
+        "PULocationID": 0.09748383492782176,
+        "DOLocationID": 0.08134603405197223,
+        "RatecodeID": 0.015560370790213192,
+        "trip_type": 0.014836899158636951,
+        "VendorID": 0.003903771423607316,
+        "trip_distance": 0.060794273811444435,
+        "pickup_hour": 0.05935807017992873,
+        "passenger_count": 0.022434709863209598
+      },
+      "trigger": "none",
+      "window_rows_reported": 8395,
+      "window_rows_expected": 8395,
+      "window_dates_replayed": [
+        "2024-01-01",
+        "2024-01-02",
+        "2024-01-03",
+        "2024-01-04",
+        "2024-01-05"
+      ],
+      "counts_match": true,
+      "runs_in_period": []
+    },
+    {
+      "date": "2024-01-06",
+      "month": "2024-01",
+      "trips": 1628,
+      "requests": 34,
+      "refused_requests": 17,
+      "accepted": 1534,
+      "refused": 94,
+      "refused_reasons": {
+        "trip_distance:greater_than": 92,
+        "trip_distance:less_than_equal": 2
+      },
+      "send_seconds": 2.127,
+      "versions": {
+        "1": 1534
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-07",
+      "monitoring_run_id": "replay__monitoring__2024-01-06-monitor__20261208T184536Z_217f11",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": false,
+      "drifted_features": [],
+      "drift_scores": {
+        "PULocationID": 0.09274075046040764,
+        "DOLocationID": 0.0757828203664446,
+        "RatecodeID": 0.019826174729188187,
+        "trip_type": 0.019200228059645993,
+        "VendorID": 0.0022345870535130266,
+        "trip_distance": 0.0700907569404365,
+        "pickup_hour": 0.054193952126296144,
+        "passenger_count": 0.01698073250242353
+      },
+      "trigger": "none",
+      "window_rows_reported": 9929,
+      "window_rows_expected": 9929,
+      "window_dates_replayed": [
+        "2024-01-01",
+        "2024-01-02",
+        "2024-01-03",
+        "2024-01-04",
+        "2024-01-05",
+        "2024-01-06"
+      ],
+      "counts_match": true,
+      "runs_in_period": []
+    },
+    {
+      "date": "2024-01-07",
+      "month": "2024-01",
+      "trips": 1129,
+      "requests": 24,
+      "refused_requests": 12,
+      "accepted": 1082,
+      "refused": 47,
+      "refused_reasons": {
+        "trip_distance:greater_than": 47
+      },
+      "send_seconds": 1.186,
+      "versions": {
+        "1": 1082
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-08",
+      "monitoring_run_id": "replay__monitoring__2024-01-07-monitor__20261208T184620Z_e01557",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": false,
+      "drifted_features": [],
+      "drift_scores": {
+        "PULocationID": 0.094510200049025,
+        "DOLocationID": 0.07369843620826164,
+        "RatecodeID": 0.02277335088696874,
+        "trip_type": 0.022315994406978255,
+        "VendorID": 0.0034247898736313787,
+        "trip_distance": 0.06923554366960598,
+        "pickup_hour": 0.06399281708669925,
+        "passenger_count": 0.01800123660530651
+      },
+      "trigger": "none",
+      "window_rows_reported": 11011,
+      "window_rows_expected": 11011,
+      "window_dates_replayed": [
+        "2024-01-01",
+        "2024-01-02",
+        "2024-01-03",
+        "2024-01-04",
+        "2024-01-05",
+        "2024-01-06",
+        "2024-01-07"
+      ],
+      "counts_match": true,
+      "runs_in_period": []
+    },
+    {
+      "date": "2024-01-08",
+      "month": "2024-01",
+      "trips": 1952,
+      "requests": 38,
+      "refused_requests": 18,
+      "accepted": 1832,
+      "refused": 120,
+      "refused_reasons": {
+        "trip_distance:greater_than": 118,
+        "trip_distance:less_than_equal": 2
+      },
+      "send_seconds": 2.353,
+      "versions": {
+        "1": 1832
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-09",
+      "monitoring_run_id": "replay__monitoring__2024-01-08-monitor__20261208T184711Z_45682d",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": false,
+      "drifted_features": [],
+      "drift_scores": {
+        "PULocationID": 0.09892655433355277,
+        "DOLocationID": 0.07454371729924615,
+        "RatecodeID": 0.022635228824592513,
+        "trip_type": 0.022967430817360183,
+        "VendorID": 0.003079852333291432,
+        "trip_distance": 0.08576480790569477,
+        "pickup_hour": 0.03856378272551009,
+        "passenger_count": 0.017293323884732696
+      },
+      "trigger": "none",
+      "window_rows_reported": 11714,
+      "window_rows_expected": 11714,
+      "window_dates_replayed": [
+        "2024-01-02",
+        "2024-01-03",
+        "2024-01-04",
+        "2024-01-05",
+        "2024-01-06",
+        "2024-01-07",
+        "2024-01-08"
+      ],
+      "counts_match": true,
+      "runs_in_period": []
+    },
+    {
+      "date": "2024-01-09",
+      "month": "2024-01",
+      "trips": 2061,
+      "requests": 42,
+      "refused_requests": 21,
+      "accepted": 1946,
+      "refused": 115,
+      "refused_reasons": {
+        "trip_distance:greater_than": 114,
+        "trip_distance:less_than_equal": 1
+      },
+      "send_seconds": 2.641,
+      "versions": {
+        "1": 1946
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-10",
+      "monitoring_run_id": "replay__monitoring__2024-01-09-monitor__20261208T184756Z_bbe95b",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": false,
+      "drifted_features": [
+        "PULocationID",
+        "trip_distance"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.10053014569216437,
+        "DOLocationID": 0.0798599556919518,
+        "RatecodeID": 0.023782540993284158,
+        "trip_type": 0.023928561565240876,
+        "VendorID": 0.004678726963717352,
+        "trip_distance": 0.10631787032830545,
+        "pickup_hour": 0.03673552353242606,
+        "passenger_count": 0.018275924399887105
+      },
+      "trigger": "none",
+      "window_rows_reported": 12109,
+      "window_rows_expected": 12109,
+      "window_dates_replayed": [
+        "2024-01-03",
+        "2024-01-04",
+        "2024-01-05",
+        "2024-01-06",
+        "2024-01-07",
+        "2024-01-08",
+        "2024-01-09"
+      ],
+      "counts_match": true,
+      "runs_in_period": []
+    },
+    {
+      "date": "2024-01-10",
+      "month": "2024-01",
+      "trips": 2015,
+      "requests": 42,
+      "refused_requests": 21,
+      "accepted": 1907,
+      "refused": 108,
+      "refused_reasons": {
+        "trip_distance:greater_than": 105,
+        "trip_distance:less_than_equal": 3
+      },
+      "send_seconds": 2.324,
+      "versions": {
+        "1": 1907
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-11",
+      "monitoring_run_id": "replay__monitoring__2024-01-10-monitor__20261208T184841Z_4a283a",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID",
+        "trip_distance"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.10056844299647395,
+        "DOLocationID": 0.08107428721045537,
+        "RatecodeID": 0.021804967128903466,
+        "trip_type": 0.02184401269245573,
+        "VendorID": 0.0030830806895196933,
+        "trip_distance": 0.11923462538649893,
+        "pickup_hour": 0.0376936592394915,
+        "passenger_count": 0.017610626116471177
+      },
+      "trigger": "training",
+      "window_rows_reported": 12319,
+      "window_rows_expected": 12319,
+      "window_dates_replayed": [
+        "2024-01-04",
+        "2024-01-05",
+        "2024-01-06",
+        "2024-01-07",
+        "2024-01-08",
+        "2024-01-09",
+        "2024-01-10"
+      ],
+      "counts_match": true,
+      "runs_in_period": [
+        "training/manual__2026-12-08T18:49:05.923821+00:00/success"
+      ]
+    },
+    {
+      "date": "2024-01-11",
+      "month": "2024-01",
+      "trips": 2095,
+      "requests": 42,
+      "refused_requests": 21,
+      "accepted": 1986,
+      "refused": 109,
+      "refused_reasons": {
+        "trip_distance:greater_than": 109
+      },
+      "send_seconds": 2.328,
+      "versions": {
+        "1": 1986
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-12",
+      "monitoring_run_id": "replay__monitoring__2024-01-11-monitor__20261208T184947Z_6b8989",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID",
+        "trip_distance"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.10262590762037634,
+        "DOLocationID": 0.07914095240599862,
+        "RatecodeID": 0.02204083591460369,
+        "trip_type": 0.021877863849982932,
+        "VendorID": 0.0025578915218988116,
+        "trip_distance": 0.11571206601434332,
+        "pickup_hour": 0.03902215344805865,
+        "passenger_count": 0.010842171195226267
+      },
+      "trigger": "training",
+      "window_rows_reported": 12318,
+      "window_rows_expected": 12318,
+      "window_dates_replayed": [
+        "2024-01-05",
+        "2024-01-06",
+        "2024-01-07",
+        "2024-01-08",
+        "2024-01-09",
+        "2024-01-10",
+        "2024-01-11"
+      ],
+      "counts_match": true,
+      "runs_in_period": [
+        "training/manual__2026-12-08T18:50:09.318805+00:00/success"
+      ]
+    },
+    {
+      "date": "2024-01-12",
+      "month": "2024-01",
+      "trips": 2046,
+      "requests": 42,
+      "refused_requests": 21,
+      "accepted": 1952,
+      "refused": 94,
+      "refused_reasons": {
+        "trip_distance:greater_than": 92,
+        "trip_distance:less_than_equal": 2
+      },
+      "send_seconds": 2.287,
+      "versions": {
+        "1": 1952
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-13",
+      "monitoring_run_id": "replay__monitoring__2024-01-12-monitor__20261208T185047Z_8ab293",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID",
+        "trip_distance"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.10536838730223984,
+        "DOLocationID": 0.0779365803466715,
+        "RatecodeID": 0.019206829400745182,
+        "trip_type": 0.01885009028265013,
+        "VendorID": 0.0004950373416940885,
+        "trip_distance": 0.11711088621947453,
+        "pickup_hour": 0.033690653550084465,
+        "passenger_count": 0.011439133101530434
+      },
+      "trigger": "training",
+      "window_rows_reported": 12239,
+      "window_rows_expected": 12239,
+      "window_dates_replayed": [
+        "2024-01-06",
+        "2024-01-07",
+        "2024-01-08",
+        "2024-01-09",
+        "2024-01-10",
+        "2024-01-11",
+        "2024-01-12"
+      ],
+      "counts_match": true,
+      "runs_in_period": [
+        "training/manual__2026-12-08T18:51:10.572284+00:00/success"
+      ]
+    },
+    {
+      "date": "2024-01-13",
+      "month": "2024-01",
+      "trips": 1699,
+      "requests": 34,
+      "refused_requests": 17,
+      "accepted": 1622,
+      "refused": 77,
+      "refused_reasons": {
+        "trip_distance:greater_than": 76,
+        "trip_distance:less_than_equal": 1
+      },
+      "send_seconds": 1.945,
+      "versions": {
+        "1": 1622
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-14",
+      "monitoring_run_id": "replay__monitoring__2024-01-13-monitor__20261208T185147Z_c4c2bc",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID",
+        "trip_distance"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.11052235892034856,
+        "DOLocationID": 0.07917977460541105,
+        "RatecodeID": 0.01923749639276745,
+        "trip_type": 0.017179862227131408,
+        "VendorID": 0.00022250142595963427,
+        "trip_distance": 0.11057996785687112,
+        "pickup_hour": 0.023043162427629462,
+        "passenger_count": 0.012737281243682579
+      },
+      "trigger": "training",
+      "window_rows_reported": 12327,
+      "window_rows_expected": 12327,
+      "window_dates_replayed": [
+        "2024-01-07",
+        "2024-01-08",
+        "2024-01-09",
+        "2024-01-10",
+        "2024-01-11",
+        "2024-01-12",
+        "2024-01-13"
+      ],
+      "counts_match": true,
+      "runs_in_period": [
+        "training/manual__2026-12-08T18:52:14.434386+00:00/success"
+      ]
+    },
+    {
+      "date": "2024-01-14",
+      "month": "2024-01",
+      "trips": 1432,
+      "requests": 29,
+      "refused_requests": 14,
+      "accepted": 1370,
+      "refused": 62,
+      "refused_reasons": {
+        "trip_distance:greater_than": 62
+      },
+      "send_seconds": 2.665,
+      "versions": {
+        "1": 1370
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-15",
+      "monitoring_run_id": "replay__monitoring__2024-01-14-monitor__20261208T185258Z_e82109",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID",
+        "trip_distance"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.10547986408234167,
+        "DOLocationID": 0.07776043708426612,
+        "RatecodeID": 0.01713746958496963,
+        "trip_type": 0.014704264447421093,
+        "VendorID": 0.00039520100498690897,
+        "trip_distance": 0.10800904881516099,
+        "pickup_hour": 0.03084925151944229,
+        "passenger_count": 0.012696218194723795
+      },
+      "trigger": "training",
+      "window_rows_reported": 12615,
+      "window_rows_expected": 12615,
+      "window_dates_replayed": [
+        "2024-01-08",
+        "2024-01-09",
+        "2024-01-10",
+        "2024-01-11",
+        "2024-01-12",
+        "2024-01-13",
+        "2024-01-14"
+      ],
+      "counts_match": true,
+      "runs_in_period": [
+        "training/manual__2026-12-08T18:53:23.295653+00:00/success"
+      ]
+    },
+    {
+      "date": "2024-01-15",
+      "month": "2024-01",
+      "trips": 1332,
+      "requests": 28,
+      "refused_requests": 14,
+      "accepted": 1242,
+      "refused": 90,
+      "refused_reasons": {
+        "trip_distance:greater_than": 89,
+        "trip_distance:less_than_equal": 1
+      },
+      "send_seconds": 1.664,
+      "versions": {
+        "1": 1242
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-16",
+      "monitoring_run_id": "replay__monitoring__2024-01-15-monitor__20261208T185403Z_b9cdbb",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID",
+        "trip_distance"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.10438753221264317,
+        "DOLocationID": 0.07966068254543827,
+        "RatecodeID": 0.0179023939010961,
+        "trip_type": 0.011416845189463558,
+        "VendorID": 0.0022196226482702154,
+        "trip_distance": 0.10421775428473304,
+        "pickup_hour": 0.03092919194136673,
+        "passenger_count": 0.00727893405147495
+      },
+      "trigger": "training",
+      "window_rows_reported": 12025,
+      "window_rows_expected": 12025,
+      "window_dates_replayed": [
+        "2024-01-09",
+        "2024-01-10",
+        "2024-01-11",
+        "2024-01-12",
+        "2024-01-13",
+        "2024-01-14",
+        "2024-01-15"
+      ],
+      "counts_match": true,
+      "runs_in_period": [
+        "training/manual__2026-12-08T18:54:27.975085+00:00/success"
+      ]
+    },
+    {
+      "date": "2024-01-16",
+      "month": "2024-01",
+      "trips": 1877,
+      "requests": 33,
+      "refused_requests": 14,
+      "accepted": 1813,
+      "refused": 64,
+      "refused_reasons": {
+        "trip_distance:greater_than": 62,
+        "trip_distance:less_than_equal": 2
+      },
+      "send_seconds": 2.41,
+      "versions": {
+        "1": 1813
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-17",
+      "monitoring_run_id": "replay__monitoring__2024-01-16-monitor__20261208T185504Z_5b9edf",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.10274222032854732,
+        "DOLocationID": 0.07632013218738816,
+        "RatecodeID": 0.019078476270763218,
+        "trip_type": 0.012411693720613157,
+        "VendorID": 0.0007215144469228894,
+        "trip_distance": 0.09787169266760602,
+        "pickup_hour": 0.027193393912055344,
+        "passenger_count": 0.017169573757692225
+      },
+      "trigger": "training",
+      "window_rows_reported": 11892,
+      "window_rows_expected": 11892,
+      "window_dates_replayed": [
+        "2024-01-10",
+        "2024-01-11",
+        "2024-01-12",
+        "2024-01-13",
+        "2024-01-14",
+        "2024-01-15",
+        "2024-01-16"
+      ],
+      "counts_match": true,
+      "runs_in_period": [
+        "training/manual__2026-12-08T18:55:28.518636+00:00/success"
+      ]
+    },
+    {
+      "date": "2024-01-17",
+      "month": "2024-01",
+      "trips": 2225,
+      "requests": 46,
+      "refused_requests": 23,
+      "accepted": 2134,
+      "refused": 91,
+      "refused_reasons": {
+        "trip_distance:greater_than": 89,
+        "trip_distance:less_than_equal": 2
+      },
+      "send_seconds": 2.715,
+      "versions": {
+        "1": 2134
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-18",
+      "monitoring_run_id": "replay__monitoring__2024-01-17-monitor__20261208T185610Z_c168dd",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID",
+        "trip_distance"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.1037560014572826,
+        "DOLocationID": 0.07584778629300226,
+        "RatecodeID": 0.01964544427581201,
+        "trip_type": 0.01325177678267093,
+        "VendorID": 0.00034022080939140266,
+        "trip_distance": 0.10022588130675926,
+        "pickup_hour": 0.021753688027759142,
+        "passenger_count": 0.0220755221710108
+      },
+      "trigger": "training",
+      "window_rows_reported": 12119,
+      "window_rows_expected": 12119,
+      "window_dates_replayed": [
+        "2024-01-11",
+        "2024-01-12",
+        "2024-01-13",
+        "2024-01-14",
+        "2024-01-15",
+        "2024-01-16",
+        "2024-01-17"
+      ],
+      "counts_match": true,
+      "runs_in_period": [
+        "training/manual__2026-12-08T18:56:35.203933+00:00/success"
+      ]
+    },
+    {
+      "date": "2024-01-18",
+      "month": "2024-01",
+      "trips": 2113,
+      "requests": 43,
+      "refused_requests": 21,
+      "accepted": 1996,
+      "refused": 117,
+      "refused_reasons": {
+        "trip_distance:greater_than": 115,
+        "trip_distance:less_than_equal": 2
+      },
+      "send_seconds": 2.68,
+      "versions": {
+        "1": 1996
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-19",
+      "monitoring_run_id": "replay__monitoring__2024-01-18-monitor__20261208T185716Z_57a258",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID",
+        "trip_distance"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.10157706395905475,
+        "DOLocationID": 0.0766691882521876,
+        "RatecodeID": 0.020305080736432123,
+        "trip_type": 0.014525054895250716,
+        "VendorID": 0.003023414575947603,
+        "trip_distance": 0.10495119154447646,
+        "pickup_hour": 0.018562196103512556,
+        "passenger_count": 0.018806697494529692
+      },
+      "trigger": "training",
+      "window_rows_reported": 12129,
+      "window_rows_expected": 12129,
+      "window_dates_replayed": [
+        "2024-01-12",
+        "2024-01-13",
+        "2024-01-14",
+        "2024-01-15",
+        "2024-01-16",
+        "2024-01-17",
+        "2024-01-18"
+      ],
+      "counts_match": true,
+      "runs_in_period": [
+        "training/manual__2026-12-08T18:57:41.611564+00:00/success"
+      ]
+    },
+    {
+      "date": "2024-01-19",
+      "month": "2024-01",
+      "trips": 1980,
+      "requests": 40,
+      "refused_requests": 20,
+      "accepted": 1878,
+      "refused": 102,
+      "refused_reasons": {
+        "trip_distance:greater_than": 98,
+        "trip_distance:less_than_equal": 4
+      },
+      "send_seconds": 2.327,
+      "versions": {
+        "1": 1878
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-20",
+      "monitoring_run_id": "replay__monitoring__2024-01-19-monitor__20261208T185821Z_fb6618",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID",
+        "trip_distance"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.1026167970775513,
+        "DOLocationID": 0.07823513038922265,
+        "RatecodeID": 0.023559436543001185,
+        "trip_type": 0.017320210957208784,
+        "VendorID": 0.003370487190849485,
+        "trip_distance": 0.11354202232741199,
+        "pickup_hour": 0.020147887913002167,
+        "passenger_count": 0.018797049632052306
+      },
+      "trigger": "training",
+      "window_rows_reported": 12055,
+      "window_rows_expected": 12055,
+      "window_dates_replayed": [
+        "2024-01-13",
+        "2024-01-14",
+        "2024-01-15",
+        "2024-01-16",
+        "2024-01-17",
+        "2024-01-18",
+        "2024-01-19"
+      ],
+      "counts_match": true,
+      "runs_in_period": [
+        "training/manual__2026-12-08T18:58:45.313924+00:00/success"
+      ]
+    },
+    {
+      "date": "2024-01-20",
+      "month": "2024-01",
+      "trips": 1689,
+      "requests": 34,
+      "refused_requests": 17,
+      "accepted": 1606,
+      "refused": 83,
+      "refused_reasons": {
+        "trip_distance:greater_than": 82,
+        "trip_distance:less_than_equal": 1
+      },
+      "send_seconds": 1.761,
+      "versions": {
+        "1": 1606
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-21",
+      "monitoring_run_id": "replay__monitoring__2024-01-20-monitor__20261208T185921Z_7b1d5c",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID",
+        "trip_distance"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.10227552112218162,
+        "DOLocationID": 0.07779575584070962,
+        "RatecodeID": 0.02135593758295829,
+        "trip_type": 0.016785022235779764,
+        "VendorID": 0.003764149136456667,
+        "trip_distance": 0.11587873300528181,
+        "pickup_hour": 0.02302042975680521,
+        "passenger_count": 0.015793179494419003
+      },
+      "trigger": "training",
+      "window_rows_reported": 12039,
+      "window_rows_expected": 12039,
+      "window_dates_replayed": [
+        "2024-01-14",
+        "2024-01-15",
+        "2024-01-16",
+        "2024-01-17",
+        "2024-01-18",
+        "2024-01-19",
+        "2024-01-20"
+      ],
+      "counts_match": true,
+      "runs_in_period": [
+        "training/manual__2026-12-08T18:59:45.943932+00:00/success"
+      ]
+    },
+    {
+      "date": "2024-01-21",
+      "month": "2024-01",
+      "trips": 1402,
+      "requests": 29,
+      "refused_requests": 14,
+      "accepted": 1339,
+      "refused": 63,
+      "refused_reasons": {
+        "trip_distance:greater_than": 63
+      },
+      "send_seconds": 1.631,
+      "versions": {
+        "1": 1339
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-22",
+      "monitoring_run_id": "replay__monitoring__2024-01-21-monitor__20261208T190021Z_7d4809",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID",
+        "trip_distance"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.10522458612131075,
+        "DOLocationID": 0.08178812276175067,
+        "RatecodeID": 0.021863782127242548,
+        "trip_type": 0.01788622464915011,
+        "VendorID": 0.0052249497378613705,
+        "trip_distance": 0.12033103811176303,
+        "pickup_hour": 0.019629710621412274,
+        "passenger_count": 0.01703790999126126
+      },
+      "trigger": "training",
+      "window_rows_reported": 12008,
+      "window_rows_expected": 12008,
+      "window_dates_replayed": [
+        "2024-01-15",
+        "2024-01-16",
+        "2024-01-17",
+        "2024-01-18",
+        "2024-01-19",
+        "2024-01-20",
+        "2024-01-21"
+      ],
+      "counts_match": true,
+      "runs_in_period": [
+        "training/manual__2026-12-08T19:00:44.475294+00:00/success"
+      ]
+    },
+    {
+      "date": "2024-01-22",
+      "month": "2024-01",
+      "trips": 1872,
+      "requests": 38,
+      "refused_requests": 19,
+      "accepted": 1764,
+      "refused": 108,
+      "refused_reasons": {
+        "trip_distance:greater_than": 106,
+        "trip_distance:less_than_equal": 2
+      },
+      "send_seconds": 2.458,
+      "versions": {
+        "1": 1764
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-23",
+      "monitoring_run_id": "replay__monitoring__2024-01-22-monitor__20261208T190227Z_753c14",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID",
+        "trip_distance"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.10611798079293058,
+        "DOLocationID": 0.07935285654466508,
+        "RatecodeID": 0.021765710597576246,
+        "trip_type": 0.01905137468674904,
+        "VendorID": 0.00596114491269675,
+        "trip_distance": 0.12410593584278339,
+        "pickup_hour": 0.029085538616283175,
+        "passenger_count": 0.013310887961497455
+      },
+      "trigger": "training",
+      "window_rows_reported": 12629,
+      "window_rows_expected": 12530,
+      "window_dates_replayed": [
+        "2024-01-16",
+        "2024-01-17",
+        "2024-01-18",
+        "2024-01-19",
+        "2024-01-20",
+        "2024-01-21",
+        "2024-01-22"
+      ],
+      "counts_match": false,
+      "runs_in_period": [
+        "training/manual__2026-12-08T19:02:53.048250+00:00/success"
+      ],
+      "counts_warning": "drift window of 2024-01-23: 12629 live rows in the report, 12530 trips accepted by the API for the replayed dates ['2024-01-16', '2024-01-17', '2024-01-18', '2024-01-19', '2024-01-20', '2024-01-21', '2024-01-22']"
+    },
+    {
+      "date": "2024-01-23",
+      "month": "2024-01",
+      "trips": 1903,
+      "requests": 40,
+      "refused_requests": 20,
+      "accepted": 1792,
+      "refused": 111,
+      "refused_reasons": {
+        "trip_distance:greater_than": 110,
+        "trip_distance:less_than_equal": 1
+      },
+      "send_seconds": 2.494,
+      "versions": {
+        "1": 1792
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-24",
+      "monitoring_run_id": "replay__monitoring__2024-01-23-monitor__20261208T190332Z_8a81fb",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID",
+        "trip_distance"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.10374838484876839,
+        "DOLocationID": 0.07815527144507035,
+        "RatecodeID": 0.020157550692640462,
+        "trip_type": 0.017841232822730015,
+        "VendorID": 0.006925398803967254,
+        "trip_distance": 0.11298233915110785,
+        "pickup_hour": 0.03112330731855091,
+        "passenger_count": 0.009315343830212897
+      },
+      "trigger": "training",
+      "window_rows_reported": 12608,
+      "window_rows_expected": 12509,
+      "window_dates_replayed": [
+        "2024-01-17",
+        "2024-01-18",
+        "2024-01-19",
+        "2024-01-20",
+        "2024-01-21",
+        "2024-01-22",
+        "2024-01-23"
+      ],
+      "counts_match": false,
+      "runs_in_period": [
+        "training/manual__2026-12-08T19:03:57.222683+00:00/success"
+      ],
+      "counts_warning": "drift window of 2024-01-24: 12608 live rows in the report, 12509 trips accepted by the API for the replayed dates ['2024-01-17', '2024-01-18', '2024-01-19', '2024-01-20', '2024-01-21', '2024-01-22', '2024-01-23']"
+    },
+    {
+      "date": "2024-01-24",
+      "month": "2024-01",
+      "trips": 2026,
+      "requests": 42,
+      "refused_requests": 21,
+      "accepted": 1928,
+      "refused": 98,
+      "refused_reasons": {
+        "trip_distance:greater_than": 95,
+        "trip_distance:less_than_equal": 3
+      },
+      "send_seconds": 3.156,
+      "versions": {
+        "1": 1928
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-25",
+      "monitoring_run_id": "replay__monitoring__2024-01-24-monitor__20261208T190439Z_18e955",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID",
+        "trip_distance"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.10625663057205542,
+        "DOLocationID": 0.07801435072411952,
+        "RatecodeID": 0.021995423574940113,
+        "trip_type": 0.020949704850638205,
+        "VendorID": 0.007171396214168822,
+        "trip_distance": 0.11264949137237132,
+        "pickup_hour": 0.02929999383422486,
+        "passenger_count": 0.012026034179270628
+      },
+      "trigger": "training",
+      "window_rows_reported": 12402,
+      "window_rows_expected": 12303,
+      "window_dates_replayed": [
+        "2024-01-18",
+        "2024-01-19",
+        "2024-01-20",
+        "2024-01-21",
+        "2024-01-22",
+        "2024-01-23",
+        "2024-01-24"
+      ],
+      "counts_match": false,
+      "runs_in_period": [
+        "training/manual__2026-12-08T19:05:04.013033+00:00/success"
+      ],
+      "counts_warning": "drift window of 2024-01-25: 12402 live rows in the report, 12303 trips accepted by the API for the replayed dates ['2024-01-18', '2024-01-19', '2024-01-20', '2024-01-21', '2024-01-22', '2024-01-23', '2024-01-24']"
+    },
+    {
+      "date": "2024-01-25",
+      "month": "2024-01",
+      "trips": 2074,
+      "requests": 42,
+      "refused_requests": 21,
+      "accepted": 1962,
+      "refused": 112,
+      "refused_reasons": {
+        "trip_distance:greater_than": 111,
+        "trip_distance:less_than_equal": 1
+      },
+      "send_seconds": 2.105,
+      "versions": {
+        "1": 1962
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-26",
+      "monitoring_run_id": "replay__monitoring__2024-01-25-monitor__20261208T190544Z_57ea5d",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID",
+        "trip_distance"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.105436114598437,
+        "DOLocationID": 0.07705595260346185,
+        "RatecodeID": 0.016609181918538232,
+        "trip_type": 0.0143030411181931,
+        "VendorID": 0.008307987604364683,
+        "trip_distance": 0.10397414019330271,
+        "pickup_hour": 0.03496169190556576,
+        "passenger_count": 0.008353989572877606
+      },
+      "trigger": "training",
+      "window_rows_reported": 12368,
+      "window_rows_expected": 12269,
+      "window_dates_replayed": [
+        "2024-01-19",
+        "2024-01-20",
+        "2024-01-21",
+        "2024-01-22",
+        "2024-01-23",
+        "2024-01-24",
+        "2024-01-25"
+      ],
+      "counts_match": false,
+      "runs_in_period": [
+        "training/manual__2026-12-08T19:06:08.508999+00:00/success"
+      ],
+      "counts_warning": "drift window of 2024-01-26: 12368 live rows in the report, 12269 trips accepted by the API for the replayed dates ['2024-01-19', '2024-01-20', '2024-01-21', '2024-01-22', '2024-01-23', '2024-01-24', '2024-01-25']"
+    },
+    {
+      "date": "2024-01-26",
+      "month": "2024-01",
+      "trips": 2032,
+      "requests": 42,
+      "refused_requests": 21,
+      "accepted": 1905,
+      "refused": 127,
+      "refused_reasons": {
+        "trip_distance:greater_than": 126,
+        "trip_distance:less_than_equal": 1
+      },
+      "send_seconds": 2.234,
+      "versions": {
+        "1": 1905
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-27",
+      "monitoring_run_id": "replay__monitoring__2024-01-26-monitor__20261208T190650Z_304be8",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.1022898236425971,
+        "DOLocationID": 0.07619183181785479,
+        "RatecodeID": 0.014532735854419328,
+        "trip_type": 0.011832706047826087,
+        "VendorID": 0.007561362092003974,
+        "trip_distance": 0.09639970728042839,
+        "pickup_hour": 0.037169017471027944,
+        "passenger_count": 0.009221458972713455
+      },
+      "trigger": "training",
+      "window_rows_reported": 12395,
+      "window_rows_expected": 12296,
+      "window_dates_replayed": [
+        "2024-01-20",
+        "2024-01-21",
+        "2024-01-22",
+        "2024-01-23",
+        "2024-01-24",
+        "2024-01-25",
+        "2024-01-26"
+      ],
+      "counts_match": false,
+      "runs_in_period": [
+        "training/manual__2026-12-08T19:07:12.879104+00:00/success"
+      ],
+      "counts_warning": "drift window of 2024-01-27: 12395 live rows in the report, 12296 trips accepted by the API for the replayed dates ['2024-01-20', '2024-01-21', '2024-01-22', '2024-01-23', '2024-01-24', '2024-01-25', '2024-01-26']"
+    },
+    {
+      "date": "2024-01-27",
+      "month": "2024-01",
+      "trips": 1583,
+      "requests": 31,
+      "refused_requests": 15,
+      "accepted": 1516,
+      "refused": 67,
+      "refused_reasons": {
+        "trip_distance:greater_than": 66,
+        "trip_distance:less_than_equal": 1
+      },
+      "send_seconds": 1.93,
+      "versions": {
+        "1": 1516
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-28",
+      "monitoring_run_id": "replay__monitoring__2024-01-27-monitor__20261208T190750Z_a1ebcd",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": false,
+      "drifted_features": [],
+      "drift_scores": {
+        "PULocationID": 0.09995035244450792,
+        "DOLocationID": 0.07507084650808549,
+        "RatecodeID": 0.01670199147345448,
+        "trip_type": 0.014291631491249365,
+        "VendorID": 0.005558077902021595,
+        "trip_distance": 0.09462858336525055,
+        "pickup_hour": 0.04376109869974236,
+        "passenger_count": 0.008710804426314894
+      },
+      "trigger": "none",
+      "window_rows_reported": 12305,
+      "window_rows_expected": 12206,
+      "window_dates_replayed": [
+        "2024-01-21",
+        "2024-01-22",
+        "2024-01-23",
+        "2024-01-24",
+        "2024-01-25",
+        "2024-01-26",
+        "2024-01-27"
+      ],
+      "counts_match": false,
+      "runs_in_period": [],
+      "counts_warning": "drift window of 2024-01-28: 12305 live rows in the report, 12206 trips accepted by the API for the replayed dates ['2024-01-21', '2024-01-22', '2024-01-23', '2024-01-24', '2024-01-25', '2024-01-26', '2024-01-27']"
+    },
+    {
+      "date": "2024-01-28",
+      "month": "2024-01",
+      "trips": 1415,
+      "requests": 30,
+      "refused_requests": 15,
+      "accepted": 1356,
+      "refused": 59,
+      "refused_reasons": {
+        "trip_distance:greater_than": 56,
+        "trip_distance:less_than_equal": 3
+      },
+      "send_seconds": 1.908,
+      "versions": {
+        "1": 1356
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-29",
+      "monitoring_run_id": "replay__monitoring__2024-01-28-monitor__20261208T190839Z_c1dbd9",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": false,
+      "drifted_features": [
+        "PULocationID"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.10035753652198276,
+        "DOLocationID": 0.07387983590809512,
+        "RatecodeID": 0.01473985542113406,
+        "trip_type": 0.012039065338162682,
+        "VendorID": 0.006281248910708048,
+        "trip_distance": 0.0930277439182379,
+        "pickup_hour": 0.038435564944237104,
+        "passenger_count": 0.01055150983141614
+      },
+      "trigger": "none",
+      "window_rows_reported": 12322,
+      "window_rows_expected": 12223,
+      "window_dates_replayed": [
+        "2024-01-22",
+        "2024-01-23",
+        "2024-01-24",
+        "2024-01-25",
+        "2024-01-26",
+        "2024-01-27",
+        "2024-01-28"
+      ],
+      "counts_match": false,
+      "runs_in_period": [],
+      "counts_warning": "drift window of 2024-01-29: 12322 live rows in the report, 12223 trips accepted by the API for the replayed dates ['2024-01-22', '2024-01-23', '2024-01-24', '2024-01-25', '2024-01-26', '2024-01-27', '2024-01-28']"
+    },
+    {
+      "date": "2024-01-29",
+      "month": "2024-01",
+      "trips": 1984,
+      "requests": 40,
+      "refused_requests": 20,
+      "accepted": 1889,
+      "refused": 95,
+      "refused_reasons": {
+        "trip_distance:greater_than": 95
+      },
+      "send_seconds": 2.455,
+      "versions": {
+        "1": 1889
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-30",
+      "monitoring_run_id": "replay__monitoring__2024-01-29-monitor__20261208T190925Z_6e42d9",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.10084130580038009,
+        "DOLocationID": 0.06966847003445445,
+        "RatecodeID": 0.01365635820151454,
+        "trip_type": 0.011224579649521015,
+        "VendorID": 0.008387361215188214,
+        "trip_distance": 0.08899733569966103,
+        "pickup_hour": 0.04074840796554191,
+        "passenger_count": 0.012655914840527334
+      },
+      "trigger": "training",
+      "window_rows_reported": 12348,
+      "window_rows_expected": 12348,
+      "window_dates_replayed": [
+        "2024-01-23",
+        "2024-01-24",
+        "2024-01-25",
+        "2024-01-26",
+        "2024-01-27",
+        "2024-01-28",
+        "2024-01-29"
+      ],
+      "counts_match": true,
+      "runs_in_period": [
+        "training/manual__2026-12-08T19:09:50.030235+00:00/success"
+      ]
+    },
+    {
+      "date": "2024-01-30",
+      "month": "2024-01",
+      "trips": 2013,
+      "requests": 41,
+      "refused_requests": 20,
+      "accepted": 1896,
+      "refused": 117,
+      "refused_reasons": {
+        "trip_distance:greater_than": 113,
+        "trip_distance:less_than_equal": 4
+      },
+      "send_seconds": 2.216,
+      "versions": {
+        "1": 1896
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-01-31",
+      "monitoring_run_id": "replay__monitoring__2024-01-30-monitor__20261208T191030Z_71418d",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.10034759225481041,
+        "DOLocationID": 0.0705832894964069,
+        "RatecodeID": 0.015977466082212406,
+        "trip_type": 0.014248548423046313,
+        "VendorID": 0.007940972498788775,
+        "trip_distance": 0.09698617681341712,
+        "pickup_hour": 0.03801732995648832,
+        "passenger_count": 0.02085980280638965
+      },
+      "trigger": "training",
+      "window_rows_reported": 12452,
+      "window_rows_expected": 12452,
+      "window_dates_replayed": [
+        "2024-01-24",
+        "2024-01-25",
+        "2024-01-26",
+        "2024-01-27",
+        "2024-01-28",
+        "2024-01-29",
+        "2024-01-30"
+      ],
+      "counts_match": true,
+      "runs_in_period": [
+        "training/manual__2026-12-08T19:10:55.005766+00:00/success"
+      ]
+    },
+    {
+      "date": "2024-01-31",
+      "month": "2024-01",
+      "trips": 2105,
+      "requests": 42,
+      "refused_requests": 20,
+      "accepted": 1991,
+      "refused": 114,
+      "refused_reasons": {
+        "trip_distance:greater_than": 114
+      },
+      "send_seconds": 2.405,
+      "versions": {
+        "1": 1991
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 2,
+      "monitoring_date": "2024-02-01",
+      "monitoring_run_id": "replay__monitoring__2024-01-31-monitor__20261208T191131Z_f42113",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": false,
+      "drifted_features": [],
+      "drift_scores": {
+        "PULocationID": 0.09874074735658589,
+        "DOLocationID": 0.06747195199416607,
+        "RatecodeID": 0.014906416629362557,
+        "trip_type": 0.01160840570348541,
+        "VendorID": 0.006645983519939117,
+        "trip_distance": 0.09220312972678356,
+        "pickup_hour": 0.040462029527539224,
+        "passenger_count": 0.025977677360929183
+      },
+      "trigger": "none",
+      "window_rows_reported": 12515,
+      "window_rows_expected": 12515,
+      "window_dates_replayed": [
+        "2024-01-25",
+        "2024-01-26",
+        "2024-01-27",
+        "2024-01-28",
+        "2024-01-29",
+        "2024-01-30",
+        "2024-01-31"
+      ],
+      "counts_match": true,
+      "runs_in_period": []
+    },
+    {
+      "date": "2024-02-01",
+      "month": "2024-02",
+      "trips": 2046,
+      "requests": 41,
+      "refused_requests": 20,
+      "accepted": 1947,
+      "refused": 99,
+      "refused_reasons": {
+        "trip_distance:greater_than": 99
+      },
+      "send_seconds": 2.576,
+      "versions": {
+        "1": 1947
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 6,
+      "monitoring_date": "2024-02-02",
+      "monitoring_run_id": "replay__monitoring__2024-02-01-monitor__20261208T191416Z_83077d",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": false,
+      "drifted_features": [],
+      "drift_scores": {
+        "PULocationID": 0.0985454961101723,
+        "DOLocationID": 0.06829642640849269,
+        "RatecodeID": 0.017543211399149595,
+        "trip_type": 0.016121256825266713,
+        "VendorID": 0.005862688477994502,
+        "trip_distance": 0.07542920800079646,
+        "pickup_hour": 0.038157761658131596,
+        "passenger_count": 0.0233562696259522
+      },
+      "trigger": "none",
+      "window_rows_reported": 12500,
+      "window_rows_expected": 12500,
+      "window_dates_replayed": [
+        "2024-01-26",
+        "2024-01-27",
+        "2024-01-28",
+        "2024-01-29",
+        "2024-01-30",
+        "2024-01-31",
+        "2024-02-01"
+      ],
+      "counts_match": true,
+      "runs_in_period": []
+    },
+    {
+      "date": "2024-02-02",
+      "month": "2024-02",
+      "trips": 2077,
+      "requests": 42,
+      "refused_requests": 21,
+      "accepted": 1974,
+      "refused": 103,
+      "refused_reasons": {
+        "trip_distance:greater_than": 101,
+        "trip_distance:less_than_equal": 2
+      },
+      "send_seconds": 2.629,
+      "versions": {
+        "1": 1974
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 6,
+      "monitoring_date": "2024-02-03",
+      "monitoring_run_id": "replay__monitoring__2024-02-02-monitor__20261208T191507Z_5ae2dc",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": false,
+      "drifted_features": [
+        "PULocationID"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.10149660945126286,
+        "DOLocationID": 0.06750632154511471,
+        "RatecodeID": 0.019638495541831762,
+        "trip_type": 0.017084271798331774,
+        "VendorID": 0.006001587782266114,
+        "trip_distance": 0.05075263275890938,
+        "pickup_hour": 0.03847661520972343,
+        "passenger_count": 0.031503190425601985
+      },
+      "trigger": "none",
+      "window_rows_reported": 12569,
+      "window_rows_expected": 12569,
+      "window_dates_replayed": [
+        "2024-01-27",
+        "2024-01-28",
+        "2024-01-29",
+        "2024-01-30",
+        "2024-01-31",
+        "2024-02-01",
+        "2024-02-02"
+      ],
+      "counts_match": true,
+      "runs_in_period": []
+    },
+    {
+      "date": "2024-02-03",
+      "month": "2024-02",
+      "trips": 1708,
+      "requests": 35,
+      "refused_requests": 17,
+      "accepted": 1629,
+      "refused": 79,
+      "refused_reasons": {
+        "trip_distance:greater_than": 79
+      },
+      "send_seconds": 1.953,
+      "versions": {
+        "1": 1629
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 6,
+      "monitoring_date": "2024-02-04",
+      "monitoring_run_id": "replay__monitoring__2024-02-03-monitor__20261208T191557Z_3e4a77",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.10088980672285136,
+        "DOLocationID": 0.0691214423342835,
+        "RatecodeID": 0.01833978296128482,
+        "trip_type": 0.015685977448993443,
+        "VendorID": 0.005674128983422643,
+        "trip_distance": 0.03285553916281725,
+        "pickup_hour": 0.03601417232298871,
+        "passenger_count": 0.03278425444253319
+      },
+      "trigger": "training",
+      "window_rows_reported": 12682,
+      "window_rows_expected": 12682,
+      "window_dates_replayed": [
+        "2024-01-28",
+        "2024-01-29",
+        "2024-01-30",
+        "2024-01-31",
+        "2024-02-01",
+        "2024-02-02",
+        "2024-02-03"
+      ],
+      "counts_match": true,
+      "runs_in_period": [
+        "training/manual__2026-12-08T19:16:21.013396+00:00/success"
+      ]
+    },
+    {
+      "date": "2024-02-04",
+      "month": "2024-02",
+      "trips": 1393,
+      "requests": 28,
+      "refused_requests": 14,
+      "accepted": 1309,
+      "refused": 84,
+      "refused_reasons": {
+        "trip_distance:greater_than": 82,
+        "trip_distance:less_than_equal": 2
+      },
+      "send_seconds": 1.808,
+      "versions": {
+        "1": 1309
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 6,
+      "monitoring_date": "2024-02-05",
+      "monitoring_run_id": "replay__monitoring__2024-02-04-monitor__20261208T192410Z_2c2d4d",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": false,
+      "drifted_features": [],
+      "drift_scores": {
+        "PULocationID": 0.09700111703042029,
+        "DOLocationID": 0.0672101037334629,
+        "RatecodeID": 0.019139582696011657,
+        "trip_type": 0.016373256918803557,
+        "VendorID": 0.006109674212152163,
+        "trip_distance": 0.030122825718721928,
+        "pickup_hour": 0.035285513673429476,
+        "passenger_count": 0.03338447901404825
+      },
+      "trigger": "none",
+      "window_rows_reported": 12635,
+      "window_rows_expected": 12635,
+      "window_dates_replayed": [
+        "2024-01-29",
+        "2024-01-30",
+        "2024-01-31",
+        "2024-02-01",
+        "2024-02-02",
+        "2024-02-03",
+        "2024-02-04"
+      ],
+      "counts_match": true,
+      "runs_in_period": []
+    },
+    {
+      "date": "2024-02-05",
+      "month": "2024-02",
+      "trips": 1957,
+      "requests": 39,
+      "refused_requests": 19,
+      "accepted": 1859,
+      "refused": 98,
+      "refused_reasons": {
+        "trip_distance:greater_than": 97,
+        "trip_distance:less_than_equal": 1
+      },
+      "send_seconds": 2.232,
+      "versions": {
+        "1": 1859
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 6,
+      "monitoring_date": "2024-02-06",
+      "monitoring_run_id": "replay__monitoring__2024-02-05-monitor__20261208T192500Z_e2cdd2",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": false,
+      "drifted_features": [],
+      "drift_scores": {
+        "PULocationID": 0.09755243508580684,
+        "DOLocationID": 0.06690196968833304,
+        "RatecodeID": 0.02051176743974774,
+        "trip_type": 0.018570458594806914,
+        "VendorID": 0.006535404167955368,
+        "trip_distance": 0.042101352910793664,
+        "pickup_hour": 0.02951419765934507,
+        "passenger_count": 0.0334172577186593
+      },
+      "trigger": "none",
+      "window_rows_reported": 12605,
+      "window_rows_expected": 12605,
+      "window_dates_replayed": [
+        "2024-01-30",
+        "2024-01-31",
+        "2024-02-01",
+        "2024-02-02",
+        "2024-02-03",
+        "2024-02-04",
+        "2024-02-05"
+      ],
+      "counts_match": true,
+      "runs_in_period": []
+    },
+    {
+      "date": "2024-02-06",
+      "month": "2024-02",
+      "trips": 2027,
+      "requests": 42,
+      "refused_requests": 21,
+      "accepted": 1930,
+      "refused": 97,
+      "refused_reasons": {
+        "trip_distance:greater_than": 93,
+        "trip_distance:less_than_equal": 4
+      },
+      "send_seconds": 2.748,
+      "versions": {
+        "1": 1930
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 6,
+      "monitoring_date": "2024-02-07",
+      "monitoring_run_id": "replay__monitoring__2024-02-06-monitor__20261208T192545Z_3aa4e4",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": false,
+      "drifted_features": [],
+      "drift_scores": {
+        "PULocationID": 0.09767895324028747,
+        "DOLocationID": 0.06535793751945665,
+        "RatecodeID": 0.020834817440752558,
+        "trip_type": 0.018183530415524514,
+        "VendorID": 0.009307478752992595,
+        "trip_distance": 0.06583656709016557,
+        "pickup_hour": 0.024822832426049986,
+        "passenger_count": 0.03827992229964071
+      },
+      "trigger": "none",
+      "window_rows_reported": 12639,
+      "window_rows_expected": 12639,
+      "window_dates_replayed": [
+        "2024-01-31",
+        "2024-02-01",
+        "2024-02-02",
+        "2024-02-03",
+        "2024-02-04",
+        "2024-02-05",
+        "2024-02-06"
+      ],
+      "counts_match": true,
+      "runs_in_period": []
+    },
+    {
+      "date": "2024-02-07",
+      "month": "2024-02",
+      "trips": 1973,
+      "requests": 40,
+      "refused_requests": 20,
+      "accepted": 1860,
+      "refused": 113,
+      "refused_reasons": {
+        "trip_distance:greater_than": 112,
+        "trip_distance:less_than_equal": 1
+      },
+      "send_seconds": 2.0,
+      "versions": {
+        "1": 1860
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 6,
+      "monitoring_date": "2024-02-08",
+      "monitoring_run_id": "replay__monitoring__2024-02-07-monitor__20261208T192630Z_5affa8",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": false,
+      "drifted_features": [],
+      "drift_scores": {
+        "PULocationID": 0.09555029089079921,
+        "DOLocationID": 0.06692395090577494,
+        "RatecodeID": 0.022135575907552628,
+        "trip_type": 0.020157229562520383,
+        "VendorID": 0.01291468047716826,
+        "trip_distance": 0.09118361956483476,
+        "pickup_hour": 0.020531258541276718,
+        "passenger_count": 0.03757597432787685
+      },
+      "trigger": "none",
+      "window_rows_reported": 12508,
+      "window_rows_expected": 12508,
+      "window_dates_replayed": [
+        "2024-02-01",
+        "2024-02-02",
+        "2024-02-03",
+        "2024-02-04",
+        "2024-02-05",
+        "2024-02-06",
+        "2024-02-07"
+      ],
+      "counts_match": true,
+      "runs_in_period": []
+    },
+    {
+      "date": "2024-02-08",
+      "month": "2024-02",
+      "trips": 2176,
+      "requests": 44,
+      "refused_requests": 22,
+      "accepted": 2057,
+      "refused": 119,
+      "refused_reasons": {
+        "trip_distance:greater_than": 119
+      },
+      "send_seconds": 3.109,
+      "versions": {
+        "1": 2057
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 6,
+      "monitoring_date": "2024-02-09",
+      "monitoring_run_id": "replay__monitoring__2024-02-08-monitor__20261208T192716Z_9340c4",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": false,
+      "drifted_features": [],
+      "drift_scores": {
+        "PULocationID": 0.09672052811895203,
+        "DOLocationID": 0.06766049781031805,
+        "RatecodeID": 0.02122010587922568,
+        "trip_type": 0.01998306506471119,
+        "VendorID": 0.011935104754266868,
+        "trip_distance": 0.09377475525635275,
+        "pickup_hour": 0.017182129765017005,
+        "passenger_count": 0.037471711528456096
+      },
+      "trigger": "none",
+      "window_rows_reported": 12618,
+      "window_rows_expected": 12618,
+      "window_dates_replayed": [
+        "2024-02-02",
+        "2024-02-03",
+        "2024-02-04",
+        "2024-02-05",
+        "2024-02-06",
+        "2024-02-07",
+        "2024-02-08"
+      ],
+      "counts_match": true,
+      "runs_in_period": []
+    },
+    {
+      "date": "2024-02-09",
+      "month": "2024-02",
+      "trips": 2120,
+      "requests": 42,
+      "refused_requests": 20,
+      "accepted": 2016,
+      "refused": 104,
+      "refused_reasons": {
+        "trip_distance:greater_than": 103,
+        "trip_distance:less_than_equal": 1
+      },
+      "send_seconds": 2.697,
+      "versions": {
+        "1": 2016
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 6,
+      "monitoring_date": "2024-02-10",
+      "monitoring_run_id": "replay__monitoring__2024-02-09-monitor__20261208T192802Z_03fca2",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": false,
+      "drifted_features": [],
+      "drift_scores": {
+        "PULocationID": 0.09591695272901976,
+        "DOLocationID": 0.06929338104804554,
+        "RatecodeID": 0.019962568304814264,
+        "trip_type": 0.020022837256945387,
+        "VendorID": 0.011420364311161873,
+        "trip_distance": 0.09091316453852438,
+        "pickup_hour": 0.020719336899090328,
+        "passenger_count": 0.0377334071431547
+      },
+      "trigger": "none",
+      "window_rows_reported": 12660,
+      "window_rows_expected": 12660,
+      "window_dates_replayed": [
+        "2024-02-03",
+        "2024-02-04",
+        "2024-02-05",
+        "2024-02-06",
+        "2024-02-07",
+        "2024-02-08",
+        "2024-02-09"
+      ],
+      "counts_match": true,
+      "runs_in_period": []
+    },
+    {
+      "date": "2024-02-10",
+      "month": "2024-02",
+      "trips": 1721,
+      "requests": 36,
+      "refused_requests": 18,
+      "accepted": 1645,
+      "refused": 76,
+      "refused_reasons": {
+        "trip_distance:greater_than": 76
+      },
+      "send_seconds": 2.233,
+      "versions": {
+        "1": 1645
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 6,
+      "monitoring_date": "2024-02-11",
+      "monitoring_run_id": "replay__monitoring__2024-02-10-monitor__20261208T192847Z_927f45",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": false,
+      "drifted_features": [],
+      "drift_scores": {
+        "PULocationID": 0.096149168742882,
+        "DOLocationID": 0.06873785487685553,
+        "RatecodeID": 0.019824093698911097,
+        "trip_type": 0.019669752600438756,
+        "VendorID": 0.012486567880956584,
+        "trip_distance": 0.09703769883340886,
+        "pickup_hour": 0.020055587081912057,
+        "passenger_count": 0.03985668141506162
+      },
+      "trigger": "none",
+      "window_rows_reported": 12676,
+      "window_rows_expected": 12676,
+      "window_dates_replayed": [
+        "2024-02-04",
+        "2024-02-05",
+        "2024-02-06",
+        "2024-02-07",
+        "2024-02-08",
+        "2024-02-09",
+        "2024-02-10"
+      ],
+      "counts_match": true,
+      "runs_in_period": []
+    },
+    {
+      "date": "2024-02-11",
+      "month": "2024-02",
+      "trips": 1449,
+      "requests": 29,
+      "refused_requests": 14,
+      "accepted": 1393,
+      "refused": 56,
+      "refused_reasons": {
+        "trip_distance:greater_than": 55,
+        "trip_distance:less_than_equal": 1
+      },
+      "send_seconds": 1.62,
+      "versions": {
+        "1": 1393
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 6,
+      "monitoring_date": "2024-02-12",
+      "monitoring_run_id": "replay__monitoring__2024-02-11-monitor__20261208T192931Z_193a13",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": false,
+      "drifted_features": [],
+      "drift_scores": {
+        "PULocationID": 0.09645744417246407,
+        "DOLocationID": 0.06980330659104303,
+        "RatecodeID": 0.01982227458407795,
+        "trip_type": 0.019552417265443576,
+        "VendorID": 0.008845550810293704,
+        "trip_distance": 0.0911552284749181,
+        "pickup_hour": 0.020365936037977934,
+        "passenger_count": 0.042486309960897174
+      },
+      "trigger": "none",
+      "window_rows_reported": 12760,
+      "window_rows_expected": 12760,
+      "window_dates_replayed": [
+        "2024-02-05",
+        "2024-02-06",
+        "2024-02-07",
+        "2024-02-08",
+        "2024-02-09",
+        "2024-02-10",
+        "2024-02-11"
+      ],
+      "counts_match": true,
+      "runs_in_period": []
+    },
+    {
+      "date": "2024-02-12",
+      "month": "2024-02",
+      "trips": 1992,
+      "requests": 40,
+      "refused_requests": 20,
+      "accepted": 1875,
+      "refused": 117,
+      "refused_reasons": {
+        "trip_distance:greater_than": 116,
+        "trip_distance:less_than_equal": 1
+      },
+      "send_seconds": 2.956,
+      "versions": {
+        "1": 1875
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 6,
+      "monitoring_date": "2024-02-13",
+      "monitoring_run_id": "replay__monitoring__2024-02-12-monitor__20261208T193017Z_ade638",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": false,
+      "drifted_features": [],
+      "drift_scores": {
+        "PULocationID": 0.0948986570666752,
+        "DOLocationID": 0.07093242637526387,
+        "RatecodeID": 0.022035945173832523,
+        "trip_type": 0.020236132769365246,
+        "VendorID": 0.006054443333608921,
+        "trip_distance": 0.09177292950279,
+        "pickup_hour": 0.01674155654599845,
+        "passenger_count": 0.042525417705973
+      },
+      "trigger": "none",
+      "window_rows_reported": 12776,
+      "window_rows_expected": 12776,
+      "window_dates_replayed": [
+        "2024-02-06",
+        "2024-02-07",
+        "2024-02-08",
+        "2024-02-09",
+        "2024-02-10",
+        "2024-02-11",
+        "2024-02-12"
+      ],
+      "counts_match": true,
+      "runs_in_period": []
+    },
+    {
+      "date": "2024-02-13",
+      "month": "2024-02",
+      "trips": 1075,
+      "requests": 22,
+      "refused_requests": 11,
+      "accepted": 1003,
+      "refused": 72,
+      "refused_reasons": {
+        "trip_distance:greater_than": 70,
+        "trip_distance:less_than_equal": 2
+      },
+      "send_seconds": 1.104,
+      "versions": {
+        "1": 1003
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 6,
+      "monitoring_date": "2024-02-14",
+      "monitoring_run_id": "replay__monitoring__2024-02-13-monitor__20261208T193106Z_a711c9",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": false,
+      "drifted_features": [],
+      "drift_scores": {
+        "PULocationID": 0.09625198393757348,
+        "DOLocationID": 0.0691231869475509,
+        "RatecodeID": 0.02424004927576937,
+        "trip_type": 0.02194287360256121,
+        "VendorID": 0.0022382489193006685,
+        "trip_distance": 0.09730631784598594,
+        "pickup_hour": 0.014768624469623652,
+        "passenger_count": 0.03176184819589983
+      },
+      "trigger": "none",
+      "window_rows_reported": 11849,
+      "window_rows_expected": 11849,
+      "window_dates_replayed": [
+        "2024-02-07",
+        "2024-02-08",
+        "2024-02-09",
+        "2024-02-10",
+        "2024-02-11",
+        "2024-02-12",
+        "2024-02-13"
+      ],
+      "counts_match": true,
+      "runs_in_period": []
+    },
+    {
+      "date": "2024-02-14",
+      "month": "2024-02",
+      "trips": 2378,
+      "requests": 48,
+      "refused_requests": 24,
+      "accepted": 2243,
+      "refused": 135,
+      "refused_reasons": {
+        "trip_distance:greater_than": 135
+      },
+      "send_seconds": 2.701,
+      "versions": {
+        "1": 2243
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 6,
+      "monitoring_date": "2024-02-15",
+      "monitoring_run_id": "replay__monitoring__2024-02-14-monitor__20261208T193151Z_a667b1",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": false,
+      "drifted_features": [],
+      "drift_scores": {
+        "PULocationID": 0.0962207747936684,
+        "DOLocationID": 0.06820866311497335,
+        "RatecodeID": 0.02469444535092243,
+        "trip_type": 0.02192554195337217,
+        "VendorID": 0.002520773990831664,
+        "trip_distance": 0.09728120073330201,
+        "pickup_hour": 0.01447052180880112,
+        "passenger_count": 0.018037683328415124
+      },
+      "trigger": "none",
+      "window_rows_reported": 12232,
+      "window_rows_expected": 12232,
+      "window_dates_replayed": [
+        "2024-02-08",
+        "2024-02-09",
+        "2024-02-10",
+        "2024-02-11",
+        "2024-02-12",
+        "2024-02-13",
+        "2024-02-14"
+      ],
+      "counts_match": true,
+      "runs_in_period": []
+    },
+    {
+      "date": "2024-02-15",
+      "month": "2024-02",
+      "trips": 2254,
+      "requests": 46,
+      "refused_requests": 23,
+      "accepted": 2111,
+      "refused": 143,
+      "refused_reasons": {
+        "trip_distance:greater_than": 140,
+        "trip_distance:less_than_equal": 3
+      },
+      "send_seconds": 3.047,
+      "versions": {
+        "1": 2111
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 6,
+      "monitoring_date": "2024-02-16",
+      "monitoring_run_id": "replay__monitoring__2024-02-15-monitor__20261208T193237Z_1b87a9",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": false,
+      "drifted_features": [],
+      "drift_scores": {
+        "PULocationID": 0.09691882995998427,
+        "DOLocationID": 0.06930966885369258,
+        "RatecodeID": 0.023338448760869095,
+        "trip_type": 0.020448982574967495,
+        "VendorID": 0.006565806552199972,
+        "trip_distance": 0.09906953403733143,
+        "pickup_hour": 0.013602997289114387,
+        "passenger_count": 0.01837136911176293
+      },
+      "trigger": "none",
+      "window_rows_reported": 12286,
+      "window_rows_expected": 12286,
+      "window_dates_replayed": [
+        "2024-02-09",
+        "2024-02-10",
+        "2024-02-11",
+        "2024-02-12",
+        "2024-02-13",
+        "2024-02-14",
+        "2024-02-15"
+      ],
+      "counts_match": true,
+      "runs_in_period": []
+    },
+    {
+      "date": "2024-02-16",
+      "month": "2024-02",
+      "trips": 2027,
+      "requests": 42,
+      "refused_requests": 21,
+      "accepted": 1891,
+      "refused": 136,
+      "refused_reasons": {
+        "trip_distance:greater_than": 134,
+        "trip_distance:less_than_equal": 2
+      },
+      "send_seconds": 2.334,
+      "versions": {
+        "1": 1891
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 6,
+      "monitoring_date": "2024-02-17",
+      "monitoring_run_id": "replay__monitoring__2024-02-16-monitor__20261208T193322Z_1e6d76",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": false,
+      "drifted_features": [
+        "trip_distance"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.09738782610913901,
+        "DOLocationID": 0.07091201572852762,
+        "RatecodeID": 0.02255387642690375,
+        "trip_type": 0.019546480832197902,
+        "VendorID": 0.009327144171784367,
+        "trip_distance": 0.10463633647013829,
+        "pickup_hour": 0.018460859919695982,
+        "passenger_count": 0.0203206391427957
+      },
+      "trigger": "none",
+      "window_rows_reported": 12161,
+      "window_rows_expected": 12161,
+      "window_dates_replayed": [
+        "2024-02-10",
+        "2024-02-11",
+        "2024-02-12",
+        "2024-02-13",
+        "2024-02-14",
+        "2024-02-15",
+        "2024-02-16"
+      ],
+      "counts_match": true,
+      "runs_in_period": []
+    },
+    {
+      "date": "2024-02-17",
+      "month": "2024-02",
+      "trips": 1540,
+      "requests": 31,
+      "refused_requests": 15,
+      "accepted": 1452,
+      "refused": 88,
+      "refused_reasons": {
+        "trip_distance:greater_than": 88
+      },
+      "send_seconds": 1.94,
+      "versions": {
+        "1": 1452
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 6,
+      "monitoring_date": "2024-02-18",
+      "monitoring_run_id": "replay__monitoring__2024-02-17-monitor__20261208T193407Z_70c64a",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": false,
+      "drifted_features": [],
+      "drift_scores": {
+        "PULocationID": 0.09925253222515867,
+        "DOLocationID": 0.07113302285621903,
+        "RatecodeID": 0.023531928232454927,
+        "trip_type": 0.019795087745465834,
+        "VendorID": 0.009566437489398116,
+        "trip_distance": 0.09469445166727478,
+        "pickup_hour": 0.014355524519073919,
+        "passenger_count": 0.02525897453323008
+      },
+      "trigger": "none",
+      "window_rows_reported": 11968,
+      "window_rows_expected": 11968,
+      "window_dates_replayed": [
+        "2024-02-11",
+        "2024-02-12",
+        "2024-02-13",
+        "2024-02-14",
+        "2024-02-15",
+        "2024-02-16",
+        "2024-02-17"
+      ],
+      "counts_match": true,
+      "runs_in_period": []
+    },
+    {
+      "date": "2024-02-18",
+      "month": "2024-02",
+      "trips": 1504,
+      "requests": 31,
+      "refused_requests": 15,
+      "accepted": 1406,
+      "refused": 98,
+      "refused_reasons": {
+        "trip_distance:greater_than": 98
+      },
+      "send_seconds": 1.651,
+      "versions": {
+        "1": 1406
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 6,
+      "monitoring_date": "2024-02-19",
+      "monitoring_run_id": "replay__monitoring__2024-02-18-monitor__20261208T193451Z_764e01",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": false,
+      "drifted_features": [],
+      "drift_scores": {
+        "PULocationID": 0.09969372065927831,
+        "DOLocationID": 0.0680617702418534,
+        "RatecodeID": 0.02452124300913469,
+        "trip_type": 0.021421902861142872,
+        "VendorID": 0.009123905453675064,
+        "trip_distance": 0.09817091958397323,
+        "pickup_hour": 0.016674117668200296,
+        "passenger_count": 0.026781697330885094
+      },
+      "trigger": "none",
+      "window_rows_reported": 11981,
+      "window_rows_expected": 11981,
+      "window_dates_replayed": [
+        "2024-02-12",
+        "2024-02-13",
+        "2024-02-14",
+        "2024-02-15",
+        "2024-02-16",
+        "2024-02-17",
+        "2024-02-18"
+      ],
+      "counts_match": true,
+      "runs_in_period": []
+    },
+    {
+      "date": "2024-02-19",
+      "month": "2024-02",
+      "trips": 1538,
+      "requests": 32,
+      "refused_requests": 16,
+      "accepted": 1464,
+      "refused": 74,
+      "refused_reasons": {
+        "trip_distance:greater_than": 74
+      },
+      "send_seconds": 2.198,
+      "versions": {
+        "1": 1464
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 6,
+      "monitoring_date": "2024-02-20",
+      "monitoring_run_id": "replay__monitoring__2024-02-19-monitor__20261208T193536Z_eda296",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": false,
+      "drifted_features": [
+        "PULocationID",
+        "trip_distance"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.10119966058262214,
+        "DOLocationID": 0.07082186823745328,
+        "RatecodeID": 0.025275134835827422,
+        "trip_type": 0.02390080066103394,
+        "VendorID": 0.009645732713478294,
+        "trip_distance": 0.11791347241051879,
+        "pickup_hour": 0.014266327190948301,
+        "passenger_count": 0.03182383173706752
+      },
+      "trigger": "none",
+      "window_rows_reported": 11570,
+      "window_rows_expected": 11570,
+      "window_dates_replayed": [
+        "2024-02-13",
+        "2024-02-14",
+        "2024-02-15",
+        "2024-02-16",
+        "2024-02-17",
+        "2024-02-18",
+        "2024-02-19"
+      ],
+      "counts_match": true,
+      "runs_in_period": []
+    },
+    {
+      "date": "2024-02-20",
+      "month": "2024-02",
+      "trips": 1822,
+      "requests": 37,
+      "refused_requests": 18,
+      "accepted": 1709,
+      "refused": 113,
+      "refused_reasons": {
+        "trip_distance:greater_than": 111,
+        "trip_distance:less_than_equal": 2
+      },
+      "send_seconds": 1.995,
+      "versions": {
+        "1": 1709
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 6,
+      "monitoring_date": "2024-02-21",
+      "monitoring_run_id": "replay__monitoring__2024-02-20-monitor__20261208T193621Z_45d852",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID",
+        "trip_distance"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.10000835766692663,
+        "DOLocationID": 0.06751922810966289,
+        "RatecodeID": 0.021032039654756262,
+        "trip_type": 0.019996379319212575,
+        "VendorID": 0.011316950437590631,
+        "trip_distance": 0.11953491834095396,
+        "pickup_hour": 0.01824525447673314,
+        "passenger_count": 0.034184619995002656
+      },
+      "trigger": "training",
+      "window_rows_reported": 12276,
+      "window_rows_expected": 12276,
+      "window_dates_replayed": [
+        "2024-02-14",
+        "2024-02-15",
+        "2024-02-16",
+        "2024-02-17",
+        "2024-02-18",
+        "2024-02-19",
+        "2024-02-20"
+      ],
+      "counts_match": true,
+      "runs_in_period": [
+        "training/manual__2026-12-08T19:36:45.159925+00:00/success"
+      ]
+    },
+    {
+      "date": "2024-02-21",
+      "month": "2024-02",
+      "trips": 1851,
+      "requests": 38,
+      "refused_requests": 19,
+      "accepted": 1720,
+      "refused": 131,
+      "refused_reasons": {
+        "trip_distance:greater_than": 130,
+        "trip_distance:less_than_equal": 1
+      },
+      "send_seconds": 1.86,
+      "versions": {
+        "1": 1720
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 6,
+      "monitoring_date": "2024-02-22",
+      "monitoring_run_id": "replay__monitoring__2024-02-21-monitor__20261208T193721Z_6033c8",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID",
+        "trip_distance"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.10128334099988597,
+        "DOLocationID": 0.06608766005863495,
+        "RatecodeID": 0.02060869820122078,
+        "trip_type": 0.018915630645071468,
+        "VendorID": 0.011743899656837406,
+        "trip_distance": 0.13039187326533574,
+        "pickup_hour": 0.020654157786575287,
+        "passenger_count": 0.038150651382530675
+      },
+      "trigger": "training",
+      "window_rows_reported": 11753,
+      "window_rows_expected": 11753,
+      "window_dates_replayed": [
+        "2024-02-15",
+        "2024-02-16",
+        "2024-02-17",
+        "2024-02-18",
+        "2024-02-19",
+        "2024-02-20",
+        "2024-02-21"
+      ],
+      "counts_match": true,
+      "runs_in_period": [
+        "training/manual__2026-12-08T19:37:43.579128+00:00/success"
+      ]
+    },
+    {
+      "date": "2024-02-22",
+      "month": "2024-02",
+      "trips": 1955,
+      "requests": 39,
+      "refused_requests": 19,
+      "accepted": 1860,
+      "refused": 95,
+      "refused_reasons": {
+        "trip_distance:greater_than": 95
+      },
+      "send_seconds": 1.951,
+      "versions": {
+        "1": 1860
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 6,
+      "monitoring_date": "2024-02-23",
+      "monitoring_run_id": "replay__monitoring__2024-02-22-monitor__20261208T193821Z_475280",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID",
+        "trip_distance"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.10201902960277323,
+        "DOLocationID": 0.06831878710701356,
+        "RatecodeID": 0.022962395727587254,
+        "trip_type": 0.02182388520382922,
+        "VendorID": 0.006349636849232247,
+        "trip_distance": 0.1272732222863657,
+        "pickup_hour": 0.029770528128890226,
+        "passenger_count": 0.037172613974177746
+      },
+      "trigger": "training",
+      "window_rows_reported": 11502,
+      "window_rows_expected": 11502,
+      "window_dates_replayed": [
+        "2024-02-16",
+        "2024-02-17",
+        "2024-02-18",
+        "2024-02-19",
+        "2024-02-20",
+        "2024-02-21",
+        "2024-02-22"
+      ],
+      "counts_match": true,
+      "runs_in_period": [
+        "training/manual__2026-12-08T19:38:44.154738+00:00/success"
+      ]
+    },
+    {
+      "date": "2024-02-23",
+      "month": "2024-02",
+      "trips": 1800,
+      "requests": 36,
+      "refused_requests": 18,
+      "accepted": 1681,
+      "refused": 119,
+      "refused_reasons": {
+        "trip_distance:greater_than": 119
+      },
+      "send_seconds": 1.758,
+      "versions": {
+        "1": 1681
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 6,
+      "monitoring_date": "2024-02-24",
+      "monitoring_run_id": "replay__monitoring__2024-02-23-monitor__20261208T193921Z_a7b2fb",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID",
+        "trip_distance"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.10250476623394214,
+        "DOLocationID": 0.07420346954024323,
+        "RatecodeID": 0.024790233435139756,
+        "trip_type": 0.023506708924019785,
+        "VendorID": 0.0019746055219930113,
+        "trip_distance": 0.12646842871052108,
+        "pickup_hour": 0.03342839117467443,
+        "passenger_count": 0.03821028621294083
+      },
+      "trigger": "training",
+      "window_rows_reported": 11292,
+      "window_rows_expected": 11292,
+      "window_dates_replayed": [
+        "2024-02-17",
+        "2024-02-18",
+        "2024-02-19",
+        "2024-02-20",
+        "2024-02-21",
+        "2024-02-22",
+        "2024-02-23"
+      ],
+      "counts_match": true,
+      "runs_in_period": [
+        "training/manual__2026-12-08T19:39:43.540693+00:00/success"
+      ]
+    },
+    {
+      "date": "2024-02-24",
+      "month": "2024-02",
+      "trips": 1573,
+      "requests": 32,
+      "refused_requests": 16,
+      "accepted": 1500,
+      "refused": 73,
+      "refused_reasons": {
+        "trip_distance:greater_than": 73
+      },
+      "send_seconds": 1.646,
+      "versions": {
+        "1": 1500
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 6,
+      "monitoring_date": "2024-02-25",
+      "monitoring_run_id": "replay__monitoring__2024-02-24-monitor__20261208T194021Z_e5f84f",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID",
+        "trip_distance"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.10061366802633914,
+        "DOLocationID": 0.0721237817810091,
+        "RatecodeID": 0.028278750728469356,
+        "trip_type": 0.02716944711211213,
+        "VendorID": 0.0030027615368595057,
+        "trip_distance": 0.12577737572567987,
+        "pickup_hour": 0.02613275492249368,
+        "passenger_count": 0.03707562698205108
+      },
+      "trigger": "training",
+      "window_rows_reported": 11340,
+      "window_rows_expected": 11340,
+      "window_dates_replayed": [
+        "2024-02-18",
+        "2024-02-19",
+        "2024-02-20",
+        "2024-02-21",
+        "2024-02-22",
+        "2024-02-23",
+        "2024-02-24"
+      ],
+      "counts_match": true,
+      "runs_in_period": [
+        "training/manual__2026-12-08T19:40:43.331621+00:00/success"
+      ]
+    },
+    {
+      "date": "2024-02-25",
+      "month": "2024-02",
+      "trips": 1357,
+      "requests": 27,
+      "refused_requests": 13,
+      "accepted": 1296,
+      "refused": 61,
+      "refused_reasons": {
+        "trip_distance:greater_than": 60,
+        "trip_distance:less_than_equal": 1
+      },
+      "send_seconds": 1.343,
+      "versions": {
+        "1": 1296
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 6,
+      "monitoring_date": "2024-02-26",
+      "monitoring_run_id": "replay__monitoring__2024-02-25-monitor__20261208T194120Z_e40897",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "trip_distance"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.09960777573836599,
+        "DOLocationID": 0.07500446855368642,
+        "RatecodeID": 0.027167192832948755,
+        "trip_type": 0.026535204089127278,
+        "VendorID": 0.00507818062568383,
+        "trip_distance": 0.12265407179429999,
+        "pickup_hour": 0.03232744867405136,
+        "passenger_count": 0.03514706507148971
+      },
+      "trigger": "training",
+      "window_rows_reported": 11230,
+      "window_rows_expected": 11230,
+      "window_dates_replayed": [
+        "2024-02-19",
+        "2024-02-20",
+        "2024-02-21",
+        "2024-02-22",
+        "2024-02-23",
+        "2024-02-24",
+        "2024-02-25"
+      ],
+      "counts_match": true,
+      "runs_in_period": [
+        "training/manual__2026-12-08T19:41:42.752087+00:00/success"
+      ]
+    },
+    {
+      "date": "2024-02-26",
+      "month": "2024-02",
+      "trips": 1873,
+      "requests": 37,
+      "refused_requests": 18,
+      "accepted": 1772,
+      "refused": 101,
+      "refused_reasons": {
+        "trip_distance:greater_than": 101
+      },
+      "send_seconds": 1.966,
+      "versions": {
+        "1": 1772
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 6,
+      "monitoring_date": "2024-02-27",
+      "monitoring_run_id": "replay__monitoring__2024-02-26-monitor__20261208T194220Z_ae9533",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID",
+        "trip_distance"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.10412816493856654,
+        "DOLocationID": 0.07409131116039407,
+        "RatecodeID": 0.025466653910006083,
+        "trip_type": 0.02467811918241347,
+        "VendorID": 0.0033082032278279336,
+        "trip_distance": 0.10456245951316745,
+        "pickup_hour": 0.030626796749228708,
+        "passenger_count": 0.033764587016756636
+      },
+      "trigger": "training",
+      "window_rows_reported": 11538,
+      "window_rows_expected": 11538,
+      "window_dates_replayed": [
+        "2024-02-20",
+        "2024-02-21",
+        "2024-02-22",
+        "2024-02-23",
+        "2024-02-24",
+        "2024-02-25",
+        "2024-02-26"
+      ],
+      "counts_match": true,
+      "runs_in_period": [
+        "training/manual__2026-12-08T19:42:43.380447+00:00/success"
+      ]
+    },
+    {
+      "date": "2024-02-27",
+      "month": "2024-02",
+      "trips": 2019,
+      "requests": 41,
+      "refused_requests": 20,
+      "accepted": 1918,
+      "refused": 101,
+      "refused_reasons": {
+        "trip_distance:greater_than": 100,
+        "trip_distance:less_than_equal": 1
+      },
+      "send_seconds": 2.488,
+      "versions": {
+        "1": 1918
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 6,
+      "monitoring_date": "2024-02-28",
+      "monitoring_run_id": "replay__monitoring__2024-02-27-monitor__20261208T194321Z_797ef6",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.1084197743900075,
+        "DOLocationID": 0.07492630236525498,
+        "RatecodeID": 0.028919897964617518,
+        "trip_type": 0.027475124722839545,
+        "VendorID": 0.003051409715502746,
+        "trip_distance": 0.08678417657349785,
+        "pickup_hour": 0.03405230901923191,
+        "passenger_count": 0.03220753753402683
+      },
+      "trigger": "training",
+      "window_rows_reported": 11747,
+      "window_rows_expected": 11747,
+      "window_dates_replayed": [
+        "2024-02-21",
+        "2024-02-22",
+        "2024-02-23",
+        "2024-02-24",
+        "2024-02-25",
+        "2024-02-26",
+        "2024-02-27"
+      ],
+      "counts_match": true,
+      "runs_in_period": [
+        "training/manual__2026-12-08T19:43:45.809775+00:00/success"
+      ]
+    },
+    {
+      "date": "2024-02-28",
+      "month": "2024-02",
+      "trips": 2106,
+      "requests": 42,
+      "refused_requests": 20,
+      "accepted": 2033,
+      "refused": 73,
+      "refused_reasons": {
+        "trip_distance:greater_than": 71,
+        "trip_distance:less_than_equal": 2
+      },
+      "send_seconds": 2.778,
+      "versions": {
+        "1": 2033
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 6,
+      "monitoring_date": "2024-02-29",
+      "monitoring_run_id": "replay__monitoring__2024-02-28-monitor__20261208T194427Z_c84c0b",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.10658286489381821,
+        "DOLocationID": 0.07271490281911172,
+        "RatecodeID": 0.030007230092186574,
+        "trip_type": 0.028790144801040474,
+        "VendorID": 0.0031430701374701797,
+        "trip_distance": 0.07113126754084977,
+        "pickup_hour": 0.029518595294143267,
+        "passenger_count": 0.028577802128678376
+      },
+      "trigger": "training",
+      "window_rows_reported": 12060,
+      "window_rows_expected": 12060,
+      "window_dates_replayed": [
+        "2024-02-22",
+        "2024-02-23",
+        "2024-02-24",
+        "2024-02-25",
+        "2024-02-26",
+        "2024-02-27",
+        "2024-02-28"
+      ],
+      "counts_match": true,
+      "runs_in_period": [
+        "training/manual__2026-12-08T19:44:51.224657+00:00/success"
+      ]
+    },
+    {
+      "date": "2024-02-29",
+      "month": "2024-02",
+      "trips": 2260,
+      "requests": 46,
+      "refused_requests": 23,
+      "accepted": 2146,
+      "refused": 114,
+      "refused_reasons": {
+        "trip_distance:greater_than": 114
+      },
+      "send_seconds": 2.79,
+      "versions": {
+        "1": 2146
+      },
+      "serving_version": "1",
+      "outside_month_in_file": 6,
+      "monitoring_date": "2024-03-01",
+      "monitoring_run_id": "replay__monitoring__2024-02-29-monitor__20261208T194528Z_5e30d7",
+      "monitoring_state": "success",
+      "drift_status": "ok",
+      "significant_drift": true,
+      "drifted_features": [
+        "PULocationID"
+      ],
+      "drift_scores": {
+        "PULocationID": 0.10520598288874741,
+        "DOLocationID": 0.06940240463608287,
+        "RatecodeID": 0.02766784667408152,
+        "trip_type": 0.027004466706815087,
+        "VendorID": 0.004413552533350441,
+        "trip_distance": 0.08643355806618648,
+        "pickup_hour": 0.02658138350500532,
+        "passenger_count": 0.028213300293647475
+      },
+      "trigger": "training",
+      "window_rows_reported": 12346,
+      "window_rows_expected": 12346,
+      "window_dates_replayed": [
+        "2024-02-23",
+        "2024-02-24",
+        "2024-02-25",
+        "2024-02-26",
+        "2024-02-27",
+        "2024-02-28",
+        "2024-02-29"
+      ],
+      "counts_match": true,
+      "runs_in_period": [
+        "training/manual__2026-12-08T19:45:51.314622+00:00/success"
+      ]
+    }
+  ]
+}

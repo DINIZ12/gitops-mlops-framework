@@ -1,0 +1,104 @@
+month,utc,event,value,dag_id,run_id,detail
+2024-01,2026-12-08T18:42:16.350004Z,retraining_decision,skip,training,manual__2026-12-08T18:42:14.927153+00:00,"{""batch"": ""2023-12"", ""conf"": {""as_of"": ""2024-01-03"", ""batch"": ""2023-12"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-01,2026-12-08T18:43:14.994864Z,retraining_decision,skip,training,manual__2026-12-08T18:43:14.593971+00:00,"{""batch"": ""2023-12"", ""conf"": {""as_of"": ""2024-01-04"", ""batch"": ""2023-12"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-01,2026-12-08T18:44:15.793257Z,retraining_decision,skip,training,manual__2026-12-08T18:44:15.360627+00:00,"{""batch"": ""2023-12"", ""conf"": {""as_of"": ""2024-01-05"", ""batch"": ""2023-12"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-01,2026-12-08T18:49:07.101659Z,retraining_decision,skip,training,manual__2026-12-08T18:49:05.923821+00:00,"{""batch"": ""2023-12"", ""conf"": {""as_of"": ""2024-01-11"", ""batch"": ""2023-12"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-01,2026-12-08T18:50:09.723060Z,retraining_decision,skip,training,manual__2026-12-08T18:50:09.318805+00:00,"{""batch"": ""2023-12"", ""conf"": {""as_of"": ""2024-01-12"", ""batch"": ""2023-12"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-01,2026-12-08T18:51:11.005204Z,retraining_decision,skip,training,manual__2026-12-08T18:51:10.572284+00:00,"{""batch"": ""2023-12"", ""conf"": {""as_of"": ""2024-01-13"", ""batch"": ""2023-12"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-01,2026-12-08T18:52:14.919252Z,retraining_decision,skip,training,manual__2026-12-08T18:52:14.434386+00:00,"{""batch"": ""2023-12"", ""conf"": {""as_of"": ""2024-01-14"", ""batch"": ""2023-12"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-01,2026-12-08T18:53:24.312028Z,retraining_decision,skip,training,manual__2026-12-08T18:53:23.295653+00:00,"{""batch"": ""2023-12"", ""conf"": {""as_of"": ""2024-01-15"", ""batch"": ""2023-12"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-01,2026-12-08T18:54:28.309807Z,retraining_decision,skip,training,manual__2026-12-08T18:54:27.975085+00:00,"{""batch"": ""2023-12"", ""conf"": {""as_of"": ""2024-01-16"", ""batch"": ""2023-12"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-01,2026-12-08T18:55:28.896720Z,retraining_decision,skip,training,manual__2026-12-08T18:55:28.518636+00:00,"{""batch"": ""2023-12"", ""conf"": {""as_of"": ""2024-01-17"", ""batch"": ""2023-12"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-01,2026-12-08T18:56:35.932944Z,retraining_decision,skip,training,manual__2026-12-08T18:56:35.203933+00:00,"{""batch"": ""2023-12"", ""conf"": {""as_of"": ""2024-01-18"", ""batch"": ""2023-12"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-01,2026-12-08T18:57:41.979828Z,retraining_decision,skip,training,manual__2026-12-08T18:57:41.611564+00:00,"{""batch"": ""2023-12"", ""conf"": {""as_of"": ""2024-01-19"", ""batch"": ""2023-12"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-01,2026-12-08T18:58:45.741295Z,retraining_decision,skip,training,manual__2026-12-08T18:58:45.313924+00:00,"{""batch"": ""2023-12"", ""conf"": {""as_of"": ""2024-01-20"", ""batch"": ""2023-12"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-01,2026-12-08T18:59:46.317806Z,retraining_decision,skip,training,manual__2026-12-08T18:59:45.943932+00:00,"{""batch"": ""2023-12"", ""conf"": {""as_of"": ""2024-01-21"", ""batch"": ""2023-12"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-01,2026-12-08T19:00:44.737630Z,retraining_decision,skip,training,manual__2026-12-08T19:00:44.475294+00:00,"{""batch"": ""2023-12"", ""conf"": {""as_of"": ""2024-01-22"", ""batch"": ""2023-12"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-01,2026-12-08T19:02:53.384445Z,retraining_decision,skip,training,manual__2026-12-08T19:02:53.048250+00:00,"{""batch"": ""2023-12"", ""conf"": {""as_of"": ""2024-01-23"", ""batch"": ""2023-12"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-01,2026-12-08T19:03:57.701764Z,retraining_decision,skip,training,manual__2026-12-08T19:03:57.222683+00:00,"{""batch"": ""2023-12"", ""conf"": {""as_of"": ""2024-01-24"", ""batch"": ""2023-12"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-01,2026-12-08T19:05:04.420981Z,retraining_decision,skip,training,manual__2026-12-08T19:05:04.013033+00:00,"{""batch"": ""2023-12"", ""conf"": {""as_of"": ""2024-01-25"", ""batch"": ""2023-12"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-01,2026-12-08T19:06:09.003009Z,retraining_decision,skip,training,manual__2026-12-08T19:06:08.508999+00:00,"{""batch"": ""2023-12"", ""conf"": {""as_of"": ""2024-01-26"", ""batch"": ""2023-12"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-01,2026-12-08T19:07:13.233565Z,retraining_decision,skip,training,manual__2026-12-08T19:07:12.879104+00:00,"{""batch"": ""2023-12"", ""conf"": {""as_of"": ""2024-01-27"", ""batch"": ""2023-12"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-01,2026-12-08T19:09:51.124749Z,retraining_decision,skip,training,manual__2026-12-08T19:09:50.030235+00:00,"{""batch"": ""2023-12"", ""conf"": {""as_of"": ""2024-01-30"", ""batch"": ""2023-12"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-01,2026-12-08T19:10:55.351113Z,retraining_decision,skip,training,manual__2026-12-08T19:10:55.005766+00:00,"{""batch"": ""2023-12"", ""conf"": {""as_of"": ""2024-01-31"", ""batch"": ""2023-12"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-01,2026-12-08T19:12:32.741958Z,retraining_decision,skip,training,asset_triggered__2026-12-08T19:12:32.113786+00:00_2JuOKRGn,"{""batch"": ""2024-01"", ""conf"": {}, ""reasons"": [""no_condition""], ""trigger"": ""asset:validated-batch""}"
+2024-02,2026-12-08T19:16:21.364787Z,retraining_decision,retrain,training,manual__2026-12-08T19:16:21.013396+00:00,"{""batch"": ""2024-01"", ""conf"": {""as_of"": ""2024-02-04"", ""batch"": ""2024-01"", ""reason"": ""drift""}, ""reasons"": [""drift""], ""trigger"": ""drift""}"
+2024-02,2026-12-08T19:16:21.364787Z,training,2024-01,training,manual__2026-12-08T19:16:21.013396+00:00,"{""mlflow_run_id"": ""e80c46eef87b4373a2e8fef19fcfc880"", ""state"": ""success""}"
+2024-02,2026-12-08T19:16:21.364787Z,gate_verdict,reject,training,manual__2026-12-08T19:16:21.013396+00:00,"{""failing_conditions"": [""i:challenger MAE <= (1 - delta) * champion MAE""], ""rejection_reasons"": ""(i) FAILED: challenger MAE <= (1 - delta) * champion MAE -- 2.4437 vs limit 2.4419 | (ii) passed: challenger MAE < B0 MAE -- 2.4437 vs B0 3.7199 | (iii) passed: challenger slice MAE <= (1 + epsilon) * champion slice MAE -- 9 eligible slices within tolerance | (iv) passed: behaviour tests on raw predictions -- all behaviour tests pass""}"
+2024-02,2026-12-08T19:36:45.573258Z,retraining_decision,skip,training,manual__2026-12-08T19:36:45.159925+00:00,"{""batch"": ""2024-01"", ""conf"": {""as_of"": ""2024-02-21"", ""batch"": ""2024-01"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-02,2026-12-08T19:37:43.975961Z,retraining_decision,skip,training,manual__2026-12-08T19:37:43.579128+00:00,"{""batch"": ""2024-01"", ""conf"": {""as_of"": ""2024-02-22"", ""batch"": ""2024-01"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-02,2026-12-08T19:38:44.512434Z,retraining_decision,skip,training,manual__2026-12-08T19:38:44.154738+00:00,"{""batch"": ""2024-01"", ""conf"": {""as_of"": ""2024-02-23"", ""batch"": ""2024-01"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-02,2026-12-08T19:39:43.943752Z,retraining_decision,skip,training,manual__2026-12-08T19:39:43.540693+00:00,"{""batch"": ""2024-01"", ""conf"": {""as_of"": ""2024-02-24"", ""batch"": ""2024-01"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-02,2026-12-08T19:40:44.229747Z,retraining_decision,skip,training,manual__2026-12-08T19:40:43.331621+00:00,"{""batch"": ""2024-01"", ""conf"": {""as_of"": ""2024-02-25"", ""batch"": ""2024-01"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-02,2026-12-08T19:41:43.188547Z,retraining_decision,skip,training,manual__2026-12-08T19:41:42.752087+00:00,"{""batch"": ""2024-01"", ""conf"": {""as_of"": ""2024-02-26"", ""batch"": ""2024-01"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-02,2026-12-08T19:42:43.670970Z,retraining_decision,skip,training,manual__2026-12-08T19:42:43.380447+00:00,"{""batch"": ""2024-01"", ""conf"": {""as_of"": ""2024-02-27"", ""batch"": ""2024-01"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-02,2026-12-08T19:43:46.124217Z,retraining_decision,skip,training,manual__2026-12-08T19:43:45.809775+00:00,"{""batch"": ""2024-01"", ""conf"": {""as_of"": ""2024-02-28"", ""batch"": ""2024-01"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-02,2026-12-08T19:44:51.581501Z,retraining_decision,skip,training,manual__2026-12-08T19:44:51.224657+00:00,"{""batch"": ""2024-01"", ""conf"": {""as_of"": ""2024-02-29"", ""batch"": ""2024-01"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-02,2026-12-08T19:45:51.726139Z,retraining_decision,skip,training,manual__2026-12-08T19:45:51.314622+00:00,"{""batch"": ""2024-01"", ""conf"": {""as_of"": ""2024-03-01"", ""batch"": ""2024-01"", ""reason"": ""drift""}, ""reasons"": [""cooldown""], ""trigger"": ""drift""}"
+2024-02,2026-12-08T19:46:42.655156Z,retraining_decision,retrain,training,asset_triggered__2026-12-08T19:46:42.234335+00:00_MxX0PYA0,"{""batch"": ""2024-02"", ""conf"": {}, ""reasons"": [""drift""], ""trigger"": ""asset:validated-batch""}"
+2024-02,2026-12-08T19:46:42.655156Z,training,2024-02,training,asset_triggered__2026-12-08T19:46:42.234335+00:00_MxX0PYA0,"{""mlflow_run_id"": ""11b206345c0c4549a5b3e941cb04c253"", ""state"": ""success""}"
+2024-02,2026-12-08T19:46:42.655156Z,gate_verdict,pass,training,asset_triggered__2026-12-08T19:46:42.234335+00:00_MxX0PYA0,"{""failing_conditions"": [], ""rejection_reasons"": null}"
+2024-02,2026-12-08T19:46:42.655156Z,registered_challenger,2,training,asset_triggered__2026-12-08T19:46:42.234335+00:00_MxX0PYA0,{}
+2024-02,2026-12-08T19:52:07.161733Z,promotion_run,2,promotion,manual__2026-12-08T19:52:06.673106+00:00,"{""outcome"": ""failed"", ""state"": ""failed""}"
+2024-02,2026-12-08T19:52:07.236551Z,retraining_decision,skip,training,manual__2026-12-08T19:48:07.401486+00:00,"{""batch"": ""2024-02"", ""conf"": {""as_of"": ""2024-03-01"", ""batch"": ""2024-02"", ""reason"": ""drift+performance""}, ""reasons"": [""cooldown""], ""trigger"": ""drift+performance""}"
+2024-02,2026-12-08T22:00:51.630515Z,retraining_decision,skip,training,asset_triggered__2026-12-08T22:00:51.158470+00:00_zPCOODsP,"{""batch"": ""2024-02"", ""conf"": {}, ""reasons"": [""cooldown""], ""trigger"": ""asset:validated-batch""}"
+2024-01,2024-01-01,champion_by_date,1,,,{}
+2024-01,2024-01-02,champion_by_date,1,,,{}
+2024-01,2024-01-03,champion_by_date,1,,,{}
+2024-01,2024-01-04,champion_by_date,1,,,{}
+2024-01,2024-01-05,champion_by_date,1,,,{}
+2024-01,2024-01-06,champion_by_date,1,,,{}
+2024-01,2024-01-07,champion_by_date,1,,,{}
+2024-01,2024-01-08,champion_by_date,1,,,{}
+2024-01,2024-01-09,champion_by_date,1,,,{}
+2024-01,2024-01-10,champion_by_date,1,,,{}
+2024-01,2024-01-11,champion_by_date,1,,,{}
+2024-01,2024-01-12,champion_by_date,1,,,{}
+2024-01,2024-01-13,champion_by_date,1,,,{}
+2024-01,2024-01-14,champion_by_date,1,,,{}
+2024-01,2024-01-15,champion_by_date,1,,,{}
+2024-01,2024-01-16,champion_by_date,1,,,{}
+2024-01,2024-01-17,champion_by_date,1,,,{}
+2024-01,2024-01-18,champion_by_date,1,,,{}
+2024-01,2024-01-19,champion_by_date,1,,,{}
+2024-01,2024-01-20,champion_by_date,1,,,{}
+2024-01,2024-01-21,champion_by_date,1,,,{}
+2024-01,2024-01-22,champion_by_date,1,,,{}
+2024-01,2024-01-23,champion_by_date,1,,,{}
+2024-01,2024-01-24,champion_by_date,1,,,{}
+2024-01,2024-01-25,champion_by_date,1,,,{}
+2024-01,2024-01-26,champion_by_date,1,,,{}
+2024-01,2024-01-27,champion_by_date,1,,,{}
+2024-01,2024-01-28,champion_by_date,1,,,{}
+2024-01,2024-01-29,champion_by_date,1,,,{}
+2024-01,2024-01-30,champion_by_date,1,,,{}
+2024-01,2024-01-31,champion_by_date,1,,,{}
+2024-02,2024-02-01,champion_by_date,1,,,{}
+2024-02,2024-02-02,champion_by_date,1,,,{}
+2024-02,2024-02-03,champion_by_date,1,,,{}
+2024-02,2024-02-04,champion_by_date,1,,,{}
+2024-02,2024-02-05,champion_by_date,1,,,{}
+2024-02,2024-02-06,champion_by_date,1,,,{}
+2024-02,2024-02-07,champion_by_date,1,,,{}
+2024-02,2024-02-08,champion_by_date,1,,,{}
+2024-02,2024-02-09,champion_by_date,1,,,{}
+2024-02,2024-02-10,champion_by_date,1,,,{}
+2024-02,2024-02-11,champion_by_date,1,,,{}
+2024-02,2024-02-12,champion_by_date,1,,,{}
+2024-02,2024-02-13,champion_by_date,1,,,{}
+2024-02,2024-02-14,champion_by_date,1,,,{}
+2024-02,2024-02-15,champion_by_date,1,,,{}
+2024-02,2024-02-16,champion_by_date,1,,,{}
+2024-02,2024-02-17,champion_by_date,1,,,{}
+2024-02,2024-02-18,champion_by_date,1,,,{}
+2024-02,2024-02-19,champion_by_date,1,,,{}
+2024-02,2024-02-20,champion_by_date,1,,,{}
+2024-02,2024-02-21,champion_by_date,1,,,{}
+2024-02,2024-02-22,champion_by_date,1,,,{}
+2024-02,2024-02-23,champion_by_date,1,,,{}
+2024-02,2024-02-24,champion_by_date,1,,,{}
+2024-02,2024-02-25,champion_by_date,1,,,{}
+2024-02,2024-02-26,champion_by_date,1,,,{}
+2024-02,2024-02-27,champion_by_date,1,,,{}
+2024-02,2024-02-28,champion_by_date,1,,,{}
+2024-02,2024-02-29,champion_by_date,1,,,{}

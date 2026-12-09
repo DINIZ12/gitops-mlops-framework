@@ -1,0 +1,12 @@
+{
+  "model": "nyc-green-duration",
+  "version": 3,
+  "kind": "failing",
+  "source_version": 2,
+  "source_run_id": "11b206345c0c4549a5b3e941cb04c253",
+  "delay_ms": null,
+  "run_id": "e37e39a971344645904feff0a54f72f1",
+  "experiment": "3",
+  "alias": null,
+  "alias_set": false
+}

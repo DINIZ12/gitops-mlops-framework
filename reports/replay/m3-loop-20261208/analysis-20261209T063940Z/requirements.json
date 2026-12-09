@@ -1,0 +1,1991 @@
+{
+  "months": [
+    "2024-01",
+    "2024-02"
+  ],
+  "PR4": {
+    "target": "<= 30 minutes from the start of ingestion to the registered challenger (or the gate verdict)",
+    "values": [
+      {
+        "month": "2024-01",
+        "ingestion_run_id": "replay__ingestion__2024-01-ingest__20261208T191202Z_0fa303",
+        "ingestion_state": "success",
+        "ingestion_start": "2026-12-08T19:12:03.368821Z",
+        "training_run_id": "asset_triggered__2026-12-08T19:12:32.113786+00:00_2JuOKRGn",
+        "end_task": null,
+        "end": null,
+        "minutes": null,
+        "note": "no gate verdict in this training run (decision skip or failure)",
+        "met": null
+      },
+      {
+        "month": "2024-02",
+        "ingestion_run_id": "replay__ingestion__2024-02-ingest__20261208T194614Z_a5fbf6",
+        "ingestion_state": "success",
+        "ingestion_start": "2026-12-08T19:46:14.542427Z",
+        "training_run_id": "asset_triggered__2026-12-08T19:46:42.234335+00:00_MxX0PYA0",
+        "end_task": "register_challenger",
+        "end": "2026-12-08T19:52:04.431186Z",
+        "minutes": 5.831479316666667,
+        "met": true
+      },
+      {
+        "month": "2024-02",
+        "ingestion_run_id": "replay__ingestion__2024-02-ingest__20261208T220023Z_f1bfbc",
+        "ingestion_state": "success",
+        "ingestion_start": "2026-12-08T22:00:23.864837Z",
+        "training_run_id": "asset_triggered__2026-12-08T22:00:51.158470+00:00_zPCOODsP",
+        "end_task": null,
+        "end": null,
+        "minutes": null,
+        "note": "no gate verdict in this training run (decision skip or failure)",
+        "met": null
+      }
+    ],
+    "measured": 1,
+    "met_all": true,
+    "max_minutes": 5.831479316666667
+  },
+  "PR5": {
+    "target": "<= 30 minutes from the merge of the promotion pull request to the end of wait_rollout",
+    "values": [
+      {
+        "run_id": "replay__promotion__20261208T214245Z_4bd488",
+        "version": 2,
+        "pr": 39,
+        "merged_at": "2026-12-08T21:46:51Z",
+        "merged_at_source": "wait_merge result",
+        "wait_rollout_end": "2026-12-08T21:55:42.427377Z",
+        "minutes": 8.857122949999999,
+        "met": true
+      },
+      {
+        "run_id": "replay__promotion__20261208T221837Z_d4e35b",
+        "version": 1,
+        "pr": 43,
+        "merged_at": "2026-12-08T22:24:51Z",
+        "merged_at_source": "wait_merge result",
+        "wait_rollout_end": "2026-12-08T22:33:57.461851Z",
+        "minutes": 9.107697516666667,
+        "met": true
+      }
+    ],
+    "met_all": true
+  },
+  "PR6": {
+    "target": "<= 300 seconds from the abort of the Rollout to only stable pods (abort_to_stable_seconds); git_revert_seconds is reported beside it",
+    "values": [
+      {
+        "run_id": "replay__promotion__20261208T220609Z_7fbc45",
+        "version": 4,
+        "rollout_result": "aborted",
+        "abort_observed_utc": "2026-12-08T22:11:44Z",
+        "abort_to_stable_seconds": null,
+        "abort_event_utc": null,
+        "aborted_revision": null,
+        "canary_replicaset": null,
+        "canary_last_pod_deleted_utc": null,
+        "abort_to_stable_source": "cluster/events-serving.json (Rollout RolloutAborted, ReplicaSet SuccessfulDelete: firstTimestamp, count) and cluster/replicasets-serving.json (metadata.labels.mlops-framework/model-version, metadata.creationTimestamp, metadata.owners, status.replicas)",
+        "abort_to_stable_reason": "no RolloutAborted event of this rollout in the collected events (Kubernetes keeps events for about one hour; collect within an hour of the rollback)",
+        "git_revert_seconds": 227.599825,
+        "git_revert_measure": "duration of the task revert: revert pull request opened, merged and rolled out (not the automatic rollback)",
+        "met": null
+      }
+    ],
+    "met_all": null
+  },
+  "PR11": {
+    "target": ">= 95% of the final runs finish without manual help",
+    "final_runs": 108,
+    "without_manual_help": 106,
+    "share": 0.9814814814814815,
+    "met": true,
+    "by_dag_and_state": {
+      "ingestion": {
+        "success": 3
+      },
+      "training": {
+        "success": 37
+      },
+      "monitoring": {
+        "success": 63
+      },
+      "promotion": {
+        "failed": 3,
+        "success": 2
+      }
+    },
+    "failed_runs": [
+      {
+        "dag_id": "promotion",
+        "run_id": "manual__2026-12-08T19:52:06.673106+00:00",
+        "month": "2024-02",
+        "state": "failed",
+        "class": "failed",
+        "failed_tasks": [
+          "not_merged"
+        ],
+        "upstream_failed_tasks": [],
+        "reason": "not_merged: checks_failed"
+      },
+      {
+        "dag_id": "promotion",
+        "run_id": "replay__promotion__20261208T220241Z_2468e1",
+        "month": "not recorded by the driver",
+        "state": "failed",
+        "class": "failed",
+        "failed_tasks": [
+          "open_pull_request"
+        ],
+        "upstream_failed_tasks": [
+          "after_merge",
+          "after_open",
+          "already_deployed",
+          "not_merged",
+          "wait_merge",
+          "wait_rollout"
+        ],
+        "reason": null
+      }
+    ],
+    "not_final_runs": [],
+    "manual_interventions": [
+      {
+        "step": "2024-02/ingest",
+        "status": "stopped",
+        "utc": "2026-12-08T19:56:08+00:00",
+        "detail": {
+          "error": "run manual__2026-12-08T19:52:06.673106+00:00 of promotion failed (failed tasks: not_merged)"
+        }
+      },
+      {
+        "resumed_utc": "2026-12-08T19:02:13+00:00"
+      },
+      {
+        "resumed_utc": "2026-12-08T22:00:22+00:00"
+      }
+    ],
+    "runs": [
+      {
+        "dag_id": "ingestion",
+        "run_id": "replay__ingestion__2024-01-ingest__20261208T191202Z_0fa303",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "ingestion",
+        "run_id": "replay__ingestion__2024-02-ingest__20261208T194614Z_a5fbf6",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "ingestion",
+        "run_id": "replay__ingestion__2024-02-ingest__20261208T220023Z_f1bfbc",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T18:42:14.927153+00:00",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T18:43:14.593971+00:00",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T18:44:15.360627+00:00",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T18:49:05.923821+00:00",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T18:50:09.318805+00:00",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T18:51:10.572284+00:00",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T18:52:14.434386+00:00",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T18:53:23.295653+00:00",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T18:54:27.975085+00:00",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T18:55:28.518636+00:00",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T18:56:35.203933+00:00",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T18:57:41.611564+00:00",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T18:58:45.313924+00:00",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T18:59:45.943932+00:00",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T19:00:44.475294+00:00",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T19:02:53.048250+00:00",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T19:03:57.222683+00:00",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T19:05:04.013033+00:00",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T19:06:08.508999+00:00",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T19:07:12.879104+00:00",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T19:09:50.030235+00:00",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T19:10:55.005766+00:00",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "asset_triggered__2026-12-08T19:12:32.113786+00:00_2JuOKRGn",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T19:16:21.013396+00:00",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T19:36:45.159925+00:00",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T19:37:43.579128+00:00",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T19:38:44.154738+00:00",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T19:39:43.540693+00:00",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T19:40:43.331621+00:00",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T19:41:42.752087+00:00",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T19:42:43.380447+00:00",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T19:43:45.809775+00:00",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T19:44:51.224657+00:00",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T19:45:51.314622+00:00",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "asset_triggered__2026-12-08T19:46:42.234335+00:00_MxX0PYA0",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "manual__2026-12-08T19:48:07.401486+00:00",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "training",
+        "run_id": "asset_triggered__2026-12-08T22:00:51.158470+00:00_zPCOODsP",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-01-01-monitor__20261208T184021Z_a4ce04",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-01-02-monitor__20261208T184151Z_97e591",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-01-03-monitor__20261208T184250Z_f48dd0",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-01-04-monitor__20261208T184351Z_160c8f",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-01-05-monitor__20261208T184451Z_8a2834",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-01-06-monitor__20261208T184536Z_217f11",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-01-07-monitor__20261208T184620Z_e01557",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-01-08-monitor__20261208T184711Z_45682d",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-01-09-monitor__20261208T184756Z_bbe95b",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-01-10-monitor__20261208T184841Z_4a283a",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-01-11-monitor__20261208T184947Z_6b8989",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-01-12-monitor__20261208T185047Z_8ab293",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-01-13-monitor__20261208T185147Z_c4c2bc",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-01-14-monitor__20261208T185258Z_e82109",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-01-15-monitor__20261208T185403Z_b9cdbb",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-01-16-monitor__20261208T185504Z_5b9edf",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-01-17-monitor__20261208T185610Z_c168dd",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-01-18-monitor__20261208T185716Z_57a258",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-01-19-monitor__20261208T185821Z_fb6618",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-01-20-monitor__20261208T185921Z_7b1d5c",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-01-21-monitor__20261208T190021Z_7d4809",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-01-22-monitor__20261208T190227Z_753c14",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-01-23-monitor__20261208T190332Z_8a81fb",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-01-24-monitor__20261208T190439Z_18e955",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-01-25-monitor__20261208T190544Z_57ea5d",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-01-26-monitor__20261208T190650Z_304be8",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-01-27-monitor__20261208T190750Z_a1ebcd",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-01-28-monitor__20261208T190839Z_c1dbd9",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-01-29-monitor__20261208T190925Z_6e42d9",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-01-30-monitor__20261208T191030Z_71418d",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-01-31-monitor__20261208T191131Z_f42113",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "asset_triggered__2026-12-08T19:12:32.113779+00:00_ycVdPFnM",
+        "month": "2024-01",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-02-01-monitor__20261208T191416Z_83077d",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-02-02-monitor__20261208T191507Z_5ae2dc",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-02-03-monitor__20261208T191557Z_3e4a77",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-02-04-monitor__20261208T192410Z_2c2d4d",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-02-05-monitor__20261208T192500Z_e2cdd2",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-02-06-monitor__20261208T192545Z_3aa4e4",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-02-07-monitor__20261208T192630Z_5affa8",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-02-08-monitor__20261208T192716Z_9340c4",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-02-09-monitor__20261208T192802Z_03fca2",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-02-10-monitor__20261208T192847Z_927f45",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-02-11-monitor__20261208T192931Z_193a13",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-02-12-monitor__20261208T193017Z_ade638",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-02-13-monitor__20261208T193106Z_a711c9",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-02-14-monitor__20261208T193151Z_a667b1",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-02-15-monitor__20261208T193237Z_1b87a9",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-02-16-monitor__20261208T193322Z_1e6d76",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-02-17-monitor__20261208T193407Z_70c64a",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-02-18-monitor__20261208T193451Z_764e01",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-02-19-monitor__20261208T193536Z_eda296",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-02-20-monitor__20261208T193621Z_45d852",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-02-21-monitor__20261208T193721Z_6033c8",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-02-22-monitor__20261208T193821Z_475280",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-02-23-monitor__20261208T193921Z_a7b2fb",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-02-24-monitor__20261208T194021Z_e5f84f",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-02-25-monitor__20261208T194120Z_e40897",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-02-26-monitor__20261208T194220Z_ae9533",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-02-27-monitor__20261208T194321Z_797ef6",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-02-28-monitor__20261208T194427Z_c84c0b",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "replay__monitoring__2024-02-29-monitor__20261208T194528Z_5e30d7",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "asset_triggered__2026-12-08T19:46:42.234332+00:00_5GCS8uea",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "monitoring",
+        "run_id": "asset_triggered__2026-12-08T22:00:51.158475+00:00_IJXRkbSg",
+        "month": "2024-02",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "promotion",
+        "run_id": "manual__2026-12-08T19:52:06.673106+00:00",
+        "month": "2024-02",
+        "state": "failed",
+        "class": "failed",
+        "failed_tasks": [
+          "not_merged"
+        ],
+        "upstream_failed_tasks": [],
+        "reason": "not_merged: checks_failed"
+      },
+      {
+        "dag_id": "promotion",
+        "run_id": "replay__promotion__20261208T214245Z_4bd488",
+        "month": "not recorded by the driver",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "promotion",
+        "run_id": "replay__promotion__20261208T220241Z_2468e1",
+        "month": "not recorded by the driver",
+        "state": "failed",
+        "class": "failed",
+        "failed_tasks": [
+          "open_pull_request"
+        ],
+        "upstream_failed_tasks": [
+          "after_merge",
+          "after_open",
+          "already_deployed",
+          "not_merged",
+          "wait_merge",
+          "wait_rollout"
+        ],
+        "reason": null
+      },
+      {
+        "dag_id": "promotion",
+        "run_id": "replay__promotion__20261208T220609Z_7fbc45",
+        "month": "not recorded by the driver",
+        "state": "failed",
+        "class": "failed_as_designed",
+        "failed_tasks": [
+          "release_failed"
+        ],
+        "upstream_failed_tasks": [],
+        "reason": null
+      },
+      {
+        "dag_id": "promotion",
+        "run_id": "replay__promotion__20261208T221837Z_d4e35b",
+        "month": "not recorded by the driver",
+        "state": "success",
+        "class": "success",
+        "failed_tasks": [],
+        "upstream_failed_tasks": [],
+        "reason": null
+      }
+    ]
+  },
+  "PR12": {
+    "target": "100 % of the training and monitoring runs carry CPU time, peak memory and energy",
+    "metrics": [
+      "cost_cpu_time_s",
+      "cost_peak_rss_mb",
+      "cost_energy_kwh"
+    ],
+    "runs": 69,
+    "with_cost": 69,
+    "share": 1.0,
+    "met": true,
+    "cpu_time_s_sum": 2301.08,
+    "energy_kwh_sum": 0.00461645000304181,
+    "by_kind": {
+      "monitoring:drift": {
+        "runs": 63,
+        "with_cost": 63,
+        "cpu_time_s": 154.67,
+        "energy_kwh": 0.0005619613863263213
+      },
+      "monitoring:performance": {
+        "runs": 4,
+        "with_cost": 4,
+        "cpu_time_s": 192.14,
+        "energy_kwh": 0.000693162498753287
+      },
+      "training": {
+        "runs": 2,
+        "with_cost": 2,
+        "cpu_time_s": 1954.27,
+        "energy_kwh": 0.0033613261179622016
+      }
+    },
+    "runs_outside_replay": 1,
+    "values": [
+      {
+        "run_id": "26f5c83b36c542d5a4d1acb13b8e2016",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T18:40:40.788+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 1.7599999999999998,
+        "peak_rss_mb": 374.6171875,
+        "energy_kwh": 6.227367665151244e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "efbaf88ba41247259cf4386a1bf54bea",
+        "kind": "monitoring:performance",
+        "start_time": "2026-12-08T18:41:23.961+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 44.93,
+        "peak_rss_mb": 497.55859375,
+        "energy_kwh": 0.0001615102202715558,
+        "has_cost": true
+      },
+      {
+        "run_id": "7e8122b1f68240f2b7f6bcdeeb3cf764",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T18:42:09.396+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 1.6600000000000001,
+        "peak_rss_mb": 371.22265625,
+        "energy_kwh": 6.155950685110444e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "1afb6ac6912f43c1b200d121d017b49b",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T18:43:08.426+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 1.7799999999999994,
+        "peak_rss_mb": 374.3046875,
+        "energy_kwh": 6.826036784556109e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "9b574613beeb413584d6e19444ba2012",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T18:44:09.841+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 1.96,
+        "peak_rss_mb": 378.34765625,
+        "energy_kwh": 6.923039970829024e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "716c91d6202844549eea4c3d78a01cd9",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T18:45:09.605+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.1799999999999997,
+        "peak_rss_mb": 381.359375,
+        "energy_kwh": 7.770954900238998e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "d0219baf23f44b5685734e0f037d0482",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T18:45:55.388+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.16,
+        "peak_rss_mb": 372.95703125,
+        "energy_kwh": 7.681716635863766e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "9a3d2de747be4195ae1ec1faa2fadea3",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T18:46:40.997+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.5000000000000004,
+        "peak_rss_mb": 378.91015625,
+        "energy_kwh": 8.899082999110732e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "1df8505f048447cba18416bd1c2251e4",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T18:47:30.333+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.5099999999999993,
+        "peak_rss_mb": 378.25,
+        "energy_kwh": 8.934323583036362e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "48fcfeb90ec84d38913aaba72be4dfa7",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T18:48:14.613+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.4300000000000006,
+        "peak_rss_mb": 378.36328125,
+        "energy_kwh": 8.886501825483024e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "df920d7e8cd04bc192f8c44c6a1aaadf",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T18:49:00.441+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.45,
+        "peak_rss_mb": 377.1640625,
+        "energy_kwh": 8.92482504157006e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "8ae854b1038547238ebe7b04d0ba1fbb",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T18:50:04.509+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.3000000000000007,
+        "peak_rss_mb": 380.45703125,
+        "energy_kwh": 8.296716384554227e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "39c8fab5317b4e69956baf3861342621",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T18:51:05.075+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.52,
+        "peak_rss_mb": 378.8046875,
+        "energy_kwh": 9.230538411772531e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "214a8205f8694da9b0599cdc0a0575bc",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T18:52:06.514+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.6300000000000003,
+        "peak_rss_mb": 379.1171875,
+        "energy_kwh": 9.77200349635727e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "15ab37acba9d416795955e314b03b9bb",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T18:53:18.354+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.63,
+        "peak_rss_mb": 377.95703125,
+        "energy_kwh": 9.55586204463081e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "55a32a718ab1405987796c55c7041e34",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T18:54:21.440+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.4699999999999998,
+        "peak_rss_mb": 377.6171875,
+        "energy_kwh": 8.991665573186011e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "95c5a81d78e64ec99ee3e629a9bece5c",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T18:55:23.196+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.63,
+        "peak_rss_mb": 379.50390625,
+        "energy_kwh": 9.587053428565386e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "f6b35cd050c2409995b17abdcb5cc81a",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T18:56:29.578+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.5900000000000003,
+        "peak_rss_mb": 376.97265625,
+        "energy_kwh": 9.78899710241873e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "85c91359e4694537a69e090d82637521",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T18:57:35.143+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.4399999999999995,
+        "peak_rss_mb": 382.3125,
+        "energy_kwh": 8.749302850107743e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "35219f35d8c6476ebe38d9d877f8ad23",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T18:58:40.211+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.2899999999999996,
+        "peak_rss_mb": 376.73046875,
+        "energy_kwh": 8.466244425535435e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "d7bde243740847a6a50edcfb9a5365df",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T18:59:40.588+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.4899999999999993,
+        "peak_rss_mb": 379.94921875,
+        "energy_kwh": 8.950815858273064e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "92c15cbacef3431bb3b65e29e8702068",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:00:38.737+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.3299999999999996,
+        "peak_rss_mb": 377.4140625,
+        "energy_kwh": 8.736912586308268e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "9157b8e750ef4ee7abb8e05c333f4938",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:02:46.274+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.43,
+        "peak_rss_mb": 379.24609375,
+        "energy_kwh": 8.637150838915111e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "e9e19ca149c34696aa11a0fdd7b8f4f6",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:03:51.950+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.6399999999999992,
+        "peak_rss_mb": 378.7734375,
+        "energy_kwh": 9.37185655153151e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "2a2704e49ad64a8ea446d573709f3e1a",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:04:58.663+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.56,
+        "peak_rss_mb": 377.22265625,
+        "energy_kwh": 9.355887986117498e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "31f253a039554279b21b1ed300b4f664",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:06:03.175+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.51,
+        "peak_rss_mb": 379.9140625,
+        "energy_kwh": 8.992766895508938e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "fbcc738cd50942f498b6a96e7ff2f880",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:07:07.660+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.43,
+        "peak_rss_mb": 379.1875,
+        "energy_kwh": 9.101191510574793e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "1b422de7b78148f08f32e230a713a99a",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:08:09.424+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.4899999999999998,
+        "peak_rss_mb": 378.21484375,
+        "energy_kwh": 8.987148135415725e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "cf6ecfbd7250410dbc58ac60ffe01ff8",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:08:57.821+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.35,
+        "peak_rss_mb": 378.7734375,
+        "energy_kwh": 8.556831851768689e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "15a91ba7b78f4cb797bc9d59af5c43c1",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:09:44.048+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.3200000000000003,
+        "peak_rss_mb": 379.50390625,
+        "energy_kwh": 8.304870709670516e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "7644e47b36f043bbbf60c3a9c74bcf87",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:10:49.862+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.49,
+        "peak_rss_mb": 379.2265625,
+        "energy_kwh": 9.01417650462808e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "ca8f0cbc68574aa7b159bcb3a3d32036",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:11:49.327+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.4200000000000004,
+        "peak_rss_mb": 381.21875,
+        "energy_kwh": 8.883703593294435e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "d7d6235f9e074339b8766e9c58e9d729",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:12:54.700+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.7699999999999996,
+        "peak_rss_mb": 343.5625,
+        "energy_kwh": 1.100492674511417e-05,
+        "has_cost": true
+      },
+      {
+        "run_id": "bb8d9eafd8cd430285c54c7cfca2fff1",
+        "kind": "monitoring:performance",
+        "start_time": "2026-12-08T19:13:45.868+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 55.809999999999995,
+        "peak_rss_mb": 549.33984375,
+        "energy_kwh": 0.00019931068897162117,
+        "has_cost": true
+      },
+      {
+        "run_id": "6709a5cd85424986af4a93afe85465ca",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:14:36.342+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.4,
+        "peak_rss_mb": 379.88671875,
+        "energy_kwh": 8.677148612331685e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "e329ecf87fcf4df58c6ebca15adc1223",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:15:27.621+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.97,
+        "peak_rss_mb": 379.67578125,
+        "energy_kwh": 1.097219661493129e-05,
+        "has_cost": true
+      },
+      {
+        "run_id": "3251af8d4df8463aae104ebea12976b1",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:16:15.803+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.55,
+        "peak_rss_mb": 380.29296875,
+        "energy_kwh": 9.12464258765085e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "4da2c6c9d1b4424688dcd7a33d52a02c",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:24:29.897+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.7199999999999998,
+        "peak_rss_mb": 378.55859375,
+        "energy_kwh": 9.697100520274854e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "5700eacfb9bf47198e048ef1b426c7d5",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:25:18.453+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.4800000000000004,
+        "peak_rss_mb": 380.0234375,
+        "energy_kwh": 8.810368302101236e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "0ecc3392bd124ab399eac5123ae4eeef",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:26:03.708+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.62,
+        "peak_rss_mb": 382.1484375,
+        "energy_kwh": 9.453303082075376e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "c7baf7c018c943b6acddafa7d51b552f",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:26:48.757+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.4399999999999995,
+        "peak_rss_mb": 382.2265625,
+        "energy_kwh": 9.038762398375507e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "0638978635e04d1fb27516421b42bbde",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:27:35.515+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.5399999999999996,
+        "peak_rss_mb": 381.40625,
+        "energy_kwh": 9.233598924984585e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "a33f74f89c794474bc586df8f0998f03",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:28:20.399+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.5900000000000003,
+        "peak_rss_mb": 380.59375,
+        "energy_kwh": 9.168507503095098e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "fca08bbf11b94c14a846603bce75f37b",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:29:05.652+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.6799999999999997,
+        "peak_rss_mb": 379.7578125,
+        "energy_kwh": 9.474747599212423e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "0e4f0c13f00343abb0b35ec60489cc58",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:29:49.655+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.4700000000000006,
+        "peak_rss_mb": 376.98046875,
+        "energy_kwh": 8.969155111753072e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "1bda918b8877401caa53449031d3cadd",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:30:35.933+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.41,
+        "peak_rss_mb": 375.609375,
+        "energy_kwh": 8.528025858229019e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "eaf2b9c90b9a4a278b3c8ccf73bd7953",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:31:25.453+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.5500000000000007,
+        "peak_rss_mb": 379.625,
+        "energy_kwh": 9.145841057889916e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "2e6841c283ea4860ab4505284f3f035b",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:32:10.500+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.4599999999999995,
+        "peak_rss_mb": 380.5234375,
+        "energy_kwh": 9.02666570763376e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "06ae9f48f3bf492e988dec0f6f339ebe",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:32:56.904+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.4399999999999995,
+        "peak_rss_mb": 377.84375,
+        "energy_kwh": 9.12990506249361e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "df001006bfc74dfc9fd0aea779aba521",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:33:41.401+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.5199999999999996,
+        "peak_rss_mb": 377.6328125,
+        "energy_kwh": 8.975444736295643e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "8ed6bb1619b54afbadff12878bd117fb",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:34:26.172+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.6400000000000006,
+        "peak_rss_mb": 382.26953125,
+        "energy_kwh": 9.38424442089141e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "ce286c8697d24bc48fa33dc397027804",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:35:10.887+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.3799999999999994,
+        "peak_rss_mb": 379.62109375,
+        "energy_kwh": 8.81312667596685e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "35ebdad00111469eb671fd0a6a0532a5",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:35:56.137+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.3699999999999997,
+        "peak_rss_mb": 377.47265625,
+        "energy_kwh": 8.593393735010974e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "bff6de483d184abdb34db7ec10e17b3b",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:36:40.280+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.31,
+        "peak_rss_mb": 379.625,
+        "energy_kwh": 8.30883268317157e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "5831223975cd436b95ed48996f73a813",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:37:38.788+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.2,
+        "peak_rss_mb": 379.4296875,
+        "energy_kwh": 8.440057536117842e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "67dacac763e44db9bf88084ef7bc9fc7",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:38:39.240+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.1300000000000003,
+        "peak_rss_mb": 377.71484375,
+        "energy_kwh": 7.691994891705496e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "2e303d4ab61e4169b760a671aa3ed7af",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:39:38.920+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.1799999999999997,
+        "peak_rss_mb": 377.66796875,
+        "energy_kwh": 7.958930878285886e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "c9bdcb504c98462d80d5c995bdfc5fce",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:40:38.427+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.249999999999999,
+        "peak_rss_mb": 379.5,
+        "energy_kwh": 8.08777225231008e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "38018da54f4040e7b710c677a5ca57e8",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:41:37.799+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.31,
+        "peak_rss_mb": 373.8828125,
+        "energy_kwh": 8.30299540879e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "aed7f5d2383944b48f480b3df34cc035",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:42:38.260+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.26,
+        "peak_rss_mb": 377.76953125,
+        "energy_kwh": 8.097677257625219e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "9c9843fc66e44f8d8f6a5a1ccde31011",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:43:39.414+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.6599999999999997,
+        "peak_rss_mb": 379.03515625,
+        "energy_kwh": 9.75426274633443e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "0a6ee41fe54948eb8b13982998e1f083",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:44:46.137+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.54,
+        "peak_rss_mb": 379.515625,
+        "energy_kwh": 9.15026992939637e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "1e5215f9be6d409c9272c6660d6322d0",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:45:46.117+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.35,
+        "peak_rss_mb": 377.328125,
+        "energy_kwh": 8.666913270557118e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "c05d51d9cd4a482b9adfcfe11f67d003",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T19:47:04.638+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 4.449999999999999,
+        "peak_rss_mb": 367.03125,
+        "energy_kwh": 1.6168866131950387e-05,
+        "has_cost": true
+      },
+      {
+        "run_id": "360f042feed44ba2936801e2d4a852ce",
+        "kind": "monitoring:performance",
+        "start_time": "2026-12-08T19:48:01.144+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 59.559999999999995,
+        "peak_rss_mb": 547.83203125,
+        "energy_kwh": 0.0002173711849625083,
+        "has_cost": true
+      },
+      {
+        "run_id": "0ad1c33a09dd407982d808cd959d2ba6",
+        "kind": "monitoring:drift",
+        "start_time": "2026-12-08T22:01:10.957+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 2.6800000000000006,
+        "peak_rss_mb": 377.59765625,
+        "energy_kwh": 9.550211253681074e-06,
+        "has_cost": true
+      },
+      {
+        "run_id": "6a555056fc3247f1899850da52e15bf5",
+        "kind": "monitoring:performance",
+        "start_time": "2026-12-08T22:01:40.043+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 31.84,
+        "peak_rss_mb": 560.1328125,
+        "energy_kwh": 0.00011497040454760175,
+        "has_cost": true
+      },
+      {
+        "run_id": "e80c46eef87b4373a2e8fef19fcfc880",
+        "kind": "training",
+        "start_time": "2026-12-08T19:16:37.607+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 1163.76,
+        "peak_rss_mb": 730.0546875,
+        "energy_kwh": 0.001997977081850437,
+        "has_cost": true
+      },
+      {
+        "run_id": "11b206345c0c4549a5b3e941cb04c253",
+        "kind": "training",
+        "start_time": "2026-12-08T19:46:59.633+00:00",
+        "status": "FINISHED",
+        "cpu_time_s": 790.51,
+        "peak_rss_mb": 635.703125,
+        "energy_kwh": 0.0013633490361117644,
+        "has_cost": true
+      }
+    ]
+  }
+}

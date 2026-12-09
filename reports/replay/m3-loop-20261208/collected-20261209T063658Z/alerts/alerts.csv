@@ -1,0 +1,5 @@
+alertname,first_firing,last_firing,samples,labels
+ModelApiHighLatency,2026-12-08T18:41:06+00:00,2026-12-09T06:37:06+00:00,137,"{""alertname"": ""ModelApiHighLatency"", ""severity"": ""warning""}"
+AirflowDagRunFailed,2026-12-08T19:56:36+00:00,2026-12-08T22:30:06+00:00,80,"{""alertname"": ""AirflowDagRunFailed"", ""dag_id"": ""promotion"", ""severity"": ""warning""}"
+ModelApiHighErrorRate,2026-12-08T22:11:36+00:00,2026-12-08T22:16:06+00:00,10,"{""alertname"": ""ModelApiHighErrorRate"", ""severity"": ""critical""}"
+ModelReleaseAborted,2026-12-08T22:12:36+00:00,2026-12-08T22:16:36+00:00,9,"{""alertname"": ""ModelReleaseAborted"", ""exported_namespace"": ""serving"", ""name"": ""model-api"", ""phase"": ""Abort"", ""severity"": ""critical""}"

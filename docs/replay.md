@@ -10,8 +10,12 @@ sets `model.version` on `main` back after a loop run.
 once against the cluster** on 8 December 2026: one `replay dag-run` of `monitoring` and one
 `replay run` of a single day of 2024-01 with its month-end step, both without a correction of the
 driver (`reports/replay/trial-m3p2b-20261208-dag-run/`, `reports/replay/trial-m3p2b-20261208/`;
-see `docs/dags.md`). No retraining, promotion or rollback has gone through the driver yet, and
-the reset script has not called GitHub. The pipeline DAGs (`ingestion`, `training`, `monitoring`,
+see `docs/dags.md`). The closed-loop run of 8 and 9 December 2026 replayed 2024-01 and 2024-02
+through the driver with two retrainings (gate rejection, then a pass); the promotion it started
+failed because the checks of its pull request failed, and the promotion of version 2, a rollback
+test and a manual-approval test then ran through `replay dag-run`. The reset script ran once and
+found version 1 already on `main` (`docs/loop-run.md`).
+The pipeline DAGs (`ingestion`, `training`, `monitoring`,
 `promotion`) were not on `main` when the driver was written; DAG ids, parameters and task ids
 follow brief 3.8.
 
