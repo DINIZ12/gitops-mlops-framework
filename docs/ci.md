@@ -67,7 +67,10 @@ GitHub details: `uv sync --frozen` with the uv cache of `astral-sh/setup-uv` key
 `uv.lock`; workflow-level `permissions: contents: read`; a concurrency group per PR/ref
 (cancels superseded PR runs, never runs on `main`); `timeout-minutes` on every job; `build`
 waits for `lint` and `dockerfile-lint`; `scan` loads the image from the BuildKit GHA cache
-written by `build` (no image upload between jobs). Unit groups upload `.coverage.<group>` and a
+written by `build` (no image upload between jobs). `build` itself reads no layer cache
+(`no-cache: true`, about 1.5 minutes more per run), because the Dockerfiles run `apt-get upgrade`
+to take Debian security fixes and a cached layer is never run again; the local stage `build:*`
+passes `--no-cache` for the same reason (`docs/issues/ci.md`, incident of 9 December 2026). Unit groups upload `.coverage.<group>` and a
 JUnit file; the `coverage` job combines them.
 
 ## Running it locally
