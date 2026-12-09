@@ -731,8 +731,22 @@ def test_failed_monitoring_and_ingestion_stop(
 
 
 def test_background_load_follows_wait_rollout(
-    world: World, tmp_path: Path, contract, serving_config
+    world: World, tmp_path: Path, contract, serving_config, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    # The polls of the rollout last about 80 ms in all. Whether the background thread sends in
+    # that time depends on the scheduler, so while it runs the sleep waits (bounded) for its
+    # first request.
+    def sleep_until_background_sent(seconds: float) -> None:
+        time.sleep(min(seconds, 0.002))
+        deadline = time.monotonic() + 30
+        while (
+            any(t.name == "replay-background" for t in threading.enumerate())
+            and not any(tc == "warmup" for tc, _ in list(world.api.calls))
+            and time.monotonic() < deadline
+        ):
+            time.sleep(0.001)
+
+    monkeypatch.setitem(globals(), "_sleep", sleep_until_background_sent)
     world.airflow.retrain_dates = {"2024-01-02"}
     world.airflow.promotion = lambda conf: Plan(
         polls=40,
