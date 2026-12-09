@@ -685,6 +685,31 @@ def _ops(lt: ModuleType, kubectl: FakeKubectl, docker: FakeDocker, data: bytes) 
     )
 
 
+SAMPLES_WANTED = 3
+
+
+def _attack_lasts_until_sampled(
+    lt: ModuleType, kubectl: FakeKubectl, docker: FakeDocker, wanted: int, timeout_s: float = 30.0
+) -> Any:
+    """``docker`` whose ``attack`` call returns only after the sampler has read ``wanted`` times.
+
+    Waits on the real clock, bounded by ``timeout_s`` (a slow runner makes the test slower,
+    not failing).
+    """
+    sample_call = tuple(lt.SAMPLE_ARGS)
+
+    def call(args: Sequence[str], timeout: float) -> tuple[int, str, str]:
+        if len(args) > 3 and args[0] == "exec" and args[3] == "attack":
+            deadline = time.monotonic() + timeout_s
+            while time.monotonic() < deadline:
+                if kubectl.calls.count(sample_call) >= wanted:
+                    break
+                time.sleep(0.002)
+        return docker(args, timeout)
+
+    return call
+
+
 def test_trial_is_marked_and_writes_its_folder(
     lt: ModuleType,
     data_root: Path,
@@ -699,7 +724,11 @@ def test_trial_is_marked_and_writes_its_folder(
     out = tmp_path / "trial"
     argv = ["--trial", "--out", str(out), "--data-root", str(data_root)]
     argv += ["--tool-cache", str(tmp_path / "cache"), "--return-limit", "10"]
-    code = lt.main(argv, ops=_ops(lt, kubectl, docker, data))
+    # The fake attack returns at once, so without this the number of samples that the sampler
+    # thread writes would depend on how the machine schedules it. The attack now lasts until
+    # the sampler has taken SAMPLES_WANTED samples, as the real 20 s attack lasts for many.
+    attack_lasts = _attack_lasts_until_sampled(lt, kubectl, docker, SAMPLES_WANTED)
+    code = lt.main(argv, ops=_ops(lt, kubectl, attack_lasts, data))
     assert code == 0
     printed = json.loads(capsys.readouterr().out)
     result = json.loads((out / "result.json").read_text(encoding="utf-8"))
@@ -731,7 +760,8 @@ def test_trial_is_marked_and_writes_its_folder(
     assert docker.calls[-1][:2] == ["rm", "-f"]
     samples = (out / "samples.csv").read_text(encoding="utf-8").splitlines()
     assert samples[0].startswith("t_s,utc,phase,ready_replicas")
-    assert len(samples) >= 3
+    assert len(samples) - 1 >= SAMPLES_WANTED  # the header and at least the samples waited for
+    assert result["samples"] == {"file": "samples.csv", "count": len(samples) - 1}
 
 
 def test_git_ignores_only_the_raw_folder_of_a_result(lt: ModuleType) -> None:
