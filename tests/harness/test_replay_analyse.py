@@ -5,6 +5,7 @@ from __future__ import annotations
 import gzip
 import hashlib
 import json
+import math
 from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
@@ -198,6 +199,27 @@ def test_tests_and_effect_sizes_with_few_and_enough_pairs() -> None:
         assert t["cannot_reach_significance"] is False
 
 
+def test_zero_differences_do_not_count_towards_the_minimum_pairs() -> None:
+    # Six months, two of them with E == E_0: the test (zero_method "wilcox") drops the two
+    # zeros, so 4 differences remain and the smallest one-sided p is 1/16 > 0.05.
+    months = [
+        {"month": f"m{i}", "E": 4.0 + (0.0 if i < 2 else -0.1 * i), "E_b": 5.0, "E_B": 6.0}
+        for i in range(6)
+    ]
+    for r in months:
+        r["E_0"] = 4.0
+    t = an.run_tests(months)["tests"]["loop_below_l0"]
+    assert t["pairs"] == 6
+    assert t["zero_differences"] == 2
+    assert t["nonzero_pairs"] == 4
+    assert t["pvalue"] == pytest.approx(1 / 16)
+    assert t["cannot_reach_significance"] is True
+    # Six non-zero differences can reach significance (p = 1/64).
+    full = an.run_tests(months)["tests"]["loop_below_variant_b"]
+    assert full["nonzero_pairs"] == 6
+    assert full["cannot_reach_significance"] is False
+
+
 # --------------------------------------------------------------------------- rows and errors
 def test_evaluation_rows_and_four_errors_with_two_versions(contract: DataContract) -> None:
     month = aligned("2024-04", contract)
@@ -283,11 +305,18 @@ def test_cut_off_month_is_left_out(
             {"dag_id": "training", "run_id": "t-mar", "state": "failed"},
             {"dag_id": "training", "run_id": "t-apr", "state": "success"},
             {"dag_id": "promotion", "run_id": "p-apr", "state": "success"},
+            # started by hand after the end of March, not in the driver's record
+            {
+                "dag_id": "promotion",
+                "run_id": "p-late",
+                "state": "success",
+                "start_date": "2026-12-09T10:30:00Z",
+            },
         ],
         tasks=[
             {
                 "dag_id": "promotion",
-                "run_id": "p-apr",
+                "run_id": run_id,
                 "tasks": [
                     task(
                         "wait_merge", result={"merged": True, "merged_at": "2026-12-09T11:00:00Z"}
@@ -296,6 +325,7 @@ def test_cut_off_month_is_left_out(
                     task("finalize"),
                 ],
             }
+            for run_id in ("p-apr", "p-late")
         ],
     )
     for month, seed in (("2024-03", 1), ("2024-04", 2)):
@@ -340,8 +370,23 @@ def test_cut_off_month_is_left_out(
     pr11 = result["requirements"]["PR11"]
     assert [r["run_id"] for r in pr11["runs"]] == ["t-mar"]
     assert pr11["share"] == 0.0
+    # Left out and listed: the runs of April, and the run started after the end of March.
+    assert pr11["time_window"] == {
+        "since": "2026-12-09T08:00:00+00:00",
+        "until": "2026-12-09T10:00:00+00:00",
+    }
+    assert [(e["run_id"], e["reason"]) for e in pr11["excluded_runs"]] == [
+        ("t-apr", an.MONTH_CUT_OFF),
+        ("p-apr", an.MONTH_CUT_OFF),
+        ("p-late", an.OUTSIDE_WINDOW),
+    ]
+    assert pr11["excluded_counts"] == {an.MONTH_CUT_OFF: 2, an.OUTSIDE_WINDOW: 1}
     # PR5 and PR12 leave the cut-off month out too.
     assert result["requirements"]["PR5"]["values"] == []
+    assert result["requirements"]["PR5"]["excluded_counts"] == {
+        an.MONTH_CUT_OFF: 1,
+        an.OUTSIDE_WINDOW: 1,
+    }
     assert result["requirements"]["PR12"]["runs"] == 0
     assert result["requirements"]["PR12"]["runs_outside_replay"] == 1
     out = run / "analysis-x"
@@ -435,6 +480,243 @@ def test_pr11_classification(tmp_path: Path) -> None:
     ]
     assert out["by_dag_and_state"]["ingestion"] == {"success": 1, "failed": 1}
     assert len(out["manual_interventions"]) == 1
+
+
+def test_runs_outside_the_driver_record_are_listed_apart(tmp_path: Path) -> None:
+    """A8: runs the driver did not record are counted only inside the time window."""
+    promoted = [
+        task("wait_merge", result={"merged": True, "merged_at": "2026-12-09T09:10:00Z"}),
+        task("wait_rollout", end="2026-12-09T09:20:00Z"),
+        task("finalize"),
+    ]
+
+    def dag_run(dag_id: str, run_id: str, start: str | None, **extra: Any) -> dict[str, Any]:
+        return {
+            "dag_id": dag_id,
+            "run_id": run_id,
+            "state": "success",
+            "start_date": start,
+            **extra,
+        }
+
+    runs = [
+        dag_run("ingestion", "i-jan", "2026-12-09T09:00:00Z"),  # in the record (January)
+        dag_run("promotion", "p-hand", "2026-12-09T09:05:00Z"),  # by hand, inside the window
+        dag_run("monitoring", "m-old", "2026-12-09T07:00:00Z"),  # before the replay started
+        dag_run("promotion", "p-after", "2026-12-09T13:00:00Z"),  # after the end of the replay
+        # the driver's own run of February, started before it was stopped, never recorded
+        dag_run("monitoring", "m-pending", "2026-12-09T11:50:00Z"),
+        # queued, never started: placed by the time it was due
+        dag_run("training", "t-queued", None, run_after="2026-12-09T12:30:00Z", state="queued"),
+    ]
+    tasks = [{"dag_id": "promotion", "run_id": r, "tasks": promoted} for r in ("p-hand", "p-after")]
+    collected = an.Collected.load(collected_folder(tmp_path, dag_runs=runs, tasks=tasks))
+    folder = replay_folder(
+        tmp_path / "replay",
+        ["2024-01", "2024-02"],
+        ["2024-01/ingest"],
+        runs=[{"dag_id": "ingestion", "run_id": "i-jan", "step": "2024-01/ingest"}],
+    )
+    state = json.loads((folder / "state.json").read_text(encoding="utf-8"))
+    state["pending"] = {"step": "2024-02/03/monitor", "dag_id": "monitoring", "run_id": "m-pending"}
+    (folder / "state.json").write_text(json.dumps(state), encoding="utf-8")
+    run = an.ReplayRun.load(folder)
+    since, until = an.parse_time("2026-12-09T08:00:00Z"), an.parse_time("2026-12-09T12:00:00Z")
+
+    out = an.pr11(collected, run, ["2024-01"], since, until)
+    assert [(r["run_id"], r["month"], r["in_driver_record"]) for r in out["runs"]] == [
+        ("i-jan", "2024-01", True),
+        ("p-hand", "not recorded by the driver", False),
+    ]
+    assert out["final_runs"] == 2
+    assert [(e["run_id"], e["reason"]) for e in out["excluded_runs"]] == [
+        ("m-old", an.OUTSIDE_WINDOW),
+        ("p-after", an.OUTSIDE_WINDOW),
+        ("m-pending", an.MONTH_CUT_OFF),
+        ("t-queued", an.OUTSIDE_WINDOW),
+    ]
+    assert out["excluded_runs"][2]["month"] == "2024-02"
+    assert out["excluded_counts"] == {an.OUTSIDE_WINDOW: 3, an.MONTH_CUT_OFF: 1}
+    assert out["not_in_driver_record"] == {
+        "runs": ["p-hand"],
+        "final_runs": 1,
+        "without_manual_help": 1,
+    }
+    assert out["driver_record_only"] == {
+        "final_runs": 1,
+        "without_manual_help": 1,
+        "share": 1.0,
+        "met": True,
+    }
+    assert out["time_window"] == {
+        "since": "2026-12-09T08:00:00+00:00",
+        "until": "2026-12-09T12:00:00+00:00",
+    }
+    p5, p6 = an.pr5_pr6(collected, run, ["2024-01"], since, until)
+    assert [(v["run_id"], v["minutes"], v["in_driver_record"]) for v in p5["values"]] == [
+        ("p-hand", 10.0, False)
+    ]
+    assert [(e["run_id"], e["reason"]) for e in p5["excluded_runs"]] == [
+        ("p-after", an.OUTSIDE_WINDOW)
+    ]
+    assert p6["excluded_counts"] == {an.OUTSIDE_WINDOW: 1}
+    # Without a time window (the call of earlier versions) nothing is left out by time.
+    assert [r["run_id"] for r in an.pr11(collected, run, ["2024-01"])["runs"]] == [
+        "i-jan",
+        "p-hand",
+        "m-old",
+        "p-after",
+        "t-queued",
+    ]
+
+
+def test_pr4_records_a_deferred_training(tmp_path: Path) -> None:
+    """A6: the training of the ingestion skipped; a monitoring run trained the batch later."""
+
+    def ingestion(run_id: str, month: str, start: str, end: str) -> dict[str, Any]:
+        return {
+            "dag_id": "ingestion",
+            "run_id": run_id,
+            "state": "success",
+            "start_date": start,
+            "end_date": end,
+            "conf": {"month": month},
+        }
+
+    def training(run_id: str, start: str, end: str, **extra: Any) -> dict[str, Any]:
+        return {
+            "dag_id": "training",
+            "run_id": run_id,
+            "state": "success",
+            "start_date": start,
+            "end_date": end,
+            **extra,
+        }
+
+    def decided(batch: str, decision: str, trigger: str, reasons: list[str]) -> list[dict]:
+        return [
+            task("resolve_batch", result={"batch": batch, "trigger": trigger}),
+            task("decide_retrain", result={"decision": decision, "reasons": reasons}),
+        ]
+
+    asset = {"run_type": "asset_triggered", "triggered_by": "asset"}
+    runs = [
+        ingestion("i-jan", "2024-01", "2026-12-09T10:00:00Z", "2026-12-09T10:00:30Z"),
+        training("t-jan-skip", "2026-12-09T10:00:40Z", "2026-12-09T10:00:55Z", **asset),
+        training(
+            "t-jan-drift",
+            "2026-12-09T11:00:00Z",
+            "2026-12-09T11:07:00Z",
+            run_type="operator_triggered",
+            triggered_by="operator",
+            conf={"batch": "2024-01", "reason": "drift"},
+        ),
+        ingestion("i-feb", "2024-02", "2026-12-09T12:00:00Z", "2026-12-09T12:00:20Z"),
+        training("t-feb", "2026-12-09T12:00:30Z", "2026-12-09T12:06:00Z", **asset),
+        ingestion("i-mar", "2024-03", "2026-12-09T13:00:00Z", "2026-12-09T13:00:25Z"),
+        training("t-mar-skip", "2026-12-09T13:00:35Z", "2026-12-09T13:00:50Z", **asset),
+    ]
+    tasks = [
+        {
+            "dag_id": "training",
+            "run_id": "t-jan-skip",
+            "tasks": [
+                *decided("2024-01", "skip", "asset:validated-batch", ["no_condition"]),
+                task("skip_and_log"),
+                task("quality_gate", "skipped"),
+                task("register_challenger", "skipped"),
+            ],
+        },
+        {
+            "dag_id": "training",
+            "run_id": "t-jan-drift",
+            "tasks": [
+                *decided("2024-01", "retrain", "drift", ["drift"]),
+                task("quality_gate", end="2026-12-09T11:06:00Z", result={"verdict": "reject"}),
+                task(
+                    "register_challenger",
+                    end="2026-12-09T11:06:30Z",
+                    result={"registered_version": None},
+                ),
+            ],
+        },
+        {
+            "dag_id": "training",
+            "run_id": "t-feb",
+            "tasks": [
+                *decided("2024-02", "retrain", "asset:validated-batch", ["drift"]),
+                task("quality_gate", end="2026-12-09T12:05:00Z", result={"verdict": "pass"}),
+                task(
+                    "register_challenger",
+                    end="2026-12-09T12:05:30Z",
+                    result={"registered_version": 2},
+                ),
+            ],
+        },
+        {
+            "dag_id": "training",
+            "run_id": "t-mar-skip",
+            "tasks": [
+                *decided("2024-03", "skip", "asset:validated-batch", ["cooldown"]),
+                task("skip_and_log"),
+            ],
+        },
+    ]
+    collected = an.Collected.load(collected_folder(tmp_path, dag_runs=runs, tasks=tasks))
+    out = an.pr4(collected, ["2024-01", "2024-02", "2024-03"])
+    jan, feb, mar = out["values"]
+    # The measured value keeps its meaning: none for January and March.
+    assert [(v["month"], v["training_run_id"], v["minutes"]) for v in out["values"]] == [
+        ("2024-01", "t-jan-skip", None),
+        ("2024-02", "t-feb", 5.5),
+        ("2024-03", "t-mar-skip", None),
+    ]
+    assert out["measured"] == 1
+    assert out["paths"] == {"deferred": 1, "direct": 1, "skipped": 1}
+    assert (jan["ingestion_end"], jan["ingestion_seconds"]) == ("2026-12-09T10:00:30Z", 30.0)
+    direct = jan["direct_training"]
+    assert (direct["decision"], direct["outcome"], direct["triggered_by"]) == (
+        "skip",
+        "skipped",
+        "asset",
+    )
+    assert (direct["start"], direct["end"], direct["seconds"]) == (
+        "2026-12-09T10:00:40Z",
+        "2026-12-09T10:00:55Z",
+        15.0,
+    )
+    assert direct["decision_reasons"] == ["no_condition"]
+    later = jan["deferred_training"]
+    assert later == {
+        "run_id": "t-jan-drift",
+        "run_type": "operator_triggered",
+        "triggered_by": "operator",
+        "trigger": "drift",
+        "state": "success",
+        "start": "2026-12-09T11:00:00Z",
+        "end": "2026-12-09T11:07:00Z",
+        "seconds": 420.0,
+        "decision": "retrain",
+        "decision_reasons": ["drift"],
+        "outcome": "gate_verdict",
+        "outcome_task": "quality_gate",
+        "outcome_utc": "2026-12-09T11:06:00Z",
+        "gate_verdict": "reject",
+        "registered_version": None,
+    }
+    assert jan["path"] == "deferred"
+    assert jan["deferred_sum_seconds"] == 450.0
+    assert jan["deferred_sum_minutes"] == 7.5
+    assert feb["path"] == "direct"
+    assert feb["deferred_training"] is None
+    assert feb["deferred_sum_seconds"] is None
+    assert (feb["direct_training"]["outcome"], feb["direct_training"]["registered_version"]) == (
+        "registered",
+        2,
+    )
+    assert feb["direct_training"]["outcome_utc"] == "2026-12-09T12:05:30Z"
+    assert mar["path"] == "skipped"
+    assert mar["deferred_training"] is None
 
 
 def test_pr4_pr5_pr6_from_run_records(tmp_path: Path) -> None:
@@ -814,6 +1096,52 @@ def test_a_version_that_fails_a_check_is_not_used(
         models.serving_fit(an.version_infos(models.collected)["2"])
 
 
+def test_a_version_within_the_tolerance_is_used(
+    trained: SimpleNamespace, tiny_training: TrainingConfig, tmp_path: Path
+) -> None:
+    """A7: a logged MAE one float step away (Linux-trained, scored on Windows) is used."""
+    trained.frames_by_name = {str(m): f for m, f in trained.frames.items()}.__getitem__
+    logged = math.nextafter(trained.mae_a, math.inf)
+    v, r = version_records("2", trained, val_mae=logged)
+    collected = collected_folder(tmp_path / "run", versions=[v], runs=[r])
+    model_folder(collected, "2", trained)
+    models = models_for(collected, trained, tiny_training)
+    fit = models.serving_fit(an.version_infos(models.collected)["2"])
+    assert fit.checks["reproduction"] == "within_tolerance"
+    assert fit.checks["reproduction_rel_tol"] == 1e-12
+    check = fit.checks["val_mae_a"]
+    assert (check["scored"], check["logged"]) == (trained.mae_a, logged)
+    assert check["difference"] == trained.mae_a - logged
+    assert 0 < check["relative_difference"] <= 1e-12
+    assert check["reproduction"] == "within_tolerance"
+    assert fit.checks["val_mae_b"]["reproduction"] == "exact"
+    assert fit.checks["val_mae_b"]["difference"] == 0.0
+    text = an._reproduction_text({**fit.checks, "error": None})
+    assert text.startswith("reproduced within a relative difference of 1e-12 (a: scored")
+    counts = an.reproduction_counts(
+        {"2": {"error": None, **fit.checks}, "3": {"error": None, "reproduction": "exact"}}
+        | {"4": {"error": "version 4: mismatch", "reproduction": "not_used"}}
+    )
+    assert counts == {"exact": 1, "within_tolerance": 1, "not_used": 1}
+    # A relative difference above 1e-12 still stops the version.
+    v, r = version_records("2", trained, val_mae=trained.mae_a * (1 + 1e-11))
+    other = collected_folder(tmp_path / "run2", versions=[v], runs=[r])
+    model_folder(other, "2", trained)
+    models = models_for(other, trained, tiny_training)
+    with pytest.raises(an.ReproductionError, match="version 2: a scored on 2024-04 gives MAE"):
+        models.serving_fit(an.version_infos(models.collected)["2"])
+
+
+def test_reproduction_kind() -> None:
+    assert an.reproduction_kind(2.5, 2.5) == "exact"
+    assert an.reproduction_kind(2.5, math.nextafter(2.5, 0)) == "within_tolerance"
+    assert an.reproduction_kind(2.5, 2.5 * (1 + 2e-12)) is None
+    assert an.reproduction_kind(2.5, None) is None
+    assert an.reproduction_kind(math.nan, 2.5) is None
+    assert an.reproduction_kind(0.0, 0.0) == "exact"
+    assert an.reproduction_kind(1e-300, 0.0) is None
+
+
 def test_end_to_end_command(
     trained: SimpleNamespace,
     tiny_training: TrainingConfig,
@@ -898,6 +1226,15 @@ def test_end_to_end_command(
     assert manifest["labels"]["2024-03"]["raw_check"].startswith("md5 of the stored raw file")
     assert manifest["labels"]["2024-04"]["source"].startswith("feature table built from")
     assert manifest["serving_fits"]["2"]["error"] is None
+    assert manifest["serving_fits"]["2"]["reproduction"] == "exact"
+    assert manifest["serving_fit_reproduction"] == {
+        "exact": 2,
+        "within_tolerance": 0,
+        "not_used": 0,
+    }
+    assert "Reproduced exactly: 2; within a relative difference of 1e-12 (used): 0" in (
+        out / "analysis.md"
+    ).read_text(encoding="utf-8")
     detail = {r["month"]: r for r in manifest["monthly_detail"]}
     assert detail["2024-03"]["rows"] == 300
     assert detail["2024-04"]["rows_by_version"] == {"1": 150, "2": 150}

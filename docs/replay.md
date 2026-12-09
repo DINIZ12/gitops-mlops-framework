@@ -254,7 +254,7 @@ reason is in `manifest.json` and on stderr), 2 for missing or inconsistent input
 
 | Item | Definition in the code |
 |---|---|
-| Replayed months | months of `plan.months` whose step `<month>/ingest` is in `done`; the others are cut off, listed, and left out of every statistic (also of PR4, PR5, PR6, PR11, PR12 and the events; PR12 ends at the end of the step `<last replayed month>/ingest`) |
+| Replayed months | months of `plan.months` whose step `<month>/ingest` is in `done`; the others are cut off, listed, and left out of every statistic (also of PR4, PR5, PR6, PR11, PR12 and the events; PR12, and the runs that the driver did not record in PR5, PR6 and PR11, end at the end of the step `<last replayed month>/ingest`) |
 | Labels | unchanged month: the stored feature table, used only if `features_meta.json` names the sha256 of the stored raw file and the md5 of that file equals the cluster's ETag in `stores/raw.csv` (a multipart ETag is recorded as not comparable). Scenario month (`plan.scenario_month`): the shifted file in `<run>/files/` (sha256 checked against `records.json`), validated and turned into a feature table with the framework's `validate_month` and `features_month` in a temporary store |
 | Evaluation rows | the label rows that `monitoring.performance.online_error` pairs with a live record of the kept prediction log of the month (`read_prediction_log`, pick-up dates of the month); the pairing is repeated with the same functions to keep row numbers and checked against `online_error` (count and MAE) |
 | `E` | `online_error(...)["mae"]`: MAE of the served (clipped) predictions |
@@ -262,14 +262,22 @@ reason is in `manifest.json` and on stderr), 2 for missing or inconsistent input
 | `E_0` | variant (a) of registered version 1 (L0), clipped; its logged `val_mae` must be 2.668716115371728 |
 | Report value | `online.mae` of the collected performance report of the month; `report_difference = E - report value` |
 | Effect sizes | `rho_B = 1 - sum E / sum E_B`, `rho_L = 1 - sum E / sum E_0` over the months with both values |
-| Tests | `scipy.stats.wilcoxon(x, y, alternative="less", zero_method="wilcox", method="auto")` for `E_b < E_B`, `E < E_b`, `E < E_0`; recorded: pairs, zero differences, statistic, p, the method SciPy chose (its rule for `auto`), SciPy version. Holm adjustment written out (`holm`), family-wise level 0.05; fewer than 6 pairs: computed and marked "cannot reach significance"; no non-zero difference: not computable (p empty, not counted by Holm) |
+| Tests | `scipy.stats.wilcoxon(x, y, alternative="less", zero_method="wilcox", method="auto")` for `E_b < E_B`, `E < E_b`, `E < E_0`; recorded: pairs, zero differences, pairs with a non-zero difference (`nonzero_pairs`), statistic, p, the method SciPy chose (its rule for `auto`), SciPy version. Holm adjustment written out (`holm`), family-wise level 0.05; fewer than 6 pairs with a non-zero difference (the test drops zero differences): computed and marked "cannot reach significance"; no non-zero difference: not computable (p empty, not counted by Holm) |
 
 **Models.** The models are the ones the cluster trained, from `collected-*/mlflow/models/`. A
 version is used only if (i) the LF-normalised text hash (`common.lineage.model_text_sha256`)
 of the collected booster equals the `booster_sha256` of the run's `stages/fit.json`, for
 variant (a) and (b), and (ii) variant (a), variant (b) and B0, scored on the validation month of
 their training with the labels defined above, give the logged `val_mae`,
-`variant_b_val_mae` and `b0_val_mae` exactly (`training.pipeline.evaluate_predictions`). B0 is
+`variant_b_val_mae` and `b0_val_mae` (`training.pipeline.evaluate_predictions`). Exact equality
+is the primary result (`reproduction: "exact"`). The models are trained in the Linux container
+and scored on the Windows host, so a version whose scored and logged values differ by a
+relative difference of at most 1e-12 (`REPRODUCTION_REL_TOL`, decision of 9 December 2026) is
+still used and recorded as `reproduction: "within_tolerance"`, with both floats, the
+difference and the relative difference per model (`val_mae_a`, `val_mae_b`, `val_mae_b0`); the
+hash check (i) stays exact. A larger difference stops the version. `manifest.json`
+(`serving_fit_reproduction`), `analysis.md` and the command's output give the counts of
+`exact`, `within_tolerance` and `not_used`. B0 is
 the run's `b0/b0_table.parquet`; without it, B0 is fitted again with `fit_baseline` on the
 window's feature tables (a group median). A version that fails is not used, and the message is
 in `manifest.json` (`serving_fits`). A copy registered by the fault drills (tag
@@ -282,6 +290,16 @@ in `manifest.json` (`serving_fits`). A copy registered by the fault drills (tag
   minutes from the start of the ingestion run to the end of `register_challenger` when its result
   holds a `registered_version`, else to the end of `quality_gate` (after a gate rejection both
   tasks succeed and `register_challenger` returns `registered_version: null`). Target 30 minutes.
+  The analysis sets no verdict rule beyond this; each value also carries the facts for one:
+  `ingestion_end`, `ingestion_seconds`; `direct_training` (that first training run: run id,
+  `run_type`, `triggered_by`, `trigger`, start, end, seconds, `decision` `retrain` or `skip`
+  with its reasons, `outcome` `registered`, `gate_verdict`, `skipped` or `no_gate_verdict`, the
+  task and time of the outcome, the gate verdict, the registered version); `deferred_training`
+  (same fields) when the first run did not decide `retrain` and a later training run of the
+  batch did, before the next ingestion run of the month (for example a run that the
+  `monitoring` DAG started on drift days later); `deferred_sum_seconds` and
+  `deferred_sum_minutes` (the ingestion run's duration plus the deferred training run's
+  duration); `path` (`direct`, `deferred`, `skipped`, `not_trained`), counted in `paths`.
 - PR5: per `promotion` run whose `finalize` succeeded, minutes from `merged_at` of the
   `wait_merge` result (else the merge time of the pull request in `github/pull_requests.json`)
   to the end of `wait_rollout`. Target 30 minutes.
@@ -307,6 +325,18 @@ in `manifest.json` (`serving_fits`). A copy registered by the fault drills (tag
   failed (`not_merged` failed; reason `not_merged: checks_failed` from the `wait_merge` result).
   Runs not final are listed apart. Manual interventions: `stopped` and `interrupted` entries of the driver's
   timeline and every resume. Target at least 95 %.
+- Runs counted in PR5, PR6 and PR11 (`RunScope`): a run of the driver's record
+  (`records.json`; also the run the driver had started for its current step, `state.pending`)
+  counts when the month of its step is replayed; otherwise it is left out with the reason
+  `month cut off`. A run that the driver did not record (started by hand, or by an event the
+  driver did not wait for) is left out with the reason `outside the time window` when it
+  started (else was due or queued) before the start of the replay or after its end (the end of
+  the step `<last replayed month>/ingest` when months are cut off, as for PR12); inside the
+  window it counts as before, with `in_driver_record: false` and the reason
+  `not in the driver's record`. Added to `requirements.json`: `time_window`, `excluded_runs`
+  (run, DAG, month, state, times, `triggered_by`, reason) and `excluded_counts` in PR5, PR6 and
+  PR11; in PR11 also `not_in_driver_record` (run ids, final runs, runs without manual help) and
+  `driver_record_only` (final runs, runs without manual help, share, met).
 - PR12: MLflow runs with tag `role=challenger` (training) or `monitoring` = `drift` or
   `performance`, started between the start and the end of the replay; share with
   `cost_cpu_time_s`, `cost_peak_rss_mb` and `cost_energy_kwh`, sums of CPU time and energy.
