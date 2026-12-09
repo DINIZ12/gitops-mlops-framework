@@ -47,9 +47,18 @@ log = logging.getLogger("harness.replay")
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PIPELINE_DAGS = ("ingestion", "training", "monitoring", "promotion")
 #: Family-wise level of the three tests and the pair count below which the tests are
-#: computed but marked "cannot reach significance" (M4 brief 7).
+#: computed but marked "cannot reach significance" (M4 brief 7). The count is of the pairs
+#: with a non-zero difference: the test (``zero_method="wilcox"``) drops zero differences.
 ALPHA = 0.05
 MIN_PAIRS = 6
+#: Largest relative difference between a re-computed and a logged validation MAE with which a
+#: serving fit is still used (decision of 9 December 2026): the models are trained in the
+#: Linux container and scored on the Windows host. Exact equality stays the primary result.
+REPRODUCTION_REL_TOL = 1e-12
+#: Why a DAG run is listed apart from the figures of PR5, PR6 and PR11.
+NOT_IN_RECORD = "not in the driver's record"
+MONTH_CUT_OFF = "month cut off"
+OUTSIDE_WINDOW = "outside the time window"
 #: Targets of the requirements (report Table 21).
 PR4_MINUTES = 30.0
 PR5_MINUTES = 30.0
@@ -216,6 +225,7 @@ def run_tests(monthly: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     for name, xk, yk, hypothesis in TESTS:
         rows = [r for r in monthly if r.get(xk) is not None and r.get(yk) is not None]
         res = wilcoxon_less([r[xk] for r in rows], [r[yk] for r in rows])
+        nonzero = len(rows) - res["zero_differences"]
         res.update(
             {
                 "hypothesis": hypothesis,
@@ -223,7 +233,8 @@ def run_tests(monthly: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
                 "y": yk,
                 "alternative": "less (x < y)",
                 "months": [r["month"] for r in rows],
-                "cannot_reach_significance": len(rows) < MIN_PAIRS,
+                "nonzero_pairs": nonzero,
+                "cannot_reach_significance": nonzero < MIN_PAIRS,
             }
         )
         results[name] = res
@@ -320,6 +331,88 @@ class ReplayRun:
     def run_month(self) -> dict[str, str]:
         """Month of every recorded DAG run (from the step that recorded it)."""
         return {str(r["run_id"]): str(r.get("step", ""))[:7] for r in self.runs if r.get("step")}
+
+    def pending_run_month(self) -> dict[str, str]:
+        """Month of the run the driver had started for its current step (``state.pending``),
+        which is not in ``records.json`` when the driver was stopped before recording it."""
+        pending = self.state.get("pending") or {}
+        if pending.get("run_id") and pending.get("step"):
+            return {str(pending["run_id"]): str(pending["step"])[:7]}
+        return {}
+
+
+# --------------------------------------------------------------------------- run scope
+def run_time(r: Mapping[str, Any]) -> datetime | None:
+    """Start of a DAG run; for a run that has not started, the time it was due or queued."""
+    for key in ("start_date", "run_after", "queued_at", "logical_date"):
+        moment = parse_time(r.get(key))
+        if moment is not None:
+            return moment
+    return None
+
+
+@dataclass(frozen=True)
+class RunScope:
+    """Where a collected DAG run belongs for PR5, PR6 and PR11.
+
+    ``reason`` ``None``: a run of the driver's record of a replayed month, counted.
+    :data:`NOT_IN_RECORD`: the driver did not record the run (started by hand, or by an event
+    the driver did not wait for) and it started inside the time window of the replay; counted
+    as before, and listed by run id. :data:`MONTH_CUT_OFF` (the month of the step that recorded
+    or started the run is not replayed) and :data:`OUTSIDE_WINDOW` (not recorded and started
+    before the start or after the end of the replay): left out and listed with the reason.
+    """
+
+    month: str | None
+    reason: str | None
+    in_record: bool
+
+    @property
+    def counted(self) -> bool:
+        return self.reason in (None, NOT_IN_RECORD)
+
+
+def run_scope(
+    r: Mapping[str, Any],
+    recorded: Mapping[str, str],
+    pending: Mapping[str, str],
+    months: Sequence[str],
+    since: datetime | None,
+    until: datetime | None,
+) -> RunScope:
+    run_id = str(r["run_id"])
+    if run_id in recorded:
+        month = recorded[run_id]
+        return RunScope(month, None if month in months else MONTH_CUT_OFF, True)
+    if run_id in pending:
+        month = pending[run_id]
+        return RunScope(month, NOT_IN_RECORD if month in months else MONTH_CUT_OFF, False)
+    start = run_time(r)
+    if start is not None and (
+        (since is not None and start < since) or (until is not None and start > until)
+    ):
+        return RunScope(None, OUTSIDE_WINDOW, False)
+    return RunScope(None, NOT_IN_RECORD, False)
+
+
+def excluded_run(r: Mapping[str, Any], scope: RunScope) -> dict[str, Any]:
+    return {
+        "dag_id": r.get("dag_id"),
+        "run_id": r.get("run_id"),
+        "month": scope.month,
+        "state": r.get("state"),
+        "start_date": r.get("start_date"),
+        "run_after": r.get("run_after"),
+        "triggered_by": r.get("triggered_by"),
+        "reason": scope.reason,
+    }
+
+
+def time_window(since: datetime | None, until: datetime | None) -> dict[str, str | None]:
+    return {
+        "since": None if since is None else iso(since),
+        "until": None if until is None else iso(until),
+    }
 
 
 @dataclass
@@ -469,6 +562,24 @@ class ModelProvider(Protocol):
 REFERENCE_MAE = 2.668716115371728
 
 
+def relative_difference(scored: float, logged: float | None) -> float | None:
+    """``|scored - logged| / |logged|`` (``None`` without a logged value or with 0 logged)."""
+    if logged is None or logged == 0:
+        return None
+    return abs(scored - logged) / abs(logged)
+
+
+def reproduction_kind(scored: float, logged: float | None) -> str | None:
+    """``exact`` (equal floats), ``within_tolerance`` (relative difference at most
+    :data:`REPRODUCTION_REL_TOL`) or ``None`` (not reproduced: the version is not used)."""
+    if logged is None:
+        return None
+    if scored == logged:
+        return "exact"
+    rel = relative_difference(scored, logged)
+    return "within_tolerance" if rel is not None and rel <= REPRODUCTION_REL_TOL else None
+
+
 class CollectedModels:
     """Serving fits and L0 from the model files the collector kept (``--keep-models``).
 
@@ -476,8 +587,11 @@ class CollectedModels:
     equals the ``booster_sha256`` of the training run (stage record ``stages/fit.json``) for
     variant (a) and (b); (ii) variant (a), variant (b) and B0, scored on the validation month
     of the training with the labels of :class:`Labels`, give the logged validation MAE
-    exactly. B0 comes from the run's ``b0/b0_table.parquet``; when the run has none it is
-    fitted again with the framework's ``fit_baseline`` on the window's feature tables.
+    exactly (``reproduction: "exact"``) or with a relative difference of at most
+    :data:`REPRODUCTION_REL_TOL` (``"within_tolerance"``, both floats and the difference are
+    recorded); a larger difference stops the version. B0 comes from the run's
+    ``b0/b0_table.parquet``; when the run has none it is fitted again with the framework's
+    ``fit_baseline`` on the window's feature tables.
     """
 
     def __init__(
@@ -553,18 +667,29 @@ class CollectedModels:
             validation = self.tables(info.validation_month)
         except LabelError as exc:
             raise ReproductionError(f"version {v}: {exc}") from None
+        kinds = []
         for name, model, logged_mae in (
             ("a", predictors["a"], info.val_mae),
             ("b", predictors["b"], info.variant_b_val_mae),
             ("b0", b0, info.b0_val_mae),
         ):
             mae = evaluate_predictions(validation, model.predict(validation), self.config).mae
-            checks[f"val_mae_{name}"] = {"scored": mae, "logged": logged_mae}
-            if logged_mae is None or mae != logged_mae:
+            kind = reproduction_kind(mae, logged_mae)
+            checks[f"val_mae_{name}"] = {
+                "scored": mae,
+                "logged": logged_mae,
+                "difference": None if logged_mae is None else mae - logged_mae,
+                "relative_difference": relative_difference(mae, logged_mae),
+                "reproduction": kind,
+            }
+            if kind is None:
                 raise ReproductionError(
                     f"version {v}: {name} scored on {info.validation_month} gives MAE "
                     f"{mae!r}, the run logged {logged_mae!r}"
                 )
+            kinds.append(kind)
+        checks["reproduction"] = "exact" if set(kinds) == {"exact"} else "within_tolerance"
+        checks["reproduction_rel_tol"] = REPRODUCTION_REL_TOL
         return ServingFit(
             version=v,
             batch=info.batch,
@@ -870,22 +995,31 @@ def failure_reason(dag_id: str, tasks: Sequence[Mapping[str, Any]]) -> str | Non
     return f"not_merged: {reason}"
 
 
-def pr11(collected: Collected, run: ReplayRun, months: Sequence[str]) -> dict[str, Any]:
-    run_month = run.run_month()
-    rows = []
+def pr11(
+    collected: Collected,
+    run: ReplayRun,
+    months: Sequence[str],
+    since: datetime | None = None,
+    until: datetime | None = None,
+) -> dict[str, Any]:
+    """PR11 over the collected runs of the pipeline DAGs; see :class:`RunScope` for the runs
+    that are left out (cut-off month, outside the time window ``[since, until]``)."""
+    recorded, pending = run.run_month(), run.pending_run_month()
+    rows, excluded = [], []
     for r in collected.dag_runs:
         if r.get("dag_id") not in PIPELINE_DAGS:
             continue
         tasks = collected.tasks.get((str(r["dag_id"]), str(r["run_id"])), [])
-        month = run_month.get(str(r["run_id"]))
-        if month and month not in months:
-            continue  # a cut-off month is left out of every statistic
+        scope = run_scope(r, recorded, pending, months, since, until)
+        if not scope.counted:
+            excluded.append(excluded_run(r, scope))
+            continue  # a cut-off month is left out of every statistic, and so is a run outside
         cls = classify_run(str(r["dag_id"]), r.get("state"), tasks)
         rows.append(
             {
                 "dag_id": r["dag_id"],
                 "run_id": r["run_id"],
-                "month": month or "not recorded by the driver",
+                "month": scope.month or "not recorded by the driver",
                 "state": r.get("state"),
                 "class": cls,
                 "failed_tasks": sorted(
@@ -895,10 +1029,14 @@ def pr11(collected: Collected, run: ReplayRun, months: Sequence[str]) -> dict[st
                     str(t.get("task_id")) for t in tasks if t.get("state") == "upstream_failed"
                 ),
                 "reason": failure_reason(str(r["dag_id"]), tasks) if cls == "failed" else None,
+                "in_driver_record": scope.in_record,
             }
         )
     final = [r for r in rows if r["class"] != "not_final"]
     ok = [r for r in final if r["class"] in ("success", "failed_as_designed")]
+    final_in = [r for r in final if r["in_driver_record"]]
+    ok_in = [r for r in ok if r["in_driver_record"]]
+    share_in = len(ok_in) / len(final_in) if final_in else None
     by_dag: dict[str, Counter[str]] = defaultdict(Counter)
     for r in rows:
         by_dag[r["dag_id"]][str(r["state"])] += 1
@@ -924,6 +1062,20 @@ def pr11(collected: Collected, run: ReplayRun, months: Sequence[str]) -> dict[st
         "not_final_runs": [r for r in rows if r["class"] == "not_final"],
         "manual_interventions": interventions,
         "runs": rows,
+        "time_window": time_window(since, until),
+        "excluded_runs": excluded,
+        "excluded_counts": dict(Counter(str(e["reason"]) for e in excluded)),
+        "not_in_driver_record": {
+            "runs": [r["run_id"] for r in rows if not r["in_driver_record"]],
+            "final_runs": len(final) - len(final_in),
+            "without_manual_help": len(ok) - len(ok_in),
+        },
+        "driver_record_only": {
+            "final_runs": len(final_in),
+            "without_manual_help": len(ok_in),
+            "share": share_in,
+            "met": None if share_in is None else share_in >= PR11_SHARE,
+        },
     }
 
 
@@ -953,23 +1105,106 @@ def _end(task: Mapping[str, Any] | None) -> str | None:
     return None if task is None else task.get("end_date")
 
 
+def _seconds(start: Any, end: Any) -> float | None:
+    minutes = minutes_between(start, end)
+    return None if minutes is None else minutes * 60.0
+
+
+def _training_end(tasks: Sequence[Mapping[str, Any]]) -> tuple[str | None, str | None]:
+    """(task, end) of the outcome of a training run: ``register_challenger`` when its result
+    holds a registered version, else ``quality_gate`` when the gate gave a verdict."""
+    register = next((x for x in tasks if x.get("task_id") == "register_challenger"), None)
+    gate = next((x for x in tasks if x.get("task_id") == "quality_gate"), None)
+    registered = (register or {}).get("return_value")
+    if (
+        register is not None
+        and register.get("state") == "success"
+        and isinstance(registered, Mapping)
+        and registered.get("registered_version") is not None
+    ):
+        return "register_challenger", _end(register)
+    if gate is not None and gate.get("state") in ("success", "failed"):
+        return "quality_gate", _end(gate)
+    return None, None
+
+
+def training_facts(t: Mapping[str, Any], tasks: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """What one training run did: trigger, times, decision and outcome (no verdict)."""
+    decided = _result(tasks, "decide_retrain")
+    dec = decided if isinstance(decided, Mapping) else {}
+    decision = dec.get("decision") or (
+        "skip" if _state(tasks, "skip_and_log") == "success" else None
+    )
+    resolved = _result(tasks, "resolve_batch")
+    trigger = (resolved.get("trigger") if isinstance(resolved, Mapping) else None) or dec.get(
+        "trigger"
+    )
+    gate = _result(tasks, "quality_gate")
+    report = gate.get("gate", gate) if isinstance(gate, Mapping) else None
+    registered = _result(tasks, "register_challenger")
+    end_task, end = _training_end(tasks)
+    if end_task == "register_challenger":
+        outcome = "registered"
+    elif end_task == "quality_gate":
+        outcome = "gate_verdict"  # a rejection: the gate ran, no version was registered
+    elif decision == "skip":
+        outcome = "skipped"
+    else:
+        outcome = "no_gate_verdict"
+    return {
+        "run_id": t.get("run_id"),
+        "run_type": t.get("run_type"),
+        "triggered_by": t.get("triggered_by"),
+        "trigger": trigger or (t.get("conf") or {}).get("reason"),
+        "state": t.get("state"),
+        "start": t.get("start_date"),
+        "end": t.get("end_date"),
+        "seconds": _seconds(t.get("start_date"), t.get("end_date")),
+        "decision": decision,
+        "decision_reasons": dec.get("reasons"),
+        "outcome": outcome,
+        "outcome_task": end_task,
+        "outcome_utc": end,
+        "gate_verdict": report.get("verdict") if isinstance(report, Mapping) else None,
+        "registered_version": registered.get("registered_version")
+        if isinstance(registered, Mapping)
+        else None,
+    }
+
+
 def pr4(collected: Collected, months: Sequence[str]) -> dict[str, Any]:
-    trainings = [r for r in collected.dag_runs if r.get("dag_id") == "training"]
-    values = []
+    """PR4 per replayed ingestion run, with the facts behind it (no verdict rule).
+
+    ``minutes`` (the measured value): start of the ingestion run to the registered challenger
+    or the gate verdict of the first training run of the batch that started after it (the run
+    of the asset event). ``direct_training``: that run. ``deferred_training``: when the first
+    run did not decide ``retrain`` (it skipped, or failed before a decision), the first later
+    training run of the batch that decided ``retrain`` and started before the next ingestion
+    run of the same month; ``deferred_sum_seconds`` is then the ingestion run's duration plus
+    that training run's duration (start to end of each DAG run).
+    """
+    trainings = []
+    for t in collected.dag_runs:
+        if t.get("dag_id") != "training":
+            continue
+        t_tasks = collected.tasks.get(("training", str(t["run_id"])), [])
+        t_start = parse_time(t.get("start_date") or t.get("run_after"))
+        trainings.append((t_start, _training_batch(t, t_tasks), t, t_tasks))
+    ingestions = []
     for r in collected.dag_runs:
         if r.get("dag_id") != "ingestion":
             continue
         tasks = collected.tasks.get(("ingestion", str(r["run_id"])), [])
-        month = _ingestion_month(r, tasks)
+        ingestions.append((_ingestion_month(r, tasks), parse_time(r.get("start_date")), r))
+    values = []
+    for month, start, r in ingestions:
         if month not in months:
             continue
-        start = parse_time(r.get("start_date"))
-        candidates = []
-        for t in trainings:
-            t_tasks = collected.tasks.get(("training", str(t["run_id"])), [])
-            t_start = parse_time(t.get("start_date") or t.get("run_after"))
-            if _training_batch(t, t_tasks) == month and start and t_start and t_start >= start:
-                candidates.append((t_start, t, t_tasks))
+        candidates = [
+            (t_start, t, t_tasks)
+            for t_start, batch, t, t_tasks in trainings
+            if batch == month and start and t_start and t_start >= start
+        ]
         entry: dict[str, Any] = {
             "month": month,
             "ingestion_run_id": r["run_id"],
@@ -980,27 +1215,60 @@ def pr4(collected: Collected, months: Sequence[str]) -> dict[str, Any]:
             "end": None,
             "minutes": None,
         }
+        direct, after = None, start
         if candidates:
-            _, t, t_tasks = min(candidates, key=lambda c: c[0])
+            after, t, t_tasks = min(candidates, key=lambda c: c[0])
             entry["training_run_id"] = t["run_id"]
-            register = next((x for x in t_tasks if x.get("task_id") == "register_challenger"), None)
-            gate = next((x for x in t_tasks if x.get("task_id") == "quality_gate"), None)
-            registered = (register or {}).get("return_value")
-            if (
-                register is not None
-                and register.get("state") == "success"
-                and isinstance(registered, Mapping)
-                and registered.get("registered_version") is not None
-            ):
-                entry.update(end_task="register_challenger", end=_end(register))
-            elif gate is not None and gate.get("state") in ("success", "failed"):
-                entry.update(end_task="quality_gate", end=_end(gate))
+            end_task, end = _training_end(t_tasks)
+            if end_task is not None:
+                entry.update(end_task=end_task, end=end)
             else:
                 entry["note"] = "no gate verdict in this training run (decision skip or failure)"
+            direct = training_facts(t, t_tasks)
         else:
             entry["note"] = "no training run of this batch after the ingestion run"
         entry["minutes"] = minutes_between(entry["ingestion_start"], entry["end"])
         entry["met"] = None if entry["minutes"] is None else entry["minutes"] <= PR4_MINUTES
+        entry["ingestion_end"] = r.get("end_date")
+        entry["ingestion_seconds"] = _seconds(r.get("start_date"), r.get("end_date"))
+        entry["direct_training"] = direct
+        deferred = None
+        if direct is None or direct["decision"] != "retrain":
+            next_ingest = min(
+                (s for m, s, _ in ingestions if m == month and s and start and s > start),
+                default=None,
+            )
+            found = [
+                (t_start, t, t_tasks)
+                for t_start, batch, t, t_tasks in trainings
+                if batch == month
+                and after
+                and t_start
+                and t_start > after
+                and (next_ingest is None or t_start < next_ingest)
+                and training_facts(t, t_tasks)["decision"] == "retrain"
+            ]
+            if found:
+                _, t, t_tasks = min(found, key=lambda c: c[0])
+                deferred = training_facts(t, t_tasks)
+        entry["deferred_training"] = deferred
+        if direct is not None and direct["decision"] == "retrain":
+            entry["path"] = "direct"
+        elif deferred is not None:
+            entry["path"] = "deferred"
+        elif direct is not None and direct["decision"] == "skip":
+            entry["path"] = "skipped"
+        else:
+            entry["path"] = "not_trained"
+        sum_s = None
+        if (
+            deferred is not None
+            and entry["ingestion_seconds"] is not None
+            and deferred["seconds"] is not None
+        ):
+            sum_s = entry["ingestion_seconds"] + deferred["seconds"]
+        entry["deferred_sum_seconds"] = sum_s
+        entry["deferred_sum_minutes"] = None if sum_s is None else sum_s / 60.0
         values.append(entry)
     measured = [v for v in values if v["minutes"] is not None]
     return {
@@ -1010,6 +1278,7 @@ def pr4(collected: Collected, months: Sequence[str]) -> dict[str, Any]:
         "measured": len(measured),
         "met_all": all(v["met"] for v in measured) if measured else None,
         "max_minutes": max((v["minutes"] for v in measured), default=None),
+        "paths": dict(Counter(v["path"] for v in values)),
     }
 
 
@@ -1122,17 +1391,24 @@ def abort_to_stable(
 
 
 def pr5_pr6(
-    collected: Collected, run: ReplayRun, months: Sequence[str]
+    collected: Collected,
+    run: ReplayRun,
+    months: Sequence[str],
+    since: datetime | None = None,
+    until: datetime | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
+    """PR5 and PR6 over the collected ``promotion`` runs; the runs left out (see
+    :class:`RunScope`) are listed in ``excluded_runs`` of both."""
     prs = {int(p["number"]): p for p in collected.pull_requests if p.get("number") is not None}
-    run_month = run.run_month()
-    promotions, rollbacks = [], []
+    recorded, pending = run.run_month(), run.pending_run_month()
+    promotions, rollbacks, excluded = [], [], []
     for r in collected.dag_runs:
         if r.get("dag_id") != "promotion":
             continue
-        month = run_month.get(str(r["run_id"]))
-        if month and month not in months:
-            continue  # a cut-off month is left out of every statistic
+        scope = run_scope(r, recorded, pending, months, since, until)
+        if not scope.counted:
+            excluded.append(excluded_run(r, scope))
+            continue  # a cut-off month is left out of every statistic, and so is a run outside
         tasks = collected.tasks.get(("promotion", str(r["run_id"])), [])
         merge = _result(tasks, "wait_merge")
         opened = _result(tasks, "open_pull_request")
@@ -1154,6 +1430,7 @@ def pr5_pr6(
                     "wait_rollout_end": _end(rollout_task),
                     "minutes": minutes,
                     "met": None if minutes is None else minutes <= PR5_MINUTES,
+                    "in_driver_record": scope.in_record,
                 }
             )
         revert = next((t for t in tasks if t.get("task_id") == REVERT_TASK), None)
@@ -1189,8 +1466,14 @@ def pr5_pr6(
                     "git_revert_measure": "duration of the task revert: revert pull request "
                     "opened, merged and rolled out (not the automatic rollback)",
                     "met": None if seconds is None else seconds <= PR6_SECONDS,
+                    "in_driver_record": scope.in_record,
                 }
             )
+    apart = {
+        "time_window": time_window(since, until),
+        "excluded_runs": excluded,
+        "excluded_counts": dict(Counter(str(e["reason"]) for e in excluded)),
+    }
     return (
         {
             "target": f"<= {PR5_MINUTES:g} minutes from the merge of the promotion pull request "
@@ -1199,6 +1482,7 @@ def pr5_pr6(
             "met_all": all(p["met"] for p in promotions if p["met"] is not None)
             if any(p["met"] is not None for p in promotions)
             else None,
+            **apart,
         },
         {
             "target": f"<= {PR6_SECONDS:g} seconds from the abort of the Rollout to only stable "
@@ -1207,6 +1491,7 @@ def pr5_pr6(
             "met_all": all(p["met"] for p in rollbacks if p["met"] is not None)
             if any(p["met"] is not None for p in rollbacks)
             else None,
+            **apart,
         },
     )
 
@@ -1459,6 +1744,32 @@ def _fmt(value: Any) -> str:
     return str(value)
 
 
+def _counts(counts: Mapping[str, int] | None) -> str:
+    return ", ".join(f"{k} {n}" for k, n in sorted((counts or {}).items())) or "none"
+
+
+def reproduction_counts(reproduction: Mapping[str, Mapping[str, Any]]) -> dict[str, int]:
+    """Serving fits by result: ``exact``, ``within_tolerance`` (both used) and ``not_used``."""
+    out = {"exact": 0, "within_tolerance": 0, "not_used": 0}
+    for info in reproduction.values():
+        kind = "not_used" if info.get("error") else info.get("reproduction") or "exact"
+        out[kind] += 1
+    return out
+
+
+def _reproduction_text(info: Mapping[str, Any]) -> str:
+    if info.get("reproduction") != "within_tolerance":
+        return "reproduced exactly"
+    parts = [
+        f"{name}: scored {c['scored']!r}, logged {c['logged']!r}, difference {c['difference']!r}"
+        for name in ("a", "b", "b0")
+        for c in [info.get(f"val_mae_{name}") or {}]
+        if c.get("reproduction") == "within_tolerance"
+    ]
+    tol = f"{REPRODUCTION_REL_TOL:g}"
+    return f"reproduced within a relative difference of {tol} ({'; '.join(parts)})"
+
+
 def render_markdown(result: Mapping[str, Any]) -> str:
     """``analysis.md``: definitions and tables, no interpretation."""
     lines = [
@@ -1523,21 +1834,26 @@ def render_markdown(result: Mapping[str, Any]) -> str:
     lines.append(
         f"| PR4 | {req['PR4']['target']} | {req['PR4']['measured']} batches measured, "
         f"max {_fmt(req['PR4']['max_minutes'])} min, all met: "
-        f"{_fmt(req['PR4']['met_all'])} |"
+        f"{_fmt(req['PR4']['met_all'])}; ingestion runs by path of the training: "
+        f"{_counts(req['PR4'].get('paths'))} |"
     )
     lines.append(
         f"| PR5 | {req['PR5']['target']} | {len(req['PR5']['values'])} promotions, "
-        f"all met: {_fmt(req['PR5']['met_all'])} |"
+        f"all met: {_fmt(req['PR5']['met_all'])}; promotion runs left out: "
+        f"{_counts(req['PR5'].get('excluded_counts'))} |"
     )
     lines.append(
         f"| PR6 | {req['PR6']['target']} | {len(req['PR6']['values'])} rollbacks "
         "(abort_to_stable_seconds; git_revert_seconds beside it in requirements.json), "
         f"all met: {_fmt(req['PR6']['met_all'])} |"
     )
+    p11 = req["PR11"]
+    not_recorded = (p11.get("not_in_driver_record") or {}).get("final_runs")
     lines.append(
-        f"| PR11 | {req['PR11']['target']} | {req['PR11']['without_manual_help']} of "
-        f"{req['PR11']['final_runs']} ({_fmt(req['PR11']['share'])}), met: "
-        f"{_fmt(req['PR11']['met'])} |"
+        f"| PR11 | {p11['target']} | {p11['without_manual_help']} of "
+        f"{p11['final_runs']} ({_fmt(p11['share'])}), met: {_fmt(p11['met'])}; of these, "
+        f"not in the driver's record: {_fmt(not_recorded)}; runs left out: "
+        f"{_counts(p11.get('excluded_counts'))} |"
     )
     lines.append(
         f"| PR12 | {req['PR12']['target']} | {req['PR12']['with_cost']} of "
@@ -1551,9 +1867,20 @@ def render_markdown(result: Mapping[str, Any]) -> str:
     for (month, event), n in sorted(counts.items()):
         lines.append(f"| {month} | {event} | {n} |")
     if result["reproduction"]:
-        lines += ["", "## Serving fits", "", "| Version | Result |", "|---|---|"]
+        counts = result.get("reproduction_counts") or reproduction_counts(result["reproduction"])
+        lines += [
+            "",
+            "## Serving fits",
+            "",
+            f"Reproduced exactly: {counts['exact']}; within a relative difference of "
+            f"{REPRODUCTION_REL_TOL:g} (used): {counts['within_tolerance']}; not used: "
+            f"{counts['not_used']}.",
+            "",
+            "| Version | Result |",
+            "|---|---|",
+        ]
         for v, info in sorted(result["reproduction"].items()):
-            lines.append(f"| {v} | {info.get('error') or 'reproduced exactly'} |")
+            lines.append(f"| {v} | {info.get('error') or _reproduction_text(info)} |")
     lines += [
         "",
         "## Repeated trips in the prediction log",
@@ -1658,7 +1985,7 @@ class Analysis:
                 except ReproductionError as exc:
                     log.error("%s", exc)
                     fits[v] = exc
-                    reproduction[v] = {"error": str(exc)}
+                    reproduction[v] = {"error": str(exc), "reproduction": "not_used"}
             values = month_errors(rows, fits, l0, self.clip)
             if self.config is not None and len(rows):
                 import numpy as np
@@ -1700,12 +2027,12 @@ class Analysis:
         )
         if cut_off:  # runs after the last replayed month belong to a cut-off month
             until = (self.run.month_end(months[-1]) or until) if months else since
-        p5, p6 = pr5_pr6(self.collected, self.run, months)
+        p5, p6 = pr5_pr6(self.collected, self.run, months, since, until)
         requirements = {
             "PR4": pr4(self.collected, months),
             "PR5": p5,
             "PR6": p6,
-            "PR11": pr11(self.collected, self.run, months),
+            "PR11": pr11(self.collected, self.run, months, since, until),
             "PR12": pr12(self.collected, since, until),
         }
         note = SLICES_NOTE if self.config is not None else "No slices: no training configuration."
@@ -1722,6 +2049,7 @@ class Analysis:
             "slices": slices,
             "slices_note": note,
             "reproduction": reproduction,
+            "reproduction_counts": reproduction_counts(reproduction),
             "l0": l0_info,
             "labels": self.label_info(),
             "errors": errors,
@@ -1772,6 +2100,7 @@ class Analysis:
                 "monthly_detail": result["monthly"],
                 "labels": result["labels"],
                 "serving_fits": result["reproduction"],
+                "serving_fit_reproduction": result["reproduction_counts"],
                 "l0": result["l0"],
                 "errors": result["errors"],
             },
@@ -1932,6 +2261,7 @@ def main(args: Any) -> int:
                 "months": result["months"],
                 "months_cut_off": result["months_cut_off"],
                 "not_analysed": failed,
+                "serving_fit_reproduction": result["reproduction_counts"],
             },
             indent=2,
         )
