@@ -114,7 +114,8 @@ It starts on a push to `main` that changes an image input, or by hand (`workflow
    another release.
 2. **Build and push** (job `images`, one leg per image). Each image goes to
    `ghcr.io/<lower-case owner>/mlops-<image>:<commit SHA>` with provenance (`mode=max`), an
-   SBOM and the OCI labels `source`, `revision` and `licenses`. The MLflow server image is not
+   SBOM and the OCI labels `source`, `revision` and `licenses`. The build reads no layer cache
+   (`no-cache: true`), so the `apt-get upgrade` layer is run again for every release. The MLflow server image is not
    released.
 3. **Scan.** The pushed image is scanned by its digest with the Trivy image pinned in `ci.yml`
    and the same gate as the `scan` job there (fixable CRITICAL/HIGH fail, `.trivyignore`
