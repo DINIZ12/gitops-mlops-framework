@@ -11,7 +11,8 @@ Every value below is read from the file named next to it or in section 11. Times
 Short names: `final/` is `reports/replay/final-20261209/`, `collected/` is
 `final/collected-20261210T033927Z/` (the final collection), `snapshot/` is
 `final/collected-20261210T042205Z/` (a later partial snapshot), `analysis/` is
-`final/analysis-20261210T043754Z/`.
+`final/analysis-20261210T043754Z/`, `last/` is `final/collected-20261210T083231Z/` (the last
+collection, before the cluster was destroyed for the rebuild check; section 5).
 
 ## 1. What was run
 
@@ -68,6 +69,7 @@ The result files of the driver record commit `ebd0828`, `git_dirty: false`, fram
 | 10 Dec 04:18:27 to 04:21:45 | Failed-release drill | `reports/cluster/canary-abort-final-20261210T041827Z.json` |
 | 10 Dec 04:22:05 to 04:22:07 | Snapshot of mail, alerts and cluster | `snapshot/manifest.json` |
 | 10 Dec 04:37:54 | Analysis written | `analysis/manifest.json` |
+| 10 Dec 08:32:31 to 08:36:52 | Last collection, after the measurements of 10 December | `last/manifest.json` |
 
 **The one stop and resume.** The promotion run of version 3 failed because the check `CI result`
 of its pull request #48 failed (`records.json`: `wait_merge` with `merged: false`, `reason:
@@ -203,6 +205,27 @@ and `ModelApiReplicasAtMaximum` were sent between 03:59:20 and 04:09:56 on 10 De
 the load test (which ended at 04:10:20); `ModelApiHighErrorRate` at 04:19:50 and `ModelReleaseAborted` at
 04:21:26, during the drill (section 9). This snapshot is newer than the final collection; the
 analysis uses the final collection.
+
+**Last collection** (`last/`, 08:32:31 to 08:36:52 on 10 December at commit `697e5a9`,
+`read_only: true`, no failed part; parts `monitoring`, `mlflow`, `models` (`stage_fit.json` of
+versions 1 to 9 only, `kept: false`), `airflow`, `mail`, `alerts`, `github`, `cluster`;
+`reference`, `predictions` and `stores` `skipped`). It was taken before the cluster was destroyed
+for the rebuild check, and it also holds what came after the final collection: 158 e-mails
+(80 firing, 78 resolved), 22 alert series (8 alert names), 1,865 DAG runs (one more promotion,
+`success`: the manual-approval test, docs/promotion.md), 1,934 MLflow runs in 3 experiments
+(alias `champion` on version 1), 19 pull requests of kinds `deploy` and `promote` (#60 of the
+timed deployment and #61 of the manual-approval test are new), and the events of namespace
+`serving` with last times from 07:55:35 to 08:21:40 (105) and of `mlops-core` from 07:49:24 to
+08:19:19 (139).
+The nine e-mails after the snapshot were sent from 04:22:26 to 08:02:50: two `[RESOLVED]` of the
+drill (`ModelReleaseAborted` 04:22:26, `ModelApiHighErrorRate` 04:25:50),
+`[FIRING:1] ModelInputDriftSignificant` at 07:17:53, during the supplementary load test
+(docs/load-test.md) `[FIRING:1] ModelApiHighLatency` at 07:21:20 and
+`[FIRING:1] ModelApiReplicasAtMaximum` at 07:36:25, both `[RESOLVED]` at 08:01:20 and 08:01:25,
+and during the manual-approval test, before its merge, `ModelApiHighLatency` firing at 08:01:50
+and resolved at 08:02:50. No e-mail in this collection was sent during the timed deployment
+(05:12 to 05:30, docs/cluster.md). The counts of the replay itself stay those of the final collection and the
+snapshot above.
 
 No e-mail of a quarantined batch exists: no batch failed the contract (section 3), and no
 message in either collection mentions a quarantine.
@@ -347,7 +370,11 @@ parameter on the Argo CD Application (`model.version=10`), which was removed at 
   version 9 as champion in both (`retrained_gate_verdict`, `retrained_champion_version`).
 - Each retraining added one MLflow run tagged `purpose=reproducibility-check` to the cluster's
   MLflow (`d856e15fb687499b9db46b2e29ff991a`, `87137f39add6472789c77d63067afce0`), after the
-  final collection: neither run id is in `collected/mlflow/runs.json`.
+  final collection: neither run id is in `collected/mlflow/runs.json`. Both are in
+  `last/mlflow/runs.json` (tag `purpose` `reproducibility-check`), with the runs
+  `batch-2023-12-seed42-variant-b` and `batch-2026-06-seed42-variant-b` and the drill's run
+  `faulty-failing-from-v9` (experiment `nyc-green-duration-harness-faults`): five runs more than
+  the final collection.
 
 ## 11. Evidence
 
@@ -360,6 +387,7 @@ parameter on the Argo CD Application (`model.version=10`), which was removed at 
 | `final/collected-20261209T080357Z/` to `final/collected-20261210T032351Z/` | 24 snapshots taken during the run |
 | `collected/` | final collection (all eleven parts `ok`): `manifest.json`, `airflow/`, `mlflow/` (runs, versions, model index, `stage_fit.json` of versions 1 to 9), `monitoring/`, `predictions/` (index, counts), `reference/`, `stores/`, `github/pull_requests.json`, `mail/messages.json`, `alerts/`, `cluster/` |
 | `snapshot/` | parts `mail`, `alerts`, `cluster` after the drill (the other parts `skipped`) |
+| `last/` | last collection before the rebuild check (section 5): parts `monitoring`, `mlflow`, `models` (metadata only), `airflow`, `mail`, `alerts`, `github`, `cluster`; `reference`, `predictions`, `stores` `skipped` |
 | `analysis/` | `analysis.md`, `monthly.csv`, `tests.json`, `requirements.json`, `events.csv`, `slices.csv`, `manifest.json` |
 | `reports/load-test-20261210T034404Z/` | load test of record: `result.json`, `samples.csv`, `level-*-report.json`, `level-*-hist.txt`, `console.txt` (`raw/` is ignored by Git and kept locally) |
 | `reports/cluster/load-test-events-20261210T041056Z.json` | events of namespace `serving` saved after the load test |
@@ -383,10 +411,18 @@ and are not committed (`docs/replay.md`, "Local-only files"); their indexes are.
 - `E < E_0` (H3) is not significant at the level 0.05 (section 6).
 - The final collection holds no events of namespace `serving` (`collected/manifest.json`, part
   `cluster`, `events-serving` 0); the snapshot holds 123.
-- Two MLflow runs of the reproducibility checks are not in the collected evidence (section 10).
+- Two MLflow runs of the reproducibility checks are not in the final collection; they are in the
+  last collection (section 10).
 
-## Not done
+## On other pages, and not done
 
-This page does not yet cover the manual-approval test of 10 December, the timed deployment, the
-CI self-test, the harness re-run and the final rebuild check. Their results come in a later pull
-request.
+- Manual-approval test of 10 December on the final system (FR15): promotion run
+  `replay__promotion__20261210T075811Z_8c454b`, pull request #61 merged by the repository owner
+  at 08:08:26, version 1 released through the canary steps (2,570 background requests, 0 failed)
+  and promoted, smoke test 32 of 32 (`reports/replay/final-manual-approval-20261210/`;
+  docs/promotion.md).
+- Timed deployment through CI/CD and Argo CD: docs/cluster.md. Local CI runs and faulty-change
+  self-test of 10 December: docs/ci.md. Supplementary load test at 60 to 90 requests/s:
+  docs/load-test.md.
+- Not covered yet: the harness re-run and the final rebuild check. Their results come in a later
+  pull request.
