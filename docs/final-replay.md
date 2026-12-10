@@ -313,7 +313,13 @@ parameter on the Argo CD Application (`model.version=10`), which was removed at 
 - 93.11 s from the start of the change to the abort; 6.52 s from the abort until only stable
   pods were left: **PR6 met** (`pr6_met: true`, limit 300 s). Stable pod-template hash
   unchanged (`hash_unchanged: true`); `min_ready_during_drill` 1.
-- Alert `ModelReleaseAborted` firing 55.09 s after the abort; its e-mail is in `snapshot/` (section 5).
+- Alert `ModelReleaseAborted`: `alert.seconds` 55.09. This is not counted from the abort.
+  `scripts/cluster_smoke.py` calls `wait_alert` only after only stable pods were left
+  (`seconds_abort_to_only_stable` 6.52) and the Argo CD Application was read
+  (`application_at_abort`); `wait_alert` then queries Prometheus every 5 s, and 55.09 s is the
+  time from its start to the query that found the alert firing. Measured from the abort the
+  alert was found 61.61 s later (6.52 s + 55.09 s) plus the time of the Application read, which
+  the file does not record. Its e-mail is in `snapshot/` (section 5).
 - Client during the canary phase: 997 requests, 657 answered, 340 with status 500, all answers
   from version 9 (`served_by_faulty_version` 0).
 - Afterwards: version 10 removed (`faulty_version_removed.removed: true`), the override removed,
