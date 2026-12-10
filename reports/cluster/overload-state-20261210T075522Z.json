@@ -1,0 +1,192 @@
+{
+ "what": "state of the model API after the supplementary load test (rates 60, 70, 80, 90 requests/s, reports/load-test-20261210T071952Z): read-only observation before any hand action",
+ "observed_utc": "2026-12-10T07:55:22+00:00",
+ "load_test_last_level_ended_utc": "2026-12-10T07:32:39.033+00:00",
+ "rollout": {
+  "phase": "Healthy",
+  "readyReplicas": 4,
+  "replicas": 4,
+  "availableReplicas": 4,
+  "stableRS": "6c8b5756d6",
+  "currentPodHash": "6c8b5756d6"
+ },
+ "autoscaler": {
+  "spec": {
+   "minReplicas": 1,
+   "maxReplicas": 4
+  },
+  "status": {
+   "currentReplicas": 4,
+   "desiredReplicas": 4,
+   "currentMetrics": [
+    {
+     "resource": {
+      "current": {
+       "averageUtilization": 200,
+       "averageValue": "501m"
+      },
+      "name": "cpu"
+     },
+     "type": "Resource"
+    }
+   ]
+  }
+ },
+ "top_pods": [
+  [
+   "model-api-6c8b5756d6-5dtjm",
+   "2m",
+   "591Mi"
+  ],
+  [
+   "model-api-6c8b5756d6-6vjnd",
+   "1000m",
+   "653Mi"
+  ],
+  [
+   "model-api-6c8b5756d6-pdm2g",
+   "1001m",
+   "650Mi"
+  ],
+  [
+   "model-api-6c8b5756d6-xstl7",
+   "2m",
+   "582Mi"
+  ]
+ ],
+ "pods": [
+  {
+   "name": "model-api-6c8b5756d6-5dtjm",
+   "created_utc": "2026-12-10T07:20:37Z",
+   "started_utc": "2026-12-10T07:20:38Z",
+   "restarts": 0,
+   "ready": true,
+   "metrics": {
+    "model_api_http_request_duration_seconds_count{endpoint=\"/v1/predict\",method=\"POST\"}": 12794.0,
+    "model_api_http_request_duration_seconds_sum{endpoint=\"/v1/predict\",method=\"POST\"}": 15126967.225982789,
+    "model_api_http_requests_in_flight": 1.0,
+    "model_api_predictions_total": 12794.0
+   },
+   "last_access_log_lines": [
+    {
+     "ts": "2026-12-10T07:53:06.103+00:00",
+     "path": "/v1/predict",
+     "status": 200,
+     "duration_ms": 1237419.449
+    },
+    {
+     "ts": "2026-12-10T07:53:06.103+00:00",
+     "path": "/v1/predict",
+     "status": 200,
+     "duration_ms": 112277.671
+    },
+    {
+     "ts": "2026-12-10T07:53:06.103+00:00",
+     "path": "/v1/predict",
+     "status": 200,
+     "duration_ms": 216627.47
+    }
+   ]
+  },
+  {
+   "name": "model-api-6c8b5756d6-6vjnd",
+   "created_utc": "2026-12-10T07:20:07Z",
+   "started_utc": "2026-12-10T07:20:08Z",
+   "restarts": 0,
+   "ready": true,
+   "metrics": {
+    "model_api_http_request_duration_seconds_count{endpoint=\"/v1/predict\",method=\"POST\"}": 4121.0,
+    "model_api_http_request_duration_seconds_sum{endpoint=\"/v1/predict\",method=\"POST\"}": 3814741.2600079966,
+    "model_api_http_requests_in_flight": 9810.0,
+    "model_api_predictions_total": 12897.0
+   },
+   "last_access_log_lines": [
+    {
+     "ts": "2026-12-10T07:55:20.578+00:00",
+     "path": "/v1/predict",
+     "status": 200,
+     "duration_ms": 1871376.605
+    },
+    {
+     "ts": "2026-12-10T07:55:21.022+00:00",
+     "path": "/v1/predict",
+     "status": 200,
+     "duration_ms": 1871670.597
+    },
+    {
+     "ts": "2026-12-10T07:55:22.323+00:00",
+     "path": "/v1/predict",
+     "status": 200,
+     "duration_ms": 1872654.484
+    }
+   ]
+  },
+  {
+   "name": "model-api-6c8b5756d6-pdm2g",
+   "created_utc": "2026-12-10T05:21:43Z",
+   "started_utc": "2026-12-10T05:22:08Z",
+   "restarts": 0,
+   "ready": true,
+   "metrics": {
+    "model_api_http_request_duration_seconds_count{endpoint=\"/v1/predict\",method=\"POST\"}": 6723.0,
+    "model_api_http_request_duration_seconds_sum{endpoint=\"/v1/predict\",method=\"POST\"}": 4748575.543519669,
+    "model_api_http_requests_in_flight": 9670.0,
+    "model_api_predictions_total": 16290.0
+   },
+   "last_access_log_lines": [
+    {
+     "ts": "2026-12-10T07:55:22.555+00:00",
+     "path": "/v1/predict",
+     "status": 200,
+     "duration_ms": 1861362.445
+    },
+    {
+     "ts": "2026-12-10T07:55:22.791+00:00",
+     "path": "/v1/predict",
+     "status": 200,
+     "duration_ms": 1859192.778
+    },
+    {
+     "ts": "2026-12-10T07:55:23.285+00:00",
+     "path": "/v1/predict",
+     "status": 200,
+     "duration_ms": 1859745.662
+    }
+   ]
+  },
+  {
+   "name": "model-api-6c8b5756d6-xstl7",
+   "created_utc": "2026-12-10T07:20:37Z",
+   "started_utc": "2026-12-10T07:20:38Z",
+   "restarts": 0,
+   "ready": true,
+   "metrics": {
+    "model_api_http_request_duration_seconds_count{endpoint=\"/v1/predict\",method=\"POST\"}": 12603.0,
+    "model_api_http_request_duration_seconds_sum{endpoint=\"/v1/predict\",method=\"POST\"}": 14524864.49151268,
+    "model_api_http_requests_in_flight": 1.0,
+    "model_api_predictions_total": 12603.0
+   },
+   "last_access_log_lines": [
+    {
+     "ts": "2026-12-10T07:52:33.563+00:00",
+     "path": "/v1/predict",
+     "status": 200,
+     "duration_ms": 1204508.9
+    },
+    {
+     "ts": "2026-12-10T07:52:33.563+00:00",
+     "path": "/v1/predict",
+     "status": 200,
+     "duration_ms": 246805.761
+    },
+    {
+     "ts": "2026-12-10T07:53:54.851+00:00",
+     "path": "/openapi.json",
+     "status": 200,
+     "duration_ms": 20.81
+    }
+   ]
+  }
+ ],
+ "finished_utc": "2026-12-10T07:55:24+00:00"
+}

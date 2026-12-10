@@ -1,0 +1,652 @@
+{
+  "what": "load test of the model API, kind cluster mlops (experiment E9: PR1, PR2, FR12)",
+  "trial": false,
+  "status": "completed",
+  "error": null,
+  "started_utc": "2026-12-10T07:19:52+00:00",
+  "folder": "reports/load-test-20261210T071952Z",
+  "settings": {
+    "rates_per_s": [
+      60,
+      70,
+      80,
+      90
+    ],
+    "step_seconds": 180,
+    "pause_between_levels_s": 0,
+    "sample_interval_s": 5.0,
+    "return_limit_s": 900.0,
+    "request_timeout_s": 10,
+    "keepalive": true,
+    "trips_per_request": 1,
+    "header": {
+      "X-Traffic-Class": "warmup"
+    }
+  },
+  "rules": {
+    "pr1_met": "At the level of 50 requests/s, the 95th percentile of the latency over the whole level is at most 0.100 s. The value of the last 60 s is reported next to it and does not change the verdict.",
+    "pr2_met": "At the level of 200 requests/s, the error share over the whole level is below 1 %, the rate actually offered is at least 99 % of 200/s, and the maximum of ready replicas is at most 4. The level of 300 requests/s is reported and does not change the verdict.",
+    "client_limited": "A level whose offered rate is below 99 % of its target is marked client_limited: true (the client, not the API, was the limit).",
+    "definitions": {
+      "latency": "per request, from vegeta's raw results: sent to response read or error (time-outs and connection errors included); percentiles linear-interpolated",
+      "error": "every request without a 2xx answer, time-outs and connection errors included",
+      "offered_rate_per_s": "requests / (last send time - first send time), vegeta's 'rate'",
+      "successes_per_s": "2xx answers / (end of the last answer - first send time)",
+      "last_60_s": "requests sent at least step_seconds - 60 s after the level's first one",
+      "ready_replicas": "status.readyReplicas of the Rollout, sampled every 5 s",
+      "replicas_at_start": "the last sample taken at or before the level's start",
+      "scale_up": "seconds from the level's start to the first sample in the level with more desired replicas than at its start, and to the first sample from then on in which the ready replicas reach the desired ones (that sample may lie after the level)",
+      "return_to_minimum": "seconds from the end of the last level to the first sample with the autoscaler's current replicas and the ready replicas equal to its minimum"
+    },
+    "limits": {
+      "pr1_rate_per_s": 50,
+      "pr1_p95_max_s": 0.1,
+      "pr2_rate_per_s": 200,
+      "pr2_error_share_below": 0.01,
+      "pr2_offered_min_share": 0.99,
+      "pr2_max_ready_replicas": 4
+    }
+  },
+  "stated_limits": [
+    "the load generator runs on the same workstation as the cluster (Docker Desktop)",
+    "one node (kind cluster mlops)",
+    "one run per level",
+    "requests of one trip each"
+  ],
+  "git": {
+    "commit": "cb007100aa2a6b46aa831fd1227ded4b0619312d",
+    "dirty": false
+  },
+  "requests": {
+    "month": "2023-12",
+    "stage": "validated",
+    "key": "green/2023-12/green_tripdata_2023-12.parquet",
+    "file_sha256": "8bbf226956a2e66217987170e28e98f4357311655bdb90f5c43cfce55b73fadc",
+    "population": "record rules of configs/data_contract.yaml (evaluation population)",
+    "choice": "numpy default_rng(42).choice(n, 1000, replace=False)",
+    "trips": 1000,
+    "trips_sha256": "c81264d841269259513c77c657274e78e3db1572aebe9c6f2f0046539b6ec2e9",
+    "body_builder": "trip_request of scripts/e2e_compose.py",
+    "checked_with": "PredictRequest of model_api.schemas (configs/serving.yaml limits)",
+    "target_url": "http://mlops-control-plane:30800/v1/predict",
+    "node_port_source": "deploy/kind/model-api-values.yaml (service.nodePort)",
+    "targets_file": "reports/load-test-20261210T071952Z/raw/targets.jsonl",
+    "targets_sha256": "46ee51f6a1761ec54b67bd76b4dce8ad0ae07ec56c33aba86146f6f555019fa9"
+  },
+  "tool": {
+    "vegeta": {
+      "version": "12.13.0",
+      "asset": "vegeta_12.13.0_linux_amd64.tar.gz",
+      "url": "https://github.com/tsenart/vegeta/releases/download/v12.13.0/vegeta_12.13.0_linux_amd64.tar.gz",
+      "archive_sha256": "e8759ce45c14e18374bdccd3ba6068197bc3a9f9b7e484db3837f701b9d12e61",
+      "archive_sha256_expected": "e8759ce45c14e18374bdccd3ba6068197bc3a9f9b7e484db3837f701b9d12e61",
+      "binary_sha256": "c54d905541485153542dfcb850f9ab8ef801e7ab1a652d2cfc69cafdd4a5363f",
+      "downloaded_now": false,
+      "version_output": [
+        "Version: v12.13.0",
+        "Commit: 507c4f028fbad80168f3b734dab9530d3aabfefa",
+        "Runtime: go1.22.12 linux/amd64",
+        "Date: 2025-10-31T11:31:52Z+0000"
+      ]
+    },
+    "image": "alpine:3.24.1@sha256:28bd5fe8b56d1bd048e5babf5b10710ebe0bae67db86916198a6eec434943f8b",
+    "image_pinned_in": "deploy/kind/airflow-values.yaml",
+    "network": "kind",
+    "container": "mlops-load-test-20261210t071952z"
+  },
+  "preconditions": {
+    "ok": true,
+    "problems": [],
+    "rollout": {
+      "phase": "Healthy",
+      "settled": true,
+      "ready_replicas": 1,
+      "stable_hash": "6c8b5756d6"
+    },
+    "autoscaler": {
+      "min_replicas": 1,
+      "max_replicas": 4,
+      "target": [
+        {
+          "averageUtilization": 70,
+          "type": "Utilization"
+        }
+      ],
+      "hpa_current_replicas": 1,
+      "hpa_desired_replicas": 1,
+      "cpu_utilization_pct": 0,
+      "rollout_replicas": 1,
+      "ready_pods": 1
+    },
+    "promotion_pods_active": [],
+    "deployed": {
+      "model_version": "9",
+      "image": "ghcr.io/diniz12/mlops-model-api@sha256:2a2c2281415069723576ec50bf2a77c2a7ba84d66c763583024cbf8e92ec3ea9",
+      "image_digest": "sha256:2a2c2281415069723576ec50bf2a77c2a7ba84d66c763583024cbf8e92ec3ea9",
+      "pods": [
+        "model-api-6c8b5756d6-pdm2g"
+      ],
+      "pod_image_ids": [
+        "ghcr.io/diniz12/mlops-model-api@sha256:2a2c2281415069723576ec50bf2a77c2a7ba84d66c763583024cbf8e92ec3ea9"
+      ]
+    },
+    "node_port": {
+      "values_file": 30800,
+      "service": [
+        30800
+      ]
+    },
+    "docker_network": {
+      "name": "kind",
+      "node_container_attached": true
+    }
+  },
+  "docker": {
+    "cpus": 16,
+    "memory_bytes": 16613826560,
+    "version": "29.1.3"
+  },
+  "return_to_minimum": {
+    "min_replicas": 1,
+    "reached": false,
+    "seconds_after_last_level": null,
+    "at_utc": null,
+    "limit_s": 900.0,
+    "limit_reached": true
+  },
+  "samples": {
+    "file": "samples.csv",
+    "count": 333
+  },
+  "levels": [
+    {
+      "target_rate_per_s": 60,
+      "started_utc": "2026-12-10T07:19:57.890+00:00",
+      "ended_utc": "2026-12-10T07:23:08.130+00:00",
+      "start_s": 0.208,
+      "end_s": 190.448,
+      "attack_exit_code": 0,
+      "attack_stderr": null,
+      "report_errors": [],
+      "seconds": 180,
+      "whole_level": {
+        "requests": 10800,
+        "offered_rate_per_s": 60.005731,
+        "successes_2xx": 26,
+        "errors": 10774,
+        "error_share": 0.997592593,
+        "successes_per_s": 0.136854,
+        "latency_s": {
+          "mean": 9.987900736,
+          "p50": 10.000373282,
+          "p95": 10.001075439,
+          "p99": 10.001235761,
+          "max": 10.011588281
+        },
+        "status_codes": {
+          "0": 10774,
+          "200": 26
+        },
+        "first_errors": [
+          "Post \"http://mlops-control-plane:30800/v1/predict\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
+        ]
+      },
+      "last_60_s": {
+        "requests": 3600,
+        "offered_rate_per_s": 60.01728,
+        "successes_2xx": 0,
+        "errors": 3600,
+        "error_share": 1.0,
+        "successes_per_s": 0.0,
+        "latency_s": {
+          "mean": 10.000548806,
+          "p50": 10.000469816,
+          "p95": 10.001130776,
+          "p99": 10.001291054,
+          "max": 10.005400681
+        },
+        "status_codes": {
+          "0": 3600
+        },
+        "first_errors": [
+          "Post \"http://mlops-control-plane:30800/v1/predict\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
+        ]
+      },
+      "client_limited": false,
+      "replicas": {
+        "ready_at_start": 1,
+        "ready_at_end": 4,
+        "ready_max": 4,
+        "desired_at_start": 1,
+        "desired_at_end": 4,
+        "desired_max": 4,
+        "cpu_utilization_pct_max": 400,
+        "pod_restarts_at_start": 0,
+        "pod_restarts_at_end": 0,
+        "samples_in_level": 38
+      },
+      "scale_up": {
+        "desired_before": 1,
+        "desired_after": 2,
+        "seconds_to_desired_increase": 9.803,
+        "seconds_to_all_desired_ready": 19.804,
+        "ready_after_level_end": false
+      },
+      "vegeta_report": {
+        "latencies": {
+          "total": 107869327950192,
+          "mean": 9987900736,
+          "50th": 10000374323,
+          "90th": 10000999850,
+          "95th": 10001075489,
+          "99th": 10001240617,
+          "max": 10011588281,
+          "min": 49712321
+        },
+        "bytes_in": {
+          "total": 4385,
+          "mean": 0.4060185185185185
+        },
+        "bytes_out": {
+          "total": 4484,
+          "mean": 0.4151851851851852
+        },
+        "earliest": "2026-12-10T07:19:58.134989905Z",
+        "latest": "2026-12-10T07:22:58.117799227Z",
+        "end": "2026-12-10T07:23:08.11861058Z",
+        "duration": 179982809322,
+        "wait": 10000811353,
+        "requests": 10800,
+        "rate": 60.00573077331043,
+        "throughput": 0.13685390302397446,
+        "success": 0.0024074074074074076,
+        "status_codes": {
+          "0": 10774,
+          "200": 26
+        },
+        "errors": [
+          "Post \"http://mlops-control-plane:30800/v1/predict\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
+        ]
+      },
+      "files": {
+        "vegeta_report": "level-060-report.json",
+        "histogram": "level-060-hist.txt",
+        "raw_results": "raw/level-060.bin",
+        "raw_results_csv": "raw/level-060.csv"
+      }
+    },
+    {
+      "target_rate_per_s": 70,
+      "started_utc": "2026-12-10T07:23:08.130+00:00",
+      "ended_utc": "2026-12-10T07:26:18.448+00:00",
+      "start_s": 190.448,
+      "end_s": 380.766,
+      "attack_exit_code": 0,
+      "attack_stderr": null,
+      "report_errors": [],
+      "seconds": 180,
+      "whole_level": {
+        "requests": 12600,
+        "offered_rate_per_s": 70.005656,
+        "successes_2xx": 0,
+        "errors": 12600,
+        "error_share": 1.0,
+        "successes_per_s": 0.0,
+        "latency_s": {
+          "mean": 10.000521675,
+          "p50": 10.000414659,
+          "p95": 10.001075665,
+          "p99": 10.001250954,
+          "max": 10.009914459
+        },
+        "status_codes": {
+          "0": 12600
+        },
+        "first_errors": [
+          "Post \"http://mlops-control-plane:30800/v1/predict\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
+        ]
+      },
+      "last_60_s": {
+        "requests": 4200,
+        "offered_rate_per_s": 70.017336,
+        "successes_2xx": 0,
+        "errors": 4200,
+        "error_share": 1.0,
+        "successes_per_s": 0.0,
+        "latency_s": {
+          "mean": 10.000551577,
+          "p50": 10.000471365,
+          "p95": 10.001118393,
+          "p99": 10.001290454,
+          "max": 10.009914459
+        },
+        "status_codes": {
+          "0": 4200
+        },
+        "first_errors": [
+          "Post \"http://mlops-control-plane:30800/v1/predict\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
+        ]
+      },
+      "client_limited": false,
+      "replicas": {
+        "ready_at_start": 4,
+        "ready_at_end": 4,
+        "ready_max": 4,
+        "desired_at_start": 4,
+        "desired_at_end": 4,
+        "desired_max": 4,
+        "cpu_utilization_pct_max": 400,
+        "pod_restarts_at_start": 0,
+        "pod_restarts_at_end": 0,
+        "samples_in_level": 38
+      },
+      "scale_up": {
+        "desired_before": 4,
+        "desired_after": null,
+        "seconds_to_desired_increase": null,
+        "seconds_to_all_desired_ready": null,
+        "ready_after_level_end": null
+      },
+      "vegeta_report": {
+        "latencies": {
+          "total": 126006573106678,
+          "mean": 10000521675,
+          "50th": 10000415014,
+          "90th": 10001003665,
+          "95th": 10001076279,
+          "99th": 10001253902,
+          "max": 10009914459,
+          "min": 10000070796
+        },
+        "bytes_in": {
+          "total": 0,
+          "mean": 0
+        },
+        "bytes_out": {
+          "total": 0,
+          "mean": 0
+        },
+        "earliest": "2026-12-10T07:23:08.44825145Z",
+        "latest": "2026-12-10T07:26:08.433708411Z",
+        "end": "2026-12-10T07:26:18.434263721Z",
+        "duration": 179985456961,
+        "wait": 10000555310,
+        "requests": 12600,
+        "rate": 70.0056560832591,
+        "throughput": 0,
+        "success": 0,
+        "status_codes": {
+          "0": 12600
+        },
+        "errors": [
+          "Post \"http://mlops-control-plane:30800/v1/predict\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
+        ]
+      },
+      "files": {
+        "vegeta_report": "level-070-report.json",
+        "histogram": "level-070-hist.txt",
+        "raw_results": "raw/level-070.bin",
+        "raw_results_csv": "raw/level-070.csv"
+      }
+    },
+    {
+      "target_rate_per_s": 80,
+      "started_utc": "2026-12-10T07:26:18.448+00:00",
+      "ended_utc": "2026-12-10T07:29:28.714+00:00",
+      "start_s": 380.766,
+      "end_s": 571.032,
+      "attack_exit_code": 0,
+      "attack_stderr": null,
+      "report_errors": [],
+      "seconds": 180,
+      "whole_level": {
+        "requests": 14400,
+        "offered_rate_per_s": 80.005703,
+        "successes_2xx": 0,
+        "errors": 14400,
+        "error_share": 1.0,
+        "successes_per_s": 0.0,
+        "latency_s": {
+          "mean": 10.000508547,
+          "p50": 10.000397532,
+          "p95": 10.001080468,
+          "p99": 10.001235148,
+          "max": 10.010448879
+        },
+        "status_codes": {
+          "0": 14400
+        },
+        "first_errors": [
+          "Post \"http://mlops-control-plane:30800/v1/predict\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
+        ]
+      },
+      "last_60_s": {
+        "requests": 4799,
+        "offered_rate_per_s": 80.016577,
+        "successes_2xx": 0,
+        "errors": 4799,
+        "error_share": 1.0,
+        "successes_per_s": 0.0,
+        "latency_s": {
+          "mean": 10.000547854,
+          "p50": 10.000467336,
+          "p95": 10.001126697,
+          "p99": 10.001305115,
+          "max": 10.010448879
+        },
+        "status_codes": {
+          "0": 4799
+        },
+        "first_errors": [
+          "Post \"http://mlops-control-plane:30800/v1/predict\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
+        ]
+      },
+      "client_limited": false,
+      "replicas": {
+        "ready_at_start": 4,
+        "ready_at_end": 4,
+        "ready_max": 4,
+        "desired_at_start": 4,
+        "desired_at_end": 4,
+        "desired_max": 4,
+        "cpu_utilization_pct_max": 400,
+        "pod_restarts_at_start": 0,
+        "pod_restarts_at_end": 0,
+        "samples_in_level": 38
+      },
+      "scale_up": {
+        "desired_before": 4,
+        "desired_after": null,
+        "seconds_to_desired_increase": null,
+        "seconds_to_all_desired_ready": null,
+        "ready_after_level_end": null
+      },
+      "vegeta_report": {
+        "latencies": {
+          "total": 144007323072459,
+          "mean": 10000508546,
+          "50th": 10000398461,
+          "90th": 10001000043,
+          "95th": 10001079781,
+          "99th": 10001240337,
+          "max": 10010448879,
+          "min": 10000068336
+        },
+        "bytes_in": {
+          "total": 0,
+          "mean": 0
+        },
+        "bytes_out": {
+          "total": 0,
+          "mean": 0
+        },
+        "earliest": "2026-12-10T07:26:18.710461263Z",
+        "latest": "2026-12-10T07:29:18.697631465Z",
+        "end": "2026-12-10T07:29:28.698563728Z",
+        "duration": 179987170202,
+        "wait": 10000932263,
+        "requests": 14400,
+        "rate": 80.00570253890236,
+        "throughput": 0,
+        "success": 0,
+        "status_codes": {
+          "0": 14400
+        },
+        "errors": [
+          "Post \"http://mlops-control-plane:30800/v1/predict\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
+        ]
+      },
+      "files": {
+        "vegeta_report": "level-080-report.json",
+        "histogram": "level-080-hist.txt",
+        "raw_results": "raw/level-080.bin",
+        "raw_results_csv": "raw/level-080.csv"
+      }
+    },
+    {
+      "target_rate_per_s": 90,
+      "started_utc": "2026-12-10T07:29:28.714+00:00",
+      "ended_utc": "2026-12-10T07:32:39.033+00:00",
+      "start_s": 571.032,
+      "end_s": 761.351,
+      "attack_exit_code": 0,
+      "attack_stderr": null,
+      "report_errors": [],
+      "seconds": 180,
+      "whole_level": {
+        "requests": 16200,
+        "offered_rate_per_s": 90.00526,
+        "successes_2xx": 0,
+        "errors": 16200,
+        "error_share": 1.0,
+        "successes_per_s": 0.0,
+        "latency_s": {
+          "mean": 10.000513223,
+          "p50": 10.00039723,
+          "p95": 10.001071723,
+          "p99": 10.00123582,
+          "max": 10.005473817
+        },
+        "status_codes": {
+          "0": 16200
+        },
+        "first_errors": [
+          "Post \"http://mlops-control-plane:30800/v1/predict\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
+        ]
+      },
+      "last_60_s": {
+        "requests": 5400,
+        "offered_rate_per_s": 90.016441,
+        "successes_2xx": 0,
+        "errors": 5400,
+        "error_share": 1.0,
+        "successes_per_s": 0.0,
+        "latency_s": {
+          "mean": 10.000553267,
+          "p50": 10.000482664,
+          "p95": 10.001125689,
+          "p99": 10.001299963,
+          "max": 10.003475529
+        },
+        "status_codes": {
+          "0": 5400
+        },
+        "first_errors": [
+          "Post \"http://mlops-control-plane:30800/v1/predict\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
+        ]
+      },
+      "client_limited": false,
+      "replicas": {
+        "ready_at_start": 4,
+        "ready_at_end": 4,
+        "ready_max": 4,
+        "desired_at_start": 4,
+        "desired_at_end": 4,
+        "desired_max": 4,
+        "cpu_utilization_pct_max": 400,
+        "pod_restarts_at_start": 0,
+        "pod_restarts_at_end": 0,
+        "samples_in_level": 38
+      },
+      "scale_up": {
+        "desired_before": 4,
+        "desired_after": null,
+        "seconds_to_desired_increase": null,
+        "seconds_to_all_desired_ready": null,
+        "ready_after_level_end": null
+      },
+      "vegeta_report": {
+        "latencies": {
+          "total": 162008314204569,
+          "mean": 10000513222,
+          "50th": 10000399594,
+          "90th": 10001002433,
+          "95th": 10001071654,
+          "99th": 10001240524,
+          "max": 10005473817,
+          "min": 10000063154
+        },
+        "bytes_in": {
+          "total": 0,
+          "mean": 0
+        },
+        "bytes_out": {
+          "total": 0,
+          "mean": 0
+        },
+        "earliest": "2026-12-10T07:29:29.03198032Z",
+        "latest": "2026-12-10T07:32:29.021461457Z",
+        "end": "2026-12-10T07:32:39.02223258Z",
+        "duration": 179989481137,
+        "wait": 10000771123,
+        "requests": 16200,
+        "rate": 90.00525973886928,
+        "throughput": 0,
+        "success": 0,
+        "status_codes": {
+          "0": 16200
+        },
+        "errors": [
+          "Post \"http://mlops-control-plane:30800/v1/predict\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
+        ]
+      },
+      "files": {
+        "vegeta_report": "level-090-report.json",
+        "histogram": "level-090-hist.txt",
+        "raw_results": "raw/level-090.bin",
+        "raw_results_csv": "raw/level-090.csv"
+      }
+    }
+  ],
+  "pr1_met": null,
+  "pr1_basis": {
+    "reason": "no measured level of 50 requests/s"
+  },
+  "pr2_met": null,
+  "pr2_basis": {
+    "reason": "no measured level of 200 requests/s with replica samples"
+  },
+  "finished_utc": "2026-12-10T07:47:40+00:00",
+  "files": [
+    "console.txt",
+    "level-060-hist.txt",
+    "level-060-report.json",
+    "level-070-hist.txt",
+    "level-070-report.json",
+    "level-080-hist.txt",
+    "level-080-report.json",
+    "level-090-hist.txt",
+    "level-090-report.json",
+    "raw/level-060.bin",
+    "raw/level-060.csv",
+    "raw/level-070.bin",
+    "raw/level-070.csv",
+    "raw/level-080.bin",
+    "raw/level-080.csv",
+    "raw/level-090.bin",
+    "raw/level-090.csv",
+    "raw/targets.jsonl",
+    "result.json",
+    "samples.csv"
+  ]
+}
