@@ -261,7 +261,9 @@ no HTTP answer; the first error texts of the levels from 100 req/s on are client
 - **PR2 NOT met** (`pr2_met: false`): at 200 req/s the error share is 0.999916667 (limit below
   0.01); the offered rate 200.005972 per second and at most 4 ready replicas meet the other two
   conditions. The service answered every request up to 50 req/s and failed from 100 req/s; no
-  rate between 50 and 100 req/s was measured.
+  rate between 50 and 100 req/s was measured in this run. A supplementary run at 60 to 90 req/s
+  started from one pod, failed at every level and gives no verdict (`docs/load-test.md`,
+  "Supplementary run of 2026-12-10").
 - **Autoscaler** (`levels[].scale_up`): 1 -> 2 replicas in the 10 req/s level (34.8 s to the
   higher desired count, 39.796 s until ready), 2 -> 4 in the 25 req/s level (34.52 s, 44.524 s).
   Back at 1 replica 462.366 s after the last level (`return_to_minimum`, limit 900 s not reached).
