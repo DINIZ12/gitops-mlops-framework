@@ -27,7 +27,9 @@ harness/                 evaluation harness: scenario generator, robustness and 
 monitoring/              Prometheus alert rules with their tests, Grafana dashboards, scrape targets
 reports/                 raw outputs of the executed runs that the docs cite
 scripts/                 user-run scripts: local CI, platform and cluster bootstrap, smoke tests,
-                         end-to-end run, load test, reproducibility and drift-reference checks
+                         end-to-end run, load test, GitOps deployment watch, resource footprint,
+                         reproducibility and drift-reference checks, publication of the TLC mirror to the cluster,
+                         model-version reset
 services/model-api/      FastAPI serving service (uv workspace member)
 src/mlops_framework/
   common/                config, storage, months, hashing, lineage, schema, rules, stats, logging
@@ -89,6 +91,7 @@ data/                    working data, git-ignored (raw files tracked by DVC)
 | `docs/replay.md`, `docs/loop-run.md` | replay driver (`python -m harness replay`) and a closed-loop run |
 | `docs/detection.md`, `docs/robustness.md` | offline detection tests, robustness checks of the harness |
 | `docs/load-test.md` | load test of the model API |
+| `docs/final-replay.md` | final replay of 9 and 10 December and the measurements of 10 December |
 | `docs/ci.md`, `docs/e2e.md` | CI stages and release, end-to-end run on Compose |
 | `docs/issues/` | issue logs per component |
 | `docs/commit-map.md` | maps old commit identifiers to the public history |
