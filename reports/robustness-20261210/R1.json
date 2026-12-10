@@ -1,0 +1,130 @@
+{
+  "check": "R1",
+  "title": "Log-normal noise on trip_distance",
+  "fingerprint": "fb1ff67da767e7989b7705407017882d61cc53df09f4dcce8031a9a867f2fa9c",
+  "created_at": "2026-12-10T08:55:38+00:00",
+  "git_commit": "697e5a97beaeb08d5e5182545c79cf7765f54ae5",
+  "git_dirty": false,
+  "framework_source_sha256": "1fa26a1b33ab11d6d636d86bdb34499d303637e5d96452d7a28156a028e7db8a",
+  "fit_code_sha256": "4e828913d0665403227073b8c99bc0cf3b22944c51dc7868a28c640807312eeb",
+  "harness_source_sha256": "b75987fd14e478352ca9187f014097cabea12252f590503465a1e687a7a66b4e",
+  "training_config_sha256": "5ca8fd9b17fe0190d66377736a162b3cb5b4f698fa68ea1bde0ef95b69bb7b8c",
+  "contract_sha256": "6084d0c34a11d38ed840bc3acefc1e34cc84da814caebf0da096fe142c20a628",
+  "monitoring_config_sha256": "cdb181f8456833afb444bc79da21589a4f2453e79b9413b65e7f8025b5e601cb",
+  "seed": 42,
+  "wall_time_s": 52.08916799999133,
+  "timing_note": "wall times were taken on a shared 8-core laptop while other jobs (Docker services, other engineers' builds and tests) were running; treat them as indicative only",
+  "parameters": {
+    "month": "2023-12",
+    "sigmas": [
+      0.05,
+      0.1,
+      0.2
+    ]
+  },
+  "results": {
+    "clean": {
+      "rows": 59061,
+      "differing_rows_per_input": {
+        "PULocationID": 0,
+        "DOLocationID": 0,
+        "zone_pair": 0,
+        "trip_distance": 0,
+        "pickup_hour": 0,
+        "hour_band": 0,
+        "day_of_week": 0,
+        "is_weekend": 0,
+        "is_holiday": 0,
+        "passenger_count": 0,
+        "RatecodeID": 0,
+        "trip_type": 0,
+        "VendorID": 0,
+        "missing_block": 0
+      },
+      "mae_stored_table": 2.668716115371728,
+      "mae_serving_rebuild": 2.668716115371728
+    },
+    "m0_mae": 2.668716115371728,
+    "levels": [
+      {
+        "sigma": 0.05,
+        "mae": 2.7155317384972633,
+        "delta": 0.04681562312553522,
+        "delta_pct": 1.754237659670078,
+        "median_abs_log_factor": 0.03354998069881801,
+        "distance_over_100": 0,
+        "changed_inputs": [
+          "trip_distance"
+        ],
+        "rows": 59061
+      },
+      {
+        "sigma": 0.1,
+        "mae": 2.828464076561927,
+        "delta": 0.15974796119019885,
+        "delta_pct": 5.985948084551039,
+        "median_abs_log_factor": 0.06709996139763619,
+        "distance_over_100": 0,
+        "changed_inputs": [
+          "trip_distance"
+        ],
+        "rows": 59061
+      },
+      {
+        "sigma": 0.2,
+        "mae": 3.1897313874094455,
+        "delta": 0.5210152720377175,
+        "delta_pct": 19.523068378711564,
+        "median_abs_log_factor": 0.13419992279527201,
+        "distance_over_100": 0,
+        "changed_inputs": [
+          "trip_distance"
+        ],
+        "rows": 59061
+      }
+    ]
+  },
+  "table": [
+    {
+      "sigma": 0.05,
+      "mae": 2.7155317384972633,
+      "delta": 0.04681562312553522,
+      "delta_pct": 1.754237659670078,
+      "median_abs_log_factor": 0.03354998069881801,
+      "distance_over_100": 0,
+      "changed_inputs": [
+        "trip_distance"
+      ],
+      "rows": 59061
+    },
+    {
+      "sigma": 0.1,
+      "mae": 2.828464076561927,
+      "delta": 0.15974796119019885,
+      "delta_pct": 5.985948084551039,
+      "median_abs_log_factor": 0.06709996139763619,
+      "distance_over_100": 0,
+      "changed_inputs": [
+        "trip_distance"
+      ],
+      "rows": 59061
+    },
+    {
+      "sigma": 0.2,
+      "mae": 3.1897313874094455,
+      "delta": 0.5210152720377175,
+      "delta_pct": 19.523068378711564,
+      "median_abs_log_factor": 0.13419992279527201,
+      "distance_over_100": 0,
+      "changed_inputs": [
+        "trip_distance"
+      ],
+      "rows": 59061
+    }
+  ],
+  "notes": [
+    "Noise factor exp(sigma * Z), Z standard normal per trip (one seed, so the three levels use the same Z); the target and every other request field are unchanged; the model inputs are rebuilt with build_serving_frame.",
+    "B0 does not use the distance, so its MAE does not change."
+  ],
+  "csv": "R1.csv"
+}

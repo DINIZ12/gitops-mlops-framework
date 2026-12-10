@@ -1,0 +1,61 @@
+harness re-run started 2026-12-10T08:20:45Z at 697e5a9
+2026-12-10 11:20:48,556 INFO    harness: check M0: Base model M0 (batch 2023-12, seed 42) and the reference MAE
+2026-12-10 11:21:01,356 INFO    harness: check V1: Rolling-origin validation 2023-04 .. 2023-12 (window 3)
+2026-12-10 11:21:01,742 INFO    mlops_framework.training.pipeline: batch 2023-04 variant a: search (10 configs)
+2026-12-10 11:23:46,923 INFO    mlops_framework.training.pipeline: batch 2023-04 variant a: theta*={'bagging_fraction': 0.957248448528879, 'bagging_freq': 1, 'cat_smooth': 21.011168876407453, 'feature_fraction': 0.677855483140787, 'lambda_l2': 0.07360105081983725, 'learning_rate': 0.022122477468539417, 'min_data_in_leaf': 33, 'num_leaves': 104} K*=3000 inner MAE 2.4718; refit on 191733 rows
+2026-12-10 11:24:21,535 INFO    mlops_framework.training.pipeline: batch 2023-05 variant a: search (10 configs)
+2026-12-10 11:26:39,004 INFO    mlops_framework.training.pipeline: batch 2023-05 variant a: theta*={'bagging_fraction': 0.957248448528879, 'bagging_freq': 1, 'cat_smooth': 21.011168876407453, 'feature_fraction': 0.677855483140787, 'lambda_l2': 0.07360105081983725, 'learning_rate': 0.022122477468539417, 'min_data_in_leaf': 33, 'num_leaves': 104} K*=3000 inner MAE 2.5330; refit on 189029 rows
+2026-12-10 11:27:14,971 INFO    mlops_framework.training.pipeline: batch 2023-06 variant a: search (10 configs)
+2026-12-10 11:29:58,919 INFO    mlops_framework.training.pipeline: batch 2023-06 variant a: theta*={'bagging_fraction': 0.957248448528879, 'bagging_freq': 1, 'cat_smooth': 21.011168876407453, 'feature_fraction': 0.677855483140787, 'lambda_l2': 0.07360105081983725, 'learning_rate': 0.022122477468539417, 'min_data_in_leaf': 33, 'num_leaves': 104} K*=2996 inner MAE 2.6619; refit on 192438 rows
+2026-12-10 11:30:37,423 INFO    mlops_framework.training.pipeline: batch 2023-07 variant a: search (10 configs)
+2026-12-10 11:33:11,665 INFO    mlops_framework.training.pipeline: batch 2023-07 variant a: theta*={'bagging_fraction': 0.957248448528879, 'bagging_freq': 1, 'cat_smooth': 21.011168876407453, 'feature_fraction': 0.677855483140787, 'lambda_l2': 0.07360105081983725, 'learning_rate': 0.022122477468539417, 'min_data_in_leaf': 33, 'num_leaves': 104} K*=2997 inner MAE 2.6834; refit on 185928 rows
+2026-12-10 11:33:50,988 INFO    mlops_framework.training.pipeline: batch 2023-08 variant a: search (10 configs)
+2026-12-10 11:35:43,850 INFO    mlops_framework.training.pipeline: batch 2023-08 variant a: theta*={'bagging_fraction': 0.957248448528879, 'bagging_freq': 1, 'cat_smooth': 21.011168876407453, 'feature_fraction': 0.677855483140787, 'lambda_l2': 0.07360105081983725, 'learning_rate': 0.022122477468539417, 'min_data_in_leaf': 33, 'num_leaves': 104} K*=3000 inner MAE 2.6074; refit on 181425 rows
+2026-12-10 11:36:19,639 INFO    mlops_framework.training.pipeline: batch 2023-09 variant a: search (10 configs)
+2026-12-10 11:37:59,207 INFO    mlops_framework.training.pipeline: batch 2023-09 variant a: theta*={'bagging_fraction': 0.957248448528879, 'bagging_freq': 1, 'cat_smooth': 21.011168876407453, 'feature_fraction': 0.677855483140787, 'lambda_l2': 0.07360105081983725, 'learning_rate': 0.022122477468539417, 'min_data_in_leaf': 33, 'num_leaves': 104} K*=2819 inner MAE 2.5461; refit on 173037 rows
+2026-12-10 11:38:28,922 INFO    mlops_framework.training.pipeline: batch 2023-10 variant a: search (10 configs)
+2026-12-10 11:40:45,160 INFO    mlops_framework.training.pipeline: batch 2023-10 variant a: theta*={'bagging_fraction': 0.957248448528879, 'bagging_freq': 1, 'cat_smooth': 21.011168876407453, 'feature_fraction': 0.677855483140787, 'lambda_l2': 0.07360105081983725, 'learning_rate': 0.022122477468539417, 'min_data_in_leaf': 33, 'num_leaves': 104} K*=3000 inner MAE 3.0647; refit on 172700 rows
+2026-12-10 11:41:17,153 INFO    mlops_framework.training.pipeline: batch 2023-11 variant a: search (10 configs)
+2026-12-10 11:43:47,186 INFO    mlops_framework.training.pipeline: batch 2023-11 variant a: theta*={'bagging_fraction': 0.957248448528879, 'bagging_freq': 1, 'cat_smooth': 21.011168876407453, 'feature_fraction': 0.677855483140787, 'lambda_l2': 0.07360105081983725, 'learning_rate': 0.022122477468539417, 'min_data_in_leaf': 33, 'num_leaves': 104} K*=3000 inner MAE 2.7898; refit on 176942 rows
+2026-12-10 11:44:20,201 INFO    harness: check V2: Seed sensitivity on batch 2023-12
+2026-12-10 11:44:20,534 INFO    mlops_framework.training.pipeline: batch 2023-12 variant a: search (10 configs)
+2026-12-10 11:46:38,718 INFO    mlops_framework.training.pipeline: batch 2023-12 variant a: theta*={'bagging_fraction': 0.821398940829797, 'bagging_freq': 1, 'cat_smooth': 22.218197570699648, 'feature_fraction': 0.848871691776465, 'lambda_l2': 9.033178469635946, 'learning_rate': 0.03283512650891162, 'min_data_in_leaf': 33, 'num_leaves': 85} K*=3000 inner MAE 2.7367; refit on 180050 rows
+2026-12-10 11:47:14,485 INFO    mlops_framework.training.pipeline: batch 2023-12 variant a: search (10 configs)
+2026-12-10 11:49:29,744 INFO    mlops_framework.training.pipeline: batch 2023-12 variant a: theta*={'bagging_fraction': 0.7997947001212069, 'bagging_freq': 1, 'cat_smooth': 9.157319719547274, 'feature_fraction': 0.7749761446229037, 'lambda_l2': 0.03842534519372654, 'learning_rate': 0.021050639001990352, 'min_data_in_leaf': 91, 'num_leaves': 88} K*=3000 inner MAE 2.7386; refit on 180050 rows
+2026-12-10 11:50:09,176 INFO    mlops_framework.training.pipeline: batch 2023-12 variant a: search (10 configs)
+2026-12-10 11:52:06,930 INFO    mlops_framework.training.pipeline: batch 2023-12 variant a: theta*={'bagging_fraction': 0.6169180424895893, 'bagging_freq': 1, 'cat_smooth': 2.5697333231325166, 'feature_fraction': 0.6217025374002096, 'lambda_l2': 0.001073799104434087, 'learning_rate': 0.04198825075383665, 'min_data_in_leaf': 74, 'num_leaves': 171} K*=1025 inner MAE 2.7500; refit on 180050 rows
+2026-12-10 11:52:22,668 INFO    mlops_framework.training.pipeline: batch 2023-12 variant a: search (10 configs)
+2026-12-10 11:54:31,036 INFO    mlops_framework.training.pipeline: batch 2023-12 variant a: theta*={'bagging_fraction': 0.919354412382518, 'bagging_freq': 0, 'cat_smooth': 6.224180029654993, 'feature_fraction': 0.6292788617704191, 'lambda_l2': 0.014883176483262057, 'learning_rate': 0.057804255790153886, 'min_data_in_leaf': 27, 'num_leaves': 160} K*=1312 inner MAE 2.7319; refit on 180050 rows
+2026-12-10 11:54:46,102 INFO    harness: check R1: Log-normal noise on trip_distance
+2026-12-10 11:55:38,405 INFO    harness: check R2: Missing optional inputs (passenger_count, RatecodeID, trip_type)
+2026-12-10 11:56:33,833 INFO    harness: check R3: Rare/unseen zone pairs and unseen pick-up zones
+2026-12-10 11:57:04,442 INFO    harness: check R4: Reduced training data (50/25/10 % of the window rows)
+2026-12-10 11:57:04,726 INFO    mlops_framework.training.pipeline: batch 2023-12 variant a: search (10 configs)
+2026-12-10 11:58:02,777 INFO    mlops_framework.training.pipeline: batch 2023-12 variant a: theta*={'bagging_fraction': 0.9219057429987207, 'bagging_freq': 5, 'cat_smooth': 3.0893050901115746, 'feature_fraction': 0.8729982015899902, 'lambda_l2': 0.0036225128477916286, 'learning_rate': 0.031691164528679205, 'min_data_in_leaf': 20, 'num_leaves': 139} K*=1670 inner MAE 2.8427; refit on 90024 rows
+2026-12-10 11:58:19,460 INFO    mlops_framework.training.pipeline: batch 2023-12 variant a: search (10 configs)
+2026-12-10 11:58:42,707 INFO    mlops_framework.training.pipeline: batch 2023-12 variant a: theta*={'bagging_fraction': 0.8979048623631268, 'bagging_freq': 1, 'cat_smooth': 3.5774000615717294, 'feature_fraction': 0.7481838824139475, 'lambda_l2': 0.07554804756926677, 'learning_rate': 0.030938649665106434, 'min_data_in_leaf': 30, 'num_leaves': 58} K*=1563 inner MAE 2.8870; refit on 45012 rows
+2026-12-10 11:58:50,120 INFO    mlops_framework.training.pipeline: batch 2023-12 variant a: search (10 configs)
+2026-12-10 11:58:59,712 INFO    mlops_framework.training.pipeline: batch 2023-12 variant a: theta*={'bagging_fraction': 0.9219057429987207, 'bagging_freq': 5, 'cat_smooth': 3.0893050901115746, 'feature_fraction': 0.8729982015899902, 'lambda_l2': 0.0036225128477916286, 'learning_rate': 0.031691164528679205, 'min_data_in_leaf': 20, 'num_leaves': 139} K*=560 inner MAE 3.0060; refit on 18006 rows
+2026-12-10 11:59:03,267 INFO    harness: check R5: Distribution shift: synthetic S1-S4 and real later months
+2026-12-10 12:00:46,808 INFO    harness: check R6: Extreme but valid requests through the serving feature path
+2026-12-10 12:00:47,808 INFO    harness: check R7: Corrupted batches against the data contract (FR2)
+2026-12-10 12:00:48,094 INFO    mlops_framework.validation.pipeline: validated 2023-12: pass -> validated (warnings: none; failures: none)
+2026-12-10 12:00:48,170 INFO    mlops_framework.validation.pipeline: validated 2023-12: fail -> quarantine (warnings: none; failures: required_columns)
+2026-12-10 12:00:48,246 INFO    mlops_framework.validation.pipeline: validated 2023-12: fail -> quarantine (warnings: unknown_columns; failures: required_columns)
+2026-12-10 12:00:48,345 INFO    mlops_framework.validation.pipeline: validated 2023-12: fail -> quarantine (warnings: none; failures: column_types)
+2026-12-10 12:00:48,483 INFO    mlops_framework.validation.pipeline: validated 2023-12: fail -> quarantine (warnings: none; failures: outside_month)
+2026-12-10 12:00:48,544 INFO    mlops_framework.validation.pipeline: validated 2023-12: fail -> quarantine (warnings: none; failures: row_count)
+2026-12-10 12:00:48,677 INFO    mlops_framework.validation.pipeline: validated 2023-12: fail -> quarantine (warnings: none; failures: duplicates)
+2026-12-10 12:00:48,805 INFO    mlops_framework.validation.pipeline: validated 2023-12: fail -> quarantine (warnings: none; failures: negative_distance_or_null_timestamp)
+2026-12-10 12:00:48,939 INFO    mlops_framework.validation.pipeline: validated 2023-12: fail -> quarantine (warnings: none; failures: trip_type_missing)
+2026-12-10 12:00:49,157 INFO    mlops_framework.validation.pipeline: validated 2023-12: pass -> validated (warnings: none; failures: none)
+2026-12-10 12:00:49,290 INFO    mlops_framework.validation.pipeline: validated 2023-12: fail -> quarantine (warnings: none; failures: distance_over_100)
+2026-12-10 12:00:49,334 INFO    mlops_framework.validation.pipeline: validated 2023-12: fail -> quarantine (warnings: none; failures: row_count)
+2026-12-10 12:00:49,354 INFO    mlops_framework.validation.pipeline: validated 2023-12: fail -> quarantine (warnings: none; failures: readable)
+2026-12-10 12:00:49,467 INFO    harness: check PR7A: Offline drift detection: S1-S3 in five test months, paired controls, false alarms
+2026-12-10 12:00:49,586 INFO    harness.detection: champion of 2024-07: fit of batch 2024-06 (cache or new fit)
+2026-12-10 12:00:49,837 INFO    mlops_framework.training.pipeline: batch 2024-06 variant a: search (10 configs)
+harness run exit=127 2026-12-10T09:02:48Z
+reports\robustness-20261210\summary.json
+reports\robustness-20261210\summary.md
+harness summary exit=0 2026-12-10T09:02:51Z

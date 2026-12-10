@@ -1,0 +1,14 @@
+fault,description,rows_written,expected_status,expected_check,rationale,actual_status,failures,warnings,fired,routed_to,file_in_validated,file_in_quarantine,evaluated,as_expected
+C0_unchanged,untouched copy (control),64215,pass,,real 2023-12 passes,pass,,,,validated,True,False,True,True
+F01_drop_required,required column trip_distance dropped,64215,fail,required_columns,schema_checks.missing_required_column = fail,fail,required_columns,,required_columns,quarantine,False,True,False,True
+F02_rename_required,required column PULocationID renamed to PUlocationID,64215,fail,required_columns,the old name is a missing required column (fail); the new name is an unknown column (warn),fail,required_columns,unknown_columns,required_columns,quarantine,False,True,False,True
+F03_numeric_as_text,trip_distance stored as text,64215,fail,column_types,schema_checks.incompatible_type = fail (text in a float column),fail,column_types,,column_types,quarantine,False,True,False,True
+F04_shift_one_month,pick-up and drop-off times shifted one month later,64215,fail,outside_month,outside_month fail > 1 % (all pick-ups fall in the next month),fail,outside_month,,outside_month,quarantine,False,True,True,True
+F05_truncated,"file cut to the first 15,000 rows",15000,fail,row_count,"min_rows = 20,000",fail,row_count,,row_count,quarantine,False,True,True,True
+F06_duplicates_5pct,5 % of rows overwritten with exact copies of other rows,64215,fail,duplicates,duplicates fail > 1 %,fail,duplicates,,duplicates,quarantine,False,True,True,True
+F07_negative_distance_2pct,2 % of rows with a negative distance,64215,fail,negative_distance_or_null_timestamp,negative_distance_or_null_timestamp fail > 0.1 %,fail,negative_distance_or_null_timestamp,,negative_distance_or_null_timestamp,quarantine,False,True,True,True
+F08_trip_type_missing_30pct,trip_type missing in 30 % of the rows,64215,fail,trip_type_missing,trip_type_missing fail > 25 %,fail,trip_type_missing,,trip_type_missing,quarantine,False,True,True,True
+F09_passenger_count_all_missing,passenger_count null in every row (column kept),64215,pass,,"no contract check covers one column of the joint block on its own: joint_missing needs all five block columns null, passenger_count is nullable and the contract allows an all-null column; only the null_counts report shows it",pass,,,,validated,True,False,True,True
+F10_distance_x1000,"trip_distance multiplied by 1,000 (unit error)",64215,fail,distance_over_100,distance_over_100 fail > 1 %,fail,distance_over_100,,distance_over_100,quarantine,False,True,True,True
+F11_empty,empty file with the right columns,0,fail,row_count,"min_rows = 20,000 (0 rows)",fail,row_count,,row_count,quarantine,False,True,True,True
+F12_not_parquet,file that is not valid Parquet,,fail,readable,the validation pipeline quarantines an unreadable file (check 'readable'),fail,readable,,readable,quarantine,False,True,False,True
