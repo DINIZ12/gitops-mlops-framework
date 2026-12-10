@@ -247,6 +247,50 @@ The run of 2026-11-12 (`faulty-change-selftest-20261112T185810Z.json`, source co
 caught 11 of 11 by the expected stage; its control run already had `scan:model-api` red, so
 fault 7b was judged there by the new findings it added.
 
+### Run of 2026-12-10
+
+Raw files: `reports/ci/faulty-change-selftest-20261210T060008Z.json` (all 11 faults, source
+commit `cb00710`) and the console log `reports/ci/faulty-change-selftest-20261210-log.txt`.
+The fault titles and the stages run for each fault are the same as in the file of 8 December.
+
+The control run on the unmodified copy passed all 10 relevant stages. Every planted fault turned
+the pipeline red, and each was caught by the stage that is meant to catch it (`caught` 11,
+`caught_by_expected_stage` 11):
+
+| Fault | Expected stage | Stages that went red | Caught | Expected stage red | seconds |
+|---|---|---|---|---|---:|
+| 1-lint | `lint` | `lint` | yes | yes | 448.9 |
+| 2a-record-rule-config | `unit:data-contract` | `unit:data-contract`, `unit:features-common` | yes | yes | 443.5 |
+| 2b-record-rule-default | `unit:features-common` | `unit:features-common` | yes | yes | 443.1 |
+| 3a-tolerance-fail | `unit:data-contract` | `unit:data-contract`, `unit:features-common`, `unit:model-behaviour` | yes | yes | 448.4 |
+| 3b-tolerance-warn | `unit:data-contract` | `unit:data-contract`, `unit:features-common` | yes | yes | 448.8 |
+| 4a-api-distance | `unit:api` | `unit:api`, `unit:other` | yes | yes | 441.1 |
+| 4b-api-batch-size | `unit:api` | `unit:api` | yes | yes | 441.6 |
+| 5-dag-import-error | `dag-integrity` | `lint`, `dag-integrity` | yes | yes | 445.1 |
+| 6-gate-operator | `unit:model-behaviour` | `unit:model-behaviour` | yes | yes | 444.9 |
+| 7a-dockerfile-root | `dockerfile-lint` | `dockerfile-lint` | yes | yes | 24.6 |
+| 7b-vulnerable-package | `scan:model-api` | `scan:model-api` | yes | yes | 91.4 |
+
+Totals: 11 of 11 caught, 11 of 11 by the expected stage. The fault runs took 4,121.4 s together
+(sum of the column), the control run 581.2 s (console log), and the complete self-test 79 min
+28 s (06:00:08Z, `started_utc`, to 07:19:36Z, last line of the console log).
+
+Two red-stage results differ from 8 December. Fault 4a also turned `unit:other` red
+(`tests/harness/test_detection.py::test_accept_uses_the_service_request_model`, besides three
+tests of `unit:api`). Fault 7b reached the scan: `dockerfile-lint` and `build:model-api` passed
+and `scan:model-api` failed with 8 fixable HIGH findings.
+
+**Duration compared with 8 December** (27 min 54 s then, 79 min 28 s now). Each fault with seven
+stages took 441.1 to 448.9 s, against 143.8 to 164.5 s on 8 December; fault 7b took 91.4 s
+against 21.5 s, because on 8 December its build failed and the scan had nothing to scan. The
+self-test files record only the time per fault; the two console logs give the time per stage.
+Over the control run and the 11 faults the stage times add up to 4,698.3 s, against 1,646.5 s
+on 8 December. Of the difference of 3,051.8 s, 2,829.4 s fall on two stages:
+`unit:model-behaviour` took 186.5 to 207.3 s per run (8 December: 72.8 to 93.7 s) and
+`unit:other` 184.0 to 198.6 s (8 December: 21.9 to 30.7 s). Both groups ran more tests than on
+8 December (control run: 164 against 105, and 911 against 276). Whether the added tests alone
+explain the longer times, or other work on the machine contributed, was not examined.
+
 ## Measured results (this machine)
 
 Raw files: `reports/ci/ci-local-20261208T082646Z.json` and the console log
@@ -282,6 +326,19 @@ The stages run one after the other, so their times add up (246.3 s). The build s
 cold build times: the same Dockerfiles had been built on this machine earlier that day. On
 GitHub the jobs run in parallel on fresh runners: the 20 successful `ci` runs up to pull request
 #10 took 193 to 314 s (median 239.5 s), see "What has run on GitHub, and what has not".
+
+Two runs of all 19 stages on 2026-12-10 at commit `cb00710` (the head of `main`), raw files
+`reports/ci/ci-local-20261210T053217Z.json` and `reports/ci/ci-local-20261210T054504Z.json`:
+
+| Start (UTC) | Stages passed | Status | seconds | Remark |
+|---|---:|---|---:|---|
+| 05:32:17 | 18 of 19 | `fail` | 704.9 | `unit:other` stopped at the collection of `tests/promotion` (`No module named 'jwt'`): the environment of the checkout was not synced (`docs/issues/ci.md`) |
+| 05:45:04 | 19 of 19 | `pass` | 903.0 | after the sync; 1,522 unit tests passed (70, 238, 164, 128 and 922 in the five groups); combined coverage 95.98 % over 5 groups |
+
+In the passing run the longest stages were `unit:model-behaviour` (214.2 s), `unit:other`
+(191.7 s) and the three builds (82.6, 85.1 and 125.2 s); on 8 December the same stages took
+75.0, 23.3 and 2.5, 2.6 and 1.3 s. Why they took longer was not examined. `git.dirty` is `true`
+in both files; which files made the tree dirty at that time was not recorded.
 
 The last local run before the image hardening (`ci-local-20261112T193656Z.json`, 2026-11-12,
 commit `210c5df`, 16 stages, 162.3 s) had the status `fail`: `scan:training` and
