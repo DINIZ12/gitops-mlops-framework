@@ -111,8 +111,13 @@ returns a KubernetesPodOperator that runs one `mlops` command:
   container trainings, 811-855 MB (`docs/e2e.md`, "Cost, batch 2023-12 in the container"), and
   the 1.5 GiB limit of the Compose trainer (`docs/platform.md`). The `small` request covers the
   measured peak RSS of the three smoke commands (below: 152.1, 165.2 and 181.4 MiB); the 1 GiB
-  limit is head room for monthly validation and feature steps, whose memory in a pod is not
-  measured yet;
+  limit is head room for the monthly steps. The footprint of a pipeline run on 9 December 2026
+  (`reports/cluster/footprint-pipeline-final-20261209T092741Z.json`, working set sampled every
+  5 s, container `base` of each task pod) has no memory sample of `ingest_raw` and
+  `validate_contract` (`samples: 0`) and one of `build_features` (37.2 MiB), so the
+  peak memory of the validation and feature steps in a pod is still not measured. Highest samples
+  of other `small` steps: `drift` 305.7 MiB, `performance` 471.3 MiB, `evaluate_vs_champion`
+  416.5 MiB, `publish_pointer` 118.9 MiB; `train_lightgbm` (class `training`) 640.5 MiB;
 - two retries, one minute apart; startup timeout 600 s (first image pull);
 - non-root: user and group 10001 (user `mlops` of `docker/training/Dockerfile`),
   `runAsNonRoot`, seccomp `RuntimeDefault`; the base container and the XCom sidecar drop every

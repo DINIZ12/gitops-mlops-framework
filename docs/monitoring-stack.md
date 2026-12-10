@@ -86,9 +86,11 @@ reports no significant drift; without any drift push the series is absent and th
 silent. The rule was added on 9 December 2026, after the M3 closed-loop run, so that run has
 no e-mail of this alert.
 
-`PredictionLogUploadFailing` uses a counter that the model API does not have yet (it arrives with
-the upload of the prediction log in another work package). While the metric is absent the
-expression returns nothing, so the alert stays silent; the promtool test covers both cases.
+`PredictionLogUploadFailing` uses the model API's counter
+`model_api_prediction_log_upload_failures_total` (failed upload attempts of prediction-log
+objects to the object store; `services/model-api/src/model_api/metrics.py`). The alert fires when
+the counter rose in the last 10 minutes; while it stays flat or is absent, the expression returns
+nothing and the alert stays silent; the promtool test covers these cases.
 Every rule has a `summary` and a `description`.
 
 **Tests.** `monitoring/tests/<rules>.test.yaml` are `promtool test rules` files (for each alert
