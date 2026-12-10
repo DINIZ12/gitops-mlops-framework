@@ -11,7 +11,9 @@ Milestone M4, experiment E9. The report's requirements:
 model API in the kind cluster `mlops` and measures latency, error share and the autoscaler's
 scale-up and return. Its levels also serve the autoscaling requirement FR12. It changes nothing
 in the cluster and on GitHub. The run of record is `reports/load-test-20261210T034404Z/`
-(section "Result of the run of record"): PR1 met, PR2 not met.
+(section "Result of the run of record"): PR1 met, PR2 not met. A supplementary run at 60 to 90
+requests/s (`reports/load-test-20261210T071952Z/`, section "Supplementary run of 2026-12-10")
+started from one pod, failed at every level and gives no verdict.
 
 `scripts/cluster_smoke.py autoscale` is a different drill: it raises a thread-based load until
 the autoscaler adds replicas (docs/releases.md) and does not measure PR1 or PR2.
@@ -136,7 +138,8 @@ below is read from `result.json`; latencies in seconds.
 - **PR1 met** (`pr1_met: true`): p95 0.03463813 s over the whole 50 req/s level, limit 0.1 s.
 - **PR2 not met** (`pr2_met: false`): error share 0.999916667 at an offered 200.005972 req/s with
   at most 4 ready replicas. The API answered every request up to 50 req/s and failed from
-  100 req/s; no rate between 50 and 100 req/s was measured.
+  100 req/s; no rate between 50 and 100 req/s was measured in this run. The supplementary run
+  below measured 60 to 90 req/s, but from other start conditions, so it does not close that gap.
 - Autoscaler: 1 -> 2 replicas in the 10 req/s level (34.8 s to the higher desired count,
   39.796 s until ready), 2 -> 4 in the 25 req/s level (34.52 s, 44.524 s); back at the minimum
   462.366 s after the last level (limit 900 s not reached).
@@ -147,6 +150,76 @@ below is read from `result.json`; latencies in seconds.
   The cause of the failures from 100 req/s was not examined beyond these files; issue block "The
   model API failed from 100 requests per second in the load test of record" in
   docs/issues/cluster.md. Details: docs/final-replay.md, section 7.
+
+## Supplementary run of 2026-12-10 (60 to 90 requests/s)
+
+`reports/load-test-20261210T071952Z/` (`result.json`): `status: completed`, `trial: false`,
+10 December 2026, 07:19:52 to 07:47:40 UTC, commit `cb00710`, `dirty: false`, model version 9,
+image `sha256:2a2c2281...` (the image of the timed deployment, docs/cluster.md), preconditions
+`ok` (Rollout `Healthy` with 1 ready replica, autoscaler 1 to 4). Levels 60, 70, 80 and
+90 requests/s (`settings.rates_per_s`), 180 s each, with the requests and client settings of the
+run of record (time-out 10 s). It is a supplement: the run of record above stays the basis of
+the PR1 and PR2 verdicts, and this run gives none (`pr1_met` and `pr2_met` are `null`, no level
+of 50 or 200 requests/s). Every value below is read from `result.json` and `samples.csv`;
+latencies in seconds.
+
+| Level (req/s) | Requests | 2xx | Error share | Status codes | p95 whole level | 2xx in the last 60 s | Ready replicas start -> end (max) | Pod restarts start -> end |
+|---|---|---|---|---|---|---|---|---|
+| 60 | 10,800 | 26 | 0.997592593 | 0: 10,774; 200: 26 | 10.001075439 | 0 of 3,600 | 1 -> 4 (4) | 0 -> 0 |
+| 70 | 12,600 | 0 | 1.0 | 0: 12,600 | 10.001075665 | 0 of 4,200 | 4 -> 4 (4) | 0 -> 0 |
+| 80 | 14,400 | 0 | 1.0 | 0: 14,400 | 10.001080468 | 0 of 4,799 | 4 -> 4 (4) | 0 -> 0 |
+| 90 | 16,200 | 0 | 1.0 | 0: 16,200 | 10.001071723 | 0 of 5,400 | 4 -> 4 (4) | 0 -> 0 |
+
+- No level was `client_limited` (offered 60.005731 to 90.00526 per second). The only error text
+  of every level is the client time-out ("context deadline exceeded (Client.Timeout exceeded
+  while awaiting headers)"); no answer had status 503.
+- Autoscaler (`levels[0].scale_up`, `samples.csv`): desired replicas 1 -> 2 at 9.803 s into the
+  first level (both ready at 19.804 s), 2 -> 4 in the sample at 40 s, 4 ready from the sample at
+  55 s. Its CPU reading (percentage of the request) was 140 % from 10 s and 399 or 400 % in every
+  sample from 40 s to the end of the run.
+- Return: in all 180 samples of the return phase (07:32:42 to 07:47:37) 4 replicas were ready
+  and the CPU reading was 399 or 400 %; the minimum was not reached within the limit
+  (`return_to_minimum`: `reached: false`, `limit_reached: true`, 900 s). No pod restarted in the
+  run.
+
+**Different start conditions.** The run of record reached 50 requests/s through the levels of
+10 and 25 requests/s, and four replicas were ready before its 50 req/s level began. This run
+started directly at 60 requests/s with one ready pod, and four replicas were ready only 55 s into
+its first level. The two runs are therefore not one series, and this run gives no highest rate
+without errors: a rate between 50 and 100 requests/s reached with four warm replicas was not
+measured.
+
+**State after the run.** `reports/cluster/overload-state-20261210T075522Z.json`, a read-only
+observation at 07:55:22Z, 22 min 43 s after the end of the last level:
+
+- Rollout `Healthy`, 4 of 4 pods ready, 0 restarts; autoscaler at 4 replicas with an average CPU
+  reading of 200 % (501m).
+- Two pods, `model-api-6c8b5756d6-6vjnd` (added at 07:20:07Z) and `model-api-6c8b5756d6-pdm2g`
+  (the pod from before the run), used 1000m and 1001m CPU, their limit of one CPU
+  (`deploy/charts/model-api/values.yaml`), with 9,810 and 9,670 requests in flight
+  (`model_api_http_requests_in_flight`). Their last access-log lines were answers with status 200
+  and durations of 1,859.2 to 1,872.7 s, logged at 07:55:20Z to 07:55:23Z: requests sent at
+  07:24:09Z to 07:24:24Z (log time minus duration), in the 70 requests/s level.
+- The two pods added at 07:20:37Z (`...-5dtjm`, `...-xstl7`) used 2m CPU with 1 request in
+  flight. Their last answers to `/v1/predict` were logged at 07:52:33Z and 07:53:06Z with
+  durations of up to 1,237.4 s; three of them were requests sent after the run had ended
+  (07:48:27Z, 07:49:29Z and 07:51:14Z), which waited 246.8, 216.6 and 112.3 s.
+
+What the files show: the service accepts every request and works through its queue after the
+clients have given up (time-out 10 s); no request was refused and nothing shed load. The cause
+was not examined further.
+
+**Hand action.** A smoke check at about 07:51Z failed in `api_predict` and `prediction_log` with
+a read time-out of 10 s; its output was not kept as a result file. At 07:55:34Z the two busy pods
+were deleted by hand (`kubectl -n serving delete pod model-api-6c8b5756d6-6vjnd
+model-api-6c8b5756d6-pdm2g`; the command and its time are the operator's record, not a result
+file). The Rollout replaced them: `...-pcxtm` and `...-tbrv9` were created at 07:55:35Z and were
+ready 5 s later (`reports/cluster/smoke-after-overload-recovery-20261210T075626Z.json`, check
+`api_pods`). The smoke check in that file (07:56:26Z to 07:57:50Z) passed 32 of 32 checks: a
+prediction in 150.09 ms (`api_predict`), the prediction-log records of both new pods in the
+bucket (`prediction_log`), Rollout `Healthy` with 4 ready replicas, autoscaler reading 0 % (2m).
+Issue block: "The model API did not recover by itself after the supplementary load test" in
+docs/issues/cluster.md.
 
 ## What it writes
 
