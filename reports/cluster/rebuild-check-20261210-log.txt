@@ -1,0 +1,36 @@
+pid 71106 started 2026-12-10T09:03:36Z
+697e5a9 Promote nyc-green-duration to model version 1 (#61)
+[09:03:57] cluster deleted
+destroy exit=0 2026-12-10T09:03:57Z
+[09:03:58] == preflight
+[09:04:01]    preflight: ok in 3.56 s
+[09:04:01] == cluster
+[09:04:42]    cluster: ok in 41.24 s
+[09:04:42] == images
+[09:05:26]    images: ok in 43.68 s
+[09:05:26] == secrets
+[09:05:27]    GitHub App (promotion pull requests): enabled
+[09:05:27]    secrets: ok in 0.92 s
+[09:05:27] == core
+[09:06:12]    core: ok in 45.02 s
+[09:06:12] == seed
+[09:12:17]    seed: ok in 365.2 s
+[09:12:17] == argocd
+[09:13:02]    Argo CD UI: http://127.0.0.1:18080 (user admin); password: kubectl --context kind-mlops -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}"   (base64; decode it, user "admin")
+[09:13:02]    argocd: ok in 44.63 s
+[09:13:02] == platform-apps
+[09:13:43]    metrics-server: Synced and Healthy after 39.89 s
+[09:15:16]    kube-prometheus-stack: Synced and Healthy after 92.97 s
+[09:15:39]    pushgateway: Synced and Healthy after 22.24 s
+[09:17:31]    airflow: Synced and Healthy after 112.38 s
+[09:17:31]    Airflow UI: http://127.0.0.1:18081 (login AIRFLOW_ADMIN_USER / AIRFLOW_ADMIN_PASSWORD of .env)
+[09:17:39]    mailpit: Synced and Healthy after 7.01 s
+[09:17:44]    monitoring-config: Synced and Healthy after 4.97 s
+[09:18:00]    argo-rollouts: Synced and Healthy after 15.84 s
+[09:18:00]    platform-apps: ok in 298.08 s
+[09:18:00] == application
+[09:19:04]    application: ok in 63.91 s
+[09:19:04] == smoke
+[09:22:01]    smoke: ok in 176.37 s
+[09:22:01] report: reports/cluster/bootstrap-20261210T090357Z.json (ok=True, total 1082.66 s)
+bootstrap exit=0 2026-12-10T09:22:02Z
