@@ -664,6 +664,81 @@ observations from 05:12:06.209 to 05:30:04.237) to see an abort at once. The gua
 No command was run by hand between the merge of #59 and the new pods
 (`manual_steps_between_merge_and_new_pod` 0).
 
+## Rebuild check from nothing on `main` (2026-12-10)
+
+Raw files (new, in `reports/cluster/`): `bootstrap-20261210T090357Z.json`,
+`train-2023-12-20261210T090357Z.json`, `smoke-20261210T090357Z.json`; console log
+`rebuild-check-20261210-log.txt`. Times are UTC.
+
+**What it shows.** The final code on `main` builds the whole system from nothing without a
+manual step: one command deleted the cluster, one command built it again (core services, Argo CD,
+the seven platform Applications with the monitoring stack, Airflow and Argo Rollouts, the training
+of version 1 and the model API), and the smoke test passed. The deleted cluster was the one built
+on 9 December (`bootstrap-20261209T065212Z.json`), on which the final replay and the measurements
+of 10 December had run (docs/final-replay.md). The new cluster started with empty stores: the seed
+found no month stored (`already_stored` empty), and the registry began again at version 1.
+
+**Conditions.** Commit `697e5a9`, the head of `main` (the merge of #61). One start script ran
+both commands; its console begins at 09:03:36 (`pid ... started`, then the commit line).
+`uv run python scripts/cluster_bootstrap.py --destroy` printed "cluster deleted" and ended with
+exit code 0 at 09:03:57; then `uv run python scripts/cluster_bootstrap.py --mirror <tlc-mirror>`
+ran from 09:03:57 to 09:22:01 (`ok: true`, exit code 0 at 09:22:02). No `--revision`, no
+`--reference` and no `--test-helm-parameter` (`args`; `test_only_helm_parameters: null`), so the
+image digest and `model.version` came from `main` on GitHub. Two fields of the report need a
+remark, as on 8 December:
+
+- `git.dirty` `true` (`git` in the bootstrap report) is `git status --porcelain` with any output,
+  untracked files included (`scripts/cluster_bootstrap.py::git_info`). The training run of the
+  same bootstrap records `git_dirty` `"false"` (`lineage` in the training file): it is
+  `git status --porcelain --untracked-files=no` (`common/lineage.py::git_info`), which counts
+  only changed tracked files. Both read the main checkout, where the training runs on the host.
+  So no tracked file was changed, and the checkout held untracked files; the result files of
+  10 December under `reports/` were not yet committed. Which untracked files there were at
+  09:03:57 is not recorded.
+- `note` ("timings taken on a shared machine while other jobs were running", also in the smoke
+  report) is a fixed text that `cluster_bootstrap.py` and `cluster_smoke.py` write into every
+  report. The files do not record which other work ran on the machine during the build.
+
+**Rebuild from nothing**, seconds, next to the rebuild of 9 December before the final replay
+(`bootstrap-20261209T065212Z.json`, commit `ebd0828`, the same arguments; docs/final-replay.md,
+section 1):
+
+| Step | 10 Dec | 9 Dec |
+|---|---:|---:|
+| preflight | 3.56 | 1.45 |
+| cluster (kind create) | 41.24 | 39.34 |
+| images (MLflow image only: build 2.13 / 2.43, `kind load` 41.05 / 36.64) | 43.68 | 39.74 |
+| secrets | 0.92 | 0.87 |
+| core | 45.02 | 61.98 |
+| seed (host training 305.3 / 340.04, `bootstrap-champion` 5.23 / 4.93) | 365.2 | 395.12 |
+| argocd | 44.63 | 46.26 |
+| platform-apps (seven Applications) | 298.08 | 270.52 |
+| application (values check, apply, until Synced/Healthy/rolled out) | 63.91 | 63.56 |
+| smoke | 176.37 | 172.6 |
+| **total** | **1,082.66** | **1,091.46** |
+
+Seconds from "Application applied" to "Synced and Healthy" on 10 December (9 December in
+brackets): metrics-server 39.89 (33.2), kube-prometheus-stack 92.97 (90.36), pushgateway 22.24
+(22.11), airflow 112.38 (99.79), mailpit 7.01 (6.9), monitoring-config 4.97 (2.53), argo-rollouts
+15.84 (13.48); `model-api` to Synced, Healthy and all replicas ready 62.64 (62.33).
+
+**Same model.** Batch 2023-12, seed 42, gate `pass`: MAE variant (a) 2.668716115371728 (the
+reference value, exactly), variant (b) 3.384195994803117, B0 4.113162097943934, 2,996 / 2,029
+trees, booster sha256 (a) `62cfe5cf...79af` and (b) `b50f1a0e...c084`, the same values as in the
+rebuild of 8 December below. Registered as version 1 and set as `@champion` by
+`bootstrap-champion` (`previous_champion` null). No `--reference` was given, so the report has no
+`reference_comparison`.
+
+**Application and smoke.** The Application `model-api` was `Synced` and `Healthy` at `697e5a9`;
+the pod ran `ghcr.io/diniz12/mlops-model-api@sha256:2a2c2281...3ea9` (image ID equal), the digest
+of the values file on `main`, with model version 1 from the values file, which the registry check
+found to be `@champion`. The smoke test (`smoke-20261210T090357Z.json`, 09:19:04 to 09:22:01,
+`expect_version` 1) passed 32 of 32 checks, the same 32 checks as on 9 December: served version 1
+= champion, model API 0.3.1, one pod (Ready 36.0 s after creation, no restart), Rollout `Healthy`
+with 1 replica, autoscaler 1 to 4 replicas, all seven platform Applications `Synced` and `Healthy`
+at `697e5a9`, the Airflow DAG run `cluster_smoke` `success`, promotion through the GitHub App
+`enabled`.
+
 ## Final rebuild from nothing on `main` (2026-12-08; no other project workload)
 
 Raw files (new, in `reports/cluster/`): `bootstrap-20261208T081200Z.json`,
@@ -852,9 +927,11 @@ training) and 46 after 34 min (all experiments), 0 restarts.
 
 ## Final state
 
-Cluster `mlops` running (last bootstrap from nothing: `bootstrap-20261208T081200Z.json`): Argo CD
-in `argocd`; the Application `model-api` tracks `main` with no parameter override and is
-`Synced` and `Healthy`; the model API with 1 replica serves `nyc-green-duration` version 1
-(`@champion`) from `ghcr.io/diniz12/mlops-model-api@sha256:d8d6d624...`, the digest in
+State at the end of the last bootstrap from nothing, the rebuild check of 2026-12-10
+(`bootstrap-20261210T090357Z.json`, smoke test until 09:22:01 UTC): cluster `mlops` with Argo CD
+in `argocd` and the seven platform Applications `Synced` and `Healthy` at `697e5a9`; the
+Application `model-api` tracks `main` with no parameter override and is `Synced` and `Healthy`;
+the model API (Rollout, 1 replica, autoscaler 1 to 4) serves `nyc-green-duration` version 1
+(`@champion`) from `ghcr.io/diniz12/mlops-model-api@sha256:2a2c2281...`, the digest in
 `deploy/kind/model-api-values.yaml`. Image digest and model version change only through a commit
 on `main`.

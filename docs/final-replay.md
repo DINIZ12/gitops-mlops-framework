@@ -70,6 +70,7 @@ The result files of the driver record commit `ebd0828`, `git_dirty: false`, fram
 | 10 Dec 04:22:05 to 04:22:07 | Snapshot of mail, alerts and cluster | `snapshot/manifest.json` |
 | 10 Dec 04:37:54 | Analysis written | `analysis/manifest.json` |
 | 10 Dec 08:32:31 to 08:36:52 | Last collection, after the measurements of 10 December | `last/manifest.json` |
+| 10 Dec 09:03:57 | Replay cluster deleted by the rebuild check; new cluster built until 09:22:01 | `reports/cluster/rebuild-check-20261210-log.txt`, `bootstrap-20261210T090357Z.json` |
 
 **The one stop and resume.** The promotion run of version 3 failed because the check `CI result`
 of its pull request #48 failed (`records.json`: `wait_merge` with `merged: false`, `reason:
@@ -209,8 +210,10 @@ analysis uses the final collection.
 **Last collection** (`last/`, 08:32:31 to 08:36:52 on 10 December at commit `697e5a9`,
 `read_only: true`, no failed part; parts `monitoring`, `mlflow`, `models` (`stage_fit.json` of
 versions 1 to 9 only, `kept: false`), `airflow`, `mail`, `alerts`, `github`, `cluster`;
-`reference`, `predictions` and `stores` `skipped`). It was taken before the cluster was destroyed
-for the rebuild check, and it also holds what came after the final collection: 158 e-mails
+`reference`, `predictions` and `stores` `skipped`). It is the last collection from the replay
+cluster: that cluster no longer exists since 09:03:57 on 10 December, when the rebuild check
+deleted it and then built a new cluster from nothing (`reports/cluster/rebuild-check-20261210-log.txt`;
+docs/cluster.md). The last collection also holds what came after the final collection: 158 e-mails
 (80 firing, 78 resolved), 22 alert series (8 alert names), 1,865 DAG runs (one more promotion,
 `success`: the manual-approval test, docs/promotion.md), 1,934 MLflow runs in 3 experiments
 (alias `champion` on version 1), 19 pull requests of kinds `deploy` and `promote` (#60 of the
@@ -426,4 +429,9 @@ and are not committed (`docs/replay.md`, "Local-only files"); their indexes are.
   docs/load-test.md.
 - Harness re-run of 10 December (M0, V1, V2, R1 to R7, `reports/robustness-20261210/`):
   docs/robustness.md, "Re-run of 2026-12-10".
-- Not covered yet: the final rebuild check. Its results come in a later pull request.
+- Rebuild check of 10 December (`reports/cluster/bootstrap-20261210T090357Z.json`,
+  `smoke-20261210T090357Z.json`, `train-2023-12-20261210T090357Z.json`,
+  `rebuild-check-20261210-log.txt`): the replay cluster deleted at 09:03:57, the whole system
+  built again from nothing at `697e5a9` in 1,082.66 s without a manual step, version 1 trained
+  with MAE 2.668716115371728, smoke test 32 of 32 with version 1: docs/cluster.md, "Rebuild check
+  from nothing on `main` (2026-12-10)".
