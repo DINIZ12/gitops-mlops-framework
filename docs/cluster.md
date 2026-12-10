@@ -599,6 +599,68 @@ resolution of about 1 s. The GitHub times (merges, pull request, release run) co
 GitHub REST API through `gh` and have a resolution of 1 s. No command was run by hand between
 the merge of #9 and the new pod. See `docs/ci.md`, "Release", for the three release runs.
 
+## Timed deployment through CI/CD and Argo CD (2026-12-10)
+
+Raw files: `reports/cluster/gitops-deploy-20261210T051159Z.json` (keys `events`, `summary`,
+`source_pull_request`, `release_run`, `digest_pull_request`, `watch`; the file the values below
+come from), `gitops-deploy-watch-20261210T051159Z.json` (the watch alone; equal to the key
+`watch`), `rollout-guard-20261210T051159Z.jsonl` (the guard) and the GitHub answers in
+`gitops-deploy-20261210T051159Z-raw/`. The same measurement as on 7 December, on the canary
+Rollout of the final system: `manual_steps_between_merge_and_new_pod` is 0.
+
+**What was measured.** Source pull request #59 ("Final README and release builds without the
+layer cache") was merged by the repository owner at 05:12:36Z (commit `4f94623`). Its merge
+started the release run 48477780210 (conclusion `success`), whose job "pull request with the
+image digests" let the GitHub App open the digest pull request #60 ("Deploy model-api 4f94623 by digest"). #60 had 22 checks, all
+completed with `success` (`CI result` 05:19:36Z to 05:19:40Z,
+`gitops-deploy-20261210T051159Z-raw/pr-60-check-runs.json`), and was merged by
+`app/gitops-mlops-bot` (commit `cb00710`). Argo CD then synced the commit and the Rollout released
+the new image `sha256:2a2c2281415069723576ec50bf2a77c2a7ba84d66c763583024cbf8e92ec3ea9` through
+its canary steps.
+
+| Event | UTC time (2026-12-10) | Seconds after the source merge |
+|---|---|---:|
+| source pull request #59 merged (commit `4f94623`) | 05:12:36 | 0.0 |
+| release run started | 05:12:38 | 2.0 |
+| digest pull request #60 opened by `app/gitops-mlops-bot` | 05:15:17 | 161.0 |
+| release run finished (success) | 05:15:21 | 165.0 |
+| CI on the digest pull request finished (success) | 05:19:41 | 425.0 |
+| digest pull request merged by `app/gitops-mlops-bot` (commit `cb00710`) | 05:19:43 | 427.0 |
+| Argo CD saw the digest commit | 05:21:42.708 | 546.7 |
+| new pod created (Kubernetes timestamp) | 05:21:43 | 547.0 |
+| Application synced at the digest commit | 05:21:45.527 | 549.5 |
+| service reports the new build (`/version`) | 05:22:22.091 | 586.1 |
+| old pod gone | 05:27:20.684 | 884.7 |
+| new pods ready, Application healthy | 05:29:38.076 | 1,022.1 |
+
+Summary figures (`summary`): source merge to digest merge 427.0 s; digest merge to Argo CD
+seeing the commit 119.7 s; digest merge to the new pods ready 595.1 s; source merge to the
+service reporting the new build 586.1 s; source merge to the old pod gone 884.7 s. Release jobs:
+build and push (model-api) 103 s, build and push (training) 137 s, pull request with the image
+digests 20 s. The service reported the new build at 586.1 s, before the old pod was gone
+(884.7 s) and before the new pods were all ready (1,022.1 s). At the end three new pods ran, all
+ready (`watch.end.pods`).
+
+**Client during the deployment.** One prediction every 100 ms on a new connection, 2 s timeout,
+from 05:12:06.672 to the end of the watch: 10,722 sent, 10,722 ok, 0 failed (no failure window);
+only model version `9` was served; latency p50 36.38 ms, p95 46.78 ms, max 134.6 ms.
+
+**What the service reported.** At the start the pods ran the image
+`sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde` with build commit
+`f6e69aa` (`watch.start`). At the end `/version` showed commit
+`4f94623f06f9c5b46199889388c14b798e6f542c`, `build_date` `2026-12-10T08:12:35+03:00`, `image_tag`
+`4f94623f06f9c5b46199889388c14b798e6f542c` and model version 9 (`watch.end.version`).
+
+**How it was recorded.** Both recorders were started before the merge and are read-only.
+`scripts/gitops_deploy_watch.py` (05:12:06.673 to 05:29:58.777, `result: rolled_out`) works as
+on 7 December. It does not read the Rollout, so a separate guard, a helper script kept outside
+the repository, read the Rollout `model-api` about every 5 s (`kubectl get rollout`, 209
+observations from 05:12:06.209 to 05:30:04.237) to see an abort at once. The guard saw no abort:
+`abort` is `false` in all 209 observations, and the phase is only `Healthy` (117) or
+`Progressing` (92); at the end the stable ReplicaSet is the new pod-template hash `6c8b5756d6`.
+No command was run by hand between the merge of #59 and the new pods
+(`manual_steps_between_merge_and_new_pod` 0).
+
 ## Final rebuild from nothing on `main` (2026-12-08; no other project workload)
 
 Raw files (new, in `reports/cluster/`): `bootstrap-20261208T081200Z.json`,

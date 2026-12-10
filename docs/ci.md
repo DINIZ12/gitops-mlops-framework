@@ -178,6 +178,16 @@ old pod was gone after 456.8 s, and 4,997 requests during it had 0 failures. The
 and the method are in `docs/cluster.md`, "One deployment through CI/CD and Argo CD
 (2026-12-07)"; the source is `reports/cluster/gitops-deploy-20261207T121600Z.json`.
 
+A second deployment was timed on 10 December 2026 on the final system (canary Rollout): source
+pull request #59 merged at 05:12:36Z, release run 48477780210 (`success`; build and push
+model-api 103 s, training 137 s, digest pull request job 20 s), digest pull request #60 opened
+and merged by `app/gitops-mlops-bot` with 22 of 22 checks successful. The digest pull request
+merged 427.0 s after the source merge, Argo CD saw the commit 119.7 s later, the service reported
+the new build 586.1 s and the old pod was gone 884.7 s after the source merge, the new pods were
+ready 595.1 s after the digest merge, and 10,722 requests during it had 0 failures; no manual
+step. The event table and the method are in `docs/cluster.md`, "Timed deployment through CI/CD
+and Argo CD (2026-12-10)"; the source is `reports/cluster/gitops-deploy-20261210T051159Z.json`.
+
 ## Faulty-change self-test
 
 ```sh
