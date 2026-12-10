@@ -322,7 +322,9 @@ after the final replay (`reports/replay/final-manual-approval-20261210/`):
   promotion accepts only a challenger.
 - **Run** `replay__promotion__20261210T075811Z_8c454b` of the DAG `promotion`, configuration
   `{"version": 1, "mode": "manual"}`, 07:58:12 to 08:17:25 (1,152.7 s), state `success`
-  (`dag-run.json`; exit code 0 in `manual_approval.exit`).
+  (`dag-run.json`; exit code 0 in `manual_approval.exit`). The console of the run script is
+  `dag-run-log.txt` (a copy of its `dag-run.log`, which Git ignores): start line 07:58:06, last
+  line `exit=0` at 08:17:41.
 
 | Task | Start | Seconds | Result |
 |---|---|---|---|
