@@ -111,7 +111,9 @@ jobs:
             GIT_COMMIT=${{ github.sha }}
             BUILD_DATE=${{ steps.commit.outputs.time }}
             IMAGE_TAG=${{ github.sha }}
-          cache-from: type=gha,scope=${{ matrix.image }}
+          # No layer cache is read: a cached `apt-get upgrade` layer is never run again, so it
+          # would not take new Debian fixes (incident of 9 December 2026, docs/issues/ci.md).
+          no-cache: true
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}

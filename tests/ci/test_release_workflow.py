@@ -222,6 +222,17 @@ def test_release_build_sets_every_build_information_argument(release: dict[str, 
     assert "org.opencontainers.image.created=${{ steps.commit.outputs.time }}" in labels
 
 
+def test_release_build_reads_no_layer_cache(release: dict[str, Any]) -> None:
+    """A cached ``apt-get upgrade`` layer never takes new Debian fixes (incident 2026-12-09)."""
+    (build,) = [
+        s
+        for s in _steps(release["jobs"]["images"])
+        if "docker/build-push-action" in s.get("uses", "")
+    ]
+    assert build["with"]["no-cache"] is True
+    assert "cache-from" not in build["with"]
+
+
 # --------------------------------------------------------------------------- pipeline images file
 IMAGE_REF = re.compile(r"^ghcr\.io/[a-z0-9._/-]+@sha256:[0-9a-f]{64}\Z")
 
