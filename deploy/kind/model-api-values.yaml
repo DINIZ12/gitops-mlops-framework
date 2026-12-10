@@ -13,7 +13,7 @@ image:
   repository: ghcr.io/diniz12/mlops-model-api
   digest: sha256:2a2c2281415069723576ec50bf2a77c2a7ba84d66c763583024cbf8e92ec3ea9
 model:
-  version: 9
+  version: 1
 mlflow:
   trackingUri: http://mlflow.mlops-core.svc.cluster.local:5000
 serviceMonitor:
