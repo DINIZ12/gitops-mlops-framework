@@ -338,7 +338,8 @@ after the final replay (`reports/replay/final-manual-approval-20261210/`):
   `app/gitops-mlops-bot` at 07:58:24, one changed file `deploy/kind/model-api-values.yaml`
   (1 line added, 1 removed), 22 of 22 checks completed with `SUCCESS`, `CI result` at 08:02:47.
 - **After the merge** (`pr-after-merge.json`): `MERGED` at 08:08:26, `mergedBy` the repository
-  owner's account (`is_bot: false`), merge commit `697e5a9`.
+  owner's account (`is_bot: false`), merge commit `697e5a9`. The 615.07 s of `wait_merge` include
+  a first merge command that was typed malformed and merged nothing (docs/issues/robustness.md).
 - **Background load** during the roll-out (`dag-run.json`, `background`): 08:08:46 to 08:17:20 at
   5 requests/s, 2,570 requests sent, 0 failed; the answers name version 9 in 1,817 and version 1
   in 753.

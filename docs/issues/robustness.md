@@ -142,3 +142,10 @@
 - Cause: `run_tests()` compared the number of pairs with the minimum of 6, but the Wilcoxon test of the same file (`zero_method="wilcox"`) drops zero differences before it ranks, so it uses fewer pairs.
 - Resolution: the minimum of 6 is compared with the pairs that have a non-zero difference; `tests.json` records them as `nonzero_pairs`. `pairs` keeps its meaning.
 - Verification: `tests/harness/test_replay_analyse.py::test_zero_differences_do_not_count_towards_the_minimum_pairs` (fails on the code before the change).
+
+### The first merge command of the manual-approval test was malformed and merged nothing
+- Stage: manual-approval test on the final system (10 December 2026, promotion run `replay__promotion__20261210T075811Z_8c454b`, task `wait_merge`, pull request #61).
+- Detected: in the first merge command for pull request #61, typed by hand, the pull-request number and the commit hash were joined without a space. `gh` answered "no pull requests found for branch ..." and nothing was merged. The terminal output was seen in the working session; it is not kept under `reports/`.
+- Cause: a typing error. Without the space the command had one argument instead of two, and `gh`, as its answer shows, looked for a pull request of a branch with that name.
+- Resolution: none in the code. The command was typed again with the number and the full commit hash as two separate arguments, which the merge command needs, and pull request #61 was merged at 08:08:26Z. The 615.07 s of `wait_merge` include the malformed command and the second one.
+- Verification: `reports/replay/final-manual-approval-20261210/pr-after-merge.json`: state `MERGED` at 08:08:26Z, merge commit `697e5a9`; `dag-run.json` of the same folder: `wait_merge` 615.07 s (07:58:27Z to 08:08:42Z), state `success`. The time of the malformed command is not recorded.
