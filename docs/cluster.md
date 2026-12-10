@@ -605,8 +605,11 @@ Raw files: `reports/cluster/gitops-deploy-20261210T051159Z.json` (keys `events`,
 `source_pull_request`, `release_run`, `digest_pull_request`, `watch`; the file the values below
 come from), `gitops-deploy-watch-20261210T051159Z.json` (the watch alone; equal to the key
 `watch`), `rollout-guard-20261210T051159Z.jsonl` (the guard) and the GitHub answers in
-`gitops-deploy-20261210T051159Z-raw/`. The same measurement as on 7 December, on the canary
-Rollout of the final system: `manual_steps_between_merge_and_new_pod` is 0.
+`gitops-deploy-20261210T051159Z-raw/`. The raw answer of the release run is not stored in the
+repository because it holds the e-mail addresses of the merge commit; the values used from it
+(`created_at`, `updated_at`, `conclusion`) are under the key `release_run` of the result file.
+The same measurement as on 7 December, on the canary Rollout of the final system:
+`manual_steps_between_merge_and_new_pod` is 0.
 
 **What was measured.** Source pull request #59 ("Final README and release builds without the
 layer cache") was merged by the repository owner at 05:12:36Z (commit `4f94623`). Its merge
