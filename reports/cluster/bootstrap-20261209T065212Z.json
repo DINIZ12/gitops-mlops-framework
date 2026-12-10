@@ -1,0 +1,812 @@
+{
+  "cluster": "mlops",
+  "started_utc": "2026-12-09T06:52:12.207130+00:00",
+  "finished_utc": "2026-12-09T07:10:23.782791+00:00",
+  "ok": true,
+  "total_seconds": 1091.46,
+  "args": {
+    "destroy": false,
+    "skip_build": false,
+    "skip_train": false,
+    "retrain": false,
+    "skip_deploy": false,
+    "skip_smoke": false,
+    "batch": "2023-12",
+    "revision": "main",
+    "test_helm_parameter": [],
+    "reference": null,
+    "mirror": "C:\\Users\\MSI\\Desktop\\Special Topics 1\\tlc-mirror",
+    "tag": null
+  },
+  "git": {
+    "short": "ebd0828",
+    "commit": "ebd0828e5645919f3e84674705537b6ea9b5f2a0",
+    "dirty": true
+  },
+  "state": {
+    "mlflow_image_tag": "kind-ebd0828",
+    "revision": "main",
+    "test_only_helm_parameters": null,
+    "argocd": {
+      "chart_version": "10.20.2",
+      "app_version": "v3.6.3",
+      "ui": "http://127.0.0.1:18080"
+    },
+    "applications": {
+      "metrics-server": {
+        "chart_sources": [
+          {
+            "chart": "metrics-server",
+            "repo_url": "https://kubernetes-sigs.github.io/metrics-server/",
+            "version": "3.14.0"
+          }
+        ],
+        "repository_paths": [],
+        "target_revision": "main",
+        "sync_status": "Synced",
+        "health_status": "Healthy",
+        "seconds_applied_to_synced_healthy": 33.2
+      },
+      "kube-prometheus-stack": {
+        "chart_sources": [
+          {
+            "chart": "kube-prometheus-stack",
+            "repo_url": "https://prometheus-community.github.io/helm-charts",
+            "version": "94.4.0"
+          }
+        ],
+        "repository_paths": [],
+        "target_revision": "main",
+        "sync_status": "Synced",
+        "health_status": "Healthy",
+        "seconds_applied_to_synced_healthy": 90.36
+      },
+      "pushgateway": {
+        "chart_sources": [
+          {
+            "chart": "prometheus-pushgateway",
+            "repo_url": "https://prometheus-community.github.io/helm-charts",
+            "version": "3.11.2"
+          }
+        ],
+        "repository_paths": [],
+        "target_revision": "main",
+        "sync_status": "Synced",
+        "health_status": "Healthy",
+        "seconds_applied_to_synced_healthy": 22.11
+      },
+      "airflow": {
+        "chart_sources": [
+          {
+            "chart": "airflow",
+            "repo_url": "https://airflow.apache.org",
+            "version": "1.22.0"
+          }
+        ],
+        "repository_paths": [],
+        "target_revision": "main",
+        "sync_status": "Synced",
+        "health_status": "Healthy",
+        "seconds_applied_to_synced_healthy": 99.79
+      },
+      "mailpit": {
+        "chart_sources": [],
+        "repository_paths": [
+          "deploy/charts/mailpit"
+        ],
+        "target_revision": "main",
+        "sync_status": "Synced",
+        "health_status": "Healthy",
+        "seconds_applied_to_synced_healthy": 6.9
+      },
+      "monitoring-config": {
+        "chart_sources": [],
+        "repository_paths": [
+          "monitoring"
+        ],
+        "target_revision": "main",
+        "sync_status": "Synced",
+        "health_status": "Healthy",
+        "seconds_applied_to_synced_healthy": 2.53
+      },
+      "argo-rollouts": {
+        "chart_sources": [
+          {
+            "chart": "argo-rollouts",
+            "repo_url": "https://argoproj.github.io/argo-helm",
+            "version": "2.43.12"
+          }
+        ],
+        "repository_paths": [],
+        "target_revision": "main",
+        "sync_status": "Synced",
+        "health_status": "Healthy",
+        "seconds_applied_to_synced_healthy": 13.48
+      },
+      "model-api": {
+        "chart_sources": [],
+        "repository_paths": [
+          "deploy/charts/model-api"
+        ],
+        "target_revision": "main",
+        "sync_status": "Synced",
+        "health_status": "Healthy",
+        "seconds_applied_to_synced_healthy": 62.33
+      }
+    },
+    "application": {
+      "target_revision": "main",
+      "head_sha": "ebd0828e5645919f3e84674705537b6ea9b5f2a0",
+      "sync_status": "Synced",
+      "health_status": "Healthy",
+      "synced_revision": "ebd0828e5645919f3e84674705537b6ea9b5f2a0",
+      "seconds_applied_to_synced_healthy_ready": 62.33,
+      "pod_images": [
+        "ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde"
+      ],
+      "model_version": 1,
+      "model_version_source": "values file"
+    }
+  },
+  "steps": [
+    {
+      "name": "preflight",
+      "status": "ok",
+      "seconds": 1.45,
+      "detail": {
+        "tools": {
+          "docker": "29.1.3",
+          "kind": "kind v0.33.0 go1.26.7 windows/amd64",
+          "kubectl": "Client Version: v1.34.1",
+          "helm": "v4.3.1+gc0d08d0",
+          "git": "git version 2.55.0.windows.3"
+        },
+        "env_file_created_from_example": false
+      }
+    },
+    {
+      "name": "cluster",
+      "status": "ok",
+      "seconds": 39.34,
+      "detail": {
+        "kubectl_context_restored": "docker-desktop"
+      }
+    },
+    {
+      "name": "images",
+      "status": "ok",
+      "seconds": 39.74,
+      "detail": {
+        "image": "mlops-mlflow:kind-ebd0828",
+        "built": true,
+        "mlflow_build_s": 2.43,
+        "image_id": "sha256:741e54e8c49b6432d5db6fbc0790ed390e56479a9d106157a3b2afe9007af528",
+        "loaded": true,
+        "kind_load_s": 36.64
+      }
+    },
+    {
+      "name": "secrets",
+      "status": "ok",
+      "seconds": 0.87,
+      "detail": {
+        "secrets": [
+          "mlops-core/postgres-credentials",
+          "mlops-core/s3-credentials",
+          "mlops-core/seaweedfs-s3-config",
+          "serving/predictions-writer",
+          "monitoring/grafana-admin",
+          "mlops-core/airflow-fernet-key",
+          "mlops-core/airflow-api-secret-key",
+          "mlops-core/airflow-jwt-secret",
+          "mlops-core/airflow-admin",
+          "mlops-core/airflow-metadata",
+          "mlops-core/github-app"
+        ],
+        "github_app": "enabled"
+      }
+    },
+    {
+      "name": "core",
+      "status": "ok",
+      "seconds": 61.98,
+      "detail": {
+        "applied": [
+          "namespace/argo-rollouts configured",
+          "namespace/argocd configured",
+          "namespace/mlops-core configured",
+          "namespace/monitoring configured",
+          "namespace/serving configured",
+          "serviceaccount/pipeline created",
+          "role.rbac.authorization.k8s.io/pipeline-rollout-reader created",
+          "rolebinding.rbac.authorization.k8s.io/pipeline-rollout-reader created",
+          "configmap/airflow-db-init-h7m5964dg7 created",
+          "configmap/pipeline-env created",
+          "configmap/postgres-init-2fdgbf5475 created",
+          "service/mlflow created",
+          "service/postgres created",
+          "service/seaweedfs created",
+          "service/seaweedfs-headless created",
+          "deployment.apps/mlflow created",
+          "statefulset.apps/postgres created",
+          "statefulset.apps/seaweedfs created",
+          "job.batch/airflow-db-init created",
+          "job.batch/create-buckets created"
+        ],
+        "wait_seconds": {
+          "postgres": 25.21,
+          "seaweedfs": 28.12,
+          "create-buckets": 6.96,
+          "airflow-db-init": 0.27,
+          "mlflow": 0.18,
+          "mlflow_http_from_host": 0.06
+        }
+      }
+    },
+    {
+      "name": "seed",
+      "status": "ok",
+      "seconds": 395.12,
+      "detail": {
+        "data": {
+          "months": [
+            "2023-09",
+            "2023-10",
+            "2023-11",
+            "2023-12"
+          ],
+          "already_stored": [],
+          "seeded": {
+            "2023-09": {
+              "ingest": {
+                "source": "C:\\Users\\MSI\\Desktop\\Special Topics 1\\tlc-mirror",
+                "months": [
+                  {
+                    "month": "2023-09",
+                    "status": "new",
+                    "version": "sha256-d5fa110f59c1",
+                    "rows": 65471,
+                    "bytes": 1561554,
+                    "path": "raw/green/2023-09/green_tripdata_2023-09.parquet",
+                    "dvc_md5": "303ca21af9718a3f88f1129f56ccefaf",
+                    "dvc_pointer": "green/2023-09/green_tripdata_2023-09.parquet.dvc"
+                  }
+                ],
+                "dvc": {
+                  "mode": "object-store",
+                  "added": 1,
+                  "pointers": 1,
+                  "pushed": true,
+                  "push_skipped": null,
+                  "error": null
+                }
+              },
+              "ingest_seconds": 7.25,
+              "validate": {
+                "months": [
+                  {
+                    "month": "2023-09",
+                    "status": "pass",
+                    "contract_failed": false,
+                    "routed_to": "validated",
+                    "contract_version": "1.1.0",
+                    "row_count": 65471,
+                    "evaluated": true,
+                    "failures": [],
+                    "warnings": [],
+                    "reasons": [],
+                    "schema_problems": [],
+                    "source_sha256": "d5fa110f59c10387fc2e4d3bbc4edd572291392bc209f972ce52387a8dd81c90",
+                    "output_keys": [
+                      "green/2023-09/green_tripdata_2023-09.parquet",
+                      "green/2023-09/validation_report.json"
+                    ]
+                  }
+                ],
+                "contract_failed": false,
+                "error": false,
+                "exit_zero_on_fail": false
+              },
+              "validate_seconds": 2.56,
+              "features": {
+                "month": "2023-09",
+                "rows_in": 65471,
+                "rows_out": 60336,
+                "retained_share": 0.9215683279619984
+              },
+              "features_seconds": 2.84
+            },
+            "2023-10": {
+              "ingest": {
+                "source": "C:\\Users\\MSI\\Desktop\\Special Topics 1\\tlc-mirror",
+                "months": [
+                  {
+                    "month": "2023-10",
+                    "status": "new",
+                    "version": "sha256-2ef902d6c0aa",
+                    "rows": 66177,
+                    "bytes": 1587100,
+                    "path": "raw/green/2023-10/green_tripdata_2023-10.parquet",
+                    "dvc_md5": "9a9a3ae3070db06c6996e47be287e0c8",
+                    "dvc_pointer": "green/2023-10/green_tripdata_2023-10.parquet.dvc"
+                  }
+                ],
+                "dvc": {
+                  "mode": "object-store",
+                  "added": 1,
+                  "pointers": 1,
+                  "pushed": true,
+                  "push_skipped": null,
+                  "error": null
+                }
+              },
+              "ingest_seconds": 6.26,
+              "validate": {
+                "months": [
+                  {
+                    "month": "2023-10",
+                    "status": "pass",
+                    "contract_failed": false,
+                    "routed_to": "validated",
+                    "contract_version": "1.1.0",
+                    "row_count": 66177,
+                    "evaluated": true,
+                    "failures": [],
+                    "warnings": [],
+                    "reasons": [],
+                    "schema_problems": [],
+                    "source_sha256": "2ef902d6c0aa5e17f2feb32e8356db9df7e8cd0110519bcd3bc31f4c35bf6a40",
+                    "output_keys": [
+                      "green/2023-10/green_tripdata_2023-10.parquet",
+                      "green/2023-10/validation_report.json"
+                    ]
+                  }
+                ],
+                "contract_failed": false,
+                "error": false,
+                "exit_zero_on_fail": false
+              },
+              "validate_seconds": 2.39,
+              "features": {
+                "month": "2023-10",
+                "rows_in": 66177,
+                "rows_out": 60797,
+                "retained_share": 0.9187028725992414
+              },
+              "features_seconds": 2.63
+            },
+            "2023-11": {
+              "ingest": {
+                "source": "C:\\Users\\MSI\\Desktop\\Special Topics 1\\tlc-mirror",
+                "months": [
+                  {
+                    "month": "2023-11",
+                    "status": "new",
+                    "version": "sha256-5b117ff8ee0e",
+                    "rows": 64025,
+                    "bytes": 1520705,
+                    "path": "raw/green/2023-11/green_tripdata_2023-11.parquet",
+                    "dvc_md5": "3d2a531f7466ae30692fc07435f70fb5",
+                    "dvc_pointer": "green/2023-11/green_tripdata_2023-11.parquet.dvc"
+                  }
+                ],
+                "dvc": {
+                  "mode": "object-store",
+                  "added": 1,
+                  "pointers": 1,
+                  "pushed": true,
+                  "push_skipped": null,
+                  "error": null
+                }
+              },
+              "ingest_seconds": 6.11,
+              "validate": {
+                "months": [
+                  {
+                    "month": "2023-11",
+                    "status": "pass",
+                    "contract_failed": false,
+                    "routed_to": "validated",
+                    "contract_version": "1.1.0",
+                    "row_count": 64025,
+                    "evaluated": true,
+                    "failures": [],
+                    "warnings": [],
+                    "reasons": [],
+                    "schema_problems": [],
+                    "source_sha256": "5b117ff8ee0efe0cf532021588cad7d79c477e6fee3d3a6fb42b6140d4675fbf",
+                    "output_keys": [
+                      "green/2023-11/green_tripdata_2023-11.parquet",
+                      "green/2023-11/validation_report.json"
+                    ]
+                  }
+                ],
+                "contract_failed": false,
+                "error": false,
+                "exit_zero_on_fail": false
+              },
+              "validate_seconds": 2.47,
+              "features": {
+                "month": "2023-11",
+                "rows_in": 64025,
+                "rows_out": 58917,
+                "retained_share": 0.9202186645841468
+              },
+              "features_seconds": 2.73
+            },
+            "2023-12": {
+              "ingest": {
+                "source": "C:\\Users\\MSI\\Desktop\\Special Topics 1\\tlc-mirror",
+                "months": [
+                  {
+                    "month": "2023-12",
+                    "status": "new",
+                    "version": "sha256-1c43ac95b8b4",
+                    "rows": 64215,
+                    "bytes": 1522951,
+                    "path": "raw/green/2023-12/green_tripdata_2023-12.parquet",
+                    "dvc_md5": "d7df327688000f2d098dee038bc3fb67",
+                    "dvc_pointer": "green/2023-12/green_tripdata_2023-12.parquet.dvc"
+                  }
+                ],
+                "dvc": {
+                  "mode": "object-store",
+                  "added": 1,
+                  "pointers": 1,
+                  "pushed": true,
+                  "push_skipped": null,
+                  "error": null
+                }
+              },
+              "ingest_seconds": 6.11,
+              "validate": {
+                "months": [
+                  {
+                    "month": "2023-12",
+                    "status": "pass",
+                    "contract_failed": false,
+                    "routed_to": "validated",
+                    "contract_version": "1.1.0",
+                    "row_count": 64215,
+                    "evaluated": true,
+                    "failures": [],
+                    "warnings": [],
+                    "reasons": [],
+                    "schema_problems": [],
+                    "source_sha256": "1c43ac95b8b416293ab0b2953824ee5321443fc4c47e4236f295424e48e7aea3",
+                    "output_keys": [
+                      "green/2023-12/green_tripdata_2023-12.parquet",
+                      "green/2023-12/validation_report.json"
+                    ]
+                  }
+                ],
+                "contract_failed": false,
+                "error": false,
+                "exit_zero_on_fail": false
+              },
+              "validate_seconds": 2.37,
+              "features": {
+                "month": "2023-12",
+                "rows_in": 64215,
+                "rows_out": 59061,
+                "retained_share": 0.9197383788834385
+              },
+              "features_seconds": 2.91
+            }
+          }
+        },
+        "store": "http://127.0.0.1:18333",
+        "train_seconds": 340.04,
+        "training": {
+          "batch": "2023-12",
+          "seed": 42,
+          "run_id": "0e0867f2b0ce4364ab0b870cebf951d2",
+          "registered_version": "1",
+          "gate_verdict": "pass",
+          "mae": {
+            "challenger": 2.668716115371728,
+            "variant_b": 3.384195994803117,
+            "b0": 4.113162097943934
+          },
+          "rmse_challenger": 4.312259049044433,
+          "n_trees": {
+            "a": 2996,
+            "b": 2029
+          },
+          "booster_sha256": {
+            "a": "62cfe5cfc22105e3425ef8cab8308c55b2a038e776f9654df63b8513955179af",
+            "b": "b50f1a0e37783a5c2875ec75fd982f993f2d3e97d8e7e47ed8fe05cdbaf9c084"
+          },
+          "cost": {
+            "wall_time_s": 328.9765812000005,
+            "cpu_time_s": 1185.328125,
+            "cpu_utilisation": 3.6030775220421623,
+            "peak_rss_mb": 681.21875,
+            "process_peak_rss_mb": 694.73046875,
+            "rss_method": "sampled RSS every 0.1s in a background thread (peak_rss_mb); OS peak counter for the process lifetime (process_peak_rss_mb)",
+            "energy_kwh": 0.009309044375246562,
+            "emissions_kg_co2eq": 0.0043248516901182995,
+            "energy_detail": {
+              "codecarbon_version": "3.3.2",
+              "tracking_mode": "process",
+              "cpu_energy_kwh": 0.005774605226111,
+              "ram_energy_kwh": 0.0009119064955555588,
+              "gpu_energy_kwh": 0.0026225326535800064,
+              "cpu_power_w": 62.73713859530049,
+              "ram_power_w": 10.0,
+              "gpu_power_w": 28.280729242714354,
+              "cpu_model": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
+              "gpu_model": "1 x NVIDIA GeForce RTX 3070 Laptop GPU",
+              "cpu_measurement": "windows_emi",
+              "duration_s": 329.0680487999998,
+              "pue": 1.0
+            },
+            "energy_error": null,
+            "country_iso_code": "TUR"
+          }
+        },
+        "output": "train-2023-12-20261209T065212Z.json",
+        "bootstrap_champion": {
+          "name": "nyc-green-duration",
+          "version": "1",
+          "alias": "champion",
+          "previous_champion": null,
+          "reference_mae": 2.668716115371728,
+          "reference_validation_month": "2023-12",
+          "removed_challenger_alias": true,
+          "approver": "bootstrap",
+          "reference_key": "nyc-green-duration/v1/reference.parquet"
+        },
+        "bootstrap_champion_seconds": 4.93
+      }
+    },
+    {
+      "name": "argocd",
+      "status": "ok",
+      "seconds": 46.26,
+      "detail": {
+        "chart": "oci://ghcr.io/argoproj/argo-helm/argo-cd",
+        "chart_version": "10.20.2",
+        "release": {
+          "chart": "argo-cd-10.20.2",
+          "app_version": "v3.6.3",
+          "revision": "1",
+          "status": "deployed"
+        },
+        "helm_seconds": 44.79,
+        "workloads": {
+          "deployment/argocd-applicationset-controller": {
+            "replicas": 0,
+            "seconds": 0.19
+          },
+          "deployment/argocd-redis": {
+            "replicas": 1,
+            "seconds": 0.18
+          },
+          "deployment/argocd-repo-server": {
+            "replicas": 1,
+            "seconds": 0.18
+          },
+          "deployment/argocd-server": {
+            "replicas": 1,
+            "seconds": 0.18
+          },
+          "statefulset/argocd-application-controller": {
+            "replicas": 1,
+            "seconds": 0.2
+          }
+        },
+        "ui": "http://127.0.0.1:18080",
+        "ui_healthz_seconds": 0.0
+      }
+    },
+    {
+      "name": "platform-apps",
+      "status": "ok",
+      "seconds": 270.52,
+      "detail": {
+        "repo_url": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+        "target_revision": "main",
+        "head_sha": "ebd0828e5645919f3e84674705537b6ea9b5f2a0",
+        "applications": {
+          "metrics-server": {
+            "chart_sources": [
+              {
+                "chart": "metrics-server",
+                "repo_url": "https://kubernetes-sigs.github.io/metrics-server/",
+                "version": "3.14.0"
+              }
+            ],
+            "repository_paths": [],
+            "target_revision": "main",
+            "sync_status": "Synced",
+            "health_status": "Healthy",
+            "synced_revisions": [
+              "3.14.0",
+              "ebd0828e5645919f3e84674705537b6ea9b5f2a0"
+            ],
+            "seconds_applied_to_synced_healthy": 33.2
+          },
+          "kube-prometheus-stack": {
+            "chart_sources": [
+              {
+                "chart": "kube-prometheus-stack",
+                "repo_url": "https://prometheus-community.github.io/helm-charts",
+                "version": "94.4.0"
+              }
+            ],
+            "repository_paths": [],
+            "target_revision": "main",
+            "sync_status": "Synced",
+            "health_status": "Healthy",
+            "synced_revisions": [
+              "94.4.0",
+              "ebd0828e5645919f3e84674705537b6ea9b5f2a0"
+            ],
+            "seconds_applied_to_synced_healthy": 90.36
+          },
+          "pushgateway": {
+            "chart_sources": [
+              {
+                "chart": "prometheus-pushgateway",
+                "repo_url": "https://prometheus-community.github.io/helm-charts",
+                "version": "3.11.2"
+              }
+            ],
+            "repository_paths": [],
+            "target_revision": "main",
+            "sync_status": "Synced",
+            "health_status": "Healthy",
+            "synced_revisions": [
+              "3.11.2",
+              "ebd0828e5645919f3e84674705537b6ea9b5f2a0"
+            ],
+            "seconds_applied_to_synced_healthy": 22.11
+          },
+          "airflow": {
+            "chart_sources": [
+              {
+                "chart": "airflow",
+                "repo_url": "https://airflow.apache.org",
+                "version": "1.22.0"
+              }
+            ],
+            "repository_paths": [],
+            "target_revision": "main",
+            "revision_parameters": {
+              "dags.gitSync.ref": "main",
+              "dags.gitSync.branch": "main"
+            },
+            "sync_status": "Synced",
+            "health_status": "Healthy",
+            "synced_revisions": [
+              "1.22.0",
+              "ebd0828e5645919f3e84674705537b6ea9b5f2a0"
+            ],
+            "seconds_applied_to_synced_healthy": 99.79
+          },
+          "mailpit": {
+            "chart_sources": [],
+            "repository_paths": [
+              "deploy/charts/mailpit"
+            ],
+            "target_revision": "main",
+            "sync_status": "Synced",
+            "health_status": "Healthy",
+            "synced_revisions": [
+              "ebd0828e5645919f3e84674705537b6ea9b5f2a0"
+            ],
+            "seconds_applied_to_synced_healthy": 6.9
+          },
+          "monitoring-config": {
+            "chart_sources": [],
+            "repository_paths": [
+              "monitoring"
+            ],
+            "target_revision": "main",
+            "sync_status": "Synced",
+            "health_status": "Healthy",
+            "synced_revisions": [
+              "ebd0828e5645919f3e84674705537b6ea9b5f2a0"
+            ],
+            "seconds_applied_to_synced_healthy": 2.53
+          },
+          "argo-rollouts": {
+            "chart_sources": [
+              {
+                "chart": "argo-rollouts",
+                "repo_url": "https://argoproj.github.io/argo-helm",
+                "version": "2.43.12"
+              }
+            ],
+            "repository_paths": [],
+            "target_revision": "main",
+            "sync_status": "Synced",
+            "health_status": "Healthy",
+            "synced_revisions": [
+              "2.43.12",
+              "ebd0828e5645919f3e84674705537b6ea9b5f2a0"
+            ],
+            "seconds_applied_to_synced_healthy": 13.48
+          }
+        }
+      }
+    },
+    {
+      "name": "application",
+      "status": "ok",
+      "seconds": 63.56,
+      "detail": {
+        "repo_url": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+        "target_revision": "main",
+        "head_sha": "ebd0828e5645919f3e84674705537b6ea9b5f2a0",
+        "values_file": "deploy/kind/model-api-values.yaml",
+        "model_version": 1,
+        "model_version_source": "values file",
+        "test_only_helm_parameters": null,
+        "registry": {
+          "version": 1,
+          "exists": true,
+          "champion_version": 1,
+          "is_champion": true,
+          "warning": null
+        },
+        "expected_image": "ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde",
+        "pod_images": [
+          "ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde"
+        ],
+        "pod_image_ids": [
+          "ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde"
+        ],
+        "sync_status": "Synced",
+        "health_status": "Healthy",
+        "synced_revision": "ebd0828e5645919f3e84674705537b6ea9b5f2a0",
+        "seconds_applied_to_synced_healthy_ready": 62.33
+      }
+    },
+    {
+      "name": "smoke",
+      "status": "ok",
+      "seconds": 172.6,
+      "detail": {
+        "ok": true,
+        "output": "smoke-20261209T065212Z.json",
+        "checks": [
+          "mlflow_health",
+          "s3_buckets",
+          "argocd_application",
+          "registry_version",
+          "api_health_ready",
+          "api_version",
+          "api_predict",
+          "api_pods",
+          "pod_security",
+          "pod_security_argocd",
+          "platform_applications",
+          "prometheus",
+          "alertmanager",
+          "grafana",
+          "pushgateway",
+          "mailpit_api",
+          "metrics_server",
+          "predictions_writer",
+          "tlc_mirror_anonymous",
+          "pod_security_monitoring",
+          "rollout",
+          "autoscaler",
+          "prediction_log",
+          "argo_rollouts_controller",
+          "pod_security_argo_rollouts",
+          "airflow_application",
+          "airflow_login",
+          "airflow_dags",
+          "airflow_smoke_run",
+          "airflow_pipeline_rbac",
+          "airflow_statsd",
+          "airflow_promotion"
+        ]
+      }
+    }
+  ],
+  "note": "timings taken on a shared machine while other jobs were running"
+}

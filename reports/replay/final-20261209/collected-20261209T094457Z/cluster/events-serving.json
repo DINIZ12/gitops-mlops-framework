@@ -1,0 +1,215 @@
+{
+  "kind": "List",
+  "projection": "event",
+  "items": [
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned serving/model-api-7c94d9547c-8t6f5 to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T08:50:05Z",
+      "lastTimestamp": "2026-12-09T08:50:05Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-7c94d9547c-8t6f5"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T08:50:06Z",
+      "lastTimestamp": "2026-12-09T08:50:06Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-7c94d9547c-8t6f5"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T08:50:06Z",
+      "lastTimestamp": "2026-12-09T08:50:06Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-7c94d9547c-8t6f5"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T08:50:06Z",
+      "lastTimestamp": "2026-12-09T08:50:06Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-7c94d9547c-8t6f5"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Killing",
+      "message": "Stopping container model-api",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T08:55:20Z",
+      "lastTimestamp": "2026-12-09T08:55:20Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-7c94d9547c-8t6f5"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Warning",
+      "reason": "Unhealthy",
+      "message": "Readiness probe failed: Get \"http://10.244.0.135:8000/ready\": dial tcp 10.244.0.135:8000: connect: connection refused",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T08:55:26Z",
+      "lastTimestamp": "2026-12-09T08:55:26Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-7c94d9547c-8t6f5"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulCreate",
+      "message": "Created pod: model-api-7c94d9547c-8t6f5",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T08:50:05Z",
+      "lastTimestamp": "2026-12-09T08:50:05Z",
+      "eventTime": null,
+      "object": {
+        "kind": "ReplicaSet",
+        "namespace": "serving",
+        "name": "model-api-7c94d9547c"
+      },
+      "source": {
+        "component": "replicaset-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulDelete",
+      "message": "Deleted pod: model-api-7c94d9547c-8t6f5",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T08:55:20Z",
+      "lastTimestamp": "2026-12-09T08:55:20Z",
+      "eventTime": null,
+      "object": {
+        "kind": "ReplicaSet",
+        "namespace": "serving",
+        "name": "model-api-7c94d9547c"
+      },
+      "source": {
+        "component": "replicaset-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulRescale",
+      "message": "New size: 2; reason: cpu resource utilization (percentage of request) above target",
+      "count": 5,
+      "firstTimestamp": "2026-12-09T07:45:17Z",
+      "lastTimestamp": "2026-12-09T08:50:05Z",
+      "eventTime": null,
+      "object": {
+        "kind": "HorizontalPodAutoscaler",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "horizontal-pod-autoscaler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulRescale",
+      "message": "New size: 1; reason: All metrics below target",
+      "count": 5,
+      "firstTimestamp": "2026-12-09T07:50:32Z",
+      "lastTimestamp": "2026-12-09T08:55:20Z",
+      "eventTime": null,
+      "object": {
+        "kind": "HorizontalPodAutoscaler",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "horizontal-pod-autoscaler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "ScalingReplicaSet",
+      "message": "Scaled up ReplicaSet model-api-7c94d9547c (revision 2) from 1 to 2",
+      "count": 2,
+      "firstTimestamp": "2026-12-09T08:30:38Z",
+      "lastTimestamp": "2026-12-09T08:50:05Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Rollout",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "ScalingReplicaSet",
+      "message": "Scaled down ReplicaSet model-api-7c94d9547c (revision 2) from 2 to 1",
+      "count": 2,
+      "firstTimestamp": "2026-12-09T08:37:49Z",
+      "lastTimestamp": "2026-12-09T08:55:20Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Rollout",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    }
+  ]
+}

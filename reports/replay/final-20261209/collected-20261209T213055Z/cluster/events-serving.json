@@ -1,0 +1,1167 @@
+{
+  "kind": "List",
+  "projection": "event",
+  "items": [
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned serving/109bdc8f-d8ef-4141-88e0-bd9d7668fd5f.warmup.1-gz962 to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:08:50Z",
+      "lastTimestamp": "2026-12-09T21:08:50Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "109bdc8f-d8ef-4141-88e0-bd9d7668fd5f.warmup.1-gz962"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:08:51Z",
+      "lastTimestamp": "2026-12-09T21:08:51Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "109bdc8f-d8ef-4141-88e0-bd9d7668fd5f.warmup.1-gz962"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:08:51Z",
+      "lastTimestamp": "2026-12-09T21:08:51Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "109bdc8f-d8ef-4141-88e0-bd9d7668fd5f.warmup.1-gz962"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:08:51Z",
+      "lastTimestamp": "2026-12-09T21:08:51Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "109bdc8f-d8ef-4141-88e0-bd9d7668fd5f.warmup.1-gz962"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulCreate",
+      "message": "Created pod: 109bdc8f-d8ef-4141-88e0-bd9d7668fd5f.warmup.1-gz962",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:08:50Z",
+      "lastTimestamp": "2026-12-09T21:08:50Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Job",
+        "namespace": "serving",
+        "name": "109bdc8f-d8ef-4141-88e0-bd9d7668fd5f.warmup.1"
+      },
+      "source": {
+        "component": "job-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Completed",
+      "message": "Job completed",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:09:41Z",
+      "lastTimestamp": "2026-12-09T21:09:41Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Job",
+        "namespace": "serving",
+        "name": "109bdc8f-d8ef-4141-88e0-bd9d7668fd5f.warmup.1"
+      },
+      "source": {
+        "component": "job-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned serving/485e5561-28df-4491-a6a9-55d7c18147b6.warmup.1-7ks74 to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:11:14Z",
+      "lastTimestamp": "2026-12-09T21:11:14Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "485e5561-28df-4491-a6a9-55d7c18147b6.warmup.1-7ks74"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:11:14Z",
+      "lastTimestamp": "2026-12-09T21:11:14Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "485e5561-28df-4491-a6a9-55d7c18147b6.warmup.1-7ks74"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:11:14Z",
+      "lastTimestamp": "2026-12-09T21:11:14Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "485e5561-28df-4491-a6a9-55d7c18147b6.warmup.1-7ks74"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:11:14Z",
+      "lastTimestamp": "2026-12-09T21:11:14Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "485e5561-28df-4491-a6a9-55d7c18147b6.warmup.1-7ks74"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulCreate",
+      "message": "Created pod: 485e5561-28df-4491-a6a9-55d7c18147b6.warmup.1-7ks74",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:11:14Z",
+      "lastTimestamp": "2026-12-09T21:11:14Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Job",
+        "namespace": "serving",
+        "name": "485e5561-28df-4491-a6a9-55d7c18147b6.warmup.1"
+      },
+      "source": {
+        "component": "job-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Completed",
+      "message": "Job completed",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:12:03Z",
+      "lastTimestamp": "2026-12-09T21:12:03Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Job",
+        "namespace": "serving",
+        "name": "485e5561-28df-4491-a6a9-55d7c18147b6.warmup.1"
+      },
+      "source": {
+        "component": "job-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned serving/baa46985-6d78-43d0-a7a4-a20e7e09e559.warmup.1-2rjnp to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:13:43Z",
+      "lastTimestamp": "2026-12-09T21:13:43Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "baa46985-6d78-43d0-a7a4-a20e7e09e559.warmup.1-2rjnp"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:13:44Z",
+      "lastTimestamp": "2026-12-09T21:13:44Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "baa46985-6d78-43d0-a7a4-a20e7e09e559.warmup.1-2rjnp"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:13:44Z",
+      "lastTimestamp": "2026-12-09T21:13:44Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "baa46985-6d78-43d0-a7a4-a20e7e09e559.warmup.1-2rjnp"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:13:44Z",
+      "lastTimestamp": "2026-12-09T21:13:44Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "baa46985-6d78-43d0-a7a4-a20e7e09e559.warmup.1-2rjnp"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulCreate",
+      "message": "Created pod: baa46985-6d78-43d0-a7a4-a20e7e09e559.warmup.1-2rjnp",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:13:43Z",
+      "lastTimestamp": "2026-12-09T21:13:43Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Job",
+        "namespace": "serving",
+        "name": "baa46985-6d78-43d0-a7a4-a20e7e09e559.warmup.1"
+      },
+      "source": {
+        "component": "job-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Completed",
+      "message": "Job completed",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:14:35Z",
+      "lastTimestamp": "2026-12-09T21:14:35Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Job",
+        "namespace": "serving",
+        "name": "baa46985-6d78-43d0-a7a4-a20e7e09e559.warmup.1"
+      },
+      "source": {
+        "component": "job-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Killing",
+      "message": "Stopping container model-api",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:13:43Z",
+      "lastTimestamp": "2026-12-09T21:13:43Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-6c6c4748d9-jv5q8"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned serving/model-api-6c6c4748d9-pp9rq to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:09:09Z",
+      "lastTimestamp": "2026-12-09T21:09:09Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-6c6c4748d9-pp9rq"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:09:09Z",
+      "lastTimestamp": "2026-12-09T21:09:09Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-6c6c4748d9-pp9rq"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:09:09Z",
+      "lastTimestamp": "2026-12-09T21:09:09Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-6c6c4748d9-pp9rq"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:09:09Z",
+      "lastTimestamp": "2026-12-09T21:09:09Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-6c6c4748d9-pp9rq"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Killing",
+      "message": "Stopping container model-api",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:11:14Z",
+      "lastTimestamp": "2026-12-09T21:11:14Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-6c6c4748d9-pp9rq"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Warning",
+      "reason": "Unhealthy",
+      "message": "Readiness probe failed: Get \"http://10.244.0.235:8000/ready\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:11:22Z",
+      "lastTimestamp": "2026-12-09T21:11:22Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-6c6c4748d9-pp9rq"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulCreate",
+      "message": "Created pod: model-api-6c6c4748d9-pp9rq",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:09:09Z",
+      "lastTimestamp": "2026-12-09T21:09:09Z",
+      "eventTime": null,
+      "object": {
+        "kind": "ReplicaSet",
+        "namespace": "serving",
+        "name": "model-api-6c6c4748d9"
+      },
+      "source": {
+        "component": "replicaset-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulDelete",
+      "message": "Deleted pod: model-api-6c6c4748d9-pp9rq",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:11:14Z",
+      "lastTimestamp": "2026-12-09T21:11:14Z",
+      "eventTime": null,
+      "object": {
+        "kind": "ReplicaSet",
+        "namespace": "serving",
+        "name": "model-api-6c6c4748d9"
+      },
+      "source": {
+        "component": "replicaset-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulDelete",
+      "message": "Deleted pod: model-api-6c6c4748d9-jv5q8",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:13:43Z",
+      "lastTimestamp": "2026-12-09T21:13:43Z",
+      "eventTime": null,
+      "object": {
+        "kind": "ReplicaSet",
+        "namespace": "serving",
+        "name": "model-api-6c6c4748d9"
+      },
+      "source": {
+        "component": "replicaset-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "MetricSuccessful",
+      "message": "Metric 'warmup' Completed. Result: Successful",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:09:44Z",
+      "lastTimestamp": "2026-12-09T21:09:44Z",
+      "eventTime": null,
+      "object": {
+        "kind": "AnalysisRun",
+        "namespace": "serving",
+        "name": "model-api-9fc8497c7-5-1"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "AnalysisRunSuccessful",
+      "message": "Analysis Completed. Result: Successful",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:09:44Z",
+      "lastTimestamp": "2026-12-09T21:09:44Z",
+      "eventTime": null,
+      "object": {
+        "kind": "AnalysisRun",
+        "namespace": "serving",
+        "name": "model-api-9fc8497c7-5-1"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "MetricSuccessful",
+      "message": "Metric 'error-rate' Completed. Result: Successful",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:11:14Z",
+      "lastTimestamp": "2026-12-09T21:11:14Z",
+      "eventTime": null,
+      "object": {
+        "kind": "AnalysisRun",
+        "namespace": "serving",
+        "name": "model-api-9fc8497c7-5-2"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "MetricSuccessful",
+      "message": "Metric 'p95-latency' Completed. Result: Successful",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:11:14Z",
+      "lastTimestamp": "2026-12-09T21:11:14Z",
+      "eventTime": null,
+      "object": {
+        "kind": "AnalysisRun",
+        "namespace": "serving",
+        "name": "model-api-9fc8497c7-5-2"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "AnalysisRunSuccessful",
+      "message": "Analysis Completed. Result: Successful",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:11:14Z",
+      "lastTimestamp": "2026-12-09T21:11:14Z",
+      "eventTime": null,
+      "object": {
+        "kind": "AnalysisRun",
+        "namespace": "serving",
+        "name": "model-api-9fc8497c7-5-2"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "MetricSuccessful",
+      "message": "Metric 'warmup' Completed. Result: Successful",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:12:08Z",
+      "lastTimestamp": "2026-12-09T21:12:08Z",
+      "eventTime": null,
+      "object": {
+        "kind": "AnalysisRun",
+        "namespace": "serving",
+        "name": "model-api-9fc8497c7-5-4"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "AnalysisRunSuccessful",
+      "message": "Analysis Completed. Result: Successful",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:12:08Z",
+      "lastTimestamp": "2026-12-09T21:12:08Z",
+      "eventTime": null,
+      "object": {
+        "kind": "AnalysisRun",
+        "namespace": "serving",
+        "name": "model-api-9fc8497c7-5-4"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "MetricSuccessful",
+      "message": "Metric 'error-rate' Completed. Result: Successful",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:13:38Z",
+      "lastTimestamp": "2026-12-09T21:13:38Z",
+      "eventTime": null,
+      "object": {
+        "kind": "AnalysisRun",
+        "namespace": "serving",
+        "name": "model-api-9fc8497c7-5-5"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "MetricSuccessful",
+      "message": "Metric 'p95-latency' Completed. Result: Successful",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:13:38Z",
+      "lastTimestamp": "2026-12-09T21:13:38Z",
+      "eventTime": null,
+      "object": {
+        "kind": "AnalysisRun",
+        "namespace": "serving",
+        "name": "model-api-9fc8497c7-5-5"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "AnalysisRunSuccessful",
+      "message": "Analysis Completed. Result: Successful",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:13:38Z",
+      "lastTimestamp": "2026-12-09T21:13:38Z",
+      "eventTime": null,
+      "object": {
+        "kind": "AnalysisRun",
+        "namespace": "serving",
+        "name": "model-api-9fc8497c7-5-5"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "MetricSuccessful",
+      "message": "Metric 'warmup' Completed. Result: Successful",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:14:37Z",
+      "lastTimestamp": "2026-12-09T21:14:37Z",
+      "eventTime": null,
+      "object": {
+        "kind": "AnalysisRun",
+        "namespace": "serving",
+        "name": "model-api-9fc8497c7-5-7"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "AnalysisRunSuccessful",
+      "message": "Analysis Completed. Result: Successful",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:14:37Z",
+      "lastTimestamp": "2026-12-09T21:14:37Z",
+      "eventTime": null,
+      "object": {
+        "kind": "AnalysisRun",
+        "namespace": "serving",
+        "name": "model-api-9fc8497c7-5-7"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "MetricSuccessful",
+      "message": "Metric 'error-rate' Completed. Result: Successful",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:16:07Z",
+      "lastTimestamp": "2026-12-09T21:16:07Z",
+      "eventTime": null,
+      "object": {
+        "kind": "AnalysisRun",
+        "namespace": "serving",
+        "name": "model-api-9fc8497c7-5-8"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "MetricSuccessful",
+      "message": "Metric 'p95-latency' Completed. Result: Successful",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:16:07Z",
+      "lastTimestamp": "2026-12-09T21:16:07Z",
+      "eventTime": null,
+      "object": {
+        "kind": "AnalysisRun",
+        "namespace": "serving",
+        "name": "model-api-9fc8497c7-5-8"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "AnalysisRunSuccessful",
+      "message": "Analysis Completed. Result: Successful",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:16:07Z",
+      "lastTimestamp": "2026-12-09T21:16:07Z",
+      "eventTime": null,
+      "object": {
+        "kind": "AnalysisRun",
+        "namespace": "serving",
+        "name": "model-api-9fc8497c7-5-8"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned serving/model-api-9fc8497c7-fskfl to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:08:44Z",
+      "lastTimestamp": "2026-12-09T21:08:44Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-9fc8497c7-fskfl"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:08:45Z",
+      "lastTimestamp": "2026-12-09T21:08:45Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-9fc8497c7-fskfl"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:08:45Z",
+      "lastTimestamp": "2026-12-09T21:08:45Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-9fc8497c7-fskfl"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:08:45Z",
+      "lastTimestamp": "2026-12-09T21:08:45Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-9fc8497c7-fskfl"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned serving/model-api-9fc8497c7-lkmlk to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:13:38Z",
+      "lastTimestamp": "2026-12-09T21:13:38Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-9fc8497c7-lkmlk"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:13:38Z",
+      "lastTimestamp": "2026-12-09T21:13:38Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-9fc8497c7-lkmlk"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:13:38Z",
+      "lastTimestamp": "2026-12-09T21:13:38Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-9fc8497c7-lkmlk"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:13:38Z",
+      "lastTimestamp": "2026-12-09T21:13:38Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-9fc8497c7-lkmlk"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Killing",
+      "message": "Stopping container model-api",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:19:39Z",
+      "lastTimestamp": "2026-12-09T21:19:39Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-9fc8497c7-lkmlk"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulCreate",
+      "message": "Created pod: model-api-9fc8497c7-fskfl",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:08:44Z",
+      "lastTimestamp": "2026-12-09T21:08:44Z",
+      "eventTime": null,
+      "object": {
+        "kind": "ReplicaSet",
+        "namespace": "serving",
+        "name": "model-api-9fc8497c7"
+      },
+      "source": {
+        "component": "replicaset-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulCreate",
+      "message": "Created pod: model-api-9fc8497c7-lkmlk",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:13:38Z",
+      "lastTimestamp": "2026-12-09T21:13:38Z",
+      "eventTime": null,
+      "object": {
+        "kind": "ReplicaSet",
+        "namespace": "serving",
+        "name": "model-api-9fc8497c7"
+      },
+      "source": {
+        "component": "replicaset-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulDelete",
+      "message": "Deleted pod: model-api-9fc8497c7-lkmlk",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:19:39Z",
+      "lastTimestamp": "2026-12-09T21:19:39Z",
+      "eventTime": null,
+      "object": {
+        "kind": "ReplicaSet",
+        "namespace": "serving",
+        "name": "model-api-9fc8497c7"
+      },
+      "source": {
+        "component": "replicaset-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulRescale",
+      "message": "New size: 2; reason: cpu resource utilization (percentage of request) above target",
+      "count": 8,
+      "firstTimestamp": "2026-12-09T07:45:17Z",
+      "lastTimestamp": "2026-12-09T21:09:09Z",
+      "eventTime": null,
+      "object": {
+        "kind": "HorizontalPodAutoscaler",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "horizontal-pod-autoscaler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulRescale",
+      "message": "New size: 1; reason: All metrics below target",
+      "count": 8,
+      "firstTimestamp": "2026-12-09T07:50:32Z",
+      "lastTimestamp": "2026-12-09T21:19:39Z",
+      "eventTime": null,
+      "object": {
+        "kind": "HorizontalPodAutoscaler",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "horizontal-pod-autoscaler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "RolloutStepCompleted",
+      "message": "Rollout step 1/9 completed (setWeight: 25)",
+      "count": 4,
+      "firstTimestamp": "2026-12-09T08:25:50Z",
+      "lastTimestamp": "2026-12-09T21:08:50Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Rollout",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "ScalingReplicaSet",
+      "message": "Scaled up ReplicaSet model-api-6c6c4748d9 (revision 4) from 1 to 2",
+      "count": 2,
+      "firstTimestamp": "2026-12-09T20:19:38Z",
+      "lastTimestamp": "2026-12-09T21:09:09Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Rollout",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "RolloutUpdated",
+      "message": "Rollout updated to revision 5",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:08:44Z",
+      "lastTimestamp": "2026-12-09T21:08:44Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Rollout",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "NewReplicaSetCreated",
+      "message": "Created ReplicaSet model-api-9fc8497c7 (revision 5)",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:08:44Z",
+      "lastTimestamp": "2026-12-09T21:08:44Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Rollout",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "RolloutNotCompleted",
+      "message": "Rollout not completed, started update to revision 5 (9fc8497c7)",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:08:44Z",
+      "lastTimestamp": "2026-12-09T21:08:44Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Rollout",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "ScalingReplicaSet",
+      "message": "Scaled up ReplicaSet model-api-9fc8497c7 (revision 5) from 0 to 1",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:08:44Z",
+      "lastTimestamp": "2026-12-09T21:08:44Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Rollout",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "AnalysisRunRunning",
+      "message": "Step Analysis Run 'model-api-9fc8497c7-5-1' Status New: 'Running' Previous: ''",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:08:50Z",
+      "lastTimestamp": "2026-12-09T21:08:50Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Rollout",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "AnalysisRunSuccessful",
+      "message": "Step Analysis Run 'model-api-9fc8497c7-5-1' Status New: 'Successful' Previous: 'Running'",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:09:44Z",
+      "lastTimestamp": "2026-12-09T21:09:44Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Rollout",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "AnalysisRunSuccessful",
+      "message": "Step Analysis Run 'model-api-9fc8497c7-5-2' Status New: 'Successful' Previous: 'Running'",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:11:14Z",
+      "lastTimestamp": "2026-12-09T21:11:14Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Rollout",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "AnalysisRunSuccessful",
+      "message": "Step Analysis Run 'model-api-9fc8497c7-5-8' Status New: 'Successful' Previous: 'Running'",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T21:16:07Z",
+      "lastTimestamp": "2026-12-09T21:16:07Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Rollout",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    }
+  ]
+}

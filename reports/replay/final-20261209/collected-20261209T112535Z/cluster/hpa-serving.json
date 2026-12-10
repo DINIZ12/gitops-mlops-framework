@@ -1,0 +1,92 @@
+{
+  "kind": "List",
+  "projection": "generic",
+  "items": [
+    {
+      "kind": "HorizontalPodAutoscaler",
+      "metadata": {
+        "name": "model-api",
+        "namespace": "serving",
+        "labels": {
+          "app.kubernetes.io/instance": "model-api",
+          "app.kubernetes.io/managed-by": "Helm",
+          "app.kubernetes.io/name": "model-api",
+          "app.kubernetes.io/part-of": "mlops-framework",
+          "app.kubernetes.io/version": "0.2.0",
+          "helm.sh/chart": "model-api-0.1.0"
+        },
+        "creationTimestamp": "2026-12-09T07:06:30Z",
+        "owners": []
+      },
+      "spec": {
+        "maxReplicas": 4,
+        "metrics": [
+          {
+            "resource": {
+              "name": "cpu",
+              "target": {
+                "averageUtilization": 70,
+                "type": "Utilization"
+              }
+            },
+            "type": "Resource"
+          }
+        ],
+        "minReplicas": 1,
+        "scaleTargetRef": {
+          "apiVersion": "argoproj.io/v1alpha1",
+          "kind": "Rollout",
+          "name": "model-api"
+        }
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-09T07:06:45Z",
+            "message": "recommended size matches current size",
+            "reason": "ReadyForNewScale",
+            "status": "True",
+            "type": "AbleToScale"
+          },
+          {
+            "lastTransitionTime": "2026-12-09T07:07:30Z",
+            "message": "the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)",
+            "reason": "ValidMetricFound",
+            "status": "True",
+            "type": "ScalingActive"
+          },
+          {
+            "lastTransitionTime": "2026-12-09T10:57:41Z",
+            "message": "the desired count is within the acceptable range",
+            "reason": "DesiredWithinRange",
+            "status": "False",
+            "type": "ScalingLimited"
+          },
+          {
+            "lastTransitionTime": "2026-12-09T07:45:17Z",
+            "message": "the HPA controller did not scale the workload to zero",
+            "reason": "NotScaledToZero",
+            "status": "False",
+            "type": "ScaledToZero"
+          }
+        ],
+        "currentMetrics": [
+          {
+            "resource": {
+              "current": {
+                "averageUtilization": 23,
+                "averageValue": "59m"
+              },
+              "name": "cpu"
+            },
+            "type": "Resource"
+          }
+        ],
+        "currentReplicas": 1,
+        "desiredReplicas": 1,
+        "lastScaleTime": "2026-12-09T08:55:20Z",
+        "observedGeneration": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+alertname,first_firing,last_firing,samples,labels
+ModelApiHighLatency,2026-12-09T07:14:13+00:00,2026-12-10T04:16:43+00:00,455,"{""alertname"": ""ModelApiHighLatency"", ""severity"": ""warning""}"
+ModelInputDriftSignificant,2026-12-09T07:18:13+00:00,2026-12-10T04:21:43+00:00,2184,"{""alertname"": ""ModelInputDriftSignificant"", ""severity"": ""warning""}"
+AirflowDagRunFailed,2026-12-09T10:55:43+00:00,2026-12-09T11:10:13+00:00,30,"{""alertname"": ""AirflowDagRunFailed"", ""dag_id"": ""promotion"", ""severity"": ""warning""}"
+ModelApiDown,2026-12-10T03:59:13+00:00,2026-12-10T04:03:13+00:00,3,"{""alertname"": ""ModelApiDown"", ""severity"": ""critical""}"
+MonitoringTargetDown,2026-12-10T04:02:13+00:00,2026-12-10T04:02:43+00:00,2,"{""alertname"": ""MonitoringTargetDown"", ""container"": ""model-api"", ""endpoint"": ""http"", ""instance"": ""10.244.0.193:8000"", ""job"": ""model-api"", ""mlops_framework_model_version"": ""9"", ""namespace"": ""serving"", ""pod"": ""model-api-76db658865-995ss"", ""rollouts_pod_template_hash"": ""76db658865"", ""service"": ""model-api"", ""severity"": ""warning""}"
+ModelApiReplicasAtMaximum,2026-12-10T04:03:43+00:00,2026-12-10T04:08:43+00:00,11,"{""alertname"": ""ModelApiReplicasAtMaximum"", ""horizontalpodautoscaler"": ""model-api"", ""namespace"": ""serving"", ""severity"": ""warning""}"
+ModelApiHighErrorRate,2026-12-10T04:19:43+00:00,2026-12-10T04:21:43+00:00,5,"{""alertname"": ""ModelApiHighErrorRate"", ""severity"": ""critical""}"
+ModelReleaseAborted,2026-12-10T04:21:13+00:00,2026-12-10T04:21:43+00:00,2,"{""alertname"": ""ModelReleaseAborted"", ""exported_namespace"": ""serving"", ""name"": ""model-api"", ""phase"": ""Abort"", ""severity"": ""critical""}"

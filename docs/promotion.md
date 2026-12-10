@@ -8,8 +8,12 @@ release is healthy or aborted and records the realised canary shares (D5, D6). A
 release, `finalize` moves `@champion` in the registry (D20, report Section 3.2.3 step 5), and
 every step reports its result to the Prometheus Pushgateway.
 
-State of this page: the code and its offline tests exist. Nothing here has run against the real
-GitHub repository or the kind cluster yet (see "Tested offline, still to check for real").
+State of this page: the code and its offline tests exist, and the promotion DAG has run against
+the real GitHub repository and the kind cluster: in the closed-loop run of 8 and 9 December 2026
+(docs/loop-run.md: promotions of versions 2 and 1, a rollback with revert pull request #42) and
+in the final replay of 9 and 10 December 2026 (docs/final-replay.md: eight promotion runs, seven
+merged by the App and released, one stopped by a failed `CI result`). See "Tested offline, and
+what the real runs showed".
 
 ## Files
 
@@ -255,7 +259,7 @@ without `git` (not installed) as user `mlops`, the pointer has LF, and `dvc push
 `s3://dvc-store` loads the S3 plugin and fails only with "Could not connect to the endpoint
 URL". PyJWT is new in the `pipeline` extra and is in the image after the next build.
 
-## Tested offline, still to check for real
+## Tested offline, and what the real runs showed
 
 Offline (`tests/promotion/`, `tests/ingestion/test_dvc_object_store.py`,
 `tests/registry/test_promotion_facts.py`), against a fake GitHub API that keeps branches,
@@ -286,18 +290,28 @@ time and enforces the merge rules (expected head SHA, green check):
 - no key line, JWT or installation token in any log line, error text, result document,
   commit message or pull-request text.
 
-Still to check with the real App, repository and cluster:
+Shown by the runs with the real App, repository and cluster (final replay:
+`reports/replay/final-20261209/records.json` and `collected-20261210T033927Z/github/pull_requests.json`;
+closed-loop run: docs/loop-run.md):
 
-- that the App's permissions cover all calls above (in particular the merge call, and
-  `DELETE` of a branch), and that the `main` ruleset lets the App merge by squash once
-  `CI result` is green;
-- that a pull request opened with the installation token starts the CI workflow (so that
-  `CI result` appears on the head commit);
-- the API version header `2026-03-10` against the real API;
-- `wait-rollout` against the real Argo Rollouts status of the model-API release (field
-  presence, step indices of the chart's steps, label on the pod template) and the RBAC of the
-  pipeline pods;
-- `dvc push` to SeaweedFS from a pipeline pod, and the full ingestion run with
-  `publish-pointer`;
-- `finalize` and `registry promote` against the MLflow server and the S3 reference stage of the
-  cluster, and the pushes to the real Pushgateway (`pushadd` keeps other metrics of the group).
+- pull requests opened by the App with the installation token start the CI workflow:
+  `wait_merge` read the check `CI result` of the head commit in every promotion run of the final
+  replay (conclusion `success`, or
+  `failure` for pull request #48 of the final replay);
+- the App merges once `CI result` is green: seven promotion pull requests of the final replay
+  (#47, #51, #53 to #57) were merged with `merged_by` `gitops-mlops-bot[bot]`, and their commits
+  on `main` carry the title `<pull-request title> (#K)`; in the closed-loop run the revert pull
+  request #42 was merged the same way;
+- `wait-rollout` against the real Argo Rollouts status: `healthy` in every merged promotion, with
+  the `setWeight` steps 25 %, 50 % and 100 % reached; `aborted` in the rollback test of the
+  closed-loop run;
+- `dvc push` to SeaweedFS from a pipeline pod (`pushed: true` in 32 of the 33 ingestion runs of
+  the final replay) and the full ingestion run with `publish-pointer` (status `unchanged` in all
+  33: the pointers were already on `main`);
+- `finalize` and `registry promote` against the cluster's MLflow server and S3 reference stage
+  (`reference_written: true`) and the push to the real Pushgateway (`pushed: true`) in the seven
+  promotions of the final replay.
+
+Not shown by the files of these runs: the `DELETE` of a merged App branch, a `publish-pointer`
+that opens and merges a pull request (status `merged`), and that `pushadd` keeps the other
+metrics of the group on the real Pushgateway.

@@ -1,0 +1,3 @@
+alertname,first_firing,last_firing,samples,labels
+ModelApiHighLatency,2026-12-09T07:14:13+00:00,2026-12-09T08:54:13+00:00,137,"{""alertname"": ""ModelApiHighLatency"", ""severity"": ""warning""}"
+ModelInputDriftSignificant,2026-12-09T07:18:13+00:00,2026-12-09T08:34:13+00:00,108,"{""alertname"": ""ModelInputDriftSignificant"", ""severity"": ""warning""}"

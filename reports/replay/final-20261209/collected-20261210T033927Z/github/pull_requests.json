@@ -1,0 +1,266 @@
+{
+  "repo": "DINIZ12/gitops-mlops-framework",
+  "since": "2026-12-09T07:13:43+00:00",
+  "pull_requests": [
+    {
+      "number": 5,
+      "title": "Deploy model-api 2a175d1 by digest",
+      "head_branch": "release/model-api-digest",
+      "author": "app/gitops-mlops-bot",
+      "created": "2026-12-07T10:53:31Z",
+      "merged": "2026-12-07T10:57:17Z",
+      "closed": "2026-12-07T10:57:17Z",
+      "state": "MERGED",
+      "merge_commit": "08ff1cca0be04902996998768a83f87934db25c2",
+      "files": [
+        "deploy/kind/model-api-values.yaml"
+      ],
+      "since_match": false
+    },
+    {
+      "number": 7,
+      "title": "Deploy model-api 18a7e50 by digest",
+      "head_branch": "release/model-api-digest",
+      "author": "app/gitops-mlops-bot",
+      "created": "2026-12-07T11:05:37Z",
+      "merged": "2026-12-07T11:09:21Z",
+      "closed": "2026-12-07T11:09:21Z",
+      "state": "MERGED",
+      "merge_commit": "94fdbf037b25c8f4a5e416d9879e5a962b963cd0",
+      "files": [
+        "deploy/kind/model-api-values.yaml"
+      ],
+      "since_match": false
+    },
+    {
+      "number": 10,
+      "title": "Deploy model-api 4ef048e by digest",
+      "head_branch": "release/model-api-digest",
+      "author": "app/gitops-mlops-bot",
+      "created": "2026-12-07T12:18:46Z",
+      "merged": "2026-12-07T12:22:22Z",
+      "closed": "2026-12-07T12:22:22Z",
+      "state": "MERGED",
+      "merge_commit": "620d3a8bd2423336cc7d6934715c48783270c7d3",
+      "files": [
+        "deploy/kind/model-api-values.yaml"
+      ],
+      "since_match": false
+    },
+    {
+      "number": 13,
+      "title": "Deploy model-api d6592e8 by digest",
+      "head_branch": "release/model-api-digest",
+      "author": "app/gitops-mlops-bot",
+      "created": "2026-12-08T11:44:53Z",
+      "merged": "2026-12-08T11:48:21Z",
+      "closed": "2026-12-08T11:48:21Z",
+      "state": "MERGED",
+      "merge_commit": "f0bad29f11c6fd653485d564e5cd55079a3e6ac9",
+      "files": [
+        "deploy/kind/model-api-values.yaml"
+      ],
+      "since_match": false
+    },
+    {
+      "number": 17,
+      "title": "Deploy model-api a132827 by digest",
+      "head_branch": "release/model-api-digest",
+      "author": "app/gitops-mlops-bot",
+      "created": "2026-12-08T12:20:56Z",
+      "merged": "2026-12-08T12:24:42Z",
+      "closed": "2026-12-08T12:24:42Z",
+      "state": "MERGED",
+      "merge_commit": "5364bbc824a59f585964c2c8140e0386210320ca",
+      "files": [
+        "dags/pipeline_images.json",
+        "deploy/kind/model-api-values.yaml"
+      ],
+      "since_match": false
+    },
+    {
+      "number": 18,
+      "title": "Deploy model-api 3cf0bad by digest",
+      "head_branch": "release/model-api-digest",
+      "author": "app/gitops-mlops-bot",
+      "created": "2026-12-08T12:26:40Z",
+      "merged": "2026-12-08T12:42:42Z",
+      "closed": "2026-12-08T12:42:42Z",
+      "state": "MERGED",
+      "merge_commit": "4a176d3475fed0805747b4c000b26ce0aa039c84",
+      "files": [
+        "dags/pipeline_images.json",
+        "deploy/kind/model-api-values.yaml"
+      ],
+      "since_match": false
+    },
+    {
+      "number": 23,
+      "title": "Deploy model-api b4ca503 by digest",
+      "head_branch": "release/model-api-digest",
+      "author": "app/gitops-mlops-bot",
+      "created": "2026-12-08T13:00:38Z",
+      "merged": "2026-12-08T13:04:51Z",
+      "closed": "2026-12-08T13:04:51Z",
+      "state": "MERGED",
+      "merge_commit": "4d18e826c12f23989b06829f23671649505ef9ba",
+      "files": [
+        "dags/pipeline_images.json",
+        "deploy/kind/model-api-values.yaml"
+      ],
+      "since_match": false
+    },
+    {
+      "number": 25,
+      "title": "Deploy model-api 3f9c0a3 by digest",
+      "head_branch": "release/model-api-digest",
+      "author": "app/gitops-mlops-bot",
+      "created": "2026-12-08T13:11:25Z",
+      "merged": "2026-12-08T13:58:28Z",
+      "closed": "2026-12-08T13:58:28Z",
+      "state": "MERGED",
+      "merge_commit": "6bfe9459c41994d27817cecac2706fbf047547db",
+      "files": [
+        "dags/pipeline_images.json",
+        "deploy/kind/model-api-values.yaml"
+      ],
+      "since_match": false
+    },
+    {
+      "number": 32,
+      "title": "Deploy model-api f6e69aa by digest",
+      "head_branch": "release/model-api-digest",
+      "author": "app/gitops-mlops-bot",
+      "created": "2026-12-08T18:00:37Z",
+      "merged": "2026-12-08T18:10:23Z",
+      "closed": "2026-12-08T18:10:23Z",
+      "state": "MERGED",
+      "merge_commit": "1ed1c7a95e2a0d84b58c5ed89702f1a5e522630e",
+      "files": [
+        "dags/pipeline_images.json",
+        "deploy/kind/model-api-values.yaml"
+      ],
+      "since_match": false
+    },
+    {
+      "number": 47,
+      "title": "Promote nyc-green-duration to model version 2",
+      "head_branch": "promote/model-v2",
+      "author": "app/gitops-mlops-bot",
+      "created": "2026-12-09T08:21:54Z",
+      "merged": "2026-12-09T08:25:38Z",
+      "closed": "2026-12-09T08:25:38Z",
+      "state": "MERGED",
+      "merge_commit": "2243b43d2e4b1267613b5234dbb06b9b52b046d2",
+      "files": [
+        "deploy/kind/model-api-values.yaml"
+      ],
+      "since_match": true
+    },
+    {
+      "number": 48,
+      "title": "Promote nyc-green-duration to model version 3",
+      "head_branch": "promote/model-v3",
+      "author": "app/gitops-mlops-bot",
+      "created": "2026-12-09T10:51:08Z",
+      "merged": null,
+      "closed": "2026-12-09T11:46:42Z",
+      "state": "CLOSED",
+      "merge_commit": null,
+      "files": [
+        "deploy/kind/model-api-values.yaml"
+      ],
+      "since_match": true
+    },
+    {
+      "number": 51,
+      "title": "Promote nyc-green-duration to model version 4",
+      "head_branch": "promote/model-v4",
+      "author": "app/gitops-mlops-bot",
+      "created": "2026-12-09T12:11:31Z",
+      "merged": "2026-12-09T12:16:36Z",
+      "closed": "2026-12-09T12:16:36Z",
+      "state": "MERGED",
+      "merge_commit": "74bba5271f3684b065ac53d2b6cb089581fd0948",
+      "files": [
+        "deploy/kind/model-api-values.yaml"
+      ],
+      "since_match": true
+    },
+    {
+      "number": 53,
+      "title": "Promote nyc-green-duration to model version 5",
+      "head_branch": "promote/model-v5",
+      "author": "app/gitops-mlops-bot",
+      "created": "2026-12-09T20:07:18Z",
+      "merged": "2026-12-09T20:13:07Z",
+      "closed": "2026-12-09T20:13:07Z",
+      "state": "MERGED",
+      "merge_commit": "d6725346bd03b8c526b8bd52d50f727be249d668",
+      "files": [
+        "deploy/kind/model-api-values.yaml"
+      ],
+      "since_match": true
+    },
+    {
+      "number": 54,
+      "title": "Promote nyc-green-duration to model version 6",
+      "head_branch": "promote/model-v6",
+      "author": "app/gitops-mlops-bot",
+      "created": "2026-12-09T21:01:42Z",
+      "merged": "2026-12-09T21:06:44Z",
+      "closed": "2026-12-09T21:06:44Z",
+      "state": "MERGED",
+      "merge_commit": "babb6738bb906a94224632585c9f3e7d9b6131d6",
+      "files": [
+        "deploy/kind/model-api-values.yaml"
+      ],
+      "since_match": true
+    },
+    {
+      "number": 55,
+      "title": "Promote nyc-green-duration to model version 7",
+      "head_branch": "promote/model-v7",
+      "author": "app/gitops-mlops-bot",
+      "created": "2026-12-09T21:54:11Z",
+      "merged": "2026-12-09T21:58:55Z",
+      "closed": "2026-12-09T21:58:55Z",
+      "state": "MERGED",
+      "merge_commit": "71a1b7d6ac4483e3dd342b5a450de5e468dbea6c",
+      "files": [
+        "deploy/kind/model-api-values.yaml"
+      ],
+      "since_match": true
+    },
+    {
+      "number": 56,
+      "title": "Promote nyc-green-duration to model version 8",
+      "head_branch": "promote/model-v8",
+      "author": "app/gitops-mlops-bot",
+      "created": "2026-12-09T22:45:08Z",
+      "merged": "2026-12-09T22:49:35Z",
+      "closed": "2026-12-09T22:49:36Z",
+      "state": "MERGED",
+      "merge_commit": "3e974408c196d6e8dd8979d2aadd734a41c59180",
+      "files": [
+        "deploy/kind/model-api-values.yaml"
+      ],
+      "since_match": true
+    },
+    {
+      "number": 57,
+      "title": "Promote nyc-green-duration to model version 9",
+      "head_branch": "promote/model-v9",
+      "author": "app/gitops-mlops-bot",
+      "created": "2026-12-10T02:15:01Z",
+      "merged": "2026-12-10T02:20:02Z",
+      "closed": "2026-12-10T02:20:02Z",
+      "state": "MERGED",
+      "merge_commit": "ee59c3e59ef8ade000a8edec86fcc54151ba8429",
+      "files": [
+        "deploy/kind/model-api-values.yaml"
+      ],
+      "since_match": true
+    }
+  ]
+}

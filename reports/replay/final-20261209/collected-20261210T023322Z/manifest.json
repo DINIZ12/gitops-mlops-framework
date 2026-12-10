@@ -1,0 +1,124 @@
+{
+  "format": 1,
+  "folder": "collected-20261210T023322Z",
+  "started_utc": "2026-12-10T02:33:22+00:00",
+  "finished_utc": "2026-12-10T02:33:25+00:00",
+  "seconds": 2.58,
+  "framework_version": "0.2.0",
+  "framework_source_sha256": "1fa26a1b33ab11d6d636d86bdb34499d303637e5d96452d7a28156a028e7db8a",
+  "harness_source_sha256": "a459a323ab62bfadb9895b4b1158a89741ef9a8a0f47d853cd863ec0e9727674",
+  "git_commit": "ebd0828e5645919f3e84674705537b6ea9b5f2a0",
+  "git_dirty": false,
+  "options": {
+    "run": "reports/replay/final-20261209",
+    "since": "2026-12-09T07:13:43+00:00",
+    "since_source": "run",
+    "env_file": "C:/Users/MSI/Desktop/Special Topics 1/mlops-framework/deploy/.env",
+    "object_store": "http://127.0.0.1:18333",
+    "mlflow": "http://127.0.0.1:15000",
+    "airflow": "http://127.0.0.1:18081",
+    "mailpit": "http://127.0.0.1:18025",
+    "prometheus": "http://127.0.0.1:19090",
+    "repo": "DINIZ12/gitops-mlops-framework",
+    "skip": [
+      "predictions",
+      "monitoring",
+      "reference",
+      "stores",
+      "mlflow",
+      "models",
+      "airflow",
+      "github"
+    ],
+    "keep_predictions": false,
+    "keep_models": false,
+    "kube_context": "kind-mlops"
+  },
+  "read_only": true,
+  "parts": {
+    "monitoring": {
+      "state": "skipped"
+    },
+    "reference": {
+      "state": "skipped"
+    },
+    "predictions": {
+      "state": "skipped"
+    },
+    "stores": {
+      "state": "skipped"
+    },
+    "mlflow": {
+      "state": "skipped"
+    },
+    "models": {
+      "state": "skipped"
+    },
+    "airflow": {
+      "state": "skipped"
+    },
+    "mail": {
+      "state": "ok",
+      "seconds": 0.56,
+      "counts": {
+        "messages": 119,
+        "firing": 60,
+        "resolved": 59
+      },
+      "files": [
+        "mail/messages.json"
+      ],
+      "redacted_objects": 0
+    },
+    "alerts": {
+      "state": "ok",
+      "seconds": 0.03,
+      "counts": {
+        "series": 4,
+        "firing_series": 3,
+        "alertnames": [
+          "AirflowDagRunFailed",
+          "ModelApiHighLatency",
+          "ModelInputDriftSignificant"
+        ],
+        "chunks": 1
+      },
+      "files": [
+        "alerts/query_range.json",
+        "alerts/alerts.csv"
+      ],
+      "redacted_objects": 0
+    },
+    "github": {
+      "state": "skipped"
+    },
+    "cluster": {
+      "state": "ok",
+      "seconds": 1.9,
+      "counts": {
+        "rollout-model-api": 1,
+        "analysisruns-serving": 6,
+        "replicasets-serving": 4,
+        "hpa-serving": 1,
+        "applications-argocd": 8,
+        "pods-all": 38,
+        "events-serving": 84,
+        "events-mlops-core": 1324
+      },
+      "files": [
+        "cluster/rollout-model-api.json",
+        "cluster/analysisruns-serving.json",
+        "cluster/replicasets-serving.json",
+        "cluster/hpa-serving.json",
+        "cluster/applications-argocd.json",
+        "cluster/pods-all.json",
+        "cluster/events-serving.json",
+        "cluster/events-mlops-core.json"
+      ],
+      "redacted_objects": 0
+    }
+  },
+  "failed_parts": [],
+  "files_redacted_after_parts": 0,
+  "exit_code": 0
+}
