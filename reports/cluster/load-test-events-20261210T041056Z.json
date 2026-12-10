@@ -1,0 +1,1720 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:47:42Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "model-api-76db658865-5ndkp",
+                "namespace": "serving",
+                "resourceVersion": "244361",
+                "uid": "98fb1875-9cd3-4bcc-9292-0f69558693e5"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T03:47:42Z",
+            "message": "Successfully assigned serving/model-api-76db658865-5ndkp to mlops-control-plane",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:47:42Z",
+                "name": "model-api-76db658865-5ndkp.18efc7cd95e689fd",
+                "namespace": "serving",
+                "resourceVersion": "244366",
+                "uid": "8f7d78e4-7af1-4e64-aa94-c8bac236207f"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 7,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:47:42Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-5ndkp",
+                "namespace": "serving",
+                "resourceVersion": "244364",
+                "uid": "98fb1875-9cd3-4bcc-9292-0f69558693e5"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:04:40Z",
+            "message": "Container image \"ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:47:42Z",
+                "name": "model-api-76db658865-5ndkp.18efc7cdb37228ec",
+                "namespace": "serving",
+                "resourceVersion": "247069",
+                "uid": "46f64de3-4a83-4a1c-a316-a72db843944d"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 7,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:47:42Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-5ndkp",
+                "namespace": "serving",
+                "resourceVersion": "244364",
+                "uid": "98fb1875-9cd3-4bcc-9292-0f69558693e5"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:04:40Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:47:42Z",
+                "name": "model-api-76db658865-5ndkp.18efc7cdb6452363",
+                "namespace": "serving",
+                "resourceVersion": "247070",
+                "uid": "520e7bc8-4a0f-4bc7-946b-fb5943210875"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 7,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:47:42Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-5ndkp",
+                "namespace": "serving",
+                "resourceVersion": "244364",
+                "uid": "98fb1875-9cd3-4bcc-9292-0f69558693e5"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:04:40Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:47:42Z",
+                "name": "model-api-76db658865-5ndkp.18efc7cdbea124fc",
+                "namespace": "serving",
+                "resourceVersion": "247071",
+                "uid": "842a1888-22b1-498d-94a0-f9a08f38817f"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 15,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:56:35Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-5ndkp",
+                "namespace": "serving",
+                "resourceVersion": "244364",
+                "uid": "98fb1875-9cd3-4bcc-9292-0f69558693e5"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:01:35Z",
+            "message": "Liveness probe failed: Get \"http://10.244.0.195:8000/health\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:56:35Z",
+                "name": "model-api-76db658865-5ndkp.18efc849c4c76298",
+                "namespace": "serving",
+                "resourceVersion": "246585",
+                "uid": "857f1239-8cd7-4f15-9020-b45f2654a992"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 11,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:56:36Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-5ndkp",
+                "namespace": "serving",
+                "resourceVersion": "244364",
+                "uid": "98fb1875-9cd3-4bcc-9292-0f69558693e5"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T03:58:03Z",
+            "message": "Readiness probe failed: Get \"http://10.244.0.195:8000/ready\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:56:36Z",
+                "name": "model-api-76db658865-5ndkp.18efc849fd8581ed",
+                "namespace": "serving",
+                "resourceVersion": "245917",
+                "uid": "ccc1f441-65c2-4cc2-b411-fcf13a4bc72a"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 6,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:56:55Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-5ndkp",
+                "namespace": "serving",
+                "resourceVersion": "244364",
+                "uid": "98fb1875-9cd3-4bcc-9292-0f69558693e5"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:02:45Z",
+            "message": "Container model-api failed liveness probe, will be restarted",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:56:55Z",
+                "name": "model-api-76db658865-5ndkp.18efc84e6a4daa21",
+                "namespace": "serving",
+                "resourceVersion": "246812",
+                "uid": "9419e70e-9ae6-4d1c-b3d5-e5128da5152d"
+            },
+            "reason": "Killing",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:57:00Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-5ndkp",
+                "namespace": "serving",
+                "resourceVersion": "244364",
+                "uid": "98fb1875-9cd3-4bcc-9292-0f69558693e5"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T03:57:00Z",
+            "message": "Readiness probe failed: Get \"http://10.244.0.195:8000/ready\": read tcp 10.244.0.1:44638-\u003e10.244.0.195:8000: read: connection reset by peer",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:57:00Z",
+                "name": "model-api-76db658865-5ndkp.18efc84f992e7292",
+                "namespace": "serving",
+                "resourceVersion": "245641",
+                "uid": "0467a2ea-844f-49b7-bdd8-ef21d15cfa51"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 7,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:57:05Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-5ndkp",
+                "namespace": "serving",
+                "resourceVersion": "244364",
+                "uid": "98fb1875-9cd3-4bcc-9292-0f69558693e5"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T03:57:26Z",
+            "message": "Readiness probe failed: Get \"http://10.244.0.195:8000/ready\": dial tcp 10.244.0.195:8000: connect: connection refused",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:57:05Z",
+                "name": "model-api-76db658865-5ndkp.18efc850be643ff8",
+                "namespace": "serving",
+                "resourceVersion": "245754",
+                "uid": "a03efc63-4812-4af1-9394-3d358e012b8e"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T04:08:13Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-5ndkp",
+                "namespace": "serving",
+                "resourceVersion": "244364",
+                "uid": "98fb1875-9cd3-4bcc-9292-0f69558693e5"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:08:13Z",
+            "message": "Stopping container model-api",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T04:08:13Z",
+                "name": "model-api-76db658865-5ndkp.18efc8ec37485437",
+                "namespace": "serving",
+                "resourceVersion": "247532",
+                "uid": "f8fd2e7e-157c-4556-a336-9f294a748bd1"
+            },
+            "reason": "Killing",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:44:41Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "model-api-76db658865-995ss",
+                "namespace": "serving",
+                "resourceVersion": "243946",
+                "uid": "1ea8f081-741c-44d6-8424-11415cbace23"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T03:44:41Z",
+            "message": "Successfully assigned serving/model-api-76db658865-995ss to mlops-control-plane",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:44:41Z",
+                "name": "model-api-76db658865-995ss.18efc7a3a39d0971",
+                "namespace": "serving",
+                "resourceVersion": "243950",
+                "uid": "c872f845-b6a4-4250-9662-d4e47a772f99"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 6,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:44:42Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-995ss",
+                "namespace": "serving",
+                "resourceVersion": "243947",
+                "uid": "1ea8f081-741c-44d6-8424-11415cbace23"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:02:35Z",
+            "message": "Container image \"ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:44:42Z",
+                "name": "model-api-76db658865-995ss.18efc7a3bf9f7127",
+                "namespace": "serving",
+                "resourceVersion": "246773",
+                "uid": "abf71b3c-518b-4db8-ba3f-fc89512635c9"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 6,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:44:42Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-995ss",
+                "namespace": "serving",
+                "resourceVersion": "243947",
+                "uid": "1ea8f081-741c-44d6-8424-11415cbace23"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:02:35Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:44:42Z",
+                "name": "model-api-76db658865-995ss.18efc7a3c2ed3379",
+                "namespace": "serving",
+                "resourceVersion": "246774",
+                "uid": "54504739-f588-4eee-b009-13a00dd0c931"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 6,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:44:42Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-995ss",
+                "namespace": "serving",
+                "resourceVersion": "243947",
+                "uid": "1ea8f081-741c-44d6-8424-11415cbace23"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:02:35Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:44:42Z",
+                "name": "model-api-76db658865-995ss.18efc7a3c85a679f",
+                "namespace": "serving",
+                "resourceVersion": "246775",
+                "uid": "de5dac93-a271-4a9d-80c6-a2d4b7411727"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 5,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:56:35Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-995ss",
+                "namespace": "serving",
+                "resourceVersion": "243947",
+                "uid": "1ea8f081-741c-44d6-8424-11415cbace23"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T03:57:25Z",
+            "message": "Liveness probe failed: Get \"http://10.244.0.193:8000/health\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:56:35Z",
+                "name": "model-api-76db658865-995ss.18efc849bb403eb3",
+                "namespace": "serving",
+                "resourceVersion": "245740",
+                "uid": "0f74376f-f9ff-47e4-99f4-7a4a03a6c180"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 33,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:56:35Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-995ss",
+                "namespace": "serving",
+                "resourceVersion": "243947",
+                "uid": "1ea8f081-741c-44d6-8424-11415cbace23"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:01:40Z",
+            "message": "Readiness probe failed: Get \"http://10.244.0.193:8000/ready\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:56:35Z",
+                "name": "model-api-76db658865-995ss.18efc849d891884b",
+                "namespace": "serving",
+                "resourceVersion": "246613",
+                "uid": "b20cf2e8-5738-47c1-adf1-4108f356549c"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 5,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:57:25Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-995ss",
+                "namespace": "serving",
+                "resourceVersion": "243947",
+                "uid": "1ea8f081-741c-44d6-8424-11415cbace23"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:02:05Z",
+            "message": "Container model-api failed liveness probe, will be restarted",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:57:25Z",
+                "name": "model-api-76db658865-995ss.18efc8555f632f2a",
+                "namespace": "serving",
+                "resourceVersion": "246679",
+                "uid": "ed1f69f9-b23c-46fd-8f4e-8490938c45fa"
+            },
+            "reason": "Killing",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 6,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:57:31Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-995ss",
+                "namespace": "serving",
+                "resourceVersion": "243947",
+                "uid": "1ea8f081-741c-44d6-8424-11415cbace23"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T03:57:55Z",
+            "message": "Readiness probe failed: Get \"http://10.244.0.193:8000/ready\": dial tcp 10.244.0.193:8000: connect: connection refused",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:57:31Z",
+                "name": "model-api-76db658865-995ss.18efc856e797a1b2",
+                "namespace": "serving",
+                "resourceVersion": "245880",
+                "uid": "8c9beee2-fcb4-4945-a8bf-f124ca681d89"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:57:56Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-995ss",
+                "namespace": "serving",
+                "resourceVersion": "243947",
+                "uid": "1ea8f081-741c-44d6-8424-11415cbace23"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T03:57:56Z",
+            "message": "Readiness probe failed: HTTP probe failed with statuscode: 503",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:57:56Z",
+                "name": "model-api-76db658865-995ss.18efc85cac43bd09",
+                "namespace": "serving",
+                "resourceVersion": "245889",
+                "uid": "3e69a751-f2dc-4c2b-a29a-72654aee729f"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T04:09:43Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-995ss",
+                "namespace": "serving",
+                "resourceVersion": "243947",
+                "uid": "1ea8f081-741c-44d6-8424-11415cbace23"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:09:43Z",
+            "message": "Stopping container model-api",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T04:09:43Z",
+                "name": "model-api-76db658865-995ss.18efc901306600e1",
+                "namespace": "serving",
+                "resourceVersion": "247741",
+                "uid": "de77f84c-7a0c-4171-9317-ac04f9a625e6"
+            },
+            "reason": "Killing",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 7,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T02:20:43Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-bngxw",
+                "namespace": "serving",
+                "resourceVersion": "227737",
+                "uid": "ab42d05e-ccba-4da9-b1c4-2165c8c27978"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:04:38Z",
+            "message": "Container image \"ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:57:26Z",
+                "name": "model-api-76db658865-bngxw.18efc30e9b9b7669",
+                "namespace": "serving",
+                "resourceVersion": "247059",
+                "uid": "937278ec-5a90-48f3-8258-91a3d5947a38"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 7,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T02:20:43Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-bngxw",
+                "namespace": "serving",
+                "resourceVersion": "227737",
+                "uid": "ab42d05e-ccba-4da9-b1c4-2165c8c27978"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:04:38Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:57:26Z",
+                "name": "model-api-76db658865-bngxw.18efc30e9d2a4835",
+                "namespace": "serving",
+                "resourceVersion": "247060",
+                "uid": "414821cb-fe4d-4833-b214-ffed0a8b3554"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 7,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T02:20:43Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-bngxw",
+                "namespace": "serving",
+                "resourceVersion": "227737",
+                "uid": "ab42d05e-ccba-4da9-b1c4-2165c8c27978"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:04:38Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:57:26Z",
+                "name": "model-api-76db658865-bngxw.18efc30ea2ac5ee5",
+                "namespace": "serving",
+                "resourceVersion": "247061",
+                "uid": "02e39965-c0d5-4ed0-8512-d4205075b8bb"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 15,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:56:36Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-bngxw",
+                "namespace": "serving",
+                "resourceVersion": "227737",
+                "uid": "ab42d05e-ccba-4da9-b1c4-2165c8c27978"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:01:36Z",
+            "message": "Liveness probe failed: Get \"http://10.244.0.144:8000/health\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:56:36Z",
+                "name": "model-api-76db658865-bngxw.18efc84a01d0b6e2",
+                "namespace": "serving",
+                "resourceVersion": "246594",
+                "uid": "3f764f6d-65a5-458b-879c-4b229f1d8ff2"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 12,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:56:37Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-bngxw",
+                "namespace": "serving",
+                "resourceVersion": "227737",
+                "uid": "ab42d05e-ccba-4da9-b1c4-2165c8c27978"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T03:58:04Z",
+            "message": "Readiness probe failed: Get \"http://10.244.0.144:8000/ready\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:56:37Z",
+                "name": "model-api-76db658865-bngxw.18efc84a2832afc2",
+                "namespace": "serving",
+                "resourceVersion": "245924",
+                "uid": "7f50f546-be35-4fa3-825d-a68a54f7aee4"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 6,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:56:56Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-bngxw",
+                "namespace": "serving",
+                "resourceVersion": "227737",
+                "uid": "ab42d05e-ccba-4da9-b1c4-2165c8c27978"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:02:46Z",
+            "message": "Container model-api failed liveness probe, will be restarted",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:56:56Z",
+                "name": "model-api-76db658865-bngxw.18efc84eaa1d791c",
+                "namespace": "serving",
+                "resourceVersion": "246820",
+                "uid": "b4dd117a-16cd-4fb0-ba7e-879e229960ca"
+            },
+            "reason": "Killing",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 7,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:57:06Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-bngxw",
+                "namespace": "serving",
+                "resourceVersion": "227737",
+                "uid": "ab42d05e-ccba-4da9-b1c4-2165c8c27978"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T03:57:27Z",
+            "message": "Readiness probe failed: Get \"http://10.244.0.144:8000/ready\": dial tcp 10.244.0.144:8000: connect: connection refused",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:57:06Z",
+                "name": "model-api-76db658865-bngxw.18efc850fe2e3e1d",
+                "namespace": "serving",
+                "resourceVersion": "245763",
+                "uid": "9632b34a-2ae7-4509-8357-9324a6f7e44f"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:47:42Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "model-api-76db658865-w9ph4",
+                "namespace": "serving",
+                "resourceVersion": "244357",
+                "uid": "6ea0c2f9-9d2a-41c1-a8ab-1b60c2a24165"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T03:47:42Z",
+            "message": "Successfully assigned serving/model-api-76db658865-w9ph4 to mlops-control-plane",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:47:42Z",
+                "name": "model-api-76db658865-w9ph4.18efc7cd95bbd4bb",
+                "namespace": "serving",
+                "resourceVersion": "244363",
+                "uid": "5a48cb4c-2196-4a54-9f7d-bdc447cab360"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 6,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:47:42Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-w9ph4",
+                "namespace": "serving",
+                "resourceVersion": "244360",
+                "uid": "6ea0c2f9-9d2a-41c1-a8ab-1b60c2a24165"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:02:45Z",
+            "message": "Container image \"ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:47:42Z",
+                "name": "model-api-76db658865-w9ph4.18efc7cdb364b10c",
+                "namespace": "serving",
+                "resourceVersion": "246813",
+                "uid": "fdd70f19-b0c6-40e1-bda9-b25fb35dbb53"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 6,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:47:42Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-w9ph4",
+                "namespace": "serving",
+                "resourceVersion": "244360",
+                "uid": "6ea0c2f9-9d2a-41c1-a8ab-1b60c2a24165"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:02:45Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:47:42Z",
+                "name": "model-api-76db658865-w9ph4.18efc7cdb6077895",
+                "namespace": "serving",
+                "resourceVersion": "246814",
+                "uid": "ef571239-b41a-4bda-80e5-0631743b264e"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 6,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:47:42Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-w9ph4",
+                "namespace": "serving",
+                "resourceVersion": "244360",
+                "uid": "6ea0c2f9-9d2a-41c1-a8ab-1b60c2a24165"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:02:45Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:47:42Z",
+                "name": "model-api-76db658865-w9ph4.18efc7cdbea124e9",
+                "namespace": "serving",
+                "resourceVersion": "246815",
+                "uid": "ca71ae31-9e6a-4963-aef0-a08c23df7281"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 13,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:56:36Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-w9ph4",
+                "namespace": "serving",
+                "resourceVersion": "244360",
+                "uid": "6ea0c2f9-9d2a-41c1-a8ab-1b60c2a24165"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T03:58:23Z",
+            "message": "Readiness probe failed: Get \"http://10.244.0.194:8000/ready\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:56:36Z",
+                "name": "model-api-76db658865-w9ph4.18efc849fd48431e",
+                "namespace": "serving",
+                "resourceVersion": "245976",
+                "uid": "d06b7ddb-2f77-4707-9a80-d72ef275c7df"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 5,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:56:45Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-w9ph4",
+                "namespace": "serving",
+                "resourceVersion": "244360",
+                "uid": "6ea0c2f9-9d2a-41c1-a8ab-1b60c2a24165"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T03:58:15Z",
+            "message": "Liveness probe failed: Get \"http://10.244.0.194:8000/health\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:56:45Z",
+                "name": "model-api-76db658865-w9ph4.18efc84c18c0f2d5",
+                "namespace": "serving",
+                "resourceVersion": "245955",
+                "uid": "5703d27c-58d2-4e34-9b41-33829f1e2e9b"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 5,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:57:25Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-w9ph4",
+                "namespace": "serving",
+                "resourceVersion": "244360",
+                "uid": "6ea0c2f9-9d2a-41c1-a8ab-1b60c2a24165"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:02:15Z",
+            "message": "Container model-api failed liveness probe, will be restarted",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:57:25Z",
+                "name": "model-api-76db658865-w9ph4.18efc85568b02247",
+                "namespace": "serving",
+                "resourceVersion": "246722",
+                "uid": "0d89ea10-4982-4942-be68-a841aa7f6cb3"
+            },
+            "reason": "Killing",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 27,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:57:32Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-w9ph4",
+                "namespace": "serving",
+                "resourceVersion": "244360",
+                "uid": "6ea0c2f9-9d2a-41c1-a8ab-1b60c2a24165"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:01:36Z",
+            "message": "Readiness probe failed: Get \"http://10.244.0.194:8000/ready\": dial tcp 10.244.0.194:8000: connect: connection refused",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:57:32Z",
+                "name": "model-api-76db658865-w9ph4.18efc8570cc965bb",
+                "namespace": "serving",
+                "resourceVersion": "246596",
+                "uid": "9fad0586-4a92-40a4-8091-c5b01d3edb29"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:57:56Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-w9ph4",
+                "namespace": "serving",
+                "resourceVersion": "244360",
+                "uid": "6ea0c2f9-9d2a-41c1-a8ab-1b60c2a24165"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T03:57:56Z",
+            "message": "Readiness probe failed: HTTP probe failed with statuscode: 503",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:57:56Z",
+                "name": "model-api-76db658865-w9ph4.18efc85cac6183ba",
+                "namespace": "serving",
+                "resourceVersion": "245890",
+                "uid": "38a19002-1d6a-49de-8baa-daa85de9bfa0"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T04:09:58Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{model-api}",
+                "kind": "Pod",
+                "name": "model-api-76db658865-w9ph4",
+                "namespace": "serving",
+                "resourceVersion": "244360",
+                "uid": "6ea0c2f9-9d2a-41c1-a8ab-1b60c2a24165"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:09:58Z",
+            "message": "Stopping container model-api",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T04:09:58Z",
+                "name": "model-api-76db658865-w9ph4.18efc904aefbd255",
+                "namespace": "serving",
+                "resourceVersion": "247793",
+                "uid": "fa961e6e-4a34-448d-8788-4fdeb29bf92f"
+            },
+            "reason": "Killing",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "mlops-control-plane",
+            "source": {
+                "component": "kubelet",
+                "host": "mlops-control-plane"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:44:41Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "model-api-76db658865",
+                "namespace": "serving",
+                "resourceVersion": "243943",
+                "uid": "9a7cfbce-0ae9-4258-aba2-ff390cf1a0ef"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T03:44:41Z",
+            "message": "Created pod: model-api-76db658865-995ss",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:44:41Z",
+                "name": "model-api-76db658865.18efc7a3a36db9ec",
+                "namespace": "serving",
+                "resourceVersion": "243948",
+                "uid": "c3e7240d-5d90-45fc-b607-19165ef33fdd"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:47:42Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "model-api-76db658865",
+                "namespace": "serving",
+                "resourceVersion": "244355",
+                "uid": "9a7cfbce-0ae9-4258-aba2-ff390cf1a0ef"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T03:47:42Z",
+            "message": "Created pod: model-api-76db658865-w9ph4",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:47:42Z",
+                "name": "model-api-76db658865.18efc7cd958d8938",
+                "namespace": "serving",
+                "resourceVersion": "244358",
+                "uid": "7e01c4d3-5457-459f-aabd-4e697696fe0d"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:47:42Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "model-api-76db658865",
+                "namespace": "serving",
+                "resourceVersion": "244355",
+                "uid": "9a7cfbce-0ae9-4258-aba2-ff390cf1a0ef"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T03:47:42Z",
+            "message": "Created pod: model-api-76db658865-5ndkp",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:47:42Z",
+                "name": "model-api-76db658865.18efc7cd95baaff9",
+                "namespace": "serving",
+                "resourceVersion": "244362",
+                "uid": "4d0ef8dd-7fa4-423d-821e-b772446c9538"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T04:08:13Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "model-api-76db658865",
+                "namespace": "serving",
+                "resourceVersion": "247524",
+                "uid": "9a7cfbce-0ae9-4258-aba2-ff390cf1a0ef"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:08:13Z",
+            "message": "Deleted pod: model-api-76db658865-5ndkp",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T04:08:13Z",
+                "name": "model-api-76db658865.18efc8ec371b5476",
+                "namespace": "serving",
+                "resourceVersion": "247527",
+                "uid": "d36fa8fc-ac83-4f26-8e06-f6a355f77b42"
+            },
+            "reason": "SuccessfulDelete",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T04:09:43Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "model-api-76db658865",
+                "namespace": "serving",
+                "resourceVersion": "247733",
+                "uid": "9a7cfbce-0ae9-4258-aba2-ff390cf1a0ef"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:09:43Z",
+            "message": "Deleted pod: model-api-76db658865-995ss",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T04:09:43Z",
+                "name": "model-api-76db658865.18efc901302e169b",
+                "namespace": "serving",
+                "resourceVersion": "247736",
+                "uid": "1ec9f16d-2c3f-434e-9168-2ecd14e4f346"
+            },
+            "reason": "SuccessfulDelete",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T04:09:58Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "model-api-76db658865",
+                "namespace": "serving",
+                "resourceVersion": "247785",
+                "uid": "9a7cfbce-0ae9-4258-aba2-ff390cf1a0ef"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:09:58Z",
+            "message": "Deleted pod: model-api-76db658865-w9ph4",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T04:09:58Z",
+                "name": "model-api-76db658865.18efc904aed5dc7e",
+                "namespace": "serving",
+                "resourceVersion": "247788",
+                "uid": "9c1711cf-b71b-4a10-a947-d32bfa03a96f"
+            },
+            "reason": "SuccessfulDelete",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 12,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-09T07:45:17Z",
+            "involvedObject": {
+                "apiVersion": "autoscaling/v2",
+                "kind": "HorizontalPodAutoscaler",
+                "name": "model-api",
+                "namespace": "serving",
+                "resourceVersion": "243903",
+                "uid": "c40e4bce-25e5-4231-8107-1db9623040ff"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T03:44:41Z",
+            "message": "New size: 2; reason: cpu resource utilization (percentage of request) above target",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:44:41Z",
+                "name": "model-api.18ef863015023d4d",
+                "namespace": "serving",
+                "resourceVersion": "243942",
+                "uid": "d29638e3-f252-43a1-a302-9428b99ed879"
+            },
+            "reason": "SuccessfulRescale",
+            "reportingComponent": "horizontal-pod-autoscaler",
+            "reportingInstance": "",
+            "source": {
+                "component": "horizontal-pod-autoscaler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 12,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-09T07:50:32Z",
+            "involvedObject": {
+                "apiVersion": "autoscaling/v2",
+                "kind": "HorizontalPodAutoscaler",
+                "name": "model-api",
+                "namespace": "serving",
+                "resourceVersion": "247731",
+                "uid": "c40e4bce-25e5-4231-8107-1db9623040ff"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:09:58Z",
+            "message": "New size: 1; reason: All metrics below target",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T04:09:58Z",
+                "name": "model-api.18ef86797b497de0",
+                "namespace": "serving",
+                "resourceVersion": "247784",
+                "uid": "348b12b4-e9f1-43a3-8b0a-aba87a4d315c"
+            },
+            "reason": "SuccessfulRescale",
+            "reportingComponent": "horizontal-pod-autoscaler",
+            "reportingInstance": "",
+            "source": {
+                "component": "horizontal-pod-autoscaler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 2,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T02:25:37Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-api",
+                "namespace": "serving",
+                "resourceVersion": "243940",
+                "uid": "6c6a8d69-3eec-4f77-9dd4-0731a0d42958"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T03:44:41Z",
+            "message": "Scaled up ReplicaSet model-api-76db658865 (revision 8) from 1 to 2",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:44:41Z",
+                "name": "model-api.18efc352e3d92213",
+                "namespace": "serving",
+                "resourceVersion": "243944",
+                "uid": "88fc7cfe-a859-4f5b-ba9b-afe37fb937e4"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 2,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T02:31:38Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-api",
+                "namespace": "serving",
+                "resourceVersion": "247782",
+                "uid": "6c6a8d69-3eec-4f77-9dd4-0731a0d42958"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:09:58Z",
+            "message": "Scaled down ReplicaSet model-api-76db658865 (revision 8) from 2 to 1",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T04:09:58Z",
+                "name": "model-api.18efc3a70e046d51",
+                "namespace": "serving",
+                "resourceVersion": "247787",
+                "uid": "61cd588a-9c34-493e-bc7d-de28420dd62c"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:47:42Z",
+            "involvedObject": {
+                "apiVersion": "autoscaling/v2",
+                "kind": "HorizontalPodAutoscaler",
+                "name": "model-api",
+                "namespace": "serving",
+                "resourceVersion": "244315",
+                "uid": "c40e4bce-25e5-4231-8107-1db9623040ff"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T03:47:42Z",
+            "message": "New size: 4; reason: cpu resource utilization (percentage of request) above target",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:47:42Z",
+                "name": "model-api.18efc7cd94b70dab",
+                "namespace": "serving",
+                "resourceVersion": "244354",
+                "uid": "92f8ac5e-3233-4009-a3d7-b363b7db394f"
+            },
+            "reason": "SuccessfulRescale",
+            "reportingComponent": "horizontal-pod-autoscaler",
+            "reportingInstance": "",
+            "source": {
+                "component": "horizontal-pod-autoscaler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T03:47:42Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-api",
+                "namespace": "serving",
+                "resourceVersion": "244352",
+                "uid": "6c6a8d69-3eec-4f77-9dd4-0731a0d42958"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T03:47:42Z",
+            "message": "Scaled up ReplicaSet model-api-76db658865 (revision 8) from 2 to 4",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T03:47:42Z",
+                "name": "model-api.18efc7cd953cebe8",
+                "namespace": "serving",
+                "resourceVersion": "244356",
+                "uid": "df9cf550-c222-4c29-823d-29e4c3583c3a"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T04:08:13Z",
+            "involvedObject": {
+                "apiVersion": "autoscaling/v2",
+                "kind": "HorizontalPodAutoscaler",
+                "name": "model-api",
+                "namespace": "serving",
+                "resourceVersion": "247178",
+                "uid": "c40e4bce-25e5-4231-8107-1db9623040ff"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:08:13Z",
+            "message": "New size: 3; reason: All metrics below target",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T04:08:13Z",
+                "name": "model-api.18efc8ec366c3798",
+                "namespace": "serving",
+                "resourceVersion": "247523",
+                "uid": "f22e8a7e-8b6f-48c6-8693-a96eea522ea4"
+            },
+            "reason": "SuccessfulRescale",
+            "reportingComponent": "horizontal-pod-autoscaler",
+            "reportingInstance": "",
+            "source": {
+                "component": "horizontal-pod-autoscaler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T04:08:13Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-api",
+                "namespace": "serving",
+                "resourceVersion": "247521",
+                "uid": "6c6a8d69-3eec-4f77-9dd4-0731a0d42958"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:08:13Z",
+            "message": "Scaled down ReplicaSet model-api-76db658865 (revision 8) from 4 to 3",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T04:08:13Z",
+                "name": "model-api.18efc8ec36ed379f",
+                "namespace": "serving",
+                "resourceVersion": "247525",
+                "uid": "e3c1e9be-3d0e-4c65-8f32-257d6631d501"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T04:09:43Z",
+            "involvedObject": {
+                "apiVersion": "autoscaling/v2",
+                "kind": "HorizontalPodAutoscaler",
+                "name": "model-api",
+                "namespace": "serving",
+                "resourceVersion": "247569",
+                "uid": "c40e4bce-25e5-4231-8107-1db9623040ff"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:09:43Z",
+            "message": "New size: 2; reason: All metrics below target",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T04:09:43Z",
+                "name": "model-api.18efc9012f39d3bc",
+                "namespace": "serving",
+                "resourceVersion": "247732",
+                "uid": "31a49cac-b7e2-4eeb-b232-82b4726c467c"
+            },
+            "reason": "SuccessfulRescale",
+            "reportingComponent": "horizontal-pod-autoscaler",
+            "reportingInstance": "",
+            "source": {
+                "component": "horizontal-pod-autoscaler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-10T04:09:43Z",
+            "involvedObject": {
+                "apiVersion": "argoproj.io/v1alpha1",
+                "kind": "Rollout",
+                "name": "model-api",
+                "namespace": "serving",
+                "resourceVersion": "247730",
+                "uid": "6c6a8d69-3eec-4f77-9dd4-0731a0d42958"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-10T04:09:43Z",
+            "message": "Scaled down ReplicaSet model-api-76db658865 (revision 8) from 3 to 2",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T04:09:43Z",
+                "name": "model-api.18efc9012fde9f71",
+                "namespace": "serving",
+                "resourceVersion": "247734",
+                "uid": "4bb2005e-02da-414c-81b4-8c8f913571eb"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "rollouts-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "rollouts-controller"
+            },
+            "type": "Normal"
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

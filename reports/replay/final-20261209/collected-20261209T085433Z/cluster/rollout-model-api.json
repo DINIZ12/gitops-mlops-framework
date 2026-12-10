@@ -1,0 +1,218 @@
+{
+  "projection": "rollout",
+  "item": {
+    "metadata": {
+      "name": "model-api",
+      "labels": {
+        "app.kubernetes.io/instance": "model-api",
+        "app.kubernetes.io/managed-by": "Helm",
+        "app.kubernetes.io/name": "model-api",
+        "app.kubernetes.io/part-of": "mlops-framework",
+        "app.kubernetes.io/version": "0.2.0",
+        "helm.sh/chart": "model-api-0.1.0",
+        "mlops-framework/model-version": "2"
+      },
+      "generation": 12
+    },
+    "spec": {
+      "replicas": 2,
+      "selector": {
+        "matchLabels": {
+          "app.kubernetes.io/instance": "model-api",
+          "app.kubernetes.io/name": "model-api"
+        }
+      },
+      "strategy_steps": [
+        {
+          "setWeight": 25
+        },
+        {
+          "analysis": {
+            "args": [
+              {
+                "name": "canary-hash",
+                "valueFrom": {
+                  "podTemplateHashValue": "Latest"
+                }
+              }
+            ],
+            "templates": [
+              {
+                "templateName": "model-api-warmup"
+              }
+            ]
+          }
+        },
+        {
+          "analysis": {
+            "args": [
+              {
+                "name": "canary-hash",
+                "valueFrom": {
+                  "podTemplateHashValue": "Latest"
+                }
+              }
+            ],
+            "templates": [
+              {
+                "templateName": "model-api-readings"
+              }
+            ]
+          }
+        },
+        {
+          "setWeight": 50
+        },
+        {
+          "analysis": {
+            "args": [
+              {
+                "name": "canary-hash",
+                "valueFrom": {
+                  "podTemplateHashValue": "Latest"
+                }
+              }
+            ],
+            "templates": [
+              {
+                "templateName": "model-api-warmup"
+              }
+            ]
+          }
+        },
+        {
+          "analysis": {
+            "args": [
+              {
+                "name": "canary-hash",
+                "valueFrom": {
+                  "podTemplateHashValue": "Latest"
+                }
+              }
+            ],
+            "templates": [
+              {
+                "templateName": "model-api-readings"
+              }
+            ]
+          }
+        },
+        {
+          "setWeight": 100
+        },
+        {
+          "analysis": {
+            "args": [
+              {
+                "name": "canary-hash",
+                "valueFrom": {
+                  "podTemplateHashValue": "Latest"
+                }
+              }
+            ],
+            "templates": [
+              {
+                "templateName": "model-api-warmup"
+              }
+            ]
+          }
+        },
+        {
+          "analysis": {
+            "args": [
+              {
+                "name": "canary-hash",
+                "valueFrom": {
+                  "podTemplateHashValue": "Latest"
+                }
+              }
+            ],
+            "templates": [
+              {
+                "templateName": "model-api-readings"
+              }
+            ]
+          }
+        }
+      ],
+      "containers": [
+        {
+          "name": "model-api",
+          "image": "ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde",
+          "env_names": [
+            "MODEL_SOURCE",
+            "MODEL_NAME",
+            "MODEL_VERSION",
+            "MLFLOW_TRACKING_URI",
+            "MLFLOW_ENABLE_PROXY_MULTIPART_DOWNLOAD",
+            "MODEL_LOAD_ATTEMPTS",
+            "MODEL_LOAD_BACKOFF_S",
+            "LOG_LEVEL",
+            "PREDICTION_LOG_SINK",
+            "PREDICTION_LOG_S3_ENDPOINT_URL",
+            "PREDICTION_LOG_WRITER_ID",
+            "PREDICTION_LOG_S3_REGION",
+            "AWS_ACCESS_KEY_ID",
+            "AWS_SECRET_ACCESS_KEY",
+            "PORT",
+            "TMPDIR"
+          ],
+          "env": {
+            "MODEL_NAME": "nyc-green-duration",
+            "MODEL_VERSION": "2"
+          }
+        }
+      ]
+    },
+    "status": {
+      "HPAReplicas": 2,
+      "availableReplicas": 2,
+      "blueGreen": {},
+      "canary": {},
+      "conditions": [
+        {
+          "lastTransitionTime": "2026-12-09T08:33:07Z",
+          "lastUpdateTime": "2026-12-09T08:33:07Z",
+          "message": "RolloutCompleted",
+          "reason": "RolloutCompleted",
+          "status": "True",
+          "type": "Completed"
+        },
+        {
+          "lastTransitionTime": "2026-12-09T08:50:11Z",
+          "lastUpdateTime": "2026-12-09T08:50:11Z",
+          "message": "Rollout is healthy",
+          "reason": "RolloutHealthy",
+          "status": "True",
+          "type": "Healthy"
+        },
+        {
+          "lastTransitionTime": "2026-12-09T07:06:31Z",
+          "lastUpdateTime": "2026-12-09T08:50:11Z",
+          "message": "ReplicaSet \"model-api-7c94d9547c\" has successfully progressed.",
+          "reason": "NewReplicaSetAvailable",
+          "status": "True",
+          "type": "Progressing"
+        },
+        {
+          "lastTransitionTime": "2026-12-09T08:50:11Z",
+          "lastUpdateTime": "2026-12-09T08:50:11Z",
+          "message": "Rollout has minimum availability",
+          "reason": "AvailableReason",
+          "status": "True",
+          "type": "Available"
+        }
+      ],
+      "currentPodHash": "7c94d9547c",
+      "currentStepHash": "6bfd9d4675",
+      "currentStepIndex": 9,
+      "observedGeneration": "12",
+      "phase": "Healthy",
+      "readyReplicas": 2,
+      "replicas": 2,
+      "selector": "app.kubernetes.io/instance=model-api,app.kubernetes.io/name=model-api",
+      "stableRS": "7c94d9547c",
+      "updatedReplicas": 2
+    }
+  }
+}

@@ -1,0 +1,17 @@
+key,size,last_modified,etag
+nyc-green-duration/v1/reference.parquet,764860,2026-12-09T07:01:10+00:00,275d070e4cd790f09ec3fbaa7f9cb776
+nyc-green-duration/v1/reference_meta.json,1420,2026-12-09T07:01:10+00:00,745fe972cc04a2c62da81fb85830251c
+nyc-green-duration/v2/reference.parquet,716054,2026-12-09T08:33:19+00:00,4e36f4fcaec6e75813740aa64a05e62c
+nyc-green-duration/v2/reference_meta.json,1420,2026-12-09T08:33:19+00:00,8b6a6982d1ed0e1a6d733fe2a63fe672
+nyc-green-duration/v4/reference.parquet,662142,2026-12-09T12:25:19+00:00,27188e56a181f9042dce98dd9c64065d
+nyc-green-duration/v4/reference_meta.json,1420,2026-12-09T12:25:19+00:00,7fd4d28e20b7e5462bf94a8fa741733f
+nyc-green-duration/v5/reference.parquet,578372,2026-12-09T20:22:20+00:00,14436a2ee07f507b322a72f354888c3c
+nyc-green-duration/v5/reference_meta.json,1420,2026-12-09T20:22:20+00:00,f2440559a0199b4d7b1835fadd4c41ad
+nyc-green-duration/v6/reference.parquet,584537,2026-12-09T21:16:16+00:00,89121a988561a459dcd5708de9bf278b
+nyc-green-duration/v6/reference_meta.json,1420,2026-12-09T21:16:16+00:00,ed6603dacca2c7fbcb304c02ce69ba18
+nyc-green-duration/v7/reference.parquet,589380,2026-12-09T22:07:16+00:00,f8d4c2274b63763e07ce0630c97ff5f4
+nyc-green-duration/v7/reference_meta.json,1420,2026-12-09T22:07:17+00:00,30f18ea71fc23b479a5eb34023f8d8df
+nyc-green-duration/v8/reference.parquet,579472,2026-12-09T22:57:18+00:00,32dc5a30fe4b2bfba0380da7baf1c82c
+nyc-green-duration/v8/reference_meta.json,1420,2026-12-09T22:57:18+00:00,369f298f0e4a5eff7e1d8d3fd5e56119
+nyc-green-duration/v9/reference.parquet,523612,2026-12-10T02:28:19+00:00,e963d3d0e44df6da968013c5842b87fd
+nyc-green-duration/v9/reference_meta.json,1420,2026-12-10T02:28:19+00:00,795265ea30b13cb2314228a593c42785

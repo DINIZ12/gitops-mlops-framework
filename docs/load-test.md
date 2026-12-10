@@ -10,8 +10,8 @@ Milestone M4, experiment E9. The report's requirements:
 `scripts/load_test.py` sends a constant request rate at levels from 10 to 300 requests/s to the
 model API in the kind cluster `mlops` and measures latency, error share and the autoscaler's
 scale-up and return. Its levels also serve the autoscaling requirement FR12. It changes nothing
-in the cluster and on GitHub. No result is recorded in this file yet: the numbers come from the
-run of record (to be added with its folder name).
+in the cluster and on GitHub. The run of record is `reports/load-test-20261210T034404Z/`
+(section "Result of the run of record"): PR1 met, PR2 not met.
 
 `scripts/cluster_smoke.py autoscale` is a different drill: it raises a thread-based load until
 the autoscaler adds replicas (docs/releases.md) and does not measure PR1 or PR2.
@@ -111,7 +111,42 @@ code is 0 when the run completed (whatever the verdicts) and 1 when it was refus
 Two trials checked the tool path on 9 December 2026, from a git worktree with uncommitted changes
 (`"dirty": true`) and while the final replay experiment was using the cluster:
 `reports/load-test-trial-20261209T074436Z/` (its console file is still `console.log`, see
-docs/issues/cluster.md) and `reports/load-test-trial-20261209T075103Z/`.
+docs/issues/cluster.md) and `reports/load-test-trial-20261209T075103Z/`. They are trials, not
+results.
+
+## Result of the run of record
+
+`reports/load-test-20261210T034404Z/` (`result.json`): `status: completed`, `trial: false`,
+10 December 2026, 03:44:04 to 04:10:20 UTC, commit `ee59c3e`, `dirty: false`, model version 9,
+preconditions `ok` (Rollout `Healthy` with 1 ready replica, autoscaler 1 to 4). Every value
+below is read from `result.json`; latencies in seconds.
+
+| Level (req/s) | Requests | 2xx | Error share | p95 whole level | p95 last 60 s | Ready replicas start -> end (max) | Pod restarts start -> end |
+|---|---|---|---|---|---|---|---|
+| 10 | 1,800 | 1,800 | 0.0 | 0.031219894 | 0.030844544 | 1 -> 2 (2) | 0 -> 0 |
+| 25 | 4,500 | 4,500 | 0.0 | 0.032308453 | 0.032861753 | 2 -> 4 (4) | 0 -> 0 |
+| 50 | 9,000 | 9,000 | 0.0 | 0.03463813 | 0.03602371 | 4 -> 4 (4) | 0 -> 0 |
+| 100 | 18,000 | 162 | 0.991 | 10.001074318 | 10.001111508 | 4 -> 4 (4) | 0 -> 0 |
+| 200 | 36,000 | 3 | 0.999916667 | 10.001095372 | 10.001098295 | 4 -> 3 (4) | 0 -> 8 |
+| 300 | 54,000 | 111 | 0.997944444 | 10.001077348 | 10.00109148 | 3 -> 0 (3) | 8 -> 18 |
+
+- No level was `client_limited`. From 100 req/s most requests ended with the client time-out of
+  10 s (status 0: 17,838 at 100 req/s, 35,995 at 200 req/s, 42,607 at 300 req/s; status 503: 2
+  at 200 req/s, 11,282 at 300 req/s).
+- **PR1 met** (`pr1_met: true`): p95 0.03463813 s over the whole 50 req/s level, limit 0.1 s.
+- **PR2 not met** (`pr2_met: false`): error share 0.999916667 at an offered 200.005972 req/s with
+  at most 4 ready replicas. The API answered every request up to 50 req/s and failed from
+  100 req/s; no rate between 50 and 100 req/s was measured.
+- Autoscaler: 1 -> 2 replicas in the 10 req/s level (34.8 s to the higher desired count,
+  39.796 s until ready), 2 -> 4 in the 25 req/s level (34.52 s, 44.524 s); back at the minimum
+  462.366 s after the last level (limit 900 s not reached).
+- Kubernetes events of namespace `serving`, saved after the run
+  (`reports/cluster/load-test-events-20261210T041056Z.json`): from 03:56:35, in the 200 req/s
+  level, liveness and readiness probes of the four pods timed out, and containers were restarted
+  after failed liveness probes ("Container model-api failed liveness probe, will be restarted").
+  The cause of the failures from 100 req/s was not examined beyond these files; issue block "The
+  model API failed from 100 requests per second in the load test of record" in
+  docs/issues/cluster.md. Details: docs/final-replay.md, section 7.
 
 ## What it writes
 

@@ -1,0 +1,649 @@
+{
+  "kind": "List",
+  "projection": "event",
+  "items": [
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned serving/model-api-587d896d7c-cqrf8 to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T07:45:17Z",
+      "lastTimestamp": "2026-12-09T07:45:17Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-587d896d7c-cqrf8"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T07:45:17Z",
+      "lastTimestamp": "2026-12-09T07:45:17Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-587d896d7c-cqrf8"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T07:45:17Z",
+      "lastTimestamp": "2026-12-09T07:45:17Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-587d896d7c-cqrf8"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T07:45:18Z",
+      "lastTimestamp": "2026-12-09T07:45:18Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-587d896d7c-cqrf8"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Killing",
+      "message": "Stopping container model-api",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T07:50:32Z",
+      "lastTimestamp": "2026-12-09T07:50:32Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-587d896d7c-cqrf8"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Warning",
+      "reason": "Unhealthy",
+      "message": "Readiness probe failed: Get \"http://10.244.0.166:8000/ready\": dial tcp 10.244.0.166:8000: connect: connection refused",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T07:50:38Z",
+      "lastTimestamp": "2026-12-09T07:50:38Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-587d896d7c-cqrf8"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned serving/model-api-587d896d7c-j6jvt to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T07:06:31Z",
+      "lastTimestamp": "2026-12-09T07:06:31Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-587d896d7c-j6jvt"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulling",
+      "message": "Pulling image \"ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde\"",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T07:06:32Z",
+      "lastTimestamp": "2026-12-09T07:06:32Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-587d896d7c-j6jvt"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Successfully pulled image \"ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde\" in 25.384s (25.384s including waiting). Image size: 251862048 bytes.",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T07:06:57Z",
+      "lastTimestamp": "2026-12-09T07:06:57Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-587d896d7c-j6jvt"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T07:06:57Z",
+      "lastTimestamp": "2026-12-09T07:06:57Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-587d896d7c-j6jvt"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T07:06:57Z",
+      "lastTimestamp": "2026-12-09T07:06:57Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-587d896d7c-j6jvt"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "message": "Successfully assigned serving/model-api-587d896d7c-n7cpk to mlops-control-plane",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T07:51:47Z",
+      "lastTimestamp": "2026-12-09T07:51:47Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-587d896d7c-n7cpk"
+      },
+      "source": {
+        "component": "default-scheduler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "message": "Container image \"ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde\" already present on machine and can be accessed by the pod",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T07:51:48Z",
+      "lastTimestamp": "2026-12-09T07:51:48Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-587d896d7c-n7cpk"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "message": "Container created",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T07:51:48Z",
+      "lastTimestamp": "2026-12-09T07:51:48Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-587d896d7c-n7cpk"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "message": "Container started",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T07:51:48Z",
+      "lastTimestamp": "2026-12-09T07:51:48Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-587d896d7c-n7cpk"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "Killing",
+      "message": "Stopping container model-api",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T07:57:03Z",
+      "lastTimestamp": "2026-12-09T07:57:03Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-587d896d7c-n7cpk"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Warning",
+      "reason": "Unhealthy",
+      "message": "Readiness probe failed: Get \"http://10.244.0.180:8000/ready\": dial tcp 10.244.0.180:8000: connect: connection refused",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T07:57:08Z",
+      "lastTimestamp": "2026-12-09T07:57:08Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Pod",
+        "namespace": "serving",
+        "name": "model-api-587d896d7c-n7cpk"
+      },
+      "source": {
+        "component": "kubelet",
+        "host": "mlops-control-plane"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulCreate",
+      "message": "Created pod: model-api-587d896d7c-j6jvt",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T07:06:31Z",
+      "lastTimestamp": "2026-12-09T07:06:31Z",
+      "eventTime": null,
+      "object": {
+        "kind": "ReplicaSet",
+        "namespace": "serving",
+        "name": "model-api-587d896d7c"
+      },
+      "source": {
+        "component": "replicaset-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulCreate",
+      "message": "Created pod: model-api-587d896d7c-cqrf8",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T07:45:17Z",
+      "lastTimestamp": "2026-12-09T07:45:17Z",
+      "eventTime": null,
+      "object": {
+        "kind": "ReplicaSet",
+        "namespace": "serving",
+        "name": "model-api-587d896d7c"
+      },
+      "source": {
+        "component": "replicaset-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulDelete",
+      "message": "Deleted pod: model-api-587d896d7c-cqrf8",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T07:50:32Z",
+      "lastTimestamp": "2026-12-09T07:50:32Z",
+      "eventTime": null,
+      "object": {
+        "kind": "ReplicaSet",
+        "namespace": "serving",
+        "name": "model-api-587d896d7c"
+      },
+      "source": {
+        "component": "replicaset-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulCreate",
+      "message": "Created pod: model-api-587d896d7c-n7cpk",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T07:51:47Z",
+      "lastTimestamp": "2026-12-09T07:51:47Z",
+      "eventTime": null,
+      "object": {
+        "kind": "ReplicaSet",
+        "namespace": "serving",
+        "name": "model-api-587d896d7c"
+      },
+      "source": {
+        "component": "replicaset-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulDelete",
+      "message": "Deleted pod: model-api-587d896d7c-n7cpk",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T07:57:03Z",
+      "lastTimestamp": "2026-12-09T07:57:03Z",
+      "eventTime": null,
+      "object": {
+        "kind": "ReplicaSet",
+        "namespace": "serving",
+        "name": "model-api-587d896d7c"
+      },
+      "source": {
+        "component": "replicaset-controller"
+      }
+    },
+    {
+      "type": "Warning",
+      "reason": "FailedGetScale",
+      "message": "rollouts.argoproj.io \"model-api\" not found",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T07:06:30Z",
+      "lastTimestamp": "2026-12-09T07:06:30Z",
+      "eventTime": null,
+      "object": {
+        "kind": "HorizontalPodAutoscaler",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "horizontal-pod-autoscaler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "RolloutAddedToInformer",
+      "message": "Rollout resource added to informer: serving/model-api",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T07:06:30Z",
+      "lastTimestamp": "2026-12-09T07:06:30Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Rollout",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "RolloutUpdated",
+      "message": "Rollout updated to revision 1",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T07:06:31Z",
+      "lastTimestamp": "2026-12-09T07:06:31Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Rollout",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "NewReplicaSetCreated",
+      "message": "Created ReplicaSet model-api-587d896d7c (revision 1)",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T07:06:31Z",
+      "lastTimestamp": "2026-12-09T07:06:31Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Rollout",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "RolloutNotCompleted",
+      "message": "Rollout not completed, started update to revision 1 (587d896d7c)",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T07:06:31Z",
+      "lastTimestamp": "2026-12-09T07:06:31Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Rollout",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "ScalingReplicaSet",
+      "message": "Scaled up ReplicaSet model-api-587d896d7c (revision 1) from 0 to 1",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T07:06:31Z",
+      "lastTimestamp": "2026-12-09T07:06:31Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Rollout",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "RolloutCompleted",
+      "message": "Rollout completed update to revision 1 (587d896d7c): Initial deploy",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T07:06:31Z",
+      "lastTimestamp": "2026-12-09T07:06:31Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Rollout",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Warning",
+      "reason": "FailedGetResourceMetric",
+      "message": "failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API",
+      "count": 2,
+      "firstTimestamp": "2026-12-09T07:06:45Z",
+      "lastTimestamp": "2026-12-09T07:07:00Z",
+      "eventTime": null,
+      "object": {
+        "kind": "HorizontalPodAutoscaler",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "horizontal-pod-autoscaler"
+      }
+    },
+    {
+      "type": "Warning",
+      "reason": "FailedComputeMetricsReplicas",
+      "message": "invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API",
+      "count": 2,
+      "firstTimestamp": "2026-12-09T07:06:45Z",
+      "lastTimestamp": "2026-12-09T07:07:00Z",
+      "eventTime": null,
+      "object": {
+        "kind": "HorizontalPodAutoscaler",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "horizontal-pod-autoscaler"
+      }
+    },
+    {
+      "type": "Warning",
+      "reason": "FailedGetResourceMetric",
+      "message": "failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T07:07:15Z",
+      "lastTimestamp": "2026-12-09T07:07:15Z",
+      "eventTime": null,
+      "object": {
+        "kind": "HorizontalPodAutoscaler",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "horizontal-pod-autoscaler"
+      }
+    },
+    {
+      "type": "Warning",
+      "reason": "FailedComputeMetricsReplicas",
+      "message": "invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)",
+      "count": 1,
+      "firstTimestamp": "2026-12-09T07:07:15Z",
+      "lastTimestamp": "2026-12-09T07:07:15Z",
+      "eventTime": null,
+      "object": {
+        "kind": "HorizontalPodAutoscaler",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "horizontal-pod-autoscaler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulRescale",
+      "message": "New size: 2; reason: cpu resource utilization (percentage of request) above target",
+      "count": 2,
+      "firstTimestamp": "2026-12-09T07:45:17Z",
+      "lastTimestamp": "2026-12-09T07:51:47Z",
+      "eventTime": null,
+      "object": {
+        "kind": "HorizontalPodAutoscaler",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "horizontal-pod-autoscaler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "ScalingReplicaSet",
+      "message": "Scaled up ReplicaSet model-api-587d896d7c (revision 1) from 1 to 2",
+      "count": 2,
+      "firstTimestamp": "2026-12-09T07:45:17Z",
+      "lastTimestamp": "2026-12-09T07:51:47Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Rollout",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulRescale",
+      "message": "New size: 1; reason: All metrics below target",
+      "count": 2,
+      "firstTimestamp": "2026-12-09T07:50:32Z",
+      "lastTimestamp": "2026-12-09T07:57:03Z",
+      "eventTime": null,
+      "object": {
+        "kind": "HorizontalPodAutoscaler",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "horizontal-pod-autoscaler"
+      }
+    },
+    {
+      "type": "Normal",
+      "reason": "ScalingReplicaSet",
+      "message": "Scaled down ReplicaSet model-api-587d896d7c (revision 1) from 2 to 1",
+      "count": 2,
+      "firstTimestamp": "2026-12-09T07:50:32Z",
+      "lastTimestamp": "2026-12-09T07:57:03Z",
+      "eventTime": null,
+      "object": {
+        "kind": "Rollout",
+        "namespace": "serving",
+        "name": "model-api"
+      },
+      "source": {
+        "component": "rollouts-controller"
+      }
+    }
+  ]
+}

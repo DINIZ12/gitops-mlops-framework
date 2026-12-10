@@ -1,0 +1,62 @@
+{
+  "model": "nyc-green-duration",
+  "version": "6",
+  "run_id": "2147e9c8703a40eda40d046511062c77",
+  "train_window": "2025-07..2025-09",
+  "months": [
+    "2025-07",
+    "2025-08",
+    "2025-09"
+  ],
+  "rows": 134239,
+  "columns": [
+    {
+      "name": "PULocationID",
+      "kind": "categorical",
+      "dtype": "str"
+    },
+    {
+      "name": "DOLocationID",
+      "kind": "categorical",
+      "dtype": "str"
+    },
+    {
+      "name": "RatecodeID",
+      "kind": "categorical",
+      "dtype": "str"
+    },
+    {
+      "name": "trip_type",
+      "kind": "categorical",
+      "dtype": "str"
+    },
+    {
+      "name": "VendorID",
+      "kind": "categorical",
+      "dtype": "str"
+    },
+    {
+      "name": "trip_distance",
+      "kind": "numerical",
+      "dtype": "float64"
+    },
+    {
+      "name": "pickup_hour",
+      "kind": "numerical",
+      "dtype": "int64"
+    },
+    {
+      "name": "passenger_count",
+      "kind": "numerical",
+      "dtype": "float64"
+    }
+  ],
+  "feature_set_version": "1.0.1",
+  "content_sha256": "24e3e152a762b6ae235159b3d51de3ec595bdeceaee03575d096ade88604aac2",
+  "source_tables": {
+    "2025-07": "341d8a1f7d6b27c21ac711a1a4a4b19572a49ed92a812ab1ce2548f032173d57",
+    "2025-08": "4e87973cf8fb7a399f27ab265c369d7fa8585a9d6be03d1f55544f0b56a41d1a",
+    "2025-09": "447166882073f6d3961666c28258beecfcb4c1c551232978a38c826e91d6efea"
+  },
+  "created": "2026-12-09T21:16:16+00:00"
+}

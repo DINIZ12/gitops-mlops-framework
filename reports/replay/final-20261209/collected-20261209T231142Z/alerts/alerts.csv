@@ -1,0 +1,4 @@
+alertname,first_firing,last_firing,samples,labels
+ModelApiHighLatency,2026-12-09T07:14:13+00:00,2026-12-09T23:04:43+00:00,323,"{""alertname"": ""ModelApiHighLatency"", ""severity"": ""warning""}"
+ModelInputDriftSignificant,2026-12-09T07:18:13+00:00,2026-12-09T23:11:43+00:00,1683,"{""alertname"": ""ModelInputDriftSignificant"", ""severity"": ""warning""}"
+AirflowDagRunFailed,2026-12-09T10:55:43+00:00,2026-12-09T11:10:13+00:00,30,"{""alertname"": ""AirflowDagRunFailed"", ""dag_id"": ""promotion"", ""severity"": ""warning""}"

@@ -1,0 +1,2496 @@
+{
+  "format": 1,
+  "written_utc": "2026-12-10T04:37:54+00:00",
+  "framework_version": "0.2.0",
+  "framework_source_sha256": "1fa26a1b33ab11d6d636d86bdb34499d303637e5d96452d7a28156a028e7db8a",
+  "harness_source_sha256": "b75987fd14e478352ca9187f014097cabea12252f590503465a1e687a7a66b4e",
+  "git_commit": "ee59c3e59ef8ade000a8edec86fcc54151ba8429",
+  "git_dirty": false,
+  "inputs": {
+    "data_dir": "data",
+    "files": {
+      "run/state.json": "6824da6b5ea77333c25f471b5f7b7688d7f0350d3689fb76e634382b81d67044",
+      "run/records.json": "242839cb8bb2214fb2cc0023065ab0933e11410d1fe07d6e7768198b6199c173",
+      "run/summary.json": "9e647a9cb1e93cb3fe4c5546091b1b6466cc841a40a316cbcdaa17a4234e7e2f",
+      "run/dag_runs.json": "05ce21c9e80f48175ab75763f766a10a46fb4242033c43218f92b287fc67447e",
+      "run/days.json": "167c912f003b9d7907a9d864d31cbb9e443a8e4748acf92d19a65eb010beea57",
+      "run/timeline.json": "69775d976c03a0c9ccfbb195b7b848e60c8cc803fd367a2876d43da8ec334adb",
+      "collected/manifest.json": "f0279b360f8824ac52a5623d3ae2b2dd1765112a31b58f2e36e6bb9aba696f18",
+      "collected/mlflow/runs.json": "9e23e9051d31e66488a99a301d531c14c96bd64d291a0ebdaeb9bbb7736f659b",
+      "collected/mlflow/versions.json": "229537361b34539e68e0b37d73b8a8e687ec80b7f1ca131a095159951ef741ae",
+      "collected/mlflow/models/index.csv": "d3db32ccedb3a37bdcbf6adb465e9538699a20e525260ce5d505fbb93fa4a869",
+      "collected/airflow/dag_runs.json": "d93b721bc2d824a45d64366ee5967971ad8f29c1b167f3635cba9bf0a46db7a5",
+      "collected/airflow/task_instances.json": "11684721a70b0ec5dcc1b0f0391e07c8806c447a5e3ee0916b61dced97519458",
+      "collected/github/pull_requests.json": "f72122561674168e0f015e067a665d8627ca340bd4343124171406bf75a80488",
+      "collected/predictions/index.csv": "f0ab493c490f42cd117e7102b110f18968ddee3626dfb74f92d61fb43748da3d",
+      "collected/stores/raw.csv": "86e2cebfca8323acf1b4896394acb26fb78c9cd170a17213b5f6bf5d3d1bdeeb",
+      "collected/stores/features.csv": "a7de423caa660ac7dca28e4d279d188993293f2f409b2661448b7577d7104b80"
+    }
+  },
+  "months": [
+    "2024-01",
+    "2024-02",
+    "2024-03",
+    "2024-04",
+    "2024-05",
+    "2024-06",
+    "2024-07",
+    "2024-08",
+    "2024-09",
+    "2024-10",
+    "2024-11",
+    "2024-12",
+    "2025-01",
+    "2025-02",
+    "2025-03",
+    "2025-04",
+    "2025-05",
+    "2025-06",
+    "2025-07",
+    "2025-08",
+    "2025-09",
+    "2025-10",
+    "2025-11",
+    "2025-12",
+    "2026-01",
+    "2026-02",
+    "2026-03",
+    "2026-04",
+    "2026-05",
+    "2026-06",
+    "2026-07",
+    "2026-08"
+  ],
+  "months_cut_off": [],
+  "monthly_detail": [
+    {
+      "month": "2024-01",
+      "rows": 52527,
+      "E": 2.4665042941964583,
+      "E_B": 3.7254665854385993,
+      "E_b": 3.1835862128509174,
+      "E_0": 2.4665042941964583,
+      "rows_by_version": {
+        "1": 52527
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "1"
+      ],
+      "log_records_repeated_key": 210,
+      "label_rows_repeated_key": 114,
+      "log_records_beyond_labels": 1106,
+      "unmatched_log": 1106,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 2.4665042941964583,
+        "per_version": {
+          "1": {
+            "mae": 2.4665042941964583,
+            "matched": 52527
+          }
+        },
+        "matched": 52527,
+        "unmatched_log": 1106,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2024-01-01",
+        "end": "2024-02-01",
+        "objects": 33,
+        "records": 53633,
+        "live_records": 53633,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 2.4665042941964583,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "1",
+      "trainings": 0,
+      "promotions": 0,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2024-02",
+      "rows": 49655,
+      "E": 2.4315553007151225,
+      "E_B": 3.725848857114087,
+      "E_b": 3.1370125465098417,
+      "E_0": 2.4315553007151225,
+      "rows_by_version": {
+        "1": 49655
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "1"
+      ],
+      "log_records_repeated_key": 212,
+      "label_rows_repeated_key": 120,
+      "log_records_beyond_labels": 1045,
+      "unmatched_log": 1045,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 2.4315553007151225,
+        "per_version": {
+          "1": {
+            "mae": 2.4315553007151225,
+            "matched": 49655
+          }
+        },
+        "matched": 49655,
+        "unmatched_log": 1045,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2024-02-01",
+        "end": "2024-03-01",
+        "objects": 33,
+        "records": 50700,
+        "live_records": 50700,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 2.4315553007151225,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "2",
+      "trainings": 2,
+      "promotions": 1,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2024-03",
+      "rows": 53258,
+      "E": 2.398760208244906,
+      "E_B": 3.6680037114924833,
+      "E_b": 3.089875530669796,
+      "E_0": 2.4367155403923335,
+      "rows_by_version": {
+        "2": 53258
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "2"
+      ],
+      "log_records_repeated_key": 248,
+      "label_rows_repeated_key": 152,
+      "log_records_beyond_labels": 1152,
+      "unmatched_log": 1152,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 2.398760208244906,
+        "per_version": {
+          "2": {
+            "mae": 2.398760208244906,
+            "matched": 53258
+          }
+        },
+        "matched": 53258,
+        "unmatched_log": 1152,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2024-03-01",
+        "end": "2024-04-01",
+        "objects": 34,
+        "records": 54410,
+        "live_records": 54410,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 2.398760208244906,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "2",
+      "trainings": 0,
+      "promotions": 0,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2024-04",
+      "rows": 52033,
+      "E": 2.4651599782093725,
+      "E_B": 3.7375010410060283,
+      "E_b": 3.1608855178945947,
+      "E_0": 2.4932429359832806,
+      "rows_by_version": {
+        "2": 52033
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "2"
+      ],
+      "log_records_repeated_key": 244,
+      "label_rows_repeated_key": 125,
+      "log_records_beyond_labels": 1225,
+      "unmatched_log": 1225,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 2.4651599782093725,
+        "per_version": {
+          "2": {
+            "mae": 2.4651599782093725,
+            "matched": 52033
+          }
+        },
+        "matched": 52033,
+        "unmatched_log": 1225,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2024-04-01",
+        "end": "2024-05-01",
+        "objects": 32,
+        "records": 53258,
+        "live_records": 53258,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 2.4651599782093725,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "2",
+      "trainings": 2,
+      "promotions": 0,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2024-05",
+      "rows": 56326,
+      "E": 2.7148809448492712,
+      "E_B": 4.159569145095811,
+      "E_b": 3.42122936876019,
+      "E_0": 2.660017204271836,
+      "rows_by_version": {
+        "2": 56326
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "2"
+      ],
+      "log_records_repeated_key": 292,
+      "label_rows_repeated_key": 166,
+      "log_records_beyond_labels": 1543,
+      "unmatched_log": 1543,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 2.7148809448492712,
+        "per_version": {
+          "2": {
+            "mae": 2.7148809448492712,
+            "matched": 56326
+          }
+        },
+        "matched": 56326,
+        "unmatched_log": 1543,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2024-05-01",
+        "end": "2024-06-01",
+        "objects": 38,
+        "records": 57869,
+        "live_records": 57869,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 2.7148809448492712,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "2",
+      "trainings": 1,
+      "promotions": 0,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2024-06",
+      "rows": 50725,
+      "E": 2.6708955419880196,
+      "E_B": 4.022684573681616,
+      "E_b": 3.337533090180892,
+      "E_0": 2.6556428454191954,
+      "rows_by_version": {
+        "2": 50725
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "2"
+      ],
+      "log_records_repeated_key": 210,
+      "label_rows_repeated_key": 102,
+      "log_records_beyond_labels": 1266,
+      "unmatched_log": 1266,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 2.6708955419880196,
+        "per_version": {
+          "2": {
+            "mae": 2.6708955419880196,
+            "matched": 50725
+          }
+        },
+        "matched": 50725,
+        "unmatched_log": 1266,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2024-06-01",
+        "end": "2024-07-01",
+        "objects": 30,
+        "records": 51991,
+        "live_records": 51991,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 2.6708955419880196,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "2",
+      "trainings": 1,
+      "promotions": 0,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2024-07",
+      "rows": 47697,
+      "E": 2.5626445352148375,
+      "E_B": 3.8208316735503978,
+      "E_b": 3.2099650520073566,
+      "E_0": 2.637718123155777,
+      "rows_by_version": {
+        "2": 47697
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "2"
+      ],
+      "log_records_repeated_key": 218,
+      "label_rows_repeated_key": 130,
+      "log_records_beyond_labels": 1116,
+      "unmatched_log": 1116,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 2.5626445352148375,
+        "per_version": {
+          "2": {
+            "mae": 2.5626445352148375,
+            "matched": 47697
+          }
+        },
+        "matched": 47697,
+        "unmatched_log": 1116,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2024-07-01",
+        "end": "2024-08-01",
+        "objects": 31,
+        "records": 48813,
+        "live_records": 48813,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 2.5626445352148375,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "2",
+      "trainings": 1,
+      "promotions": 0,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2024-08",
+      "rows": 47745,
+      "E": 2.6687247634284277,
+      "E_B": 4.1449781827067405,
+      "E_b": 3.3305824575466,
+      "E_0": 2.7140493919771447,
+      "rows_by_version": {
+        "2": 47745
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "2"
+      ],
+      "log_records_repeated_key": 242,
+      "label_rows_repeated_key": 148,
+      "log_records_beyond_labels": 1302,
+      "unmatched_log": 1302,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 2.6687247634284277,
+        "per_version": {
+          "2": {
+            "mae": 2.6687247634284277,
+            "matched": 47745
+          }
+        },
+        "matched": 47745,
+        "unmatched_log": 1302,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2024-08-01",
+        "end": "2024-09-01",
+        "objects": 31,
+        "records": 49047,
+        "live_records": 49047,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 2.6687247634284277,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "4",
+      "trainings": 1,
+      "promotions": 1,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2024-09",
+      "rows": 50128,
+      "E": 2.8076635039196858,
+      "E_B": 4.213030475316524,
+      "E_b": 3.4947592072697136,
+      "E_0": 2.75616537549939,
+      "rows_by_version": {
+        "4": 50128
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "4"
+      ],
+      "log_records_repeated_key": 186,
+      "label_rows_repeated_key": 124,
+      "log_records_beyond_labels": 1490,
+      "unmatched_log": 1490,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 2.8076635039196858,
+        "per_version": {
+          "4": {
+            "mae": 2.8076635039196858,
+            "matched": 50128
+          }
+        },
+        "matched": 50128,
+        "unmatched_log": 1490,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2024-09-01",
+        "end": "2024-10-01",
+        "objects": 31,
+        "records": 51618,
+        "live_records": 51618,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 2.8076635039196858,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "4",
+      "trainings": 0,
+      "promotions": 0,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2024-10",
+      "rows": 52198,
+      "E": 2.6583219596856393,
+      "E_B": 3.9477831206815077,
+      "E_b": 3.3228856889940146,
+      "E_0": 2.6117711373471217,
+      "rows_by_version": {
+        "4": 52198
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "4"
+      ],
+      "log_records_repeated_key": 206,
+      "label_rows_repeated_key": 124,
+      "log_records_beyond_labels": 1333,
+      "unmatched_log": 1333,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 2.6583219596856393,
+        "per_version": {
+          "4": {
+            "mae": 2.6583219596856393,
+            "matched": 52198
+          }
+        },
+        "matched": 52198,
+        "unmatched_log": 1333,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2024-10-01",
+        "end": "2024-11-01",
+        "objects": 32,
+        "records": 53531,
+        "live_records": 53531,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 2.6583219596856393,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "4",
+      "trainings": 2,
+      "promotions": 0,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2024-11",
+      "rows": 48198,
+      "E": 2.6726418991886427,
+      "E_B": 3.9364368507683585,
+      "E_b": 3.3239802203851796,
+      "E_0": 2.589102205615817,
+      "rows_by_version": {
+        "4": 48198
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "4"
+      ],
+      "log_records_repeated_key": 174,
+      "label_rows_repeated_key": 106,
+      "log_records_beyond_labels": 1236,
+      "unmatched_log": 1236,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 2.6726418991886427,
+        "per_version": {
+          "4": {
+            "mae": 2.6726418991886427,
+            "matched": 48198
+          }
+        },
+        "matched": 48198,
+        "unmatched_log": 1236,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2024-11-01",
+        "end": "2024-12-01",
+        "objects": 31,
+        "records": 49434,
+        "live_records": 49434,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 2.6726418991886427,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "4",
+      "trainings": 1,
+      "promotions": 0,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2024-12",
+      "rows": 49562,
+      "E": 2.740932296910768,
+      "E_B": 3.958275157042358,
+      "E_b": 3.4051056758236258,
+      "E_0": 2.6798964190902534,
+      "rows_by_version": {
+        "4": 49562
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "4"
+      ],
+      "log_records_repeated_key": 194,
+      "label_rows_repeated_key": 124,
+      "log_records_beyond_labels": 1398,
+      "unmatched_log": 1398,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 2.740932296910768,
+        "per_version": {
+          "4": {
+            "mae": 2.740932296910768,
+            "matched": 49562
+          }
+        },
+        "matched": 49562,
+        "unmatched_log": 1398,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2024-12-01",
+        "end": "2025-01-01",
+        "objects": 37,
+        "records": 50960,
+        "live_records": 50960,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 2.740932296910768,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "4",
+      "trainings": 1,
+      "promotions": 0,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2025-01",
+      "rows": 44585,
+      "E": 2.41078731091437,
+      "E_B": 3.5859134237972414,
+      "E_b": 3.060631889219274,
+      "E_0": 2.453952968380306,
+      "rows_by_version": {
+        "4": 44585
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "4"
+      ],
+      "log_records_repeated_key": 178,
+      "label_rows_repeated_key": 96,
+      "log_records_beyond_labels": 1007,
+      "unmatched_log": 1007,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 2.41078731091437,
+        "per_version": {
+          "4": {
+            "mae": 2.41078731091437,
+            "matched": 44585
+          }
+        },
+        "matched": 44585,
+        "unmatched_log": 1007,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2025-01-01",
+        "end": "2025-02-01",
+        "objects": 31,
+        "records": 45592,
+        "live_records": 45592,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 2.41078731091437,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "4",
+      "trainings": 1,
+      "promotions": 0,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2025-02",
+      "rows": 42685,
+      "E": 2.5010503294713375,
+      "E_B": 3.726521807036039,
+      "E_b": 3.1516045620031896,
+      "E_0": 2.5243116265829983,
+      "rows_by_version": {
+        "4": 42685
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "4"
+      ],
+      "log_records_repeated_key": 208,
+      "label_rows_repeated_key": 136,
+      "log_records_beyond_labels": 1522,
+      "unmatched_log": 1522,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 2.5010503294713375,
+        "per_version": {
+          "4": {
+            "mae": 2.5010503294713375,
+            "matched": 42685
+          }
+        },
+        "matched": 42685,
+        "unmatched_log": 1522,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2025-02-01",
+        "end": "2025-03-01",
+        "objects": 28,
+        "records": 44207,
+        "live_records": 44207,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 2.5010503294713375,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "4",
+      "trainings": 1,
+      "promotions": 0,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2025-03",
+      "rows": 46641,
+      "E": 2.7049759967121014,
+      "E_B": 4.069790706317046,
+      "E_b": 3.3426595233370664,
+      "E_0": 2.7498679549928884,
+      "rows_by_version": {
+        "4": 46641
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "4"
+      ],
+      "log_records_repeated_key": 216,
+      "label_rows_repeated_key": 116,
+      "log_records_beyond_labels": 2108,
+      "unmatched_log": 2108,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 2.7049759967121014,
+        "per_version": {
+          "4": {
+            "mae": 2.7049759967121014,
+            "matched": 46641
+          }
+        },
+        "matched": 46641,
+        "unmatched_log": 2108,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2025-03-01",
+        "end": "2025-04-01",
+        "objects": 31,
+        "records": 48749,
+        "live_records": 48749,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 2.7049759967121014,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "4",
+      "trainings": 1,
+      "promotions": 0,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2025-04",
+      "rows": 47139,
+      "E": 2.7345462776293794,
+      "E_B": 4.079658209409053,
+      "E_b": 3.3867620399091294,
+      "E_0": 2.7734111107397528,
+      "rows_by_version": {
+        "4": 47139
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "4"
+      ],
+      "log_records_repeated_key": 150,
+      "label_rows_repeated_key": 86,
+      "log_records_beyond_labels": 2041,
+      "unmatched_log": 2041,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 2.7345462776293794,
+        "per_version": {
+          "4": {
+            "mae": 2.7345462776293794,
+            "matched": 47139
+          }
+        },
+        "matched": 47139,
+        "unmatched_log": 2041,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2025-04-01",
+        "end": "2025-05-01",
+        "objects": 30,
+        "records": 49180,
+        "live_records": 49180,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 2.7345462776293794,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "4",
+      "trainings": 1,
+      "promotions": 0,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2025-05",
+      "rows": 50461,
+      "E": 2.872111211755639,
+      "E_B": 4.275912751101511,
+      "E_b": 3.544735856223668,
+      "E_0": 2.845464773864087,
+      "rows_by_version": {
+        "4": 50461
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "4"
+      ],
+      "log_records_repeated_key": 226,
+      "label_rows_repeated_key": 116,
+      "log_records_beyond_labels": 2125,
+      "unmatched_log": 2125,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 2.872111211755639,
+        "per_version": {
+          "4": {
+            "mae": 2.872111211755639,
+            "matched": 50461
+          }
+        },
+        "matched": 50461,
+        "unmatched_log": 2125,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2025-05-01",
+        "end": "2025-06-01",
+        "objects": 31,
+        "records": 52586,
+        "live_records": 52586,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 2.872111211755639,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "4",
+      "trainings": 1,
+      "promotions": 0,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2025-06",
+      "rows": 45485,
+      "E": 2.853377267221145,
+      "E_B": 4.323107617896009,
+      "E_b": 3.518154472224194,
+      "E_0": 2.8867608832404277,
+      "rows_by_version": {
+        "4": 45485
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "4"
+      ],
+      "log_records_repeated_key": 190,
+      "label_rows_repeated_key": 112,
+      "log_records_beyond_labels": 2065,
+      "unmatched_log": 2065,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 2.853377267221145,
+        "per_version": {
+          "4": {
+            "mae": 2.853377267221145,
+            "matched": 45485
+          }
+        },
+        "matched": 45485,
+        "unmatched_log": 2065,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2025-06-01",
+        "end": "2025-07-01",
+        "objects": 30,
+        "records": 47550,
+        "live_records": 47550,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 2.853377267221145,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "4",
+      "trainings": 1,
+      "promotions": 0,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2025-07",
+      "rows": 45187,
+      "E": 2.872287090103788,
+      "E_B": 4.651687801063727,
+      "E_b": 3.532942480085843,
+      "E_0": 2.95720627983652,
+      "rows_by_version": {
+        "4": 45187
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "4"
+      ],
+      "log_records_repeated_key": 142,
+      "label_rows_repeated_key": 94,
+      "log_records_beyond_labels": 1477,
+      "unmatched_log": 1477,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 2.872287090103788,
+        "per_version": {
+          "4": {
+            "mae": 2.872287090103788,
+            "matched": 45187
+          }
+        },
+        "matched": 45187,
+        "unmatched_log": 1477,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2025-07-01",
+        "end": "2025-08-01",
+        "objects": 31,
+        "records": 46664,
+        "live_records": 46664,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 2.872287090103788,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "4",
+      "trainings": 1,
+      "promotions": 0,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2025-08",
+      "rows": 43344,
+      "E": 2.9468371245217866,
+      "E_B": 4.7448781838316725,
+      "E_b": 3.586912716770533,
+      "E_0": 3.039648965866851,
+      "rows_by_version": {
+        "4": 43344
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "4"
+      ],
+      "log_records_repeated_key": 176,
+      "label_rows_repeated_key": 106,
+      "log_records_beyond_labels": 1468,
+      "unmatched_log": 1468,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 2.9468371245217866,
+        "per_version": {
+          "4": {
+            "mae": 2.9468371245217866,
+            "matched": 43344
+          }
+        },
+        "matched": 43344,
+        "unmatched_log": 1468,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2025-08-01",
+        "end": "2025-09-01",
+        "objects": 31,
+        "records": 44812,
+        "live_records": 44812,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 2.9468371245217866,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "4",
+      "trainings": 1,
+      "promotions": 0,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2025-09",
+      "rows": 45708,
+      "E": 3.157044391286991,
+      "E_B": 5.02160125142207,
+      "E_b": 3.811535371417905,
+      "E_0": 3.071776839161704,
+      "rows_by_version": {
+        "4": 45708
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "4"
+      ],
+      "log_records_repeated_key": 128,
+      "label_rows_repeated_key": 72,
+      "log_records_beyond_labels": 1694,
+      "unmatched_log": 1694,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 3.157044391286991,
+        "per_version": {
+          "4": {
+            "mae": 3.157044391286991,
+            "matched": 45708
+          }
+        },
+        "matched": 45708,
+        "unmatched_log": 1694,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2025-09-01",
+        "end": "2025-10-01",
+        "objects": 30,
+        "records": 47402,
+        "live_records": 47402,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 3.157044391286991,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "5",
+      "trainings": 1,
+      "promotions": 1,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2025-10",
+      "rows": 46184,
+      "E": 2.9455710889626587,
+      "E_B": 4.542363516946706,
+      "E_b": 3.5361506816535906,
+      "E_0": 2.894975916205095,
+      "rows_by_version": {
+        "5": 46184
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "5"
+      ],
+      "log_records_repeated_key": 144,
+      "label_rows_repeated_key": 94,
+      "log_records_beyond_labels": 1590,
+      "unmatched_log": 1590,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 2.9455710889626587,
+        "per_version": {
+          "5": {
+            "mae": 2.9455710889626587,
+            "matched": 46184
+          }
+        },
+        "matched": 46184,
+        "unmatched_log": 1590,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2025-10-01",
+        "end": "2025-11-01",
+        "objects": 31,
+        "records": 47774,
+        "live_records": 47774,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 2.9455710889626587,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "6",
+      "trainings": 1,
+      "promotions": 1,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2025-11",
+      "rows": 43681,
+      "E": 2.9578190771474233,
+      "E_B": 4.59332738108865,
+      "E_b": 3.575219168066259,
+      "E_0": 2.865751191671072,
+      "rows_by_version": {
+        "6": 43681
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "6"
+      ],
+      "log_records_repeated_key": 172,
+      "label_rows_repeated_key": 88,
+      "log_records_beyond_labels": 1695,
+      "unmatched_log": 1695,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 2.9578190771474233,
+        "per_version": {
+          "6": {
+            "mae": 2.9578190771474233,
+            "matched": 43681
+          }
+        },
+        "matched": 43681,
+        "unmatched_log": 1695,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2025-11-01",
+        "end": "2025-12-01",
+        "objects": 30,
+        "records": 45376,
+        "live_records": 45376,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 2.9578190771474233,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "7",
+      "trainings": 1,
+      "promotions": 1,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2025-12",
+      "rows": 44920,
+      "E": 2.9678137537238922,
+      "E_B": 4.581808771148708,
+      "E_b": 3.6100352062585137,
+      "E_0": 2.9637786939570425,
+      "rows_by_version": {
+        "7": 44920
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "7"
+      ],
+      "log_records_repeated_key": 180,
+      "label_rows_repeated_key": 96,
+      "log_records_beyond_labels": 1692,
+      "unmatched_log": 1692,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 2.9678137537238922,
+        "per_version": {
+          "7": {
+            "mae": 2.9678137537238922,
+            "matched": 44920
+          }
+        },
+        "matched": 44920,
+        "unmatched_log": 1692,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2025-12-01",
+        "end": "2026-01-01",
+        "objects": 31,
+        "records": 46612,
+        "live_records": 46612,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 2.9678137537238922,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "8",
+      "trainings": 1,
+      "promotions": 1,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2026-01",
+      "rows": 37513,
+      "E": 3.131090238152178,
+      "E_B": 4.825067532144412,
+      "E_b": 3.7730615358463027,
+      "E_0": 3.2049857420423766,
+      "rows_by_version": {
+        "8": 37513
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "8"
+      ],
+      "log_records_repeated_key": 138,
+      "label_rows_repeated_key": 80,
+      "log_records_beyond_labels": 1442,
+      "unmatched_log": 1442,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 3.131090238152178,
+        "per_version": {
+          "8": {
+            "mae": 3.131090238152178,
+            "matched": 37513
+          }
+        },
+        "matched": 37513,
+        "unmatched_log": 1442,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2026-01-01",
+        "end": "2026-02-01",
+        "objects": 31,
+        "records": 38955,
+        "live_records": 38955,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 3.131090238152178,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "8",
+      "trainings": 1,
+      "promotions": 0,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2026-02",
+      "rows": 34667,
+      "E": 3.200340326990817,
+      "E_B": 4.879738175594465,
+      "E_b": 3.8462432996941764,
+      "E_0": 3.279412884806509,
+      "rows_by_version": {
+        "8": 34667
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "8"
+      ],
+      "log_records_repeated_key": 120,
+      "label_rows_repeated_key": 72,
+      "log_records_beyond_labels": 1298,
+      "unmatched_log": 1298,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 3.200340326990817,
+        "per_version": {
+          "8": {
+            "mae": 3.200340326990817,
+            "matched": 34667
+          }
+        },
+        "matched": 34667,
+        "unmatched_log": 1298,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2026-02-01",
+        "end": "2026-03-01",
+        "objects": 28,
+        "records": 35965,
+        "live_records": 35965,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 3.200340326990817,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "8",
+      "trainings": 1,
+      "promotions": 0,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2026-03",
+      "rows": 41069,
+      "E": 2.891441823062413,
+      "E_B": 4.681530676016785,
+      "E_b": 3.580238866471645,
+      "E_0": 2.968659233058979,
+      "rows_by_version": {
+        "8": 41069
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "8"
+      ],
+      "log_records_repeated_key": 152,
+      "label_rows_repeated_key": 88,
+      "log_records_beyond_labels": 1691,
+      "unmatched_log": 1691,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 2.891441823062413,
+        "per_version": {
+          "8": {
+            "mae": 2.891441823062413,
+            "matched": 41069
+          }
+        },
+        "matched": 41069,
+        "unmatched_log": 1691,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2026-03-01",
+        "end": "2026-04-01",
+        "objects": 31,
+        "records": 42760,
+        "live_records": 42760,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 2.891441823062413,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "8",
+      "trainings": 0,
+      "promotions": 0,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2026-04",
+      "rows": 41086,
+      "E": 2.9311109326920097,
+      "E_B": 4.6326682649402064,
+      "E_b": 3.5967192391687313,
+      "E_0": 2.978253527873476,
+      "rows_by_version": {
+        "8": 41086
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "8"
+      ],
+      "log_records_repeated_key": 158,
+      "label_rows_repeated_key": 100,
+      "log_records_beyond_labels": 1536,
+      "unmatched_log": 1536,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 2.9311109326920097,
+        "per_version": {
+          "8": {
+            "mae": 2.9311109326920097,
+            "matched": 41086
+          }
+        },
+        "matched": 41086,
+        "unmatched_log": 1536,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2026-04-01",
+        "end": "2026-05-01",
+        "objects": 30,
+        "records": 42622,
+        "live_records": 42622,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 2.9311109326920097,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "8",
+      "trainings": 1,
+      "promotions": 0,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2026-05",
+      "rows": 41712,
+      "E": 3.006981274896665,
+      "E_B": 4.729245181242808,
+      "E_b": 3.6571598599070687,
+      "E_0": 3.0892900749254504,
+      "rows_by_version": {
+        "8": 41712
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "8"
+      ],
+      "log_records_repeated_key": 120,
+      "label_rows_repeated_key": 68,
+      "log_records_beyond_labels": 1630,
+      "unmatched_log": 1630,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 3.006981274896665,
+        "per_version": {
+          "8": {
+            "mae": 3.006981274896665,
+            "matched": 41712
+          }
+        },
+        "matched": 41712,
+        "unmatched_log": 1630,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2026-05-01",
+        "end": "2026-06-01",
+        "objects": 31,
+        "records": 43342,
+        "live_records": 43342,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 3.006981274896665,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "8",
+      "trainings": 2,
+      "promotions": 0,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2026-06",
+      "rows": 40995,
+      "E": 3.0593943575312452,
+      "E_B": 4.840244135463675,
+      "E_b": 3.7139457657024675,
+      "E_0": 3.1157629077849074,
+      "rows_by_version": {
+        "8": 40995
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "8"
+      ],
+      "log_records_repeated_key": 124,
+      "label_rows_repeated_key": 86,
+      "log_records_beyond_labels": 1653,
+      "unmatched_log": 1653,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 3.0593943575312452,
+        "per_version": {
+          "8": {
+            "mae": 3.0593943575312452,
+            "matched": 40995
+          }
+        },
+        "matched": 40995,
+        "unmatched_log": 1653,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2026-06-01",
+        "end": "2026-07-01",
+        "objects": 30,
+        "records": 42648,
+        "live_records": 42648,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 3.0593943575312452,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "9",
+      "trainings": 1,
+      "promotions": 1,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2026-07",
+      "rows": 38189,
+      "E": 2.953114076500804,
+      "E_B": 4.648799392495222,
+      "E_b": 3.5355467239940817,
+      "E_0": 3.038862447198383,
+      "rows_by_version": {
+        "9": 38189
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "9"
+      ],
+      "log_records_repeated_key": 136,
+      "label_rows_repeated_key": 84,
+      "log_records_beyond_labels": 1392,
+      "unmatched_log": 1392,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 2.953114076500804,
+        "per_version": {
+          "9": {
+            "mae": 2.953114076500804,
+            "matched": 38189
+          }
+        },
+        "matched": 38189,
+        "unmatched_log": 1392,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2026-07-01",
+        "end": "2026-08-01",
+        "objects": 31,
+        "records": 39581,
+        "live_records": 39581,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 2.953114076500804,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "9",
+      "trainings": 1,
+      "promotions": 0,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    },
+    {
+      "month": "2026-08",
+      "rows": 37782,
+      "E": 2.9687819344472848,
+      "E_B": 4.638327995694599,
+      "E_b": 3.5857314727317138,
+      "E_0": 3.051655049929897,
+      "rows_by_version": {
+        "9": 37782
+      },
+      "unreproduced_versions": [],
+      "versions": [
+        "9"
+      ],
+      "log_records_repeated_key": 138,
+      "label_rows_repeated_key": 96,
+      "log_records_beyond_labels": 1091,
+      "unmatched_log": 1091,
+      "excluded_keys": 0,
+      "online": {
+        "mae": 2.9687819344472848,
+        "per_version": {
+          "9": {
+            "mae": 2.9687819344472848,
+            "matched": 37782
+          }
+        },
+        "matched": 37782,
+        "unmatched_log": 1091,
+        "unmatched_labels": 0,
+        "excluded_keys": 0,
+        "excluded_records": 0
+      },
+      "prediction_log": {
+        "start": "2026-08-01",
+        "end": "2026-09-01",
+        "objects": 31,
+        "records": 38873,
+        "live_records": 38873,
+        "warmup_records_excluded": 0,
+        "unparsed_records": 0,
+        "unreadable_objects": 0,
+        "duplicates_dropped": 0
+      },
+      "report_online_mae": 2.9687819344472848,
+      "report_difference": 0.0,
+      "report_status": "ok",
+      "report_champion_version": "9",
+      "trainings": 1,
+      "promotions": 0,
+      "rollbacks": 0,
+      "labels_source": "stored feature table of the main checkout"
+    }
+  ],
+  "labels": {
+    "2023-12": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "1c43ac95b8b416293ab0b2953824ee5321443fc4c47e4236f295424e48e7aea3",
+      "features_meta_source_sha256": "1c43ac95b8b416293ab0b2953824ee5321443fc4c47e4236f295424e48e7aea3",
+      "raw_md5": "d7df327688000f2d098dee038bc3fb67",
+      "cluster_raw_etag": "d7df327688000f2d098dee038bc3fb67",
+      "feature_table_sha256": "72fc0084e79fed0c9d83bbfe62666b33ccb9c97aa8f7ae05e49cbd9e5ac38fb9",
+      "feature_table_md5": "89cfe063ddf3e232ea2fc1d790435166",
+      "cluster_features_etag": "89cfe063ddf3e232ea2fc1d790435166",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2024-01": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "1512a953bed564ac68dcb622827424dfb4f68ad93c2a4572e50ef6ab0b09c1ad",
+      "features_meta_source_sha256": "1512a953bed564ac68dcb622827424dfb4f68ad93c2a4572e50ef6ab0b09c1ad",
+      "raw_md5": "33f3af0093a4bea95512fbd0df7f1b84",
+      "cluster_raw_etag": "33f3af0093a4bea95512fbd0df7f1b84",
+      "feature_table_sha256": "6f2a3bb8cb1d86d6b17c1f159f44781bd3c8165fa0714872f2858db38ba0649c",
+      "feature_table_md5": "7e71b1f41b5c0b482d11f0d725535019",
+      "cluster_features_etag": "7e71b1f41b5c0b482d11f0d725535019",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2024-02": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "cb7eb405ee7e795c9fd6b8ad1b291f46f4e0a1cd60a57067b0aaca2420e8bc5d",
+      "features_meta_source_sha256": "cb7eb405ee7e795c9fd6b8ad1b291f46f4e0a1cd60a57067b0aaca2420e8bc5d",
+      "raw_md5": "8d7c4dbf6c7d21d51eb8c5a519043a74",
+      "cluster_raw_etag": "8d7c4dbf6c7d21d51eb8c5a519043a74",
+      "feature_table_sha256": "3d0d1b7286ba1fa426e32b215f1e2188c836d206a1ea2a0ad2e7481b9404c1b8",
+      "feature_table_md5": "00ea5800dad487ae0aaed90de16becc5",
+      "cluster_features_etag": "00ea5800dad487ae0aaed90de16becc5",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2024-03": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "43dedd66dd556acfc38da679a174b6adc32e01dd6dccad14bdfdf1521a14abed",
+      "features_meta_source_sha256": "43dedd66dd556acfc38da679a174b6adc32e01dd6dccad14bdfdf1521a14abed",
+      "raw_md5": "ca2cd5d797989415d61cb41c59c2dbb6",
+      "cluster_raw_etag": "ca2cd5d797989415d61cb41c59c2dbb6",
+      "feature_table_sha256": "3f6e0b8607f932a6a060ac086a7de9a6ff333cc225eb75354c2c79440f3d4eb5",
+      "feature_table_md5": "9b398e95e6afaac5a6c5472a1da58911",
+      "cluster_features_etag": "9b398e95e6afaac5a6c5472a1da58911",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2024-04": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "af174977258a02f8f44c37534abc9a8b4eaa5ec6d2f9c2bc49782327628b608c",
+      "features_meta_source_sha256": "af174977258a02f8f44c37534abc9a8b4eaa5ec6d2f9c2bc49782327628b608c",
+      "raw_md5": "fd98200f9869cb792cbad0b6b7b563e1",
+      "cluster_raw_etag": "fd98200f9869cb792cbad0b6b7b563e1",
+      "feature_table_sha256": "d98f605923f3f73263a6d7edc284494ca200cb4956551164aa92685baf526c39",
+      "feature_table_md5": "cc0d18e3cbf7fc0bb0b4596b54fe0f5c",
+      "cluster_features_etag": "cc0d18e3cbf7fc0bb0b4596b54fe0f5c",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2024-05": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "aa8b1965ed36f0bda1b342930d5e6f5a89f8fe56d0c6c6d77d9c156b408aa0ea",
+      "features_meta_source_sha256": "aa8b1965ed36f0bda1b342930d5e6f5a89f8fe56d0c6c6d77d9c156b408aa0ea",
+      "raw_md5": "5597f5c7e54ea90d83a2149e88744856",
+      "cluster_raw_etag": "5597f5c7e54ea90d83a2149e88744856",
+      "feature_table_sha256": "7f81e646f1df3639133bb57a5bf6bbe9aef21f748811e16e0aa530cda1f420ec",
+      "feature_table_md5": "9c7eecfe46340f9eb499994677201f98",
+      "cluster_features_etag": "9c7eecfe46340f9eb499994677201f98",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2024-06": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "47e7c37dd39069c474364aee3d76c9ddc887a3f714e9bb550b5866fe0b89b9cd",
+      "features_meta_source_sha256": "47e7c37dd39069c474364aee3d76c9ddc887a3f714e9bb550b5866fe0b89b9cd",
+      "raw_md5": "5fe1705e6390af2105b9437566f59ec0",
+      "cluster_raw_etag": "5fe1705e6390af2105b9437566f59ec0",
+      "feature_table_sha256": "9d1e1bef20275279ac74a7d1f939a2322e0ba832c5d22b99556399210b16ac8c",
+      "feature_table_md5": "68093d5a8019907522c8e888117dadd1",
+      "cluster_features_etag": "68093d5a8019907522c8e888117dadd1",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2024-07": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "ce0d7591316050bea21da49e383eb733411e98ae17e114afcc7fbe4b36b116f2",
+      "features_meta_source_sha256": "ce0d7591316050bea21da49e383eb733411e98ae17e114afcc7fbe4b36b116f2",
+      "raw_md5": "a379a350f005858ed8baf1089f44f46e",
+      "cluster_raw_etag": "a379a350f005858ed8baf1089f44f46e",
+      "feature_table_sha256": "b463f1f1d5d767a95800d391b2b66a9a7c89273d051a4c0847df5d8fadcab69f",
+      "feature_table_md5": "b05a2ea418618992ed41d5c12623ae0f",
+      "cluster_features_etag": "b05a2ea418618992ed41d5c12623ae0f",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2024-08": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "733210fb27cbe8cf8b0ad9f5d6fff03dfafcc8ff7c2beb1c1b707825d72f0376",
+      "features_meta_source_sha256": "733210fb27cbe8cf8b0ad9f5d6fff03dfafcc8ff7c2beb1c1b707825d72f0376",
+      "raw_md5": "15d2849fb965a2cb04ff93674cd27105",
+      "cluster_raw_etag": "15d2849fb965a2cb04ff93674cd27105",
+      "feature_table_sha256": "05145859bc15ef2cb0fc96325be92f09e701d014a8d9c1620d5e4b1e18e67078",
+      "feature_table_md5": "dad32ff440ceb35197f5ad2a388561c4",
+      "cluster_features_etag": "dad32ff440ceb35197f5ad2a388561c4",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2024-09": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "8f6aa8f3e8a2040fc161c7fbcb60e5418238b27e7e95998363572a4c977b69ce",
+      "features_meta_source_sha256": "8f6aa8f3e8a2040fc161c7fbcb60e5418238b27e7e95998363572a4c977b69ce",
+      "raw_md5": "b8fc930a321ad6540d71f1108babcf12",
+      "cluster_raw_etag": "b8fc930a321ad6540d71f1108babcf12",
+      "feature_table_sha256": "0f74b2f722651ceb58fcf281616004e8de46434975602dd8d845d32a18c8fb95",
+      "feature_table_md5": "506127f839c8f1405ddef25cbc3c2308",
+      "cluster_features_etag": "506127f839c8f1405ddef25cbc3c2308",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2024-10": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "6e737b7c4edac91f865aa210f7110d0118a9992b3a96720936e090277c24edaa",
+      "features_meta_source_sha256": "6e737b7c4edac91f865aa210f7110d0118a9992b3a96720936e090277c24edaa",
+      "raw_md5": "f242a1a9e565a20e2bf991d18d08964d",
+      "cluster_raw_etag": "f242a1a9e565a20e2bf991d18d08964d",
+      "feature_table_sha256": "719f9fbc984226226975cf101b05c9dbde4818beb53710a11d1df492353eb22d",
+      "feature_table_md5": "86a275d1c08338d4d597de43b45a46a5",
+      "cluster_features_etag": "86a275d1c08338d4d597de43b45a46a5",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2024-11": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "fde255b43d4158124921b7c085d9abf15de5c5a9128c2ce0fb4e2372bc1e0d4a",
+      "features_meta_source_sha256": "fde255b43d4158124921b7c085d9abf15de5c5a9128c2ce0fb4e2372bc1e0d4a",
+      "raw_md5": "a93c126a5fc3071ee7cac96e29ab54a0",
+      "cluster_raw_etag": "a93c126a5fc3071ee7cac96e29ab54a0",
+      "feature_table_sha256": "88544162e0e341038b07ece823982de702b3c97f8a8dcdb3500c734501530da9",
+      "feature_table_md5": "235a55847daafb5033ea8b0120d90cdc",
+      "cluster_features_etag": "235a55847daafb5033ea8b0120d90cdc",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2024-12": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "1d708f58d29b0795a54ca11a36db6df61262986d122985f0fb52a56acc064bac",
+      "features_meta_source_sha256": "1d708f58d29b0795a54ca11a36db6df61262986d122985f0fb52a56acc064bac",
+      "raw_md5": "9848cdffd9365562b4b484289f0fbe57",
+      "cluster_raw_etag": "9848cdffd9365562b4b484289f0fbe57",
+      "feature_table_sha256": "1a467eb7c5007491f94e11966881e4818dc5648bf32e1ed50a244cde7f63edaf",
+      "feature_table_md5": "6cff70cdeff144f75d04c4e5479ddfd5",
+      "cluster_features_etag": "6cff70cdeff144f75d04c4e5479ddfd5",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2025-01": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "84f3a121667157efcbf012c3566a6065df6f8e0312c678cb2f29cd72cc9c0f10",
+      "features_meta_source_sha256": "84f3a121667157efcbf012c3566a6065df6f8e0312c678cb2f29cd72cc9c0f10",
+      "raw_md5": "110776612e1b020e9c4a0e41f16da597",
+      "cluster_raw_etag": "110776612e1b020e9c4a0e41f16da597",
+      "feature_table_sha256": "9aef1bfe91229a3424098534f79639e61f62c203d46a2bd0ad364574465aa399",
+      "feature_table_md5": "5d023f9d934b3e0621166c357e59392e",
+      "cluster_features_etag": "5d023f9d934b3e0621166c357e59392e",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2025-02": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "b3ffe16a96ba0c68c8a8f8b10f049294ae6eb8d21f2e13b3fdbd452fa2e3498e",
+      "features_meta_source_sha256": "b3ffe16a96ba0c68c8a8f8b10f049294ae6eb8d21f2e13b3fdbd452fa2e3498e",
+      "raw_md5": "285ba83969404f0be70cf6ae250e394b",
+      "cluster_raw_etag": "285ba83969404f0be70cf6ae250e394b",
+      "feature_table_sha256": "5a5d737f5e478e300aa795a8138784cffa8ce5d9cb1c31138daaaa9cd6d81362",
+      "feature_table_md5": "58a01760a3ffe87a24b4987fee482c4e",
+      "cluster_features_etag": "58a01760a3ffe87a24b4987fee482c4e",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2025-03": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "d58e8d08e5e8a34c12f0d3f5ea049ae25c7c8215218a6af7bf6b8124ecde1c79",
+      "features_meta_source_sha256": "d58e8d08e5e8a34c12f0d3f5ea049ae25c7c8215218a6af7bf6b8124ecde1c79",
+      "raw_md5": "4b47e377f1a3ef8a0cc35d6715a4a398",
+      "cluster_raw_etag": "4b47e377f1a3ef8a0cc35d6715a4a398",
+      "feature_table_sha256": "2c145d747771810647bfc299439aa174698f34f0edef65e141bb10624908fb5d",
+      "feature_table_md5": "6c6d248f6f39f5578dc2bfc642bfd860",
+      "cluster_features_etag": "6c6d248f6f39f5578dc2bfc642bfd860",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2025-04": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "6cf7ca2a4dd8907437e2e4b4728f62b353712ff09b322223a61e01aecee02411",
+      "features_meta_source_sha256": "6cf7ca2a4dd8907437e2e4b4728f62b353712ff09b322223a61e01aecee02411",
+      "raw_md5": "7d133562a2e44d590f68fa025bb482a5",
+      "cluster_raw_etag": "7d133562a2e44d590f68fa025bb482a5",
+      "feature_table_sha256": "371e92b7f5d3650bddd825144f40abc6b327618bcca78d21de91e4dfbfc6566a",
+      "feature_table_md5": "a6174b70e58f96a89f8e6cfde9ade0a6",
+      "cluster_features_etag": "a6174b70e58f96a89f8e6cfde9ade0a6",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2025-05": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "dcbf4afce26d1adc544a89ee1bdac88089b1bbaa300685144d31eee646da58bb",
+      "features_meta_source_sha256": "dcbf4afce26d1adc544a89ee1bdac88089b1bbaa300685144d31eee646da58bb",
+      "raw_md5": "0be86e81d80634eca6141603e08ce100",
+      "cluster_raw_etag": "0be86e81d80634eca6141603e08ce100",
+      "feature_table_sha256": "95d36a5e910db41cd241bb1b80df8a54b3f99bf61ddf1d906d86bcf4d900e459",
+      "feature_table_md5": "8b5479a33b9072aa379d2785efae02ee",
+      "cluster_features_etag": "8b5479a33b9072aa379d2785efae02ee",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2025-06": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "451bc9f29382cca5dc33db05ff399cb137735d19c7449bbaa8b3348b0824f8e3",
+      "features_meta_source_sha256": "451bc9f29382cca5dc33db05ff399cb137735d19c7449bbaa8b3348b0824f8e3",
+      "raw_md5": "3814e9eb4ac3d785a334cd30c3283f30",
+      "cluster_raw_etag": "3814e9eb4ac3d785a334cd30c3283f30",
+      "feature_table_sha256": "62e8c2510af1272f04eb379ad97693dc828b2130820430a37eb425082c17760a",
+      "feature_table_md5": "5de1ba6cb46ed2502843fffffa16e084",
+      "cluster_features_etag": "5de1ba6cb46ed2502843fffffa16e084",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2025-07": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "bbd6f9e5955570521df5c6dd40c1a75b37cccd730fcaff4fb50bcd32d2d35f69",
+      "features_meta_source_sha256": "bbd6f9e5955570521df5c6dd40c1a75b37cccd730fcaff4fb50bcd32d2d35f69",
+      "raw_md5": "65da61af8742aabc1e92986102a1b8e7",
+      "cluster_raw_etag": "65da61af8742aabc1e92986102a1b8e7",
+      "feature_table_sha256": "341d8a1f7d6b27c21ac711a1a4a4b19572a49ed92a812ab1ce2548f032173d57",
+      "feature_table_md5": "b479922d1fb7f2c13191fb1084490b0d",
+      "cluster_features_etag": "b479922d1fb7f2c13191fb1084490b0d",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2025-08": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "ebaab192c199b850b0244e10c90622e472c1d4f2851168f950c9f75fe8db18d1",
+      "features_meta_source_sha256": "ebaab192c199b850b0244e10c90622e472c1d4f2851168f950c9f75fe8db18d1",
+      "raw_md5": "137701b9ba09f3fa98e94b430b8d469b",
+      "cluster_raw_etag": "137701b9ba09f3fa98e94b430b8d469b",
+      "feature_table_sha256": "4e87973cf8fb7a399f27ab265c369d7fa8585a9d6be03d1f55544f0b56a41d1a",
+      "feature_table_md5": "364cd29aefd32e00f516d60a59b0095e",
+      "cluster_features_etag": "364cd29aefd32e00f516d60a59b0095e",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2025-09": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "932ea2cb6a56f83c4389148ce73427b07a63106375b607a361cd107cf7a32042",
+      "features_meta_source_sha256": "932ea2cb6a56f83c4389148ce73427b07a63106375b607a361cd107cf7a32042",
+      "raw_md5": "a8fddecc7a7f8e5be0809962f9b986c2",
+      "cluster_raw_etag": "a8fddecc7a7f8e5be0809962f9b986c2",
+      "feature_table_sha256": "447166882073f6d3961666c28258beecfcb4c1c551232978a38c826e91d6efea",
+      "feature_table_md5": "e8ea3bd67fc65ba5fbeeb82075cfb62d",
+      "cluster_features_etag": "e8ea3bd67fc65ba5fbeeb82075cfb62d",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2025-10": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "b124d57fb63fe610d085ce9ebef1528c082932313d86133a33d9c7a000883fe6",
+      "features_meta_source_sha256": "b124d57fb63fe610d085ce9ebef1528c082932313d86133a33d9c7a000883fe6",
+      "raw_md5": "d25dc252170110da6de65bd8e00b353a",
+      "cluster_raw_etag": "d25dc252170110da6de65bd8e00b353a",
+      "feature_table_sha256": "d1e9be9f843b44ff5128634220ad00564c6f13aedcbc32089838c3dad4db86f2",
+      "feature_table_md5": "530263c5bb91a477cb4bd76220448fc2",
+      "cluster_features_etag": "530263c5bb91a477cb4bd76220448fc2",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2025-11": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "efcd45635c7982aa7ac832e5922c2e5495ebb5ce44e35491fea58d63fa7eba05",
+      "features_meta_source_sha256": "efcd45635c7982aa7ac832e5922c2e5495ebb5ce44e35491fea58d63fa7eba05",
+      "raw_md5": "16d7c0d0f527e7c5e87d970e47272ca1",
+      "cluster_raw_etag": "16d7c0d0f527e7c5e87d970e47272ca1",
+      "feature_table_sha256": "cdd31fe452611f008cff523a6d1c2ce336cbc41c559eecec14036b7366483e69",
+      "feature_table_md5": "79c2a2187b9d1f54dcf7af6ab5a4adbd",
+      "cluster_features_etag": "79c2a2187b9d1f54dcf7af6ab5a4adbd",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2025-12": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "d1e9def5085c3be62dc8f827c9bbb6d32455b8ba69921d3e823d95435ab155fc",
+      "features_meta_source_sha256": "d1e9def5085c3be62dc8f827c9bbb6d32455b8ba69921d3e823d95435ab155fc",
+      "raw_md5": "9d5209323e55757f8ebfef5deb0a110c",
+      "cluster_raw_etag": "9d5209323e55757f8ebfef5deb0a110c",
+      "feature_table_sha256": "9eea1740e5ab1efedc71cee87bd5843d496e4cbf0569ec506c3aed18c5c97ee1",
+      "feature_table_md5": "c0ecaa827da3a77d9396d634ff2b9db0",
+      "cluster_features_etag": "c0ecaa827da3a77d9396d634ff2b9db0",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2026-01": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "b0b188cd9ded91a9dfc931d9250aaca09fe388355d87802422707c6fc14762e0",
+      "features_meta_source_sha256": "b0b188cd9ded91a9dfc931d9250aaca09fe388355d87802422707c6fc14762e0",
+      "raw_md5": "58bf0f99081a9bccdd00e6aa7dae91d1",
+      "cluster_raw_etag": "58bf0f99081a9bccdd00e6aa7dae91d1",
+      "feature_table_sha256": "15096ccd0700342d9c54047c210b0761f7563ab809beed203dfc61eea0fb7e46",
+      "feature_table_md5": "1513d80fde5dd28fc2eaf708d23d0f2f",
+      "cluster_features_etag": "1513d80fde5dd28fc2eaf708d23d0f2f",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2026-02": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "2f7e3f379b2a14d675aed7eb9318a663dfb290eb11dbc66efbee581b63c3c962",
+      "features_meta_source_sha256": "2f7e3f379b2a14d675aed7eb9318a663dfb290eb11dbc66efbee581b63c3c962",
+      "raw_md5": "7eea8160eb090e1d3557af3f2cb6854f",
+      "cluster_raw_etag": "7eea8160eb090e1d3557af3f2cb6854f",
+      "feature_table_sha256": "9cb147995a4be4688f4fffcac6432e1333710055ac0533866dccb93804dcd74c",
+      "feature_table_md5": "7419684668c7746ebbb21548aa5741d6",
+      "cluster_features_etag": "7419684668c7746ebbb21548aa5741d6",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2026-03": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "60c8bdfc0aa7826a2d6d2a6cca0f0e0dcb2d8aa7336212a45382794bb55b9cc0",
+      "features_meta_source_sha256": "60c8bdfc0aa7826a2d6d2a6cca0f0e0dcb2d8aa7336212a45382794bb55b9cc0",
+      "raw_md5": "725b6260661f3019fe11971aae7df3b1",
+      "cluster_raw_etag": "725b6260661f3019fe11971aae7df3b1",
+      "feature_table_sha256": "a77b5d796729160c354449dc3273438656122f0ba9f3a292fcf33a41c68a86c6",
+      "feature_table_md5": "0dcd4fcbfdfd3144cedbc3f48745c27e",
+      "cluster_features_etag": "0dcd4fcbfdfd3144cedbc3f48745c27e",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2026-04": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "e8dd2a0afde3fe8be942dd638fe1d946f8edbe5b377cf6c1d645e1206b3c7662",
+      "features_meta_source_sha256": "e8dd2a0afde3fe8be942dd638fe1d946f8edbe5b377cf6c1d645e1206b3c7662",
+      "raw_md5": "1de1c49f81736a4b233b89a0cf50fe05",
+      "cluster_raw_etag": "1de1c49f81736a4b233b89a0cf50fe05",
+      "feature_table_sha256": "a033366ff24782c3f806a028cc279b0a1c6e2e9ea8b7a5f4327df5f6437b9e2c",
+      "feature_table_md5": "91517658a49e987caddc8d4c7900a7b3",
+      "cluster_features_etag": "91517658a49e987caddc8d4c7900a7b3",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2026-05": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "15ff57840a1103d49298ad244492730ca4236b4de0d2758a689ded08bc332752",
+      "features_meta_source_sha256": "15ff57840a1103d49298ad244492730ca4236b4de0d2758a689ded08bc332752",
+      "raw_md5": "c9341a1058bee6a0c5ce8e2123853c35",
+      "cluster_raw_etag": "c9341a1058bee6a0c5ce8e2123853c35",
+      "feature_table_sha256": "5a9875eef0a0dfb6c58e5c9fdd5913adbcdda17cf15e1d60d10a9050c5d6f132",
+      "feature_table_md5": "685ef354ac7476594bbd7920a4a6674f",
+      "cluster_features_etag": "685ef354ac7476594bbd7920a4a6674f",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2026-06": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "08e214dcb285cb5cecb183635080e817ca24f0c6491eb7d387513fbe38258f97",
+      "features_meta_source_sha256": "08e214dcb285cb5cecb183635080e817ca24f0c6491eb7d387513fbe38258f97",
+      "raw_md5": "a6ed4d6a43f19af12ebf78d3e8771e49",
+      "cluster_raw_etag": "a6ed4d6a43f19af12ebf78d3e8771e49",
+      "feature_table_sha256": "4715944ab980ef3dd5b7c6f71aae1ddb237899e6efb7e51d0b7eb2c17e3fa374",
+      "feature_table_md5": "0eda87691e3561f8cae0baacae8c4e1d",
+      "cluster_features_etag": "0eda87691e3561f8cae0baacae8c4e1d",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2026-07": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "1e01084ab77643cc94e53ad7c30163dd7e8ef0be7b5bbf62bd45c19b7580ee87",
+      "features_meta_source_sha256": "1e01084ab77643cc94e53ad7c30163dd7e8ef0be7b5bbf62bd45c19b7580ee87",
+      "raw_md5": "fc062c8d21e1e96042734f6b62af52c6",
+      "cluster_raw_etag": "fc062c8d21e1e96042734f6b62af52c6",
+      "feature_table_sha256": "f3e4f8c7cc94a2e8452e90136443c1a2b67067a72876b81e79e2222078a21144",
+      "feature_table_md5": "d4f53c402c73b5c55d6d9e024c626f22",
+      "cluster_features_etag": "d4f53c402c73b5c55d6d9e024c626f22",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    },
+    "2026-08": {
+      "source": "stored feature table of the main checkout",
+      "raw_sha256": "73539b4c19d1fc7e00a3809b09f0c1704283cff50398a022d9a01282c310e538",
+      "features_meta_source_sha256": "73539b4c19d1fc7e00a3809b09f0c1704283cff50398a022d9a01282c310e538",
+      "raw_md5": "900a77af7fdc23f019e1fe21a9be5e0a",
+      "cluster_raw_etag": "900a77af7fdc23f019e1fe21a9be5e0a",
+      "feature_table_sha256": "1b05743a06782e3d2e2d8930107ae3abf7e9efebfb899f62d590d7cc90fe1abd",
+      "feature_table_md5": "e7a99c8dfe19ee29856046c815699d72",
+      "cluster_features_etag": "e7a99c8dfe19ee29856046c815699d72",
+      "raw_check": "md5 of the stored raw file equals the cluster's ETag",
+      "feature_table_md5_equals_cluster_etag": true
+    }
+  },
+  "serving_fits": {
+    "1": {
+      "error": null,
+      "folder": "reports/replay/final-20261209/collected-20261210T033927Z/mlflow/models/v1",
+      "booster_sha256_a": {
+        "collected": "62cfe5cfc22105e3425ef8cab8308c55b2a038e776f9654df63b8513955179af",
+        "logged": "62cfe5cfc22105e3425ef8cab8308c55b2a038e776f9654df63b8513955179af"
+      },
+      "booster_sha256_b": {
+        "collected": "b50f1a0e37783a5c2875ec75fd982f993f2d3e97d8e7e47ed8fe05cdbaf9c084",
+        "logged": "b50f1a0e37783a5c2875ec75fd982f993f2d3e97d8e7e47ed8fe05cdbaf9c084"
+      },
+      "b0_source": "b0/b0_table.parquet of the run",
+      "val_mae_a": {
+        "scored": 2.668716115371728,
+        "logged": 2.668716115371728,
+        "difference": 0.0,
+        "relative_difference": 0.0,
+        "reproduction": "exact"
+      },
+      "val_mae_b": {
+        "scored": 3.384195994803117,
+        "logged": 3.384195994803117,
+        "difference": 0.0,
+        "relative_difference": 0.0,
+        "reproduction": "exact"
+      },
+      "val_mae_b0": {
+        "scored": 4.113162097943934,
+        "logged": 4.113162097943934,
+        "difference": 0.0,
+        "relative_difference": 0.0,
+        "reproduction": "exact"
+      },
+      "reproduction": "exact",
+      "reproduction_rel_tol": 1e-12
+    },
+    "2": {
+      "error": null,
+      "folder": "reports/replay/final-20261209/collected-20261210T033927Z/mlflow/models/v2",
+      "booster_sha256_a": {
+        "collected": "172b7752f7a84b2ba428668da78c40116e5968ac6817ae481689aed352e399de",
+        "logged": "172b7752f7a84b2ba428668da78c40116e5968ac6817ae481689aed352e399de"
+      },
+      "booster_sha256_b": {
+        "collected": "deeb140f1d1e1e962ee2cc4582ce632d472f03f46f0bbf055daa79822bc30e15",
+        "logged": "deeb140f1d1e1e962ee2cc4582ce632d472f03f46f0bbf055daa79822bc30e15"
+      },
+      "b0_source": "b0/b0_table.parquet of the run",
+      "val_mae_a": {
+        "scored": 2.378159807819235,
+        "logged": 2.378159807819235,
+        "difference": 0.0,
+        "relative_difference": 0.0,
+        "reproduction": "exact"
+      },
+      "val_mae_b": {
+        "scored": 3.0751816290367646,
+        "logged": 3.0751816290367646,
+        "difference": 0.0,
+        "relative_difference": 0.0,
+        "reproduction": "exact"
+      },
+      "val_mae_b0": {
+        "scored": 3.6822042090423928,
+        "logged": 3.6822042090423928,
+        "difference": 0.0,
+        "relative_difference": 0.0,
+        "reproduction": "exact"
+      },
+      "reproduction": "exact",
+      "reproduction_rel_tol": 1e-12
+    },
+    "4": {
+      "error": null,
+      "folder": "reports/replay/final-20261209/collected-20261210T033927Z/mlflow/models/v4",
+      "booster_sha256_a": {
+        "collected": "9aa10f594d4f3bb067f5d5b6f1ae7268aecc8c91e4915c7a573c19964c3ddc5b",
+        "logged": "9aa10f594d4f3bb067f5d5b6f1ae7268aecc8c91e4915c7a573c19964c3ddc5b"
+      },
+      "booster_sha256_b": {
+        "collected": "ac4001846f80828f75cc34bc367cc6fd01384e711e3834753f77a3c47c46567e",
+        "logged": "ac4001846f80828f75cc34bc367cc6fd01384e711e3834753f77a3c47c46567e"
+      },
+      "b0_source": "b0/b0_table.parquet of the run",
+      "val_mae_a": {
+        "scored": 2.573208629550757,
+        "logged": 2.573208629550757,
+        "difference": 0.0,
+        "relative_difference": 0.0,
+        "reproduction": "exact"
+      },
+      "val_mae_b": {
+        "scored": 3.2390219671239544,
+        "logged": 3.2390219671239544,
+        "difference": 0.0,
+        "relative_difference": 0.0,
+        "reproduction": "exact"
+      },
+      "val_mae_b0": {
+        "scored": 3.809649003386044,
+        "logged": 3.809649003386044,
+        "difference": 0.0,
+        "relative_difference": 0.0,
+        "reproduction": "exact"
+      },
+      "reproduction": "exact",
+      "reproduction_rel_tol": 1e-12
+    },
+    "5": {
+      "error": null,
+      "folder": "reports/replay/final-20261209/collected-20261210T033927Z/mlflow/models/v5",
+      "booster_sha256_a": {
+        "collected": "53ff3db08b77bf35d96e52f82d7ba000aeb05a0fca16ededfd086c9a8ad722ff",
+        "logged": "53ff3db08b77bf35d96e52f82d7ba000aeb05a0fca16ededfd086c9a8ad722ff"
+      },
+      "booster_sha256_b": {
+        "collected": "b1f7ae88cc293f42456e47d906180d3bdbbf3e9bb65489a6a4963b06982b9ecd",
+        "logged": "b1f7ae88cc293f42456e47d906180d3bdbbf3e9bb65489a6a4963b06982b9ecd"
+      },
+      "b0_source": "b0/b0_table.parquet of the run",
+      "val_mae_a": {
+        "scored": 3.1099259636529446,
+        "logged": 3.1099259636529446,
+        "difference": 0.0,
+        "relative_difference": 0.0,
+        "reproduction": "exact"
+      },
+      "val_mae_b": {
+        "scored": 3.722224761501718,
+        "logged": 3.722224761501718,
+        "difference": 0.0,
+        "relative_difference": 0.0,
+        "reproduction": "exact"
+      },
+      "val_mae_b0": {
+        "scored": 4.727702480966133,
+        "logged": 4.727702480966133,
+        "difference": 0.0,
+        "relative_difference": 0.0,
+        "reproduction": "exact"
+      },
+      "reproduction": "exact",
+      "reproduction_rel_tol": 1e-12
+    },
+    "6": {
+      "error": null,
+      "folder": "reports/replay/final-20261209/collected-20261210T033927Z/mlflow/models/v6",
+      "booster_sha256_a": {
+        "collected": "0b83861213d66f09419ed9d85871287799dad4e8a641138e30f970c05dbefd43",
+        "logged": "0b83861213d66f09419ed9d85871287799dad4e8a641138e30f970c05dbefd43"
+      },
+      "booster_sha256_b": {
+        "collected": "6256af1a3bf7e018d1d3e67bc3dcc158e313e7ac221ce2d97b3442ec9f6077ad",
+        "logged": "6256af1a3bf7e018d1d3e67bc3dcc158e313e7ac221ce2d97b3442ec9f6077ad"
+      },
+      "b0_source": "b0/b0_table.parquet of the run",
+      "val_mae_a": {
+        "scored": 2.8821358844022775,
+        "logged": 2.8821358844022775,
+        "difference": 0.0,
+        "relative_difference": 0.0,
+        "reproduction": "exact"
+      },
+      "val_mae_b": {
+        "scored": 3.475207756961706,
+        "logged": 3.475207756961706,
+        "difference": 0.0,
+        "relative_difference": 0.0,
+        "reproduction": "exact"
+      },
+      "val_mae_b0": {
+        "scored": 4.451774965355967,
+        "logged": 4.451774965355967,
+        "difference": 0.0,
+        "relative_difference": 0.0,
+        "reproduction": "exact"
+      },
+      "reproduction": "exact",
+      "reproduction_rel_tol": 1e-12
+    },
+    "7": {
+      "error": null,
+      "folder": "reports/replay/final-20261209/collected-20261210T033927Z/mlflow/models/v7",
+      "booster_sha256_a": {
+        "collected": "f78a82e7bbeb155c0bf7486e688fb501018bb36be537a93a0402ab2a78c2e2dc",
+        "logged": "f78a82e7bbeb155c0bf7486e688fb501018bb36be537a93a0402ab2a78c2e2dc"
+      },
+      "booster_sha256_b": {
+        "collected": "9f373b25500675f36b28f8e5ff6e24afc06ba59fd9129082ecb38fa6c9385dd1",
+        "logged": "9f373b25500675f36b28f8e5ff6e24afc06ba59fd9129082ecb38fa6c9385dd1"
+      },
+      "b0_source": "b0/b0_table.parquet of the run",
+      "val_mae_a": {
+        "scored": 2.888026233225831,
+        "logged": 2.888026233225831,
+        "difference": 0.0,
+        "relative_difference": 0.0,
+        "reproduction": "exact"
+      },
+      "val_mae_b": {
+        "scored": 3.5168856525101573,
+        "logged": 3.5168856525101573,
+        "difference": 0.0,
+        "relative_difference": 0.0,
+        "reproduction": "exact"
+      },
+      "val_mae_b0": {
+        "scored": 4.551966911624429,
+        "logged": 4.551966911624429,
+        "difference": 0.0,
+        "relative_difference": 0.0,
+        "reproduction": "exact"
+      },
+      "reproduction": "exact",
+      "reproduction_rel_tol": 1e-12
+    },
+    "8": {
+      "error": null,
+      "folder": "reports/replay/final-20261209/collected-20261210T033927Z/mlflow/models/v8",
+      "booster_sha256_a": {
+        "collected": "6b83d92cbbfed2437e2521b7acd0264d7d2ed4f113493ceb1b29b0cf69678440",
+        "logged": "6b83d92cbbfed2437e2521b7acd0264d7d2ed4f113493ceb1b29b0cf69678440"
+      },
+      "booster_sha256_b": {
+        "collected": "2355851eb659ba2ea8ff7965612ac6c873988f558fececcdd8063e1db4b1219a",
+        "logged": "2355851eb659ba2ea8ff7965612ac6c873988f558fececcdd8063e1db4b1219a"
+      },
+      "b0_source": "b0/b0_table.parquet of the run",
+      "val_mae_a": {
+        "scored": 2.8931648210052803,
+        "logged": 2.8931648210052803,
+        "difference": 0.0,
+        "relative_difference": 0.0,
+        "reproduction": "exact"
+      },
+      "val_mae_b": {
+        "scored": 3.548094946449407,
+        "logged": 3.548094946449407,
+        "difference": 0.0,
+        "relative_difference": 0.0,
+        "reproduction": "exact"
+      },
+      "val_mae_b0": {
+        "scored": 4.554492987533393,
+        "logged": 4.554492987533393,
+        "difference": 0.0,
+        "relative_difference": 0.0,
+        "reproduction": "exact"
+      },
+      "reproduction": "exact",
+      "reproduction_rel_tol": 1e-12
+    },
+    "9": {
+      "error": null,
+      "folder": "reports/replay/final-20261209/collected-20261210T033927Z/mlflow/models/v9",
+      "booster_sha256_a": {
+        "collected": "6e1e261a71f15356f7dc38c9b05ca0a3dfaa6f63382df0fed57ba8409ea6c558",
+        "logged": "6e1e261a71f15356f7dc38c9b05ca0a3dfaa6f63382df0fed57ba8409ea6c558"
+      },
+      "booster_sha256_b": {
+        "collected": "19186724555fc6fd423bd3515996cee2253fecddd7c018fbaa0e05f82d15b09e",
+        "logged": "19186724555fc6fd423bd3515996cee2253fecddd7c018fbaa0e05f82d15b09e"
+      },
+      "b0_source": "b0/b0_table.parquet of the run",
+      "val_mae_a": {
+        "scored": 3.017834373812669,
+        "logged": 3.017834373812669,
+        "difference": 0.0,
+        "relative_difference": 0.0,
+        "reproduction": "exact"
+      },
+      "val_mae_b": {
+        "scored": 3.636153663225946,
+        "logged": 3.636153663225946,
+        "difference": 0.0,
+        "relative_difference": 0.0,
+        "reproduction": "exact"
+      },
+      "val_mae_b0": {
+        "scored": 4.782303126397528,
+        "logged": 4.782303126397528,
+        "difference": 0.0,
+        "relative_difference": 0.0,
+        "reproduction": "exact"
+      },
+      "reproduction": "exact",
+      "reproduction_rel_tol": 1e-12
+    }
+  },
+  "serving_fit_reproduction": {
+    "exact": 8,
+    "within_tolerance": 0,
+    "not_used": 0
+  },
+  "l0": {
+    "version": "1",
+    "batch": "2023-12",
+    "seed": 42,
+    "val_mae": 2.668716115371728,
+    "folder": "reports/replay/final-20261209/collected-20261210T033927Z/mlflow/models/v1",
+    "booster_sha256_a": {
+      "collected": "62cfe5cfc22105e3425ef8cab8308c55b2a038e776f9654df63b8513955179af",
+      "logged": "62cfe5cfc22105e3425ef8cab8308c55b2a038e776f9654df63b8513955179af"
+    },
+    "booster_sha256_b": {
+      "collected": "b50f1a0e37783a5c2875ec75fd982f993f2d3e97d8e7e47ed8fe05cdbaf9c084",
+      "logged": "b50f1a0e37783a5c2875ec75fd982f993f2d3e97d8e7e47ed8fe05cdbaf9c084"
+    },
+    "b0_source": "b0/b0_table.parquet of the run",
+    "val_mae_a": {
+      "scored": 2.668716115371728,
+      "logged": 2.668716115371728,
+      "difference": 0.0,
+      "relative_difference": 0.0,
+      "reproduction": "exact"
+    },
+    "val_mae_b": {
+      "scored": 3.384195994803117,
+      "logged": 3.384195994803117,
+      "difference": 0.0,
+      "relative_difference": 0.0,
+      "reproduction": "exact"
+    },
+    "val_mae_b0": {
+      "scored": 4.113162097943934,
+      "logged": 4.113162097943934,
+      "difference": 0.0,
+      "relative_difference": 0.0,
+      "reproduction": "exact"
+    },
+    "reproduction": "exact",
+    "reproduction_rel_tol": 1e-12
+  },
+  "errors": []
+}

@@ -1,0 +1,101 @@
+{
+  "version": "1",
+  "batch": "2023-12",
+  "seed": "42",
+  "recorded_run_id": "0e0867f2b0ce4364ab0b870cebf951d2",
+  "lineage": {
+    "git_commit": {
+      "recorded": "ebd0828e5645919f3e84674705537b6ea9b5f2a0",
+      "current": "ee59c3e59ef8ade000a8edec86fcc54151ba8429",
+      "match": false
+    },
+    "lock_hash": {
+      "recorded": "ce7f7e3f7a787f9e13a2f11d1b2749e859034cb771d03abd44dc5a7a62956e97",
+      "current": "ce7f7e3f7a787f9e13a2f11d1b2749e859034cb771d03abd44dc5a7a62956e97",
+      "match": true
+    },
+    "training_config_sha256": {
+      "recorded": "5ca8fd9b17fe0190d66377736a162b3cb5b4f698fa68ea1bde0ef95b69bb7b8c",
+      "current": "5ca8fd9b17fe0190d66377736a162b3cb5b4f698fa68ea1bde0ef95b69bb7b8c",
+      "match": true
+    },
+    "source_sha256": {
+      "recorded": "1fa26a1b33ab11d6d636d86bdb34499d303637e5d96452d7a28156a028e7db8a",
+      "current": "1fa26a1b33ab11d6d636d86bdb34499d303637e5d96452d7a28156a028e7db8a",
+      "match": true
+    },
+    "data_hashes": {
+      "recorded": {
+        "2023-09": {
+          "dvc_md5": "303ca21af9718a3f88f1129f56ccefaf",
+          "rows": 65471,
+          "sha256": "d5fa110f59c10387fc2e4d3bbc4edd572291392bc209f972ce52387a8dd81c90",
+          "version": "sha256-d5fa110f59c1"
+        },
+        "2023-10": {
+          "dvc_md5": "9a9a3ae3070db06c6996e47be287e0c8",
+          "rows": 66177,
+          "sha256": "2ef902d6c0aa5e17f2feb32e8356db9df7e8cd0110519bcd3bc31f4c35bf6a40",
+          "version": "sha256-2ef902d6c0aa"
+        },
+        "2023-11": {
+          "dvc_md5": "3d2a531f7466ae30692fc07435f70fb5",
+          "rows": 64025,
+          "sha256": "5b117ff8ee0efe0cf532021588cad7d79c477e6fee3d3a6fb42b6140d4675fbf",
+          "version": "sha256-5b117ff8ee0e"
+        },
+        "2023-12": {
+          "dvc_md5": "d7df327688000f2d098dee038bc3fb67",
+          "rows": 64215,
+          "sha256": "1c43ac95b8b416293ab0b2953824ee5321443fc4c47e4236f295424e48e7aea3",
+          "version": "sha256-1c43ac95b8b4"
+        }
+      },
+      "current": {
+        "2023-09": {
+          "sha256": "d5fa110f59c10387fc2e4d3bbc4edd572291392bc209f972ce52387a8dd81c90",
+          "dvc_md5": "303ca21af9718a3f88f1129f56ccefaf",
+          "version": "sha256-d5fa110f59c1",
+          "rows": 65471
+        },
+        "2023-10": {
+          "sha256": "2ef902d6c0aa5e17f2feb32e8356db9df7e8cd0110519bcd3bc31f4c35bf6a40",
+          "dvc_md5": "9a9a3ae3070db06c6996e47be287e0c8",
+          "version": "sha256-2ef902d6c0aa",
+          "rows": 66177
+        },
+        "2023-11": {
+          "sha256": "5b117ff8ee0efe0cf532021588cad7d79c477e6fee3d3a6fb42b6140d4675fbf",
+          "dvc_md5": "3d2a531f7466ae30692fc07435f70fb5",
+          "version": "sha256-5b117ff8ee0e",
+          "rows": 64025
+        },
+        "2023-12": {
+          "sha256": "1c43ac95b8b416293ab0b2953824ee5321443fc4c47e4236f295424e48e7aea3",
+          "dvc_md5": "d7df327688000f2d098dee038bc3fb67",
+          "version": "sha256-1c43ac95b8b4",
+          "rows": 64215
+        }
+      },
+      "sha256_match": {
+        "2023-09": true,
+        "2023-10": true,
+        "2023-11": true,
+        "2023-12": true
+      },
+      "chain": {
+        "ok": true
+      },
+      "match": true
+    },
+    "git_dirty": {
+      "recorded": "false",
+      "current": "false"
+    }
+  },
+  "lineage_mismatches": [
+    "git_commit"
+  ],
+  "result": "not retrained: lineage mismatch",
+  "pr10_met": null
+}

@@ -1,0 +1,47 @@
+{
+  "batch": "2026-02",
+  "decision": "skip",
+  "reasons": [
+    "cooldown"
+  ],
+  "champion_version": "8",
+  "as_of": "2026-03-07",
+  "trigger": "drift",
+  "drift": {
+    "met": true,
+    "reason": "significant_drift",
+    "report_date": "2026-03-07",
+    "report_key": "drift/dt=2026-03-07/report.json",
+    "report_status": "ok",
+    "report_champion_version": "8",
+    "persistent_features": [
+      "PULocationID"
+    ]
+  },
+  "performance": {
+    "met": true,
+    "reason": "degraded",
+    "report_key": "performance/2026-02/report.json",
+    "report_status": "ok",
+    "report_champion_version": "8",
+    "champion_mae": 3.200400879649982,
+    "reference_mae": 2.8931648210052803,
+    "ratio": 1.106193762765976
+  },
+  "cooldown": {
+    "met": true,
+    "run_id": "22eca6d450c44c558c969d23a6419978"
+  },
+  "warnings": [],
+  "decided_at": "2026-12-10T00:10:49+00:00",
+  "record_key": "decisions/2026-02/20261210T001049Z.json",
+  "pushgateway": {
+    "pushed": true,
+    "job": "mlops_training_decision",
+    "reason": null
+  },
+  "tracking": {
+    "experiment": "nyc-green-duration-monitoring",
+    "run_id": "94c9104245ee4316894c6480cc29d34b"
+  }
+}

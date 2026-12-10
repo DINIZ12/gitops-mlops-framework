@@ -1,0 +1,1688 @@
+{
+  "command": "canary-abort",
+  "started_utc": "2026-12-10T04:18:27.580500+00:00",
+  "finished_utc": "2026-12-10T04:21:45.839246+00:00",
+  "note": "timings taken on a shared machine while other jobs were running",
+  "registered": {
+    "model": "nyc-green-duration",
+    "version": 10,
+    "kind": "failing",
+    "source_version": 9,
+    "source_run_id": "8ac93286454641c6983305a2b0a03657",
+    "delay_ms": null,
+    "run_id": "718649504b814635841e9515f1ae60ea",
+    "experiment": "3",
+    "alias": null,
+    "alias_set": false
+  },
+  "kind": "failing",
+  "faulty_version": 10,
+  "stable_version": 9,
+  "stable_hash": "76db658865",
+  "change": "Application parameter model.version=10",
+  "limit_s": 900.0,
+  "seconds_start_to_abort": 93.11,
+  "new_hash": "6b695bd97",
+  "rollout_at_abort": {
+    "phase": "Degraded",
+    "abort": true,
+    "message": "RolloutAborted: Rollout aborted update to revision 9: Step-based analysis phase error/failed: Metric \"error-rate\" assessed Failed due to failed (1) > failureLimit (0)",
+    "currentStepIndex": 0
+  },
+  "new_pods_at_abort": [
+    {
+      "pod": "model-api-6b695bd97-mfdff",
+      "ready": false,
+      "restarts": 0,
+      "log_tail": [
+        "{\"ts\": \"2026-12-10T04:20:23.639+00:00\", \"level\": \"ERROR\", \"logger\": \"model_api.app\", \"msg\": \"model prediction failed\", \"request_id\": \"624b2d4aec39438aacde315b998746c3\", \"exc\": \"Traceback (most recent call last):\\n  File \\\"/app/.venv/lib/python3.13/site-packages/model_api/app.py\\\", line 292, in predict\\n    raw = np.asarray(model.predictor.predict(frame), dtype=\\\"float64\\\").reshape(-1)\\n           ",
+        "{\"ts\": \"2026-12-10T04:20:23.641+00:00\", \"level\": \"INFO\", \"logger\": \"model_api.access\", \"msg\": \"request\", \"request_id\": \"624b2d4aec39438aacde315b998746c3\", \"method\": \"POST\", \"path\": \"/v1/predict\", \"status\": 500, \"duration_ms\": 31.905}",
+        "{\"ts\": \"2026-12-10T04:20:23.721+00:00\", \"level\": \"ERROR\", \"logger\": \"model_api.app\", \"msg\": \"model prediction failed\", \"request_id\": \"56d40253f39f4fef9164b82899f073f1\", \"exc\": \"Traceback (most recent call last):\\n  File \\\"/app/.venv/lib/python3.13/site-packages/model_api/app.py\\\", line 292, in predict\\n    raw = np.asarray(model.predictor.predict(frame), dtype=\\\"float64\\\").reshape(-1)\\n           ",
+        "{\"ts\": \"2026-12-10T04:20:23.723+00:00\", \"level\": \"INFO\", \"logger\": \"model_api.access\", \"msg\": \"request\", \"request_id\": \"56d40253f39f4fef9164b82899f073f1\", \"method\": \"POST\", \"path\": \"/v1/predict\", \"status\": 500, \"duration_ms\": 21.528}",
+        "{\"ts\": \"2026-12-10T04:20:24.005+00:00\", \"level\": \"ERROR\", \"logger\": \"model_api.app\", \"msg\": \"model prediction failed\", \"request_id\": \"e3808f21adae4bfb892eb24c3d0dffa3\", \"exc\": \"Traceback (most recent call last):\\n  File \\\"/app/.venv/lib/python3.13/site-packages/model_api/app.py\\\", line 292, in predict\\n    raw = np.asarray(model.predictor.predict(frame), dtype=\\\"float64\\\").reshape(-1)\\n           ",
+        "{\"ts\": \"2026-12-10T04:20:24.007+00:00\", \"level\": \"INFO\", \"logger\": \"model_api.access\", \"msg\": \"request\", \"request_id\": \"e3808f21adae4bfb892eb24c3d0dffa3\", \"method\": \"POST\", \"path\": \"/v1/predict\", \"status\": 500, \"duration_ms\": 11.896}",
+        "{\"ts\": \"2026-12-10T04:20:24.817+00:00\", \"level\": \"ERROR\", \"logger\": \"model_api.app\", \"msg\": \"model prediction failed\", \"request_id\": \"3a1fc0c4da754432b22a6017b0cc684a\", \"exc\": \"Traceback (most recent call last):\\n  File \\\"/app/.venv/lib/python3.13/site-packages/model_api/app.py\\\", line 292, in predict\\n    raw = np.asarray(model.predictor.predict(frame), dtype=\\\"float64\\\").reshape(-1)\\n           ",
+        "{\"ts\": \"2026-12-10T04:20:24.819+00:00\", \"level\": \"INFO\", \"logger\": \"model_api.access\", \"msg\": \"request\", \"request_id\": \"3a1fc0c4da754432b22a6017b0cc684a\", \"method\": \"POST\", \"path\": \"/v1/predict\", \"status\": 500, \"duration_ms\": 17.356}"
+      ]
+    }
+  ],
+  "seconds_abort_to_only_stable": 6.52,
+  "pr6_limit_s": 300.0,
+  "pr6_met": true,
+  "application_at_abort": {
+    "sync_status": "Synced",
+    "health_status": "Degraded",
+    "synced_revision": "ee59c3e59ef8ade000a8edec86fcc54151ba8429",
+    "target_revision": "main",
+    "repo_url": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+    "helm_parameters": {
+      "model.version": "10"
+    },
+    "compared_parameters": {
+      "model.version": "10"
+    },
+    "operation_phase": "Succeeded",
+    "operation_started": "2026-12-10T04:18:53Z",
+    "operation_message": "successfully synced (all tasks run)",
+    "conditions": []
+  },
+  "alert": {
+    "alertname": "ModelReleaseAborted",
+    "firing": true,
+    "seconds": 55.09,
+    "labels": [
+      {
+        "__name__": "ALERTS",
+        "alertname": "ModelReleaseAborted",
+        "alertstate": "firing",
+        "exported_namespace": "serving",
+        "name": "model-api",
+        "phase": "Abort",
+        "severity": "critical"
+      }
+    ]
+  },
+  "start_s": 10.001,
+  "abort_s": 103.109,
+  "only_stable_s": 109.633,
+  "failed_readings": [
+    {
+      "run": "model-api-6b695bd97-9-2",
+      "step_index": 2,
+      "metric": "error-rate",
+      "phase": "Failed",
+      "value": "[1]",
+      "started": "2026-12-10T04:20:25Z",
+      "message": null
+    }
+  ],
+  "first_failed_reading": {
+    "run": "model-api-6b695bd97-9-2",
+    "step_index": 2,
+    "metric": "error-rate",
+    "phase": "Failed",
+    "value": "[1]",
+    "started": "2026-12-10T04:20:25Z",
+    "message": null
+  },
+  "analysis_runs": [
+    {
+      "name": "model-api-6b695bd97-9-1",
+      "step_index": 1,
+      "templates": null,
+      "phase": "Successful",
+      "message": null,
+      "started": "2026-12-10T04:19:01Z",
+      "completed": "2026-12-10T04:19:55Z",
+      "metrics": [
+        {
+          "name": "warmup",
+          "phase": "Successful",
+          "message": null,
+          "measurements": [
+            {
+              "phase": "Successful",
+              "value": null,
+              "started": "2026-12-10T04:19:01Z",
+              "finished": "2026-12-10T04:19:55Z",
+              "message": null,
+              "job": "99946544-b30e-4f13-a4d0-41ce000367f7.warmup.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "model-api-6b695bd97-9-2",
+      "step_index": 2,
+      "templates": null,
+      "phase": "Failed",
+      "message": "Metric \"error-rate\" assessed Failed due to failed (1) > failureLimit (0)",
+      "started": "2026-12-10T04:19:55Z",
+      "completed": "2026-12-10T04:20:25Z",
+      "metrics": [
+        {
+          "name": "p95-latency",
+          "phase": "Successful",
+          "message": null,
+          "measurements": [
+            {
+              "phase": "Successful",
+              "value": "[0.028196673093608397]",
+              "started": "2026-12-10T04:20:25Z",
+              "finished": "2026-12-10T04:20:25Z",
+              "message": null,
+              "job": null
+            }
+          ]
+        },
+        {
+          "name": "error-rate",
+          "phase": "Failed",
+          "message": null,
+          "measurements": [
+            {
+              "phase": "Failed",
+              "value": "[1]",
+              "started": "2026-12-10T04:20:25Z",
+              "finished": "2026-12-10T04:20:25Z",
+              "message": null,
+              "job": null
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "warmup_jobs": {
+    "model-api-6b695bd97-9-1": {
+      "url": "http://model-api-canary.serving.svc:8000/v1/predict",
+      "canary_hash": "6b695bd97",
+      "requests": 200,
+      "answered": 200,
+      "unanswered": 0,
+      "statuses": {
+        "500": 200
+      },
+      "seconds": 43.27,
+      "ready_wait_seconds": 0.01,
+      "ready_polls": 1,
+      "last_error": null
+    }
+  },
+  "timeline": [
+    {
+      "t": 10.46,
+      "phase": "Healthy",
+      "abort": false,
+      "step_index": 9,
+      "step": "done",
+      "weight": 100,
+      "current_hash": "76db658865",
+      "stable_hash": "76db658865",
+      "replicas_wanted": 1,
+      "new_pods": 1,
+      "new_ready": 1,
+      "old_pods": 0,
+      "old_ready": 0,
+      "terminating": 0,
+      "ready": 1
+    },
+    {
+      "t": 13.73,
+      "phase": "Progressing",
+      "abort": false,
+      "step_index": 0,
+      "step": "setWeight 25",
+      "weight": 25,
+      "current_hash": "6b695bd97",
+      "stable_hash": "76db658865",
+      "replicas_wanted": 1,
+      "new_pods": 1,
+      "new_ready": 0,
+      "old_pods": 1,
+      "old_ready": 1,
+      "terminating": 0,
+      "ready": 1
+    },
+    {
+      "t": 20.23,
+      "phase": "Progressing",
+      "abort": false,
+      "step_index": 1,
+      "step": "analysis model-api-warmup",
+      "weight": 25,
+      "current_hash": "6b695bd97",
+      "stable_hash": "76db658865",
+      "replicas_wanted": 1,
+      "new_pods": 1,
+      "new_ready": 1,
+      "old_pods": 1,
+      "old_ready": 1,
+      "terminating": 0,
+      "ready": 2
+    },
+    {
+      "t": 61.48,
+      "phase": "Progressing",
+      "abort": false,
+      "step_index": 1,
+      "step": "analysis model-api-warmup",
+      "weight": 25,
+      "current_hash": "6b695bd97",
+      "stable_hash": "76db658865",
+      "replicas_wanted": 1,
+      "new_pods": 1,
+      "new_ready": 1,
+      "old_pods": 2,
+      "old_ready": 1,
+      "terminating": 0,
+      "ready": 2
+    },
+    {
+      "t": 63.23,
+      "phase": "Progressing",
+      "abort": false,
+      "step_index": 1,
+      "step": "analysis model-api-warmup",
+      "weight": 25,
+      "current_hash": "6b695bd97",
+      "stable_hash": "76db658865",
+      "replicas_wanted": 2,
+      "new_pods": 1,
+      "new_ready": 1,
+      "old_pods": 2,
+      "old_ready": 1,
+      "terminating": 0,
+      "ready": 2
+    },
+    {
+      "t": 68.07,
+      "phase": "Progressing",
+      "abort": false,
+      "step_index": 1,
+      "step": "analysis model-api-warmup",
+      "weight": 25,
+      "current_hash": "6b695bd97",
+      "stable_hash": "76db658865",
+      "replicas_wanted": 2,
+      "new_pods": 1,
+      "new_ready": 1,
+      "old_pods": 2,
+      "old_ready": 2,
+      "terminating": 0,
+      "ready": 3
+    },
+    {
+      "t": 74.23,
+      "phase": "Progressing",
+      "abort": false,
+      "step_index": 2,
+      "step": "analysis model-api-readings",
+      "weight": 25,
+      "current_hash": "6b695bd97",
+      "stable_hash": "76db658865",
+      "replicas_wanted": 2,
+      "new_pods": 1,
+      "new_ready": 1,
+      "old_pods": 2,
+      "old_ready": 2,
+      "terminating": 0,
+      "ready": 3
+    },
+    {
+      "t": 92.82,
+      "phase": "Progressing",
+      "abort": false,
+      "step_index": 2,
+      "step": "analysis model-api-readings",
+      "weight": 25,
+      "current_hash": "6b695bd97",
+      "stable_hash": "76db658865",
+      "replicas_wanted": 3,
+      "new_pods": 1,
+      "new_ready": 1,
+      "old_pods": 3,
+      "old_ready": 2,
+      "terminating": 0,
+      "ready": 3
+    },
+    {
+      "t": 97.68,
+      "phase": "Progressing",
+      "abort": false,
+      "step_index": 2,
+      "step": "analysis model-api-readings",
+      "weight": 25,
+      "current_hash": "6b695bd97",
+      "stable_hash": "76db658865",
+      "replicas_wanted": 3,
+      "new_pods": 1,
+      "new_ready": 1,
+      "old_pods": 3,
+      "old_ready": 3,
+      "terminating": 0,
+      "ready": 4
+    },
+    {
+      "t": 104.34,
+      "phase": "Degraded",
+      "abort": true,
+      "step_index": 0,
+      "step": "setWeight 25",
+      "weight": 25,
+      "current_hash": "6b695bd97",
+      "stable_hash": "76db658865",
+      "replicas_wanted": 3,
+      "new_pods": 0,
+      "new_ready": 0,
+      "old_pods": 3,
+      "old_ready": 3,
+      "terminating": 1,
+      "ready": 3
+    },
+    {
+      "t": 109.43,
+      "phase": "Degraded",
+      "abort": true,
+      "step_index": 0,
+      "step": "setWeight 25",
+      "weight": 25,
+      "current_hash": "6b695bd97",
+      "stable_hash": "76db658865",
+      "replicas_wanted": 3,
+      "new_pods": 0,
+      "new_ready": 0,
+      "old_pods": 3,
+      "old_ready": 3,
+      "terminating": 0,
+      "ready": 3
+    }
+  ],
+  "stable_pods": {
+    "hash_unchanged": true,
+    "min_ready_during_drill": 1,
+    "new_pods": [
+      "model-api-6b695bd97-mfdff"
+    ]
+  },
+  "client_canary_phase": {
+    "sent": 997,
+    "ok": 657,
+    "failed": 340,
+    "failure_windows": [
+      {
+        "start_s": 19.106,
+        "end_s": 30.201,
+        "count": 58
+      },
+      {
+        "start_s": 30.807,
+        "end_s": 32.204,
+        "count": 7
+      },
+      {
+        "start_s": 32.711,
+        "end_s": 38.201,
+        "count": 28
+      },
+      {
+        "start_s": 38.712,
+        "end_s": 57.709,
+        "count": 100
+      },
+      {
+        "start_s": 58.301,
+        "end_s": 63.201,
+        "count": 34
+      },
+      {
+        "start_s": 63.708,
+        "end_s": 67.706,
+        "count": 28
+      },
+      {
+        "start_s": 68.415,
+        "end_s": 69.612,
+        "count": 5
+      },
+      {
+        "start_s": 71.103,
+        "end_s": 71.103,
+        "count": 1
+      },
+      {
+        "start_s": 72.016,
+        "end_s": 73.612,
+        "count": 7
+      },
+      {
+        "start_s": 74.304,
+        "end_s": 76.91,
+        "count": 13
+      },
+      {
+        "start_s": 77.808,
+        "end_s": 79.201,
+        "count": 6
+      },
+      {
+        "start_s": 80.003,
+        "end_s": 80.003,
+        "count": 1
+      },
+      {
+        "start_s": 80.807,
+        "end_s": 81.411,
+        "count": 4
+      },
+      {
+        "start_s": 82.014,
+        "end_s": 82.913,
+        "count": 6
+      },
+      {
+        "start_s": 83.61,
+        "end_s": 84.212,
+        "count": 4
+      },
+      {
+        "start_s": 84.908,
+        "end_s": 85.001,
+        "count": 2
+      },
+      {
+        "start_s": 85.513,
+        "end_s": 85.513,
+        "count": 1
+      },
+      {
+        "start_s": 86.409,
+        "end_s": 86.61,
+        "count": 3
+      },
+      {
+        "start_s": 87.403,
+        "end_s": 87.605,
+        "count": 2
+      },
+      {
+        "start_s": 88.702,
+        "end_s": 88.702,
+        "count": 1
+      },
+      {
+        "start_s": 89.214,
+        "end_s": 89.616,
+        "count": 2
+      },
+      {
+        "start_s": 90.204,
+        "end_s": 91.011,
+        "count": 4
+      },
+      {
+        "start_s": 92.111,
+        "end_s": 93.005,
+        "count": 4
+      },
+      {
+        "start_s": 94.014,
+        "end_s": 94.216,
+        "count": 2
+      },
+      {
+        "start_s": 95.811,
+        "end_s": 96.801,
+        "count": 4
+      },
+      {
+        "start_s": 97.408,
+        "end_s": 98.505,
+        "count": 6
+      },
+      {
+        "start_s": 99.512,
+        "end_s": 99.914,
+        "count": 2
+      },
+      {
+        "start_s": 100.813,
+        "end_s": 101.602,
+        "count": 4
+      },
+      {
+        "start_s": 102.409,
+        "end_s": 102.409,
+        "count": 1
+      }
+    ],
+    "errors": {
+      "500": 340
+    },
+    "versions_served": [
+      "9"
+    ],
+    "latency_ms": {
+      "p50": 42.94,
+      "p95": 62.98,
+      "max": 181.81
+    },
+    "answered_wrongly": 340,
+    "answered_slower_than_100ms": 3,
+    "served_by_faulty_version": 0,
+    "served_by_stable_version": 657
+  },
+  "client_total": {
+    "interval_s": 0.1,
+    "timeout_s": 2.0,
+    "sent": 1750,
+    "ok": 1410,
+    "failed": 340,
+    "failure_windows": [
+      {
+        "start_s": 19.106,
+        "end_s": 30.201,
+        "count": 58
+      },
+      {
+        "start_s": 30.807,
+        "end_s": 32.204,
+        "count": 7
+      },
+      {
+        "start_s": 32.711,
+        "end_s": 38.201,
+        "count": 28
+      },
+      {
+        "start_s": 38.712,
+        "end_s": 57.709,
+        "count": 100
+      },
+      {
+        "start_s": 58.301,
+        "end_s": 63.201,
+        "count": 34
+      },
+      {
+        "start_s": 63.708,
+        "end_s": 67.706,
+        "count": 28
+      },
+      {
+        "start_s": 68.415,
+        "end_s": 69.612,
+        "count": 5
+      },
+      {
+        "start_s": 71.103,
+        "end_s": 71.103,
+        "count": 1
+      },
+      {
+        "start_s": 72.016,
+        "end_s": 73.612,
+        "count": 7
+      },
+      {
+        "start_s": 74.304,
+        "end_s": 76.91,
+        "count": 13
+      },
+      {
+        "start_s": 77.808,
+        "end_s": 79.201,
+        "count": 6
+      },
+      {
+        "start_s": 80.003,
+        "end_s": 80.003,
+        "count": 1
+      },
+      {
+        "start_s": 80.807,
+        "end_s": 81.411,
+        "count": 4
+      },
+      {
+        "start_s": 82.014,
+        "end_s": 82.913,
+        "count": 6
+      },
+      {
+        "start_s": 83.61,
+        "end_s": 84.212,
+        "count": 4
+      },
+      {
+        "start_s": 84.908,
+        "end_s": 85.001,
+        "count": 2
+      },
+      {
+        "start_s": 85.513,
+        "end_s": 85.513,
+        "count": 1
+      },
+      {
+        "start_s": 86.409,
+        "end_s": 86.61,
+        "count": 3
+      },
+      {
+        "start_s": 87.403,
+        "end_s": 87.605,
+        "count": 2
+      },
+      {
+        "start_s": 88.702,
+        "end_s": 88.702,
+        "count": 1
+      },
+      {
+        "start_s": 89.214,
+        "end_s": 89.616,
+        "count": 2
+      },
+      {
+        "start_s": 90.204,
+        "end_s": 91.011,
+        "count": 4
+      },
+      {
+        "start_s": 92.111,
+        "end_s": 93.005,
+        "count": 4
+      },
+      {
+        "start_s": 94.014,
+        "end_s": 94.216,
+        "count": 2
+      },
+      {
+        "start_s": 95.811,
+        "end_s": 96.801,
+        "count": 4
+      },
+      {
+        "start_s": 97.408,
+        "end_s": 98.505,
+        "count": 6
+      },
+      {
+        "start_s": 99.512,
+        "end_s": 99.914,
+        "count": 2
+      },
+      {
+        "start_s": 100.813,
+        "end_s": 101.602,
+        "count": 4
+      },
+      {
+        "start_s": 102.409,
+        "end_s": 102.409,
+        "count": 1
+      }
+    ],
+    "errors": {
+      "500": 340
+    },
+    "versions_served": [
+      "9"
+    ],
+    "latency_ms": {
+      "p50": 42.28,
+      "p95": 59.73,
+      "max": 181.81
+    }
+  },
+  "watch_errors": [],
+  "footprint": {
+    "interval_s": 5.0,
+    "node": {
+      "mem_mib": {
+        "mean": 8431.51,
+        "peak": 8685.6,
+        "samples": 27
+      },
+      "cpu_pct": {
+        "mean": 117.86,
+        "peak": 283.86,
+        "samples": 27
+      }
+    },
+    "namespaces": {
+      "argo-rollouts": {
+        "mem_mib_mean": 33.2,
+        "cpu_pct_mean": 0.37,
+        "containers": 1
+      },
+      "argocd": {
+        "mem_mib_mean": 462.9,
+        "cpu_pct_mean": 3.07,
+        "containers": 5
+      },
+      "kube-system": {
+        "mem_mib_mean": 1333.5,
+        "cpu_pct_mean": 14.05,
+        "containers": 9
+      },
+      "local-path-storage": {
+        "mem_mib_mean": 11.5,
+        "cpu_pct_mean": 0.01,
+        "containers": 1
+      },
+      "mlops-core": {
+        "mem_mib_mean": 2662.0,
+        "cpu_pct_mean": 33.31,
+        "containers": 21
+      },
+      "monitoring": {
+        "mem_mib_mean": 735.0,
+        "cpu_pct_mean": 2.51,
+        "containers": 13
+      },
+      "serving": {
+        "mem_mib_mean": 787.8,
+        "cpu_pct_mean": 54.51,
+        "containers": 9
+      }
+    },
+    "containers": [
+      {
+        "namespace": "argo-rollouts",
+        "pod": "argo-rollouts-576cd54cd8-5tnqf",
+        "container": "argo-rollouts",
+        "mem_mib": {
+          "mean": 33.17,
+          "peak": 33.7,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 0.37,
+          "peak": 1.13,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "argocd",
+        "pod": "argocd-application-controller-0",
+        "container": "application-controller",
+        "mem_mib": {
+          "mean": 322.73,
+          "peak": 407.7,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 2.54,
+          "peak": 25.1,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "argocd",
+        "pod": "argocd-redis-7cc9fcc4df-kx42x",
+        "container": "redis",
+        "mem_mib": {
+          "mean": 14.0,
+          "peak": 14.2,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 0.19,
+          "peak": 0.26,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "argocd",
+        "pod": "argocd-repo-server-7ccb5b765f-4jb4x",
+        "container": "copyutil",
+        "mem_mib": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        },
+        "cpu_pct": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        }
+      },
+      {
+        "namespace": "argocd",
+        "pod": "argocd-repo-server-7ccb5b765f-4jb4x",
+        "container": "repo-server",
+        "mem_mib": {
+          "mean": 98.27,
+          "peak": 107.6,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 0.28,
+          "peak": 2.03,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "argocd",
+        "pod": "argocd-server-7cf8c6cb75-j8s9b",
+        "container": "server",
+        "mem_mib": {
+          "mean": 27.86,
+          "peak": 28.0,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 0.06,
+          "peak": 0.2,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "kube-system",
+        "pod": "coredns-559f6c778d-wjmqb",
+        "container": "coredns",
+        "mem_mib": {
+          "mean": 17.64,
+          "peak": 17.8,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 0.29,
+          "peak": 0.75,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "kube-system",
+        "pod": "coredns-559f6c778d-wm979",
+        "container": "coredns",
+        "mem_mib": {
+          "mean": 17.36,
+          "peak": 17.7,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 0.29,
+          "peak": 0.6,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "kube-system",
+        "pod": "etcd-mlops-control-plane",
+        "container": "etcd",
+        "mem_mib": {
+          "mean": 97.98,
+          "peak": 99.0,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 3.02,
+          "peak": 4.96,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "kube-system",
+        "pod": "kindnet-zm64c",
+        "container": "kindnet-cni",
+        "mem_mib": {
+          "mean": 16.46,
+          "peak": 16.7,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 0.05,
+          "peak": 0.3,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "kube-system",
+        "pod": "kube-apiserver-mlops-control-plane",
+        "container": "kube-apiserver",
+        "mem_mib": {
+          "mean": 1015.22,
+          "peak": 1032.0,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 7.89,
+          "peak": 19.02,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "kube-system",
+        "pod": "kube-controller-manager-mlops-control-plane",
+        "container": "kube-controller-manager",
+        "mem_mib": {
+          "mean": 77.42,
+          "peak": 78.0,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 1.5,
+          "peak": 2.3,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "kube-system",
+        "pod": "kube-proxy-8nptk",
+        "container": "kube-proxy",
+        "mem_mib": {
+          "mean": 19.2,
+          "peak": 19.2,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 0.12,
+          "peak": 0.64,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "kube-system",
+        "pod": "kube-scheduler-mlops-control-plane",
+        "container": "kube-scheduler",
+        "mem_mib": {
+          "mean": 44.7,
+          "peak": 44.7,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 0.65,
+          "peak": 0.95,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "kube-system",
+        "pod": "metrics-server-56fd86d4b7-8k5f9",
+        "container": "metrics-server",
+        "mem_mib": {
+          "mean": 27.48,
+          "peak": 27.5,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 0.24,
+          "peak": 0.39,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "local-path-storage",
+        "pod": "local-path-provisioner-75f7fc7dc5-bzhjz",
+        "container": "local-path-provisioner",
+        "mem_mib": {
+          "mean": 11.5,
+          "peak": 11.5,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 0.01,
+          "peak": 0.06,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "mlops-core",
+        "pod": "airflow-api-server-54cfc74689-nbrjv",
+        "container": "wait-for-airflow-migrations",
+        "mem_mib": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        },
+        "cpu_pct": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        }
+      },
+      {
+        "namespace": "mlops-core",
+        "pod": "airflow-api-server-54cfc74689-nbrjv",
+        "container": "api-server",
+        "mem_mib": {
+          "mean": 368.9,
+          "peak": 368.9,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 0.27,
+          "peak": 0.42,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "mlops-core",
+        "pod": "airflow-create-user-frjbr",
+        "container": "create-user",
+        "mem_mib": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        },
+        "cpu_pct": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        }
+      },
+      {
+        "namespace": "mlops-core",
+        "pod": "airflow-dag-processor-76bf78cb7d-5glmv",
+        "container": "git-sync",
+        "mem_mib": {
+          "mean": 16.63,
+          "peak": 17.2,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 0.11,
+          "peak": 1.1,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "mlops-core",
+        "pod": "airflow-dag-processor-76bf78cb7d-5glmv",
+        "container": "dag-processor-log-groomer",
+        "mem_mib": {
+          "mean": 1.3,
+          "peak": 1.3,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 0.0,
+          "peak": 0.0,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "mlops-core",
+        "pod": "airflow-dag-processor-76bf78cb7d-5glmv",
+        "container": "dag-processor",
+        "mem_mib": {
+          "mean": 289.53,
+          "peak": 377.5,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 18.9,
+          "peak": 55.72,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "mlops-core",
+        "pod": "airflow-dag-processor-76bf78cb7d-5glmv",
+        "container": "wait-for-airflow-migrations",
+        "mem_mib": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        },
+        "cpu_pct": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        }
+      },
+      {
+        "namespace": "mlops-core",
+        "pod": "airflow-dag-processor-76bf78cb7d-5glmv",
+        "container": "git-sync-init",
+        "mem_mib": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        },
+        "cpu_pct": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        }
+      },
+      {
+        "namespace": "mlops-core",
+        "pod": "airflow-db-init-zmvgc",
+        "container": "psql",
+        "mem_mib": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        },
+        "cpu_pct": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        }
+      },
+      {
+        "namespace": "mlops-core",
+        "pod": "airflow-run-airflow-migrations-sjcgv",
+        "container": "run-airflow-migrations",
+        "mem_mib": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        },
+        "cpu_pct": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        }
+      },
+      {
+        "namespace": "mlops-core",
+        "pod": "airflow-scheduler-5d4ccb6c5b-5dtns",
+        "container": "wait-for-airflow-migrations",
+        "mem_mib": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        },
+        "cpu_pct": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        }
+      },
+      {
+        "namespace": "mlops-core",
+        "pod": "airflow-scheduler-5d4ccb6c5b-5dtns",
+        "container": "scheduler-log-groomer",
+        "mem_mib": {
+          "mean": 3.2,
+          "peak": 3.2,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 0.0,
+          "peak": 0.0,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "mlops-core",
+        "pod": "airflow-scheduler-5d4ccb6c5b-5dtns",
+        "container": "git-sync-init",
+        "mem_mib": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        },
+        "cpu_pct": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        }
+      },
+      {
+        "namespace": "mlops-core",
+        "pod": "airflow-scheduler-5d4ccb6c5b-5dtns",
+        "container": "git-sync",
+        "mem_mib": {
+          "mean": 16.27,
+          "peak": 16.3,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 0.11,
+          "peak": 1.19,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "mlops-core",
+        "pod": "airflow-scheduler-5d4ccb6c5b-5dtns",
+        "container": "scheduler",
+        "mem_mib": {
+          "mean": 506.25,
+          "peak": 580.3,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 8.72,
+          "peak": 57.55,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "mlops-core",
+        "pod": "airflow-statsd-868bcbfbc5-gwzk5",
+        "container": "statsd",
+        "mem_mib": {
+          "mean": 28.79,
+          "peak": 28.8,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 0.39,
+          "peak": 0.5,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "mlops-core",
+        "pod": "create-buckets-ltkv9",
+        "container": "create-buckets",
+        "mem_mib": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        },
+        "cpu_pct": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        }
+      },
+      {
+        "namespace": "mlops-core",
+        "pod": "mlflow-6c67b4b5fd-b7rfh",
+        "container": "wait-for-postgres",
+        "mem_mib": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        },
+        "cpu_pct": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        }
+      },
+      {
+        "namespace": "mlops-core",
+        "pod": "mlflow-6c67b4b5fd-b7rfh",
+        "container": "mlflow",
+        "mem_mib": {
+          "mean": 687.13,
+          "peak": 687.5,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 1.06,
+          "peak": 8.48,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "mlops-core",
+        "pod": "postgres-0",
+        "container": "postgres",
+        "mem_mib": {
+          "mean": 179.31,
+          "peak": 183.9,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 2.59,
+          "peak": 3.47,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "mlops-core",
+        "pod": "seaweedfs-0",
+        "container": "seaweedfs",
+        "mem_mib": {
+          "mean": 564.71,
+          "peak": 573.4,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 1.16,
+          "peak": 6.56,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "monitoring",
+        "pod": "alertmanager-kube-prometheus-stack-alertmanager-0",
+        "container": "alertmanager",
+        "mem_mib": {
+          "mean": 17.8,
+          "peak": 17.8,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 0.04,
+          "peak": 0.11,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "monitoring",
+        "pod": "alertmanager-kube-prometheus-stack-alertmanager-0",
+        "container": "config-reloader",
+        "mem_mib": {
+          "mean": 10.7,
+          "peak": 10.7,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 0.01,
+          "peak": 0.07,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "monitoring",
+        "pod": "alertmanager-kube-prometheus-stack-alertmanager-0",
+        "container": "init-config-reloader",
+        "mem_mib": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        },
+        "cpu_pct": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        }
+      },
+      {
+        "namespace": "monitoring",
+        "pod": "kube-prometheus-stack-grafana-7b566c8976-62qdg",
+        "container": "grafana-sc-datasources",
+        "mem_mib": {
+          "mean": 78.7,
+          "peak": 78.7,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 0.03,
+          "peak": 0.2,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "monitoring",
+        "pod": "kube-prometheus-stack-grafana-7b566c8976-62qdg",
+        "container": "grafana-sc-dashboard",
+        "mem_mib": {
+          "mean": 77.8,
+          "peak": 77.8,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 0.03,
+          "peak": 0.34,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "monitoring",
+        "pod": "kube-prometheus-stack-grafana-7b566c8976-62qdg",
+        "container": "grafana",
+        "mem_mib": {
+          "mean": 258.1,
+          "peak": 258.1,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 1.21,
+          "peak": 2.5,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "monitoring",
+        "pod": "kube-prometheus-stack-kube-state-metrics-6f5fb7c8c4-cs29x",
+        "container": "kube-state-metrics",
+        "mem_mib": {
+          "mean": 20.68,
+          "peak": 20.9,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 0.11,
+          "peak": 0.26,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "monitoring",
+        "pod": "kube-prometheus-stack-operator-79f6fdf5f7-26hzc",
+        "container": "kube-prometheus-stack",
+        "mem_mib": {
+          "mean": 22.04,
+          "peak": 22.1,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 0.19,
+          "peak": 0.33,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "monitoring",
+        "pod": "mailpit-5c99cc676f-87rz2",
+        "container": "mailpit",
+        "mem_mib": {
+          "mean": 11.21,
+          "peak": 11.3,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 0.02,
+          "peak": 0.06,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "monitoring",
+        "pod": "prometheus-kube-prometheus-stack-prometheus-0",
+        "container": "init-config-reloader",
+        "mem_mib": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        },
+        "cpu_pct": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        }
+      },
+      {
+        "namespace": "monitoring",
+        "pod": "prometheus-kube-prometheus-stack-prometheus-0",
+        "container": "config-reloader",
+        "mem_mib": {
+          "mean": 11.08,
+          "peak": 11.3,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 0.01,
+          "peak": 0.07,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "monitoring",
+        "pod": "prometheus-kube-prometheus-stack-prometheus-0",
+        "container": "prometheus",
+        "mem_mib": {
+          "mean": 215.87,
+          "peak": 220.4,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 0.84,
+          "peak": 2.11,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "monitoring",
+        "pod": "pushgateway-56df854578-bk5q9",
+        "container": "pushgateway",
+        "mem_mib": {
+          "mean": 11.0,
+          "peak": 11.0,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 0.02,
+          "peak": 0.06,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "serving",
+        "pod": "3392701c-709c-4331-bf9c-b953d23cdfcd.warmup.1-hhc4r",
+        "container": "warmup",
+        "mem_mib": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        },
+        "cpu_pct": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        }
+      },
+      {
+        "namespace": "serving",
+        "pod": "99946544-b30e-4f13-a4d0-41ce000367f7.warmup.1-mrjf7",
+        "container": "warmup",
+        "mem_mib": {
+          "mean": 11.24,
+          "peak": 12.0,
+          "samples": 7
+        },
+        "cpu_pct": {
+          "mean": 0.61,
+          "peak": 0.73,
+          "samples": 6
+        }
+      },
+      {
+        "namespace": "serving",
+        "pod": "a787d2d9-7f79-4f77-91aa-d492b927e159.warmup.1-szml8",
+        "container": "warmup",
+        "mem_mib": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        },
+        "cpu_pct": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        }
+      },
+      {
+        "namespace": "serving",
+        "pod": "fb90791f-2ebc-40b9-88c4-5fe9a7cdc87b.warmup.1-hpkjf",
+        "container": "warmup",
+        "mem_mib": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        },
+        "cpu_pct": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        }
+      },
+      {
+        "namespace": "serving",
+        "pod": "model-api-6b695bd97-mfdff",
+        "container": "model-api",
+        "mem_mib": {
+          "mean": 172.19,
+          "peak": 181.1,
+          "samples": 15
+        },
+        "cpu_pct": {
+          "mean": 10.77,
+          "peak": 32.55,
+          "samples": 14
+        }
+      },
+      {
+        "namespace": "serving",
+        "pod": "model-api-76db658865-bngxw",
+        "container": "model-api",
+        "mem_mib": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        },
+        "cpu_pct": {
+          "mean": null,
+          "peak": null,
+          "samples": 0
+        }
+      },
+      {
+        "namespace": "serving",
+        "pod": "model-api-76db658865-bngxw",
+        "container": "model-api",
+        "mem_mib": {
+          "mean": 209.03,
+          "peak": 209.3,
+          "samples": 27
+        },
+        "cpu_pct": {
+          "mean": 16.02,
+          "peak": 42.21,
+          "samples": 26
+        }
+      },
+      {
+        "namespace": "serving",
+        "pod": "model-api-76db658865-lzbk8",
+        "container": "model-api",
+        "mem_mib": {
+          "mean": 204.62,
+          "peak": 207.2,
+          "samples": 17
+        },
+        "cpu_pct": {
+          "mean": 13.07,
+          "peak": 17.38,
+          "samples": 16
+        }
+      },
+      {
+        "namespace": "serving",
+        "pod": "model-api-76db658865-zcpwv",
+        "container": "model-api",
+        "mem_mib": {
+          "mean": 190.76,
+          "peak": 206.8,
+          "samples": 13
+        },
+        "cpu_pct": {
+          "mean": 14.04,
+          "peak": 36.5,
+          "samples": 12
+        }
+      }
+    ],
+    "errors": [],
+    "units": "memory MiB (node: docker stats; containers: working set); CPU % of one core"
+  },
+  "ok": true,
+  "seconds_restore_to_healthy": 4.13,
+  "faulty_version_removed": {
+    "model": "nyc-green-duration",
+    "version": 10,
+    "removed": true,
+    "aliases_removed": []
+  },
+  "override": {
+    "mechanism": "temporary Helm parameter override on the Argo CD Application (spec.source.helm.parameters, kubectl patch), removed at the end",
+    "parameters_before": {},
+    "events": [
+      {
+        "set": {
+          "model.version": "10"
+        },
+        "waited": false
+      },
+      {
+        "restored": {},
+        "seconds": 4.13
+      }
+    ],
+    "removed": true
+  }
+}

@@ -1,0 +1,2035 @@
+{
+  "kind": "List",
+  "projection": "application",
+  "items": [
+    {
+      "name": "airflow",
+      "sources": [
+        {
+          "repoURL": "https://airflow.apache.org",
+          "path": null,
+          "chart": "airflow",
+          "targetRevision": "1.22.0",
+          "helm_parameters": [
+            {
+              "name": "dags.gitSync.ref",
+              "value": "main"
+            },
+            {
+              "name": "dags.gitSync.branch",
+              "value": "main"
+            }
+          ]
+        },
+        {
+          "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+          "path": null,
+          "chart": null,
+          "targetRevision": "main",
+          "helm_parameters": []
+        }
+      ],
+      "sync": {
+        "comparedTo": {
+          "destination": {
+            "namespace": "mlops-core",
+            "server": "https://kubernetes.default.svc"
+          },
+          "source": {
+            "repoURL": ""
+          },
+          "sources": [
+            {
+              "chart": "airflow",
+              "helm": {
+                "parameters": [
+                  {
+                    "name": "dags.gitSync.ref",
+                    "value": "main"
+                  },
+                  {
+                    "name": "dags.gitSync.branch",
+                    "value": "main"
+                  }
+                ],
+                "releaseName": "airflow",
+                "valueFiles": [
+                  "$values/deploy/kind/airflow-values.yaml"
+                ]
+              },
+              "repoURL": "https://airflow.apache.org",
+              "targetRevision": "1.22.0"
+            },
+            {
+              "ref": "values",
+              "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+              "targetRevision": "main"
+            }
+          ]
+        },
+        "revisions": [
+          "1.22.0",
+          "2243b43d2e4b1267613b5234dbb06b9b52b046d2"
+        ],
+        "status": "Synced"
+      },
+      "health": {
+        "lastTransitionTime": "2026-12-09T07:06:02Z",
+        "status": "Healthy"
+      },
+      "operationState": {
+        "finishedAt": "2026-12-09T07:06:21Z",
+        "message": "successfully synced (no more tasks)",
+        "operation": {
+          "initiatedBy": {
+            "automated": true
+          },
+          "retry": {
+            "backoff": {
+              "duration": "15s",
+              "factor": 2,
+              "maxDuration": "3m"
+            },
+            "limit": 5
+          },
+          "sync": {
+            "prune": true,
+            "revisions": [
+              "1.22.0",
+              "ebd0828e5645919f3e84674705537b6ea9b5f2a0"
+            ],
+            "sources": [
+              {
+                "chart": "airflow",
+                "helm": {
+                  "parameters": [
+                    {
+                      "name": "dags.gitSync.ref",
+                      "value": "main"
+                    },
+                    {
+                      "name": "dags.gitSync.branch",
+                      "value": "main"
+                    }
+                  ],
+                  "releaseName": "airflow",
+                  "valueFiles": [
+                    "$values/deploy/kind/airflow-values.yaml"
+                  ]
+                },
+                "repoURL": "https://airflow.apache.org",
+                "targetRevision": "1.22.0"
+              },
+              {
+                "ref": "values",
+                "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+                "targetRevision": "main"
+              }
+            ],
+            "syncOptions": [
+              "CreateNamespace=false"
+            ]
+          }
+        },
+        "phase": "Succeeded",
+        "startedAt": "2026-12-09T07:04:27Z",
+        "syncResult": {
+          "resources": [
+            {
+              "group": "",
+              "hookPhase": "Succeeded",
+              "kind": "ServiceAccount",
+              "message": "serviceaccount/airflow-dag-processor created",
+              "name": "airflow-dag-processor",
+              "namespace": "mlops-core",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "",
+              "hookPhase": "Succeeded",
+              "kind": "ServiceAccount",
+              "message": "serviceaccount/airflow-scheduler created",
+              "name": "airflow-scheduler",
+              "namespace": "mlops-core",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "",
+              "hookPhase": "Succeeded",
+              "kind": "ServiceAccount",
+              "message": "serviceaccount/airflow-migrate-database-job created",
+              "name": "airflow-migrate-database-job",
+              "namespace": "mlops-core",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "",
+              "hookPhase": "Succeeded",
+              "kind": "ServiceAccount",
+              "message": "serviceaccount/airflow-statsd created",
+              "name": "airflow-statsd",
+              "namespace": "mlops-core",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "",
+              "hookPhase": "Succeeded",
+              "kind": "ServiceAccount",
+              "message": "serviceaccount/airflow-api-server created",
+              "name": "airflow-api-server",
+              "namespace": "mlops-core",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "",
+              "hookPhase": "Succeeded",
+              "kind": "ServiceAccount",
+              "message": "serviceaccount/airflow-create-user-job created",
+              "name": "airflow-create-user-job",
+              "namespace": "mlops-core",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "",
+              "hookPhase": "Succeeded",
+              "kind": "ConfigMap",
+              "message": "configmap/airflow-config created",
+              "name": "airflow-config",
+              "namespace": "mlops-core",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "",
+              "hookPhase": "Succeeded",
+              "kind": "ConfigMap",
+              "message": "configmap/airflow-statsd created",
+              "name": "airflow-statsd",
+              "namespace": "mlops-core",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "rbac.authorization.k8s.io",
+              "hookPhase": "Succeeded",
+              "kind": "Role",
+              "message": "role.rbac.authorization.k8s.io/airflow-pod-log-reader-role reconciled. reconciliation required create\n\tmissing rules added:\n\t\t{Verbs:[list get watch] APIGroups:[] Resources:[pods] ResourceNames:[] NonResourceURLs:[]}\n\t\t{Verbs:[get list] APIGroups:[] Resources:[pods/log] ResourceNames:[] NonResourceURLs:[]}role.rbac.authorization.k8s.io/airflow-pod-log-reader-role configured. Warning: resource roles/airflow-pod-log-reader-role is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by  apply.  apply should only be used on resources created declaratively by either  create --save-config or  apply. The missing annotation will be patched automatically.",
+              "name": "airflow-pod-log-reader-role",
+              "namespace": "mlops-core",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "rbac.authorization.k8s.io",
+              "hookPhase": "Succeeded",
+              "kind": "Role",
+              "message": "role.rbac.authorization.k8s.io/airflow-pod-launcher-role reconciled. reconciliation required create\n\tmissing rules added:\n\t\t{Verbs:[create list get patch watch delete] APIGroups:[] Resources:[pods] ResourceNames:[] NonResourceURLs:[]}\n\t\t{Verbs:[get] APIGroups:[] Resources:[pods/log] ResourceNames:[] NonResourceURLs:[]}\n\t\t{Verbs:[create get] APIGroups:[] Resources:[pods/exec] ResourceNames:[] NonResourceURLs:[]}\n\t\t{Verbs:[list watch] APIGroups:[] Resources:[events] ResourceNames:[] NonResourceURLs:[]}role.rbac.authorization.k8s.io/airflow-pod-launcher-role configured. Warning: resource roles/airflow-pod-launcher-role is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by  apply.  apply should only be used on resources created declaratively by either  create --save-config or  apply. The missing annotation will be patched automatically.",
+              "name": "airflow-pod-launcher-role",
+              "namespace": "mlops-core",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "rbac.authorization.k8s.io",
+              "hookPhase": "Succeeded",
+              "kind": "RoleBinding",
+              "message": "rolebinding.rbac.authorization.k8s.io/airflow-pod-launcher-rolebinding reconciled. reconciliation required create\n\tmissing subjects added:\n\t\t{Kind:ServiceAccount APIGroup: Name:airflow-scheduler Namespace:mlops-core}rolebinding.rbac.authorization.k8s.io/airflow-pod-launcher-rolebinding configured. Warning: resource rolebindings/airflow-pod-launcher-rolebinding is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by  apply.  apply should only be used on resources created declaratively by either  create --save-config or  apply. The missing annotation will be patched automatically.",
+              "name": "airflow-pod-launcher-rolebinding",
+              "namespace": "mlops-core",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "",
+              "hookPhase": "Succeeded",
+              "kind": "Service",
+              "message": "service/airflow-api-server created",
+              "name": "airflow-api-server",
+              "namespace": "mlops-core",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "",
+              "hookPhase": "Succeeded",
+              "kind": "Service",
+              "message": "service/airflow-scheduler created",
+              "name": "airflow-scheduler",
+              "namespace": "mlops-core",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "",
+              "hookPhase": "Succeeded",
+              "kind": "Service",
+              "message": "service/airflow-statsd created",
+              "name": "airflow-statsd",
+              "namespace": "mlops-core",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "apps",
+              "hookPhase": "Succeeded",
+              "images": [
+                "apache/airflow:3.3.2-python3.13@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371",
+                "registry.k8s.io/git-sync/git-sync:v4.4.2@sha256:3089d9787b89bdc5af01d9f6e8d515aefb9672e8aea3972d7ff67478112bacb3",
+                "apache/airflow:3.3.2-python3.13@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371"
+              ],
+              "kind": "Deployment",
+              "message": "deployment.apps/airflow-scheduler created",
+              "name": "airflow-scheduler",
+              "namespace": "mlops-core",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "apps",
+              "hookPhase": "Succeeded",
+              "images": [
+                "apache/airflow:3.3.2-python3.13@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371"
+              ],
+              "kind": "Deployment",
+              "message": "deployment.apps/airflow-api-server created",
+              "name": "airflow-api-server",
+              "namespace": "mlops-core",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "apps",
+              "hookPhase": "Succeeded",
+              "images": [
+                "quay.io/prometheus/statsd-exporter:v0.30.0@sha256:378cb79c4ac7d6941e5ed71b1f3cd6f4707cf42c72c104ffe81fa4d9026ef659"
+              ],
+              "kind": "Deployment",
+              "message": "deployment.apps/airflow-statsd created",
+              "name": "airflow-statsd",
+              "namespace": "mlops-core",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "apps",
+              "hookPhase": "Succeeded",
+              "images": [
+                "apache/airflow:3.3.2-python3.13@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371",
+                "registry.k8s.io/git-sync/git-sync:v4.4.2@sha256:3089d9787b89bdc5af01d9f6e8d515aefb9672e8aea3972d7ff67478112bacb3",
+                "apache/airflow:3.3.2-python3.13@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371"
+              ],
+              "kind": "Deployment",
+              "message": "deployment.apps/airflow-dag-processor created",
+              "name": "airflow-dag-processor",
+              "namespace": "mlops-core",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "batch",
+              "hookPhase": "Succeeded",
+              "hookType": "Sync",
+              "images": [
+                "apache/airflow:3.3.2-python3.13@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371"
+              ],
+              "kind": "Job",
+              "message": "Reached expected number of succeeded pods",
+              "name": "airflow-run-airflow-migrations",
+              "namespace": "mlops-core",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "batch",
+              "hookPhase": "Succeeded",
+              "hookType": "PostSync",
+              "images": [
+                "apache/airflow:3.3.2-python3.13@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371"
+              ],
+              "kind": "Job",
+              "message": "Reached expected number of succeeded pods",
+              "name": "airflow-create-user",
+              "namespace": "mlops-core",
+              "status": "Synced",
+              "syncPhase": "PostSync",
+              "version": "v1"
+            }
+          ],
+          "revision": "",
+          "revisions": [
+            "1.22.0",
+            "ebd0828e5645919f3e84674705537b6ea9b5f2a0"
+          ],
+          "source": {
+            "repoURL": ""
+          },
+          "sources": [
+            {
+              "chart": "airflow",
+              "helm": {
+                "parameters": [
+                  {
+                    "name": "dags.gitSync.ref",
+                    "value": "main"
+                  },
+                  {
+                    "name": "dags.gitSync.branch",
+                    "value": "main"
+                  }
+                ],
+                "releaseName": "airflow",
+                "valueFiles": [
+                  "$values/deploy/kind/airflow-values.yaml"
+                ]
+              },
+              "repoURL": "https://airflow.apache.org",
+              "targetRevision": "1.22.0"
+            },
+            {
+              "ref": "values",
+              "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+              "targetRevision": "main"
+            }
+          ]
+        }
+      },
+      "history": [
+        {
+          "deployStartedAt": "2026-12-09T07:04:27Z",
+          "deployedAt": "2026-12-09T07:06:21Z",
+          "id": 0,
+          "initiatedBy": {
+            "automated": true
+          },
+          "revisions": [
+            "1.22.0",
+            "ebd0828e5645919f3e84674705537b6ea9b5f2a0"
+          ],
+          "source": {
+            "repoURL": ""
+          },
+          "sources": [
+            {
+              "chart": "airflow",
+              "helm": {
+                "parameters": [
+                  {
+                    "name": "dags.gitSync.ref",
+                    "value": "main"
+                  },
+                  {
+                    "name": "dags.gitSync.branch",
+                    "value": "main"
+                  }
+                ],
+                "releaseName": "airflow",
+                "valueFiles": [
+                  "$values/deploy/kind/airflow-values.yaml"
+                ]
+              },
+              "repoURL": "https://airflow.apache.org",
+              "targetRevision": "1.22.0"
+            },
+            {
+              "ref": "values",
+              "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+              "targetRevision": "main"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "argo-rollouts",
+      "sources": [
+        {
+          "repoURL": "https://argoproj.github.io/argo-helm",
+          "path": null,
+          "chart": "argo-rollouts",
+          "targetRevision": "2.43.12",
+          "helm_parameters": []
+        },
+        {
+          "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+          "path": null,
+          "chart": null,
+          "targetRevision": "main",
+          "helm_parameters": []
+        }
+      ],
+      "sync": {
+        "comparedTo": {
+          "destination": {
+            "namespace": "argo-rollouts",
+            "server": "https://kubernetes.default.svc"
+          },
+          "source": {
+            "repoURL": ""
+          },
+          "sources": [
+            {
+              "chart": "argo-rollouts",
+              "helm": {
+                "releaseName": "argo-rollouts",
+                "valueFiles": [
+                  "$values/deploy/kind/argo-rollouts-values.yaml"
+                ]
+              },
+              "repoURL": "https://argoproj.github.io/argo-helm",
+              "targetRevision": "2.43.12"
+            },
+            {
+              "ref": "values",
+              "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+              "targetRevision": "main"
+            }
+          ]
+        },
+        "revisions": [
+          "2.43.12",
+          "2243b43d2e4b1267613b5234dbb06b9b52b046d2"
+        ],
+        "status": "Synced"
+      },
+      "health": {
+        "lastTransitionTime": "2026-12-09T07:06:27Z",
+        "status": "Healthy"
+      },
+      "operationState": {
+        "finishedAt": "2026-12-09T07:06:18Z",
+        "message": "successfully synced (all tasks run)",
+        "operation": {
+          "initiatedBy": {
+            "automated": true
+          },
+          "retry": {
+            "backoff": {
+              "duration": "10s",
+              "factor": 2,
+              "maxDuration": "2m"
+            },
+            "limit": 3
+          },
+          "sync": {
+            "prune": true,
+            "revisions": [
+              "2.43.12",
+              "ebd0828e5645919f3e84674705537b6ea9b5f2a0"
+            ],
+            "sources": [
+              {
+                "chart": "argo-rollouts",
+                "helm": {
+                  "releaseName": "argo-rollouts",
+                  "valueFiles": [
+                    "$values/deploy/kind/argo-rollouts-values.yaml"
+                  ]
+                },
+                "repoURL": "https://argoproj.github.io/argo-helm",
+                "targetRevision": "2.43.12"
+              },
+              {
+                "ref": "values",
+                "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+                "targetRevision": "main"
+              }
+            ],
+            "syncOptions": [
+              "CreateNamespace=false",
+              "ServerSideApply=true"
+            ]
+          }
+        },
+        "phase": "Succeeded",
+        "startedAt": "2026-12-09T07:06:16Z",
+        "syncResult": {
+          "resources": [
+            {
+              "group": "",
+              "hookPhase": "Running",
+              "kind": "ServiceAccount",
+              "message": "serviceaccount/argo-rollouts serverside-applied",
+              "name": "argo-rollouts",
+              "namespace": "argo-rollouts",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "",
+              "hookPhase": "Running",
+              "kind": "ConfigMap",
+              "message": "configmap/argo-rollouts-notification-configmap serverside-applied",
+              "name": "argo-rollouts-notification-configmap",
+              "namespace": "argo-rollouts",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "",
+              "hookPhase": "Running",
+              "kind": "ConfigMap",
+              "message": "configmap/argo-rollouts-config serverside-applied",
+              "name": "argo-rollouts-config",
+              "namespace": "argo-rollouts",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "apiextensions.k8s.io",
+              "hookPhase": "Running",
+              "kind": "CustomResourceDefinition",
+              "message": "customresourcedefinition.apiextensions.k8s.io/analysisruns.argoproj.io serverside-applied",
+              "name": "analysisruns.argoproj.io",
+              "namespace": "argo-rollouts",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "apiextensions.k8s.io",
+              "hookPhase": "Running",
+              "kind": "CustomResourceDefinition",
+              "message": "customresourcedefinition.apiextensions.k8s.io/experiments.argoproj.io serverside-applied",
+              "name": "experiments.argoproj.io",
+              "namespace": "argo-rollouts",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "apiextensions.k8s.io",
+              "hookPhase": "Running",
+              "kind": "CustomResourceDefinition",
+              "message": "customresourcedefinition.apiextensions.k8s.io/analysistemplates.argoproj.io serverside-applied",
+              "name": "analysistemplates.argoproj.io",
+              "namespace": "argo-rollouts",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "apiextensions.k8s.io",
+              "hookPhase": "Running",
+              "kind": "CustomResourceDefinition",
+              "message": "customresourcedefinition.apiextensions.k8s.io/rollouts.argoproj.io serverside-applied",
+              "name": "rollouts.argoproj.io",
+              "namespace": "argo-rollouts",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "apiextensions.k8s.io",
+              "hookPhase": "Running",
+              "kind": "CustomResourceDefinition",
+              "message": "customresourcedefinition.apiextensions.k8s.io/clusteranalysistemplates.argoproj.io serverside-applied",
+              "name": "clusteranalysistemplates.argoproj.io",
+              "namespace": "argo-rollouts",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "rbac.authorization.k8s.io",
+              "hookPhase": "Running",
+              "kind": "ClusterRole",
+              "message": "clusterrole.rbac.authorization.k8s.io/argo-rollouts-aggregate-to-edit serverside-applied",
+              "name": "argo-rollouts-aggregate-to-edit",
+              "namespace": "argo-rollouts",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "rbac.authorization.k8s.io",
+              "hookPhase": "Running",
+              "kind": "ClusterRole",
+              "message": "clusterrole.rbac.authorization.k8s.io/argo-rollouts serverside-applied",
+              "name": "argo-rollouts",
+              "namespace": "argo-rollouts",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "rbac.authorization.k8s.io",
+              "hookPhase": "Running",
+              "kind": "ClusterRole",
+              "message": "clusterrole.rbac.authorization.k8s.io/argo-rollouts-aggregate-to-view serverside-applied",
+              "name": "argo-rollouts-aggregate-to-view",
+              "namespace": "argo-rollouts",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "rbac.authorization.k8s.io",
+              "hookPhase": "Running",
+              "kind": "ClusterRole",
+              "message": "clusterrole.rbac.authorization.k8s.io/argo-rollouts-aggregate-to-admin serverside-applied",
+              "name": "argo-rollouts-aggregate-to-admin",
+              "namespace": "argo-rollouts",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "rbac.authorization.k8s.io",
+              "hookPhase": "Running",
+              "kind": "ClusterRoleBinding",
+              "message": "clusterrolebinding.rbac.authorization.k8s.io/argo-rollouts serverside-applied",
+              "name": "argo-rollouts",
+              "namespace": "argo-rollouts",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "",
+              "hookPhase": "Running",
+              "kind": "Service",
+              "message": "service/argo-rollouts-metrics serverside-applied",
+              "name": "argo-rollouts-metrics",
+              "namespace": "argo-rollouts",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "apps",
+              "hookPhase": "Running",
+              "images": [
+                "quay.io/argoproj/argo-rollouts:v1.10.2"
+              ],
+              "kind": "Deployment",
+              "message": "deployment.apps/argo-rollouts serverside-applied",
+              "name": "argo-rollouts",
+              "namespace": "argo-rollouts",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "monitoring.coreos.com",
+              "hookPhase": "Running",
+              "kind": "ServiceMonitor",
+              "message": "servicemonitor.monitoring.coreos.com/argo-rollouts serverside-applied",
+              "name": "argo-rollouts",
+              "namespace": "argo-rollouts",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            }
+          ],
+          "revision": "",
+          "revisions": [
+            "2.43.12",
+            "ebd0828e5645919f3e84674705537b6ea9b5f2a0"
+          ],
+          "source": {
+            "repoURL": ""
+          },
+          "sources": [
+            {
+              "chart": "argo-rollouts",
+              "helm": {
+                "releaseName": "argo-rollouts",
+                "valueFiles": [
+                  "$values/deploy/kind/argo-rollouts-values.yaml"
+                ]
+              },
+              "repoURL": "https://argoproj.github.io/argo-helm",
+              "targetRevision": "2.43.12"
+            },
+            {
+              "ref": "values",
+              "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+              "targetRevision": "main"
+            }
+          ]
+        }
+      },
+      "history": [
+        {
+          "deployStartedAt": "2026-12-09T07:06:16Z",
+          "deployedAt": "2026-12-09T07:06:18Z",
+          "id": 0,
+          "initiatedBy": {
+            "automated": true
+          },
+          "revisions": [
+            "2.43.12",
+            "ebd0828e5645919f3e84674705537b6ea9b5f2a0"
+          ],
+          "source": {
+            "repoURL": ""
+          },
+          "sources": [
+            {
+              "chart": "argo-rollouts",
+              "helm": {
+                "releaseName": "argo-rollouts",
+                "valueFiles": [
+                  "$values/deploy/kind/argo-rollouts-values.yaml"
+                ]
+              },
+              "repoURL": "https://argoproj.github.io/argo-helm",
+              "targetRevision": "2.43.12"
+            },
+            {
+              "ref": "values",
+              "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+              "targetRevision": "main"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "kube-prometheus-stack",
+      "sources": [
+        {
+          "repoURL": "https://prometheus-community.github.io/helm-charts",
+          "path": null,
+          "chart": "kube-prometheus-stack",
+          "targetRevision": "94.4.0",
+          "helm_parameters": []
+        },
+        {
+          "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+          "path": null,
+          "chart": null,
+          "targetRevision": "main",
+          "helm_parameters": []
+        }
+      ],
+      "sync": {
+        "comparedTo": {
+          "destination": {
+            "namespace": "monitoring",
+            "server": "https://kubernetes.default.svc"
+          },
+          "source": {
+            "repoURL": ""
+          },
+          "sources": [
+            {
+              "chart": "kube-prometheus-stack",
+              "helm": {
+                "releaseName": "kube-prometheus-stack",
+                "valueFiles": [
+                  "$values/deploy/kind/kube-prometheus-stack-values.yaml"
+                ]
+              },
+              "repoURL": "https://prometheus-community.github.io/helm-charts",
+              "targetRevision": "94.4.0"
+            },
+            {
+              "ref": "values",
+              "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+              "targetRevision": "main"
+            }
+          ]
+        },
+        "revisions": [
+          "94.4.0",
+          "2243b43d2e4b1267613b5234dbb06b9b52b046d2"
+        ],
+        "status": "Synced"
+      },
+      "health": {
+        "lastTransitionTime": "2026-12-09T07:04:00Z",
+        "status": "Healthy"
+      },
+      "operationState": {
+        "finishedAt": "2026-12-09T07:03:05Z",
+        "message": "successfully synced (all tasks run)",
+        "operation": {
+          "initiatedBy": {
+            "automated": true
+          },
+          "retry": {
+            "backoff": {
+              "duration": "10s",
+              "factor": 2,
+              "maxDuration": "2m"
+            },
+            "limit": 3
+          },
+          "sync": {
+            "autoHealAttemptsCount": 1,
+            "prune": true,
+            "resources": [
+              {
+                "group": "apiextensions.k8s.io",
+                "kind": "CustomResourceDefinition",
+                "name": "alertmanagers.monitoring.coreos.com"
+              },
+              {
+                "group": "apiextensions.k8s.io",
+                "kind": "CustomResourceDefinition",
+                "name": "prometheuses.monitoring.coreos.com"
+              },
+              {
+                "group": "apiextensions.k8s.io",
+                "kind": "CustomResourceDefinition",
+                "name": "prometheusagents.monitoring.coreos.com"
+              },
+              {
+                "group": "apiextensions.k8s.io",
+                "kind": "CustomResourceDefinition",
+                "name": "scrapeconfigs.monitoring.coreos.com"
+              }
+            ],
+            "revisions": [
+              "94.4.0",
+              "ebd0828e5645919f3e84674705537b6ea9b5f2a0"
+            ],
+            "sources": [
+              {
+                "chart": "kube-prometheus-stack",
+                "helm": {
+                  "releaseName": "kube-prometheus-stack",
+                  "valueFiles": [
+                    "$values/deploy/kind/kube-prometheus-stack-values.yaml"
+                  ]
+                },
+                "repoURL": "https://prometheus-community.github.io/helm-charts",
+                "targetRevision": "94.4.0"
+              },
+              {
+                "ref": "values",
+                "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+                "targetRevision": "main"
+              }
+            ],
+            "syncOptions": [
+              "CreateNamespace=false",
+              "ServerSideApply=true"
+            ]
+          }
+        },
+        "phase": "Succeeded",
+        "startedAt": "2026-12-09T07:02:52Z",
+        "syncResult": {
+          "resources": [
+            {
+              "group": "apiextensions.k8s.io",
+              "hookPhase": "Running",
+              "kind": "CustomResourceDefinition",
+              "message": "customresourcedefinition.apiextensions.k8s.io/alertmanagers.monitoring.coreos.com serverside-applied",
+              "name": "alertmanagers.monitoring.coreos.com",
+              "namespace": "monitoring",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "apiextensions.k8s.io",
+              "hookPhase": "Running",
+              "kind": "CustomResourceDefinition",
+              "message": "customresourcedefinition.apiextensions.k8s.io/prometheusagents.monitoring.coreos.com serverside-applied",
+              "name": "prometheusagents.monitoring.coreos.com",
+              "namespace": "monitoring",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "apiextensions.k8s.io",
+              "hookPhase": "Running",
+              "kind": "CustomResourceDefinition",
+              "message": "customresourcedefinition.apiextensions.k8s.io/scrapeconfigs.monitoring.coreos.com serverside-applied",
+              "name": "scrapeconfigs.monitoring.coreos.com",
+              "namespace": "monitoring",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "apiextensions.k8s.io",
+              "hookPhase": "Running",
+              "kind": "CustomResourceDefinition",
+              "message": "customresourcedefinition.apiextensions.k8s.io/prometheuses.monitoring.coreos.com serverside-applied",
+              "name": "prometheuses.monitoring.coreos.com",
+              "namespace": "monitoring",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            }
+          ],
+          "revision": "",
+          "revisions": [
+            "94.4.0",
+            "ebd0828e5645919f3e84674705537b6ea9b5f2a0"
+          ],
+          "source": {
+            "repoURL": ""
+          },
+          "sources": [
+            {
+              "chart": "kube-prometheus-stack",
+              "helm": {
+                "releaseName": "kube-prometheus-stack",
+                "valueFiles": [
+                  "$values/deploy/kind/kube-prometheus-stack-values.yaml"
+                ]
+              },
+              "repoURL": "https://prometheus-community.github.io/helm-charts",
+              "targetRevision": "94.4.0"
+            },
+            {
+              "ref": "values",
+              "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+              "targetRevision": "main"
+            }
+          ]
+        }
+      },
+      "history": [
+        {
+          "deployStartedAt": "2026-12-09T07:02:37Z",
+          "deployedAt": "2026-12-09T07:02:45Z",
+          "id": 0,
+          "initiatedBy": {
+            "automated": true
+          },
+          "revisions": [
+            "94.4.0",
+            "ebd0828e5645919f3e84674705537b6ea9b5f2a0"
+          ],
+          "source": {
+            "repoURL": ""
+          },
+          "sources": [
+            {
+              "chart": "kube-prometheus-stack",
+              "helm": {
+                "releaseName": "kube-prometheus-stack",
+                "valueFiles": [
+                  "$values/deploy/kind/kube-prometheus-stack-values.yaml"
+                ]
+              },
+              "repoURL": "https://prometheus-community.github.io/helm-charts",
+              "targetRevision": "94.4.0"
+            },
+            {
+              "ref": "values",
+              "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+              "targetRevision": "main"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "mailpit",
+      "sources": [
+        {
+          "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+          "path": "deploy/charts/mailpit",
+          "chart": null,
+          "targetRevision": "main",
+          "helm_parameters": []
+        }
+      ],
+      "sync": {
+        "comparedTo": {
+          "destination": {
+            "namespace": "monitoring",
+            "server": "https://kubernetes.default.svc"
+          },
+          "source": {
+            "helm": {
+              "releaseName": "mailpit",
+              "valueFiles": [
+                "../../kind/mailpit-values.yaml"
+              ]
+            },
+            "path": "deploy/charts/mailpit",
+            "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+            "targetRevision": "main"
+          }
+        },
+        "revision": "2243b43d2e4b1267613b5234dbb06b9b52b046d2",
+        "status": "Synced"
+      },
+      "health": {
+        "lastTransitionTime": "2026-12-09T07:06:10Z",
+        "status": "Healthy"
+      },
+      "operationState": {
+        "finishedAt": "2026-12-09T07:06:05Z",
+        "message": "successfully synced (all tasks run)",
+        "operation": {
+          "initiatedBy": {
+            "automated": true
+          },
+          "retry": {
+            "backoff": {
+              "duration": "10s",
+              "factor": 2,
+              "maxDuration": "2m"
+            },
+            "limit": 3
+          },
+          "sync": {
+            "autoHealAttemptsCount": 1,
+            "prune": true,
+            "resources": [
+              {
+                "group": "apps",
+                "kind": "Deployment",
+                "name": "mailpit"
+              }
+            ],
+            "revision": "ebd0828e5645919f3e84674705537b6ea9b5f2a0",
+            "source": {
+              "helm": {
+                "releaseName": "mailpit",
+                "valueFiles": [
+                  "../../kind/mailpit-values.yaml"
+                ]
+              },
+              "path": "deploy/charts/mailpit",
+              "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+              "targetRevision": "main"
+            },
+            "syncOptions": [
+              "CreateNamespace=false"
+            ]
+          }
+        },
+        "phase": "Succeeded",
+        "startedAt": "2026-12-09T07:06:05Z",
+        "syncResult": {
+          "resources": [
+            {
+              "group": "apps",
+              "hookPhase": "Running",
+              "images": [
+                "axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d"
+              ],
+              "kind": "Deployment",
+              "message": "deployment.apps/mailpit unchanged",
+              "name": "mailpit",
+              "namespace": "monitoring",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            }
+          ],
+          "revision": "ebd0828e5645919f3e84674705537b6ea9b5f2a0",
+          "source": {
+            "helm": {
+              "releaseName": "mailpit",
+              "valueFiles": [
+                "../../kind/mailpit-values.yaml"
+              ]
+            },
+            "path": "deploy/charts/mailpit",
+            "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+            "targetRevision": "main"
+          }
+        }
+      },
+      "history": [
+        {
+          "deployStartedAt": "2026-12-09T07:06:04Z",
+          "deployedAt": "2026-12-09T07:06:05Z",
+          "id": 0,
+          "initiatedBy": {
+            "automated": true
+          },
+          "revision": "ebd0828e5645919f3e84674705537b6ea9b5f2a0",
+          "source": {
+            "helm": {
+              "releaseName": "mailpit",
+              "valueFiles": [
+                "../../kind/mailpit-values.yaml"
+              ]
+            },
+            "path": "deploy/charts/mailpit",
+            "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+            "targetRevision": "main"
+          }
+        }
+      ]
+    },
+    {
+      "name": "metrics-server",
+      "sources": [
+        {
+          "repoURL": "https://kubernetes-sigs.github.io/metrics-server/",
+          "path": null,
+          "chart": "metrics-server",
+          "targetRevision": "3.14.0",
+          "helm_parameters": []
+        },
+        {
+          "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+          "path": null,
+          "chart": null,
+          "targetRevision": "main",
+          "helm_parameters": []
+        }
+      ],
+      "sync": {
+        "comparedTo": {
+          "destination": {
+            "namespace": "kube-system",
+            "server": "https://kubernetes.default.svc"
+          },
+          "source": {
+            "repoURL": ""
+          },
+          "sources": [
+            {
+              "chart": "metrics-server",
+              "helm": {
+                "releaseName": "metrics-server",
+                "valueFiles": [
+                  "$values/deploy/kind/metrics-server-values.yaml"
+                ]
+              },
+              "repoURL": "https://kubernetes-sigs.github.io/metrics-server/",
+              "targetRevision": "3.14.0"
+            },
+            {
+              "ref": "values",
+              "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+              "targetRevision": "main"
+            }
+          ]
+        },
+        "revisions": [
+          "3.14.0",
+          "2243b43d2e4b1267613b5234dbb06b9b52b046d2"
+        ],
+        "status": "Synced"
+      },
+      "health": {
+        "lastTransitionTime": "2026-12-09T07:02:30Z",
+        "status": "Healthy"
+      },
+      "operationState": {
+        "finishedAt": "2026-12-09T07:02:03Z",
+        "message": "successfully synced (all tasks run)",
+        "operation": {
+          "initiatedBy": {
+            "automated": true
+          },
+          "retry": {
+            "backoff": {
+              "duration": "10s",
+              "factor": 2,
+              "maxDuration": "2m"
+            },
+            "limit": 3
+          },
+          "sync": {
+            "autoHealAttemptsCount": 1,
+            "prune": true,
+            "resources": [
+              {
+                "group": "apps",
+                "kind": "Deployment",
+                "name": "metrics-server"
+              },
+              {
+                "group": "apiregistration.k8s.io",
+                "kind": "APIService",
+                "name": "v1beta1.metrics.k8s.io"
+              }
+            ],
+            "revisions": [
+              "3.14.0",
+              "ebd0828e5645919f3e84674705537b6ea9b5f2a0"
+            ],
+            "sources": [
+              {
+                "chart": "metrics-server",
+                "helm": {
+                  "releaseName": "metrics-server",
+                  "valueFiles": [
+                    "$values/deploy/kind/metrics-server-values.yaml"
+                  ]
+                },
+                "repoURL": "https://kubernetes-sigs.github.io/metrics-server/",
+                "targetRevision": "3.14.0"
+              },
+              {
+                "ref": "values",
+                "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+                "targetRevision": "main"
+              }
+            ],
+            "syncOptions": [
+              "CreateNamespace=false"
+            ]
+          }
+        },
+        "phase": "Succeeded",
+        "startedAt": "2026-12-09T07:02:02Z",
+        "syncResult": {
+          "resources": [
+            {
+              "group": "apps",
+              "hookPhase": "Running",
+              "images": [
+                "registry.k8s.io/metrics-server/metrics-server:v0.9.0"
+              ],
+              "kind": "Deployment",
+              "message": "deployment.apps/metrics-server configured",
+              "name": "metrics-server",
+              "namespace": "kube-system",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "apiregistration.k8s.io",
+              "hookPhase": "Running",
+              "kind": "APIService",
+              "message": "apiservice.apiregistration.k8s.io/v1beta1.metrics.k8s.io unchanged",
+              "name": "v1beta1.metrics.k8s.io",
+              "namespace": "kube-system",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            }
+          ],
+          "revision": "",
+          "revisions": [
+            "3.14.0",
+            "ebd0828e5645919f3e84674705537b6ea9b5f2a0"
+          ],
+          "source": {
+            "repoURL": ""
+          },
+          "sources": [
+            {
+              "chart": "metrics-server",
+              "helm": {
+                "releaseName": "metrics-server",
+                "valueFiles": [
+                  "$values/deploy/kind/metrics-server-values.yaml"
+                ]
+              },
+              "repoURL": "https://kubernetes-sigs.github.io/metrics-server/",
+              "targetRevision": "3.14.0"
+            },
+            {
+              "ref": "values",
+              "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+              "targetRevision": "main"
+            }
+          ]
+        }
+      },
+      "history": [
+        {
+          "deployStartedAt": "2026-12-09T07:02:01Z",
+          "deployedAt": "2026-12-09T07:02:02Z",
+          "id": 0,
+          "initiatedBy": {
+            "automated": true
+          },
+          "revisions": [
+            "3.14.0",
+            "ebd0828e5645919f3e84674705537b6ea9b5f2a0"
+          ],
+          "source": {
+            "repoURL": ""
+          },
+          "sources": [
+            {
+              "chart": "metrics-server",
+              "helm": {
+                "releaseName": "metrics-server",
+                "valueFiles": [
+                  "$values/deploy/kind/metrics-server-values.yaml"
+                ]
+              },
+              "repoURL": "https://kubernetes-sigs.github.io/metrics-server/",
+              "targetRevision": "3.14.0"
+            },
+            {
+              "ref": "values",
+              "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+              "targetRevision": "main"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "model-api",
+      "sources": [
+        {
+          "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+          "path": "deploy/charts/model-api",
+          "chart": null,
+          "targetRevision": "main",
+          "helm_parameters": []
+        }
+      ],
+      "sync": {
+        "comparedTo": {
+          "destination": {
+            "namespace": "serving",
+            "server": "https://kubernetes.default.svc"
+          },
+          "source": {
+            "helm": {
+              "releaseName": "model-api",
+              "valueFiles": [
+                "../../kind/model-api-values.yaml"
+              ]
+            },
+            "path": "deploy/charts/model-api",
+            "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+            "targetRevision": "main"
+          }
+        },
+        "revision": "2243b43d2e4b1267613b5234dbb06b9b52b046d2",
+        "status": "Synced"
+      },
+      "health": {
+        "lastTransitionTime": "2026-12-09T08:50:11Z",
+        "status": "Healthy"
+      },
+      "operationState": {
+        "finishedAt": "2026-12-09T08:25:45Z",
+        "message": "successfully synced (all tasks run)",
+        "operation": {
+          "initiatedBy": {
+            "automated": true
+          },
+          "retry": {
+            "backoff": {
+              "duration": "10s",
+              "factor": 2,
+              "maxDuration": "2m"
+            },
+            "limit": 3
+          },
+          "sync": {
+            "prune": true,
+            "revision": "2243b43d2e4b1267613b5234dbb06b9b52b046d2",
+            "source": {
+              "helm": {
+                "releaseName": "model-api",
+                "valueFiles": [
+                  "../../kind/model-api-values.yaml"
+                ]
+              },
+              "path": "deploy/charts/model-api",
+              "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+              "targetRevision": "main"
+            },
+            "syncOptions": [
+              "CreateNamespace=false"
+            ]
+          }
+        },
+        "phase": "Succeeded",
+        "startedAt": "2026-12-09T08:25:42Z",
+        "syncResult": {
+          "resources": [
+            {
+              "group": "",
+              "hookPhase": "Running",
+              "kind": "ConfigMap",
+              "message": "configmap/model-api-warmup unchanged",
+              "name": "model-api-warmup",
+              "namespace": "serving",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "",
+              "hookPhase": "Running",
+              "kind": "Service",
+              "message": "service/model-api unchanged",
+              "name": "model-api",
+              "namespace": "serving",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "",
+              "hookPhase": "Running",
+              "kind": "Service",
+              "message": "service/model-api-canary unchanged",
+              "name": "model-api-canary",
+              "namespace": "serving",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "autoscaling",
+              "hookPhase": "Running",
+              "kind": "HorizontalPodAutoscaler",
+              "message": "horizontalpodautoscaler.autoscaling/model-api unchanged",
+              "name": "model-api",
+              "namespace": "serving",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v2"
+            },
+            {
+              "group": "argoproj.io",
+              "hookPhase": "Running",
+              "images": [
+                "ghcr.io/diniz12/mlops-model-api@sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde"
+              ],
+              "kind": "Rollout",
+              "message": "rollout.argoproj.io/model-api configured",
+              "name": "model-api",
+              "namespace": "serving",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1alpha1"
+            },
+            {
+              "group": "monitoring.coreos.com",
+              "hookPhase": "Running",
+              "kind": "ServiceMonitor",
+              "message": "servicemonitor.monitoring.coreos.com/model-api unchanged",
+              "name": "model-api",
+              "namespace": "serving",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "argoproj.io",
+              "hookPhase": "Running",
+              "kind": "AnalysisTemplate",
+              "message": "analysistemplate.argoproj.io/model-api-readings unchanged",
+              "name": "model-api-readings",
+              "namespace": "serving",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1alpha1"
+            },
+            {
+              "group": "argoproj.io",
+              "hookPhase": "Running",
+              "kind": "AnalysisTemplate",
+              "message": "analysistemplate.argoproj.io/model-api-warmup unchanged",
+              "name": "model-api-warmup",
+              "namespace": "serving",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1alpha1"
+            }
+          ],
+          "revision": "2243b43d2e4b1267613b5234dbb06b9b52b046d2",
+          "source": {
+            "helm": {
+              "releaseName": "model-api",
+              "valueFiles": [
+                "../../kind/model-api-values.yaml"
+              ]
+            },
+            "path": "deploy/charts/model-api",
+            "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+            "targetRevision": "main"
+          }
+        }
+      },
+      "history": [
+        {
+          "deployStartedAt": "2026-12-09T07:06:29Z",
+          "deployedAt": "2026-12-09T07:06:31Z",
+          "id": 0,
+          "initiatedBy": {
+            "automated": true
+          },
+          "revision": "ebd0828e5645919f3e84674705537b6ea9b5f2a0",
+          "source": {
+            "helm": {
+              "releaseName": "model-api",
+              "valueFiles": [
+                "../../kind/model-api-values.yaml"
+              ]
+            },
+            "path": "deploy/charts/model-api",
+            "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+            "targetRevision": "main"
+          }
+        },
+        {
+          "deployStartedAt": "2026-12-09T08:25:42Z",
+          "deployedAt": "2026-12-09T08:25:45Z",
+          "id": 1,
+          "initiatedBy": {
+            "automated": true
+          },
+          "revision": "2243b43d2e4b1267613b5234dbb06b9b52b046d2",
+          "source": {
+            "helm": {
+              "releaseName": "model-api",
+              "valueFiles": [
+                "../../kind/model-api-values.yaml"
+              ]
+            },
+            "path": "deploy/charts/model-api",
+            "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+            "targetRevision": "main"
+          }
+        }
+      ]
+    },
+    {
+      "name": "monitoring-config",
+      "sources": [
+        {
+          "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+          "path": "monitoring",
+          "chart": null,
+          "targetRevision": "main",
+          "helm_parameters": []
+        }
+      ],
+      "sync": {
+        "comparedTo": {
+          "destination": {
+            "namespace": "monitoring",
+            "server": "https://kubernetes.default.svc"
+          },
+          "source": {
+            "path": "monitoring",
+            "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+            "targetRevision": "main"
+          }
+        },
+        "revision": "2243b43d2e4b1267613b5234dbb06b9b52b046d2",
+        "status": "Synced"
+      },
+      "health": {
+        "lastTransitionTime": "2026-12-09T07:06:12Z",
+        "status": "Healthy"
+      },
+      "operationState": {
+        "finishedAt": "2026-12-09T07:17:45Z",
+        "message": "successfully synced (all tasks run)",
+        "operation": {
+          "initiatedBy": {
+            "automated": true
+          },
+          "retry": {
+            "backoff": {
+              "duration": "10s",
+              "factor": 2,
+              "maxDuration": "2m"
+            },
+            "limit": 3
+          },
+          "sync": {
+            "prune": true,
+            "revision": "2272cc8bf5ef8f13b5f957bd8e2b38d4d7b79e41",
+            "source": {
+              "path": "monitoring",
+              "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+              "targetRevision": "main"
+            },
+            "syncOptions": [
+              "CreateNamespace=false"
+            ]
+          }
+        },
+        "phase": "Succeeded",
+        "startedAt": "2026-12-09T07:17:42Z",
+        "syncResult": {
+          "resources": [
+            {
+              "group": "",
+              "hookPhase": "Running",
+              "kind": "ConfigMap",
+              "message": "configmap/dashboard-airflow unchanged",
+              "name": "dashboard-airflow",
+              "namespace": "monitoring",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "",
+              "hookPhase": "Running",
+              "kind": "ConfigMap",
+              "message": "configmap/dashboard-model-api unchanged",
+              "name": "dashboard-model-api",
+              "namespace": "monitoring",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "",
+              "hookPhase": "Running",
+              "kind": "ConfigMap",
+              "message": "configmap/dashboard-cluster-resources unchanged",
+              "name": "dashboard-cluster-resources",
+              "namespace": "monitoring",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "monitoring.coreos.com",
+              "hookPhase": "Running",
+              "kind": "PrometheusRule",
+              "message": "prometheusrule.monitoring.coreos.com/airflow unchanged",
+              "name": "airflow",
+              "namespace": "monitoring",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "monitoring.coreos.com",
+              "hookPhase": "Running",
+              "kind": "ServiceMonitor",
+              "message": "servicemonitor.monitoring.coreos.com/airflow-statsd unchanged",
+              "name": "airflow-statsd",
+              "namespace": "monitoring",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "monitoring.coreos.com",
+              "hookPhase": "Running",
+              "kind": "PrometheusRule",
+              "message": "prometheusrule.monitoring.coreos.com/releases unchanged",
+              "name": "releases",
+              "namespace": "monitoring",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "monitoring.coreos.com",
+              "hookPhase": "Running",
+              "kind": "PrometheusRule",
+              "message": "prometheusrule.monitoring.coreos.com/drift created",
+              "name": "drift",
+              "namespace": "monitoring",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "monitoring.coreos.com",
+              "hookPhase": "Running",
+              "kind": "PrometheusRule",
+              "message": "prometheusrule.monitoring.coreos.com/model-api unchanged",
+              "name": "model-api",
+              "namespace": "monitoring",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "monitoring.coreos.com",
+              "hookPhase": "Running",
+              "kind": "PrometheusRule",
+              "message": "prometheusrule.monitoring.coreos.com/platform unchanged",
+              "name": "platform",
+              "namespace": "monitoring",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            }
+          ],
+          "revision": "2272cc8bf5ef8f13b5f957bd8e2b38d4d7b79e41",
+          "source": {
+            "path": "monitoring",
+            "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+            "targetRevision": "main"
+          }
+        }
+      },
+      "history": [
+        {
+          "deployStartedAt": "2026-12-09T07:06:11Z",
+          "deployedAt": "2026-12-09T07:06:13Z",
+          "id": 0,
+          "initiatedBy": {
+            "automated": true
+          },
+          "revision": "ebd0828e5645919f3e84674705537b6ea9b5f2a0",
+          "source": {
+            "path": "monitoring",
+            "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+            "targetRevision": "main"
+          }
+        },
+        {
+          "deployStartedAt": "2026-12-09T07:17:42Z",
+          "deployedAt": "2026-12-09T07:17:45Z",
+          "id": 1,
+          "initiatedBy": {
+            "automated": true
+          },
+          "revision": "2272cc8bf5ef8f13b5f957bd8e2b38d4d7b79e41",
+          "source": {
+            "path": "monitoring",
+            "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+            "targetRevision": "main"
+          }
+        }
+      ]
+    },
+    {
+      "name": "pushgateway",
+      "sources": [
+        {
+          "repoURL": "https://prometheus-community.github.io/helm-charts",
+          "path": null,
+          "chart": "prometheus-pushgateway",
+          "targetRevision": "3.11.2",
+          "helm_parameters": []
+        },
+        {
+          "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+          "path": null,
+          "chart": null,
+          "targetRevision": "main",
+          "helm_parameters": []
+        }
+      ],
+      "sync": {
+        "comparedTo": {
+          "destination": {
+            "namespace": "monitoring",
+            "server": "https://kubernetes.default.svc"
+          },
+          "source": {
+            "repoURL": ""
+          },
+          "sources": [
+            {
+              "chart": "prometheus-pushgateway",
+              "helm": {
+                "releaseName": "pushgateway",
+                "valueFiles": [
+                  "$values/deploy/kind/pushgateway-values.yaml"
+                ]
+              },
+              "repoURL": "https://prometheus-community.github.io/helm-charts",
+              "targetRevision": "3.11.2"
+            },
+            {
+              "ref": "values",
+              "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+              "targetRevision": "main"
+            }
+          ]
+        },
+        "revisions": [
+          "3.11.2",
+          "2243b43d2e4b1267613b5234dbb06b9b52b046d2"
+        ],
+        "status": "Synced"
+      },
+      "health": {
+        "lastTransitionTime": "2026-12-09T07:04:23Z",
+        "status": "Healthy"
+      },
+      "operationState": {
+        "finishedAt": "2026-12-09T07:04:06Z",
+        "message": "successfully synced (all tasks run)",
+        "operation": {
+          "initiatedBy": {
+            "automated": true
+          },
+          "retry": {
+            "backoff": {
+              "duration": "10s",
+              "factor": 2,
+              "maxDuration": "2m"
+            },
+            "limit": 3
+          },
+          "sync": {
+            "prune": true,
+            "revisions": [
+              "3.11.2",
+              "ebd0828e5645919f3e84674705537b6ea9b5f2a0"
+            ],
+            "sources": [
+              {
+                "chart": "prometheus-pushgateway",
+                "helm": {
+                  "releaseName": "pushgateway",
+                  "valueFiles": [
+                    "$values/deploy/kind/pushgateway-values.yaml"
+                  ]
+                },
+                "repoURL": "https://prometheus-community.github.io/helm-charts",
+                "targetRevision": "3.11.2"
+              },
+              {
+                "ref": "values",
+                "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+                "targetRevision": "main"
+              }
+            ],
+            "syncOptions": [
+              "CreateNamespace=false"
+            ]
+          }
+        },
+        "phase": "Succeeded",
+        "startedAt": "2026-12-09T07:04:06Z",
+        "syncResult": {
+          "resources": [
+            {
+              "group": "",
+              "hookPhase": "Running",
+              "kind": "ServiceAccount",
+              "message": "serviceaccount/pushgateway created",
+              "name": "pushgateway",
+              "namespace": "monitoring",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "",
+              "hookPhase": "Running",
+              "kind": "Service",
+              "message": "service/pushgateway created",
+              "name": "pushgateway",
+              "namespace": "monitoring",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "apps",
+              "hookPhase": "Running",
+              "images": [
+                "quay.io/prometheus/pushgateway:v1.11.4"
+              ],
+              "kind": "Deployment",
+              "message": "deployment.apps/pushgateway created",
+              "name": "pushgateway",
+              "namespace": "monitoring",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            },
+            {
+              "group": "monitoring.coreos.com",
+              "hookPhase": "Running",
+              "kind": "ServiceMonitor",
+              "message": "servicemonitor.monitoring.coreos.com/pushgateway created",
+              "name": "pushgateway",
+              "namespace": "monitoring",
+              "status": "Synced",
+              "syncPhase": "Sync",
+              "version": "v1"
+            }
+          ],
+          "revision": "",
+          "revisions": [
+            "3.11.2",
+            "ebd0828e5645919f3e84674705537b6ea9b5f2a0"
+          ],
+          "source": {
+            "repoURL": ""
+          },
+          "sources": [
+            {
+              "chart": "prometheus-pushgateway",
+              "helm": {
+                "releaseName": "pushgateway",
+                "valueFiles": [
+                  "$values/deploy/kind/pushgateway-values.yaml"
+                ]
+              },
+              "repoURL": "https://prometheus-community.github.io/helm-charts",
+              "targetRevision": "3.11.2"
+            },
+            {
+              "ref": "values",
+              "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+              "targetRevision": "main"
+            }
+          ]
+        }
+      },
+      "history": [
+        {
+          "deployStartedAt": "2026-12-09T07:04:06Z",
+          "deployedAt": "2026-12-09T07:04:06Z",
+          "id": 0,
+          "initiatedBy": {
+            "automated": true
+          },
+          "revisions": [
+            "3.11.2",
+            "ebd0828e5645919f3e84674705537b6ea9b5f2a0"
+          ],
+          "source": {
+            "repoURL": ""
+          },
+          "sources": [
+            {
+              "chart": "prometheus-pushgateway",
+              "helm": {
+                "releaseName": "pushgateway",
+                "valueFiles": [
+                  "$values/deploy/kind/pushgateway-values.yaml"
+                ]
+              },
+              "repoURL": "https://prometheus-community.github.io/helm-charts",
+              "targetRevision": "3.11.2"
+            },
+            {
+              "ref": "values",
+              "repoURL": "https://github.com/DINIZ12/gitops-mlops-framework.git",
+              "targetRevision": "main"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

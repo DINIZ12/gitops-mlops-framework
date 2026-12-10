@@ -1,0 +1,74 @@
+{
+  "month": "2026-06",
+  "generated_at": "2026-12-10T02:29:02+00:00",
+  "champion_version": "9",
+  "reference_mae": 3.017834373812669,
+  "reference_validation_month": "2026-06",
+  "champion_mae": 3.017834373812669,
+  "ratio": 1.0,
+  "margin": 0.1,
+  "performance_condition": false,
+  "rows": 40995,
+  "online": {
+    "mae": 3.0593943575312452,
+    "per_version": {
+      "8": {
+        "mae": 3.0593943575312452,
+        "matched": 40995
+      }
+    },
+    "matched": 40995,
+    "unmatched_log": 1653,
+    "unmatched_labels": 0,
+    "excluded_keys": 0,
+    "excluded_records": 0
+  },
+  "prediction_log": {
+    "start": "2026-06-01",
+    "end": "2026-07-01",
+    "objects": 30,
+    "records": 42648,
+    "live_records": 42648,
+    "warmup_records_excluded": 0,
+    "unparsed_records": 0,
+    "unreadable_objects": 0,
+    "duplicates_dropped": 0
+  },
+  "status": "ok",
+  "tracking": {
+    "experiment": "nyc-green-duration-monitoring",
+    "run_id": "c8df74047222481fb2eb7296acb65c26"
+  },
+  "cost": {
+    "wall_time_s": 29.12860010199074,
+    "cpu_time_s": 28.62,
+    "cpu_utilisation": 0.9825394938235984,
+    "peak_rss_mb": 570.875,
+    "process_peak_rss_mb": 570.875,
+    "rss_method": "sampled RSS every 0.1s in a background thread (peak_rss_mb); OS peak counter for the process lifetime (process_peak_rss_mb)",
+    "energy_kwh": 0.00010283526133546697,
+    "emissions_kg_co2eq": 4.777582272279925e-05,
+    "energy_detail": {
+      "codecarbon_version": "3.3.2",
+      "tracking_mode": "process",
+      "cpu_energy_kwh": 2.2301244071581155e-05,
+      "ram_energy_kwh": 8.053401726388581e-05,
+      "gpu_energy_kwh": 0.0,
+      "cpu_power_w": 6.869114502221734,
+      "ram_power_w": 10.0,
+      "gpu_power_w": 0.0,
+      "cpu_model": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
+      "gpu_model": "",
+      "cpu_measurement": "cpu_load",
+      "duration_s": 29.134347868995974,
+      "pue": 1.0
+    },
+    "energy_error": null,
+    "country_iso_code": "TUR"
+  },
+  "pushgateway": {
+    "pushed": true,
+    "job": "mlops_monitoring_performance",
+    "reason": null
+  }
+}
