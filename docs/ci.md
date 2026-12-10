@@ -93,7 +93,9 @@ repository in `%LOCALAPPDATA%\mlops-ci\trivy-cache` (`--trivy-cache` to change i
 runner never pushes, never touches the Compose project and never prunes anything.
 
 Differences from GitHub: locally `uv run --no-sync` uses the existing `.venv` (run
-`uv sync --frozen --all-extras --all-packages` first on a fresh clone); gitleaks scans the
+`uv sync --frozen --all-extras --all-packages` first on a fresh clone, and again after every
+change of `uv.lock` or `pyproject.toml`: the runner does not sync the environment, and a
+package missing from it fails the stage that imports it, see `docs/issues/ci.md`); gitleaks scans the
 committed history only (as on GitHub), not uncommitted edits; the local run lints the whole
 working tree, including other people's uncommitted files.
 
