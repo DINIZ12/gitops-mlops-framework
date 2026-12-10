@@ -1,0 +1,1 @@
+{"model": "nyc-green-duration", "version": 1, "alias": "challenger", "aliases_before": {"champion": "9"}, "aliases_after": {"challenger": "1", "champion": "9"}, "utc": "2026-12-10T07:58:01+00:00", "note": "set by hand as the precondition of the manual-approval test (promotion accepts only a challenger)"}
