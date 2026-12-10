@@ -18,9 +18,11 @@ designs or prove an effect.
   `common.rules`, `common.schema.enforce_schema`, `validation.pipeline.validate_month` and
   `common.storage.DataStore`. It does not change any of them.
 - It works in-process. It uses no Docker container and no MLflow server.
-- Every number in `reports/robustness/` and `reports/robustness-20261207/` comes from a run of
-  the commands below. `reports/robustness/` is the first run (2026-11-12), on which the report
-  text is based; `reports/robustness-20261207/` is the re-run described at the end of this file.
+- Every number in `reports/robustness/`, `reports/robustness-20261207/` and
+  `reports/robustness-20261210/` comes from a run of the commands below. `reports/robustness/`
+  is the first run (2026-11-12), on which the report text is based;
+  `reports/robustness-20261207/` and `reports/robustness-20261210/` are the re-runs described
+  near the end of this file.
 
 | Module | Role |
 |---|---|
@@ -130,9 +132,10 @@ output. It does not overwrite any older result.
   zones 1 (EWR), 132 (JFK) and 138 (LaGuardia). Green taxis may not pick up street hails at
   the airports, so only 4 airport pick-ups fall in a 7-day window (12 in December 2023), and
   each one was repeated many times: the scenario was driven by very few trips (issue O11).
-  The recorded R5 results and the stored dataset `S2_categorical_airport_pickups` below and
-  under `data/scenarios/` come from that first definition; a run with the new definition
-  writes a new folder and does not overwrite them.
+  The R5 results of the first run and of the re-run of 2026-12-07, and the stored dataset
+  `S2_categorical_airport_pickups` under `data/scenarios/`, come from that first definition.
+  The re-run of 2026-12-10 is the first with the new definition: it wrote
+  `S2_categorical_queens_pickups` and did not overwrite the old dataset.
 - **S3, temporal shift.** The same resampling, with weight 3 for pick-up hours 0-5 (the
   `night` band).
 - **S4, concept shift.** The busiest pick-up zones are the smallest set of zones, in decreasing
@@ -236,6 +239,56 @@ The whole harness was run again with `uv run python -m harness run --all` into a
   run (sum 922.8 s) are not comparable, because its fits came from the cache.
 - **Result.** The CSV values behind the numbers listed under "Results (first run, 2026-11-12)" are reproduced with the
   changed code, the contract hash included. The new CSV files carry the same values.
+
+## Re-run of 2026-12-10 (final state)
+
+The harness was run again on 10 December with `run --all` and then `summary` into a new folder,
+`reports/robustness-20261210/`, at commit `697e5a9` with a clean tree (`git_commit` and
+`git_dirty` false in every check of `summary.json`). The console is
+`reports/robustness-20261210/console.txt`: started 08:20:45, `harness run exit=127` at 09:02:48,
+`harness summary exit=0` at 09:02:51. The runs of 12 November and 7 December are not changed.
+The values compared below are those under `results` in each check's JSON file, without times
+and cache states (`fit_wall_s`, `fit_cpu_s`, `fit_seconds`, `from_cache`, `fit_dir`).
+
+- **Done and identical.** The ten checks M0, V1, V2 and R1 to R7 are `done`. Every result value
+  of V2, R1, R2, R3, R4, R6 and R7 equals that of the re-run of 2026-12-07. M0 gives MAE
+  2.668716115371728, equal to `reference_mae` and to the MAE after a reload, with 2,996 trees;
+  its fit came from the fit cache (`from_cache` true, wall time 11.8 s). The MAEs of V1 and of
+  R5, apart from the scenario S2, are unchanged.
+- **Behaviour test (iv).** M0's behaviour result has two new fields, `non_positive_share` 0.0
+  and `max_non_positive_share` 0.0001. In V1 the folds 2023-05 to 2023-09 now have
+  `behaviour_passed` true; on 7 December each failed because of one raw prediction <= 0
+  (minimum -0.3487, -0.1483, -0.1022, -0.0667, -0.0989). In R5 the later months 2024-01, 2025-01
+  and 2026-01 now pass (2, 1 and 2 raw predictions <= 0, minimum -0.2006, -0.3543, -0.9222). The
+  minimum raw predictions are the same in both runs; only these verdicts changed. Cause: pull
+  request #12 (commit `d6592e8`, "Make the behaviour test share-based, redefine scenario S2,
+  record O9 and O11 evidence") changed `training/gate.py` and `configs/training.yaml` after the
+  run of 7 December: the positivity part of (iv) passes when at most
+  `gate.behaviour.max_non_positive_share` (0.0001) of the raw predictions are <= 0, where before
+  every raw prediction had to be > 0 (issue O8, `docs/issues/training.md`).
+- **Scenario S2.** The same pull request #12 changed `harness/checks/shift.py`: S2 is now the
+  Queens pick-ups with weight 3 (`S2_categorical_queens_pickups`) instead of the airport zones
+  1, 132 and 138 with weight 50 (`S2_categorical_airport_pickups`; see "Scenario definitions").
+  R5, row S2 (shares and percentages rounded):
+
+| S2 | 7 December: airport zones, weight 50 | 10 December: Queens, weight 3 |
+|---|---|---|
+| Target rows before resampling | 12 | 15,262 |
+| Share before -> after (expected after) | 0.000203 -> 0.010125 (0.010059) | 0.258411 -> 0.509372 (0.511090) |
+| Distinct target rows after | 12 | 13,089 |
+| M0 MAE (change) | 2.676299874631159 (+0.28 %) | 2.790170020834566 (+4.55 %) |
+| B0 MAE (change) | 4.161179684281223 (+1.17 %) | 4.291210640975715 (+4.33 %) |
+
+- **Stop during PR7A.** `run --all` runs every check of the harness in order, so after R7 it
+  started PR7A; PR7B and L0 would have followed. These three were not part of the planned re-run:
+  their results of record are `reports/detection-20261208/` (PR7A, PR7B, `docs/detection.md`)
+  and `reports/baseline-l0-20261209/` (L0). The process was stopped by hand at 09:02:48, during
+  the first fit of PR7A (last console lines: "champion of 2024-07: fit of batch 2024-06", then
+  `harness run exit=127`). No PR7A file was written, and the summary lists PR7A, PR7B and L0 as
+  `not run`. This is not the failure of a check.
+- **Wall time.** The sum of `wall_time_s` over the ten checks in `summary.json` is 2,398.0 s
+  (M0 11.8, V1 1,398.6, V2 625.7, R1 52.1, R2 55.2, R3 30.4, R4 118.6, R5 103.3, R6 0.8, R7 1.5),
+  computed here, on a shared machine.
 
 ## Faulty model versions
 
