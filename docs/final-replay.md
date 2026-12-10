@@ -424,5 +424,6 @@ and are not committed (`docs/replay.md`, "Local-only files"); their indexes are.
 - Timed deployment through CI/CD and Argo CD: docs/cluster.md. Local CI runs and faulty-change
   self-test of 10 December: docs/ci.md. Supplementary load test at 60 to 90 requests/s:
   docs/load-test.md.
-- Not covered yet: the harness re-run and the final rebuild check. Their results come in a later
-  pull request.
+- Harness re-run of 10 December (M0, V1, V2, R1 to R7, `reports/robustness-20261210/`):
+  docs/robustness.md, "Re-run of 2026-12-10".
+- Not covered yet: the final rebuild check. Its results come in a later pull request.
