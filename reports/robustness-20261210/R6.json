@@ -1,0 +1,222 @@
+{
+  "check": "R6",
+  "title": "Extreme but valid requests through the serving feature path",
+  "fingerprint": "d2f48ac159730193e01ef3cd41cb0486de14bb9ba47d7d69e3e5214d30151886",
+  "created_at": "2026-12-10T09:00:47+00:00",
+  "git_commit": "697e5a97beaeb08d5e5182545c79cf7765f54ae5",
+  "git_dirty": false,
+  "framework_source_sha256": "1fa26a1b33ab11d6d636d86bdb34499d303637e5d96452d7a28156a028e7db8a",
+  "fit_code_sha256": "4e828913d0665403227073b8c99bc0cf3b22944c51dc7868a28c640807312eeb",
+  "harness_source_sha256": "b75987fd14e478352ca9187f014097cabea12252f590503465a1e687a7a66b4e",
+  "training_config_sha256": "5ca8fd9b17fe0190d66377736a162b3cb5b4f698fa68ea1bde0ef95b69bb7b8c",
+  "contract_sha256": "6084d0c34a11d38ed840bc3acefc1e34cc84da814caebf0da096fe142c20a628",
+  "monitoring_config_sha256": "cdb181f8456833afb444bc79da21589a4f2453e79b9413b65e7f8025b5e601cb",
+  "seed": 42,
+  "wall_time_s": 0.7755945999961114,
+  "timing_note": "wall times were taken on a shared 8-core laptop while other jobs (Docker services, other engineers' builds and tests) were running; treat them as indicative only",
+  "parameters": {
+    "distances": [
+      0.01,
+      0.1,
+      1.0,
+      10.0,
+      50.0,
+      100.0
+    ],
+    "zone_cases": [
+      [
+        "typical_74_75",
+        74,
+        75
+      ],
+      [
+        "same_zone_74_74",
+        74,
+        74
+      ],
+      [
+        "airport_jfk_to_manhattan_132_230",
+        132,
+        230
+      ],
+      [
+        "unknown_264_264",
+        264,
+        264
+      ],
+      [
+        "unknown_265_265",
+        265,
+        265
+      ]
+    ]
+  },
+  "results": {
+    "requests": 4320,
+    "all_finite": true,
+    "prediction_range": {
+      "n": 4320,
+      "non_finite": 0,
+      "non_finite_share": 0.0,
+      "below_min_share": 0.011111111111111112,
+      "above_max_share": 0.0,
+      "outside_share": 0.011111111111111112,
+      "min": 0.7153658751008565,
+      "max": 57.949990400839894
+    },
+    "would_be_clipped_share": 0.011111111111111112,
+    "mean_by_distance": {
+      "0.01": 3.333794545834481,
+      "0.1": 3.333794545834481,
+      "1.0": 6.099033465057725,
+      "10.0": 30.20417727050949,
+      "50.0": 44.696802505168584,
+      "100.0": 44.696802505168584
+    },
+    "mean_rises_with_distance": true,
+    "mean_by_distance_monotone_per_zone_case": {
+      "airport_jfk_to_manhattan_132_230": true,
+      "same_zone_74_74": true,
+      "typical_74_75": true,
+      "unknown_264_264": true,
+      "unknown_265_265": true
+    },
+    "series_non_monotone_in_distance": 0,
+    "series_total": 720,
+    "outside_by_zone_case": {
+      "airport_jfk_to_manhattan_132_230": 0.0,
+      "same_zone_74_74": 0.037037037037037035,
+      "typical_74_75": 0.0,
+      "unknown_264_264": 0.0,
+      "unknown_265_265": 0.018518518518518517
+    },
+    "lowest": [
+      {
+        "zone_case": "unknown_265_265",
+        "day_type": "weekend",
+        "optional": "present",
+        "pickup_datetime": "2023-12-09 03:00:00",
+        "trip_distance": 0.01,
+        "prediction": 0.7153658751008565
+      },
+      {
+        "zone_case": "unknown_265_265",
+        "day_type": "weekend",
+        "optional": "present",
+        "pickup_datetime": "2023-12-09 03:00:00",
+        "trip_distance": 0.1,
+        "prediction": 0.7153658751008565
+      },
+      {
+        "zone_case": "unknown_265_265",
+        "day_type": "weekend",
+        "optional": "present",
+        "pickup_datetime": "2023-12-09 04:00:00",
+        "trip_distance": 0.01,
+        "prediction": 0.7175168812096244
+      },
+      {
+        "zone_case": "unknown_265_265",
+        "day_type": "weekend",
+        "optional": "present",
+        "pickup_datetime": "2023-12-09 04:00:00",
+        "trip_distance": 0.1,
+        "prediction": 0.7175168812096244
+      },
+      {
+        "zone_case": "unknown_265_265",
+        "day_type": "weekend",
+        "optional": "present",
+        "pickup_datetime": "2023-12-09 05:00:00",
+        "trip_distance": 0.1,
+        "prediction": 0.748367864942525
+      }
+    ],
+    "highest": [
+      {
+        "zone_case": "airport_jfk_to_manhattan_132_230",
+        "day_type": "weekday",
+        "optional": "missing",
+        "pickup_datetime": "2023-12-06 14:00:00",
+        "trip_distance": 100.0,
+        "prediction": 57.27288201672702
+      },
+      {
+        "zone_case": "unknown_264_264",
+        "day_type": "weekday",
+        "optional": "missing",
+        "pickup_datetime": "2023-12-06 15:00:00",
+        "trip_distance": 50.0,
+        "prediction": 57.447014127578555
+      },
+      {
+        "zone_case": "unknown_264_264",
+        "day_type": "weekday",
+        "optional": "missing",
+        "pickup_datetime": "2023-12-06 15:00:00",
+        "trip_distance": 100.0,
+        "prediction": 57.447014127578555
+      },
+      {
+        "zone_case": "airport_jfk_to_manhattan_132_230",
+        "day_type": "weekday",
+        "optional": "missing",
+        "pickup_datetime": "2023-12-06 15:00:00",
+        "trip_distance": 50.0,
+        "prediction": 57.949990400839894
+      },
+      {
+        "zone_case": "airport_jfk_to_manhattan_132_230",
+        "day_type": "weekday",
+        "optional": "missing",
+        "pickup_datetime": "2023-12-06 15:00:00",
+        "trip_distance": 100.0,
+        "prediction": 57.949990400839894
+      }
+    ],
+    "unseen_categories": {
+      "PULocationID": 0,
+      "DOLocationID": 0,
+      "zone_pair": 1728,
+      "hour_band": 0,
+      "RatecodeID": 0,
+      "trip_type": 0,
+      "VendorID": 0
+    },
+    "model_inputs": [
+      "PULocationID",
+      "DOLocationID",
+      "zone_pair",
+      "trip_distance",
+      "pickup_hour",
+      "hour_band",
+      "day_of_week",
+      "is_weekend",
+      "is_holiday",
+      "passenger_count",
+      "RatecodeID",
+      "trip_type",
+      "VendorID",
+      "missing_block"
+    ]
+  },
+  "table": [
+    {
+      "requests": 4320,
+      "all_finite": true,
+      "min_prediction": 0.7153658751008565,
+      "max_prediction": 57.949990400839894,
+      "below_1_share": 0.011111111111111112,
+      "above_60_share": 0.0,
+      "would_be_clipped_share": 0.011111111111111112,
+      "mean_rises_with_distance": true,
+      "series_non_monotone": "0/720"
+    }
+  ],
+  "notes": [
+    "Grid: 6 distances x 5 zone cases x 24 hours x 3 day types x 2 optional-field states, VendorID 2.",
+    "A series is one (zone case, day, hour, optional state) across the six distances.",
+    "The model has no monotone constraint, so a non-monotone series is a finding, not a bug in the harness."
+  ],
+  "csv": "R6.csv"
+}

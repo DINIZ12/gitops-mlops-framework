@@ -1,0 +1,1759 @@
+{
+  "kind": "List",
+  "projection": "pod",
+  "items": [
+    {
+      "namespace": "argo-rollouts",
+      "name": "argo-rollouts-576cd54cd8-5tnqf",
+      "phase": "Running",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T07:06:18Z",
+      "startTime": "2026-12-09T07:06:18Z",
+      "owners": [
+        {
+          "kind": "ReplicaSet",
+          "name": "argo-rollouts-576cd54cd8"
+        }
+      ],
+      "labels": {
+        "app.kubernetes.io/component": "rollouts-controller",
+        "app.kubernetes.io/instance": "argo-rollouts",
+        "app.kubernetes.io/name": "argo-rollouts",
+        "pod-template-hash": "576cd54cd8"
+      },
+      "containers": [
+        {
+          "name": "argo-rollouts",
+          "image": "quay.io/argoproj/argo-rollouts:v1.10.2",
+          "imageID": "quay.io/argoproj/argo-rollouts@sha256:2a395642ea411ae7b09274a560c3934b16134dfe36f5ffaaa6054c8a21a2eecf",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T07:06:26Z"
+            }
+          },
+          "requests": {
+            "cpu": "20m",
+            "memory": "64Mi"
+          },
+          "limits": {
+            "cpu": "300m",
+            "memory": "256Mi"
+          }
+        }
+      ]
+    },
+    {
+      "namespace": "argocd",
+      "name": "argocd-application-controller-0",
+      "phase": "Running",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T07:01:37Z",
+      "startTime": "2026-12-09T07:01:37Z",
+      "owners": [
+        {
+          "kind": "StatefulSet",
+          "name": "argocd-application-controller"
+        }
+      ],
+      "labels": {
+        "app.kubernetes.io/component": "application-controller",
+        "app.kubernetes.io/instance": "argocd",
+        "app.kubernetes.io/managed-by": "Helm",
+        "app.kubernetes.io/name": "argocd-application-controller",
+        "app.kubernetes.io/part-of": "argocd",
+        "app.kubernetes.io/version": "v3.6.3",
+        "apps.kubernetes.io/pod-index": "0",
+        "controller-revision-hash": "argocd-application-controller-5bdf955d47",
+        "statefulset.kubernetes.io/pod-name": "argocd-application-controller-0"
+      },
+      "containers": [
+        {
+          "name": "application-controller",
+          "image": "quay.io/argoproj/argocd:v3.6.3",
+          "imageID": "quay.io/argoproj/argocd@sha256:f2e45010dbd6aeff01b845d212b436b2d8e7f44d90d437274906c2ab21e59e0d",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T07:01:38Z"
+            }
+          },
+          "requests": {
+            "cpu": "100m",
+            "memory": "256Mi"
+          },
+          "limits": {
+            "cpu": "500m",
+            "memory": "640Mi"
+          }
+        }
+      ]
+    },
+    {
+      "namespace": "argocd",
+      "name": "argocd-redis-7cc9fcc4df-kx42x",
+      "phase": "Running",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T07:01:37Z",
+      "startTime": "2026-12-09T07:01:37Z",
+      "owners": [
+        {
+          "kind": "ReplicaSet",
+          "name": "argocd-redis-7cc9fcc4df"
+        }
+      ],
+      "labels": {
+        "app.kubernetes.io/component": "redis",
+        "app.kubernetes.io/instance": "argocd",
+        "app.kubernetes.io/managed-by": "Helm",
+        "app.kubernetes.io/name": "argocd-redis",
+        "app.kubernetes.io/part-of": "argocd",
+        "app.kubernetes.io/version": "v3.6.3",
+        "pod-template-hash": "7cc9fcc4df"
+      },
+      "containers": [
+        {
+          "name": "redis",
+          "image": "ecr-public.aws.com/docker/library/redis:8.6.4-alpine",
+          "imageID": "ecr-public.aws.com/docker/library/redis@sha256:2cc044fc5a07c9b701f8f1255a309ae9ad7856e694ac03513bf3648c01e40763",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T07:01:45Z"
+            }
+          },
+          "requests": {
+            "cpu": "20m",
+            "memory": "32Mi"
+          },
+          "limits": {
+            "cpu": "100m",
+            "memory": "128Mi"
+          }
+        }
+      ]
+    },
+    {
+      "namespace": "argocd",
+      "name": "argocd-repo-server-7ccb5b765f-4jb4x",
+      "phase": "Running",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T07:01:37Z",
+      "startTime": "2026-12-09T07:01:37Z",
+      "owners": [
+        {
+          "kind": "ReplicaSet",
+          "name": "argocd-repo-server-7ccb5b765f"
+        }
+      ],
+      "labels": {
+        "app.kubernetes.io/component": "repo-server",
+        "app.kubernetes.io/instance": "argocd",
+        "app.kubernetes.io/managed-by": "Helm",
+        "app.kubernetes.io/name": "argocd-repo-server",
+        "app.kubernetes.io/part-of": "argocd",
+        "app.kubernetes.io/version": "v3.6.3",
+        "pod-template-hash": "7ccb5b765f"
+      },
+      "containers": [
+        {
+          "name": "repo-server",
+          "image": "quay.io/argoproj/argocd:v3.6.3",
+          "imageID": "quay.io/argoproj/argocd@sha256:f2e45010dbd6aeff01b845d212b436b2d8e7f44d90d437274906c2ab21e59e0d",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T07:01:44Z"
+            }
+          },
+          "requests": {
+            "cpu": "50m",
+            "memory": "128Mi"
+          },
+          "limits": {
+            "cpu": "500m",
+            "memory": "512Mi"
+          }
+        }
+      ]
+    },
+    {
+      "namespace": "argocd",
+      "name": "argocd-server-7cf8c6cb75-j8s9b",
+      "phase": "Running",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T07:01:37Z",
+      "startTime": "2026-12-09T07:01:37Z",
+      "owners": [
+        {
+          "kind": "ReplicaSet",
+          "name": "argocd-server-7cf8c6cb75"
+        }
+      ],
+      "labels": {
+        "app.kubernetes.io/component": "server",
+        "app.kubernetes.io/instance": "argocd",
+        "app.kubernetes.io/managed-by": "Helm",
+        "app.kubernetes.io/name": "argocd-server",
+        "app.kubernetes.io/part-of": "argocd",
+        "app.kubernetes.io/version": "v3.6.3",
+        "pod-template-hash": "7cf8c6cb75"
+      },
+      "containers": [
+        {
+          "name": "server",
+          "image": "quay.io/argoproj/argocd:v3.6.3",
+          "imageID": "quay.io/argoproj/argocd@sha256:f2e45010dbd6aeff01b845d212b436b2d8e7f44d90d437274906c2ab21e59e0d",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T07:01:38Z"
+            }
+          },
+          "requests": {
+            "cpu": "50m",
+            "memory": "128Mi"
+          },
+          "limits": {
+            "cpu": "300m",
+            "memory": "256Mi"
+          }
+        }
+      ]
+    },
+    {
+      "namespace": "kube-system",
+      "name": "coredns-559f6c778d-wjmqb",
+      "phase": "Running",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T06:52:41Z",
+      "startTime": "2026-12-09T06:52:52Z",
+      "owners": [
+        {
+          "kind": "ReplicaSet",
+          "name": "coredns-559f6c778d"
+        }
+      ],
+      "labels": {
+        "k8s-app": "kube-dns",
+        "pod-template-hash": "559f6c778d"
+      },
+      "containers": [
+        {
+          "name": "coredns",
+          "image": "registry.k8s.io/coredns/coredns:v1.14.6",
+          "imageID": "sha256:520212b8b0fcd9309d7362d592f513b72880fa5a4e9e8b91442e7ee3b622c6a9",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T06:52:53Z"
+            }
+          },
+          "requests": {
+            "cpu": "100m",
+            "memory": "70Mi"
+          },
+          "limits": {
+            "memory": "170Mi"
+          }
+        }
+      ]
+    },
+    {
+      "namespace": "kube-system",
+      "name": "coredns-559f6c778d-wm979",
+      "phase": "Running",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T06:52:41Z",
+      "startTime": "2026-12-09T06:52:52Z",
+      "owners": [
+        {
+          "kind": "ReplicaSet",
+          "name": "coredns-559f6c778d"
+        }
+      ],
+      "labels": {
+        "k8s-app": "kube-dns",
+        "pod-template-hash": "559f6c778d"
+      },
+      "containers": [
+        {
+          "name": "coredns",
+          "image": "registry.k8s.io/coredns/coredns:v1.14.6",
+          "imageID": "sha256:520212b8b0fcd9309d7362d592f513b72880fa5a4e9e8b91442e7ee3b622c6a9",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T06:52:53Z"
+            }
+          },
+          "requests": {
+            "cpu": "100m",
+            "memory": "70Mi"
+          },
+          "limits": {
+            "memory": "170Mi"
+          }
+        }
+      ]
+    },
+    {
+      "namespace": "kube-system",
+      "name": "etcd-mlops-control-plane",
+      "phase": "Running",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T06:52:32Z",
+      "startTime": "2026-12-09T06:52:32Z",
+      "owners": [
+        {
+          "kind": "Node",
+          "name": "mlops-control-plane"
+        }
+      ],
+      "labels": {
+        "component": "etcd",
+        "tier": "control-plane"
+      },
+      "containers": [
+        {
+          "name": "etcd",
+          "image": "registry.k8s.io/etcd:3.7.0-0",
+          "imageID": "sha256:270fbeb69717150d82de2f31e6d6a93a6a60f8843d63df68cebe33c4b59c5f78",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T06:52:28Z"
+            }
+          },
+          "requests": {
+            "cpu": "100m",
+            "memory": "100Mi"
+          },
+          "limits": null
+        }
+      ]
+    },
+    {
+      "namespace": "kube-system",
+      "name": "kindnet-zm64c",
+      "phase": "Running",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T06:52:41Z",
+      "startTime": "2026-12-09T06:52:41Z",
+      "owners": [
+        {
+          "kind": "DaemonSet",
+          "name": "kindnet"
+        }
+      ],
+      "labels": {
+        "app": "kindnet",
+        "controller-revision-hash": "66cf7bcf58",
+        "k8s-app": "kindnet",
+        "pod-template-generation": "1",
+        "tier": "node"
+      },
+      "containers": [
+        {
+          "name": "kindnet-cni",
+          "image": "docker.io/kindest/kindnetd:v20260820-69b56db7",
+          "imageID": "sha256:4626fe10df5b930638e6e1662143ee1c7a698de6174fdb61a8ce658e688be2cd",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T06:52:42Z"
+            }
+          },
+          "requests": {
+            "cpu": "100m",
+            "memory": "50Mi"
+          },
+          "limits": null
+        }
+      ]
+    },
+    {
+      "namespace": "kube-system",
+      "name": "kube-apiserver-mlops-control-plane",
+      "phase": "Running",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T06:52:32Z",
+      "startTime": "2026-12-09T06:52:32Z",
+      "owners": [
+        {
+          "kind": "Node",
+          "name": "mlops-control-plane"
+        }
+      ],
+      "labels": {
+        "component": "kube-apiserver",
+        "tier": "control-plane"
+      },
+      "containers": [
+        {
+          "name": "kube-apiserver",
+          "image": "registry.k8s.io/kube-apiserver:v1.37.0",
+          "imageID": "docker.io/library/import-2026-08-26@sha256:eff360f86083f21c9ceaa64cbaa2e4d439d9e7e1d6834c21d25daac35e58015b",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T06:52:28Z"
+            }
+          },
+          "requests": {
+            "cpu": "250m"
+          },
+          "limits": null
+        }
+      ]
+    },
+    {
+      "namespace": "kube-system",
+      "name": "kube-controller-manager-mlops-control-plane",
+      "phase": "Running",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T06:52:32Z",
+      "startTime": "2026-12-09T06:52:32Z",
+      "owners": [
+        {
+          "kind": "Node",
+          "name": "mlops-control-plane"
+        }
+      ],
+      "labels": {
+        "component": "kube-controller-manager",
+        "tier": "control-plane"
+      },
+      "containers": [
+        {
+          "name": "kube-controller-manager",
+          "image": "registry.k8s.io/kube-controller-manager:v1.37.0",
+          "imageID": "docker.io/library/import-2026-08-26@sha256:79bd77de40aa3294690796f94cdc8a08c4cf6a51a6a3500425c56c9e13622cc7",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T06:52:28Z"
+            }
+          },
+          "requests": {
+            "cpu": "200m"
+          },
+          "limits": null
+        }
+      ]
+    },
+    {
+      "namespace": "kube-system",
+      "name": "kube-proxy-8nptk",
+      "phase": "Running",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T06:52:41Z",
+      "startTime": "2026-12-09T06:52:41Z",
+      "owners": [
+        {
+          "kind": "DaemonSet",
+          "name": "kube-proxy"
+        }
+      ],
+      "labels": {
+        "controller-revision-hash": "6f6bf99bf5",
+        "k8s-app": "kube-proxy",
+        "pod-template-generation": "1"
+      },
+      "containers": [
+        {
+          "name": "kube-proxy",
+          "image": "registry.k8s.io/kube-proxy:v1.37.0",
+          "imageID": "docker.io/library/import-2026-08-26@sha256:1aa5cce2a7d436c309f705cf2a32a50f8378a2b6f2e5dd4bb26f81c714dd0b86",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T06:52:42Z"
+            }
+          },
+          "requests": null,
+          "limits": null
+        }
+      ]
+    },
+    {
+      "namespace": "kube-system",
+      "name": "kube-scheduler-mlops-control-plane",
+      "phase": "Running",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T06:52:32Z",
+      "startTime": "2026-12-09T06:52:32Z",
+      "owners": [
+        {
+          "kind": "Node",
+          "name": "mlops-control-plane"
+        }
+      ],
+      "labels": {
+        "component": "kube-scheduler",
+        "tier": "control-plane"
+      },
+      "containers": [
+        {
+          "name": "kube-scheduler",
+          "image": "registry.k8s.io/kube-scheduler:v1.37.0",
+          "imageID": "docker.io/library/import-2026-08-26@sha256:213e68034d4be2f89076d1d446501434d1bfdff862916392708f095f5fecb6e1",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T06:52:28Z"
+            }
+          },
+          "requests": {
+            "cpu": "100m"
+          },
+          "limits": null
+        }
+      ]
+    },
+    {
+      "namespace": "kube-system",
+      "name": "metrics-server-56fd86d4b7-8k5f9",
+      "phase": "Running",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T07:02:02Z",
+      "startTime": "2026-12-09T07:02:02Z",
+      "owners": [
+        {
+          "kind": "ReplicaSet",
+          "name": "metrics-server-56fd86d4b7"
+        }
+      ],
+      "labels": {
+        "app.kubernetes.io/instance": "metrics-server",
+        "app.kubernetes.io/name": "metrics-server",
+        "pod-template-hash": "56fd86d4b7"
+      },
+      "containers": [
+        {
+          "name": "metrics-server",
+          "image": "registry.k8s.io/metrics-server/metrics-server:v0.9.0",
+          "imageID": "registry.k8s.io/metrics-server/metrics-server@sha256:d9862115e7c7881280d3d75ca26bda8ffc0fc213315979575bf23ce9826205c0",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T07:02:07Z"
+            }
+          },
+          "requests": {
+            "cpu": "50m",
+            "memory": "64Mi"
+          },
+          "limits": {
+            "cpu": "200m",
+            "memory": "256Mi"
+          }
+        }
+      ]
+    },
+    {
+      "namespace": "local-path-storage",
+      "name": "local-path-provisioner-75f7fc7dc5-bzhjz",
+      "phase": "Running",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T06:52:41Z",
+      "startTime": "2026-12-09T06:52:52Z",
+      "owners": [
+        {
+          "kind": "ReplicaSet",
+          "name": "local-path-provisioner-75f7fc7dc5"
+        }
+      ],
+      "labels": {
+        "app": "local-path-provisioner",
+        "pod-template-hash": "75f7fc7dc5"
+      },
+      "containers": [
+        {
+          "name": "local-path-provisioner",
+          "image": "docker.io/kindest/local-path-provisioner:v20260820-69b56db7",
+          "imageID": "sha256:c82008e2cd0186ef96bfd05d6b49d3286768fae5bd7a961f70bd485a3785c006",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T06:52:53Z"
+            }
+          },
+          "requests": null,
+          "limits": null
+        }
+      ]
+    },
+    {
+      "namespace": "mlops-core",
+      "name": "airflow-api-server-54cfc74689-nbrjv",
+      "phase": "Running",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T07:04:29Z",
+      "startTime": "2026-12-09T07:04:29Z",
+      "owners": [
+        {
+          "kind": "ReplicaSet",
+          "name": "airflow-api-server-54cfc74689"
+        }
+      ],
+      "labels": {
+        "component": "api-server",
+        "pod-template-hash": "54cfc74689",
+        "release": "airflow",
+        "tier": "airflow"
+      },
+      "containers": [
+        {
+          "name": "api-server",
+          "image": "apache/airflow:3.3.2-python3.13@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371",
+          "imageID": "docker.io/apache/airflow@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T07:05:39Z"
+            }
+          },
+          "requests": {
+            "cpu": "200m",
+            "memory": "512Mi"
+          },
+          "limits": {
+            "cpu": "1",
+            "memory": "1Gi"
+          }
+        }
+      ]
+    },
+    {
+      "namespace": "mlops-core",
+      "name": "airflow-create-user-frjbr",
+      "phase": "Succeeded",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T07:06:02Z",
+      "startTime": "2026-12-09T07:06:02Z",
+      "owners": [
+        {
+          "kind": "Job",
+          "name": "airflow-create-user"
+        }
+      ],
+      "labels": {
+        "batch.kubernetes.io/controller-uid": "2a0a91f6-82a7-4105-b353-878bcebb82df",
+        "batch.kubernetes.io/job-name": "airflow-create-user",
+        "component": "create-user-job",
+        "controller-uid": "2a0a91f6-82a7-4105-b353-878bcebb82df",
+        "job-name": "airflow-create-user",
+        "release": "airflow",
+        "tier": "airflow"
+      },
+      "containers": [
+        {
+          "name": "create-user",
+          "image": "apache/airflow:3.3.2-python3.13@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371",
+          "imageID": "docker.io/apache/airflow@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371",
+          "ready": false,
+          "restartCount": 0,
+          "state": {
+            "terminated": {
+              "containerID": "containerd://8a6ecbb758c0a0382d8afed91a6fdf36c1cf150278528a19f5e1f6bab8bafd81",
+              "exitCode": 0,
+              "finishedAt": "2026-12-09T07:06:12Z",
+              "reason": "Completed",
+              "startedAt": "2026-12-09T07:06:03Z"
+            }
+          },
+          "requests": {
+            "cpu": "200m",
+            "memory": "512Mi"
+          },
+          "limits": {
+            "cpu": "1",
+            "memory": "1Gi"
+          }
+        }
+      ]
+    },
+    {
+      "namespace": "mlops-core",
+      "name": "airflow-dag-processor-76bf78cb7d-5glmv",
+      "phase": "Running",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T07:04:29Z",
+      "startTime": "2026-12-09T07:04:29Z",
+      "owners": [
+        {
+          "kind": "ReplicaSet",
+          "name": "airflow-dag-processor-76bf78cb7d"
+        }
+      ],
+      "labels": {
+        "component": "dag-processor",
+        "pod-template-hash": "76bf78cb7d",
+        "release": "airflow",
+        "tier": "airflow"
+      },
+      "containers": [
+        {
+          "name": "dag-processor",
+          "image": "apache/airflow:3.3.2-python3.13@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371",
+          "imageID": "docker.io/apache/airflow@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T07:05:46Z"
+            }
+          },
+          "requests": {
+            "cpu": "100m",
+            "memory": "256Mi"
+          },
+          "limits": {
+            "cpu": "1",
+            "memory": "768Mi"
+          }
+        },
+        {
+          "name": "git-sync",
+          "image": "registry.k8s.io/git-sync/git-sync:v4.4.2@sha256:3089d9787b89bdc5af01d9f6e8d515aefb9672e8aea3972d7ff67478112bacb3",
+          "imageID": "registry.k8s.io/git-sync/git-sync@sha256:3089d9787b89bdc5af01d9f6e8d515aefb9672e8aea3972d7ff67478112bacb3",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T07:05:46Z"
+            }
+          },
+          "requests": {
+            "cpu": "10m",
+            "memory": "32Mi"
+          },
+          "limits": {
+            "cpu": "200m",
+            "memory": "128Mi"
+          }
+        },
+        {
+          "name": "dag-processor-log-groomer",
+          "image": "apache/airflow:3.3.2-python3.13@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371",
+          "imageID": "docker.io/apache/airflow@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T07:05:46Z"
+            }
+          },
+          "requests": {
+            "cpu": "10m",
+            "memory": "32Mi"
+          },
+          "limits": {
+            "cpu": "100m",
+            "memory": "128Mi"
+          }
+        }
+      ]
+    },
+    {
+      "namespace": "mlops-core",
+      "name": "airflow-db-init-zmvgc",
+      "phase": "Succeeded",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T06:53:34Z",
+      "startTime": "2026-12-09T06:53:34Z",
+      "owners": [
+        {
+          "kind": "Job",
+          "name": "airflow-db-init"
+        }
+      ],
+      "labels": {
+        "app.kubernetes.io/name": "airflow-db-init",
+        "app.kubernetes.io/part-of": "mlops-framework",
+        "batch.kubernetes.io/controller-uid": "e9484fa2-bc81-487a-bb49-874c6213ac35",
+        "batch.kubernetes.io/job-name": "airflow-db-init",
+        "controller-uid": "e9484fa2-bc81-487a-bb49-874c6213ac35",
+        "job-name": "airflow-db-init"
+      },
+      "containers": [
+        {
+          "name": "psql",
+          "image": "postgres:17.11-alpine@sha256:e5d2edd28b1f8d40a0a6c0c9cdc545b19b56a0d5d88f94bc11a97d970d4700d0",
+          "imageID": "docker.io/library/postgres@sha256:e5d2edd28b1f8d40a0a6c0c9cdc545b19b56a0d5d88f94bc11a97d970d4700d0",
+          "ready": false,
+          "restartCount": 2,
+          "state": {
+            "terminated": {
+              "containerID": "containerd://0c15e404ed032b071c52c7929c1be34f4702b49011ab5d745a339984b689cfcb",
+              "exitCode": 0,
+              "finishedAt": "2026-12-09T06:54:13Z",
+              "reason": "Completed",
+              "startedAt": "2026-12-09T06:54:13Z"
+            }
+          },
+          "requests": {
+            "cpu": "10m",
+            "memory": "16Mi"
+          },
+          "limits": {
+            "cpu": "200m",
+            "memory": "64Mi"
+          }
+        }
+      ]
+    },
+    {
+      "namespace": "mlops-core",
+      "name": "airflow-run-airflow-migrations-sjcgv",
+      "phase": "Succeeded",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T07:04:30Z",
+      "startTime": "2026-12-09T07:04:30Z",
+      "owners": [
+        {
+          "kind": "Job",
+          "name": "airflow-run-airflow-migrations"
+        }
+      ],
+      "labels": {
+        "batch.kubernetes.io/controller-uid": "20e70aae-04c4-49c7-8c91-3a2a8e8b8cb9",
+        "batch.kubernetes.io/job-name": "airflow-run-airflow-migrations",
+        "component": "run-airflow-migrations",
+        "controller-uid": "20e70aae-04c4-49c7-8c91-3a2a8e8b8cb9",
+        "job-name": "airflow-run-airflow-migrations",
+        "release": "airflow",
+        "tier": "airflow"
+      },
+      "containers": [
+        {
+          "name": "run-airflow-migrations",
+          "image": "apache/airflow:3.3.2-python3.13@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371",
+          "imageID": "docker.io/apache/airflow@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371",
+          "ready": false,
+          "restartCount": 0,
+          "state": {
+            "terminated": {
+              "containerID": "containerd://bb571c56e10a57ada92dabb384ab18ecc6b2879fd8ba3f1471b165eec022e0c8",
+              "exitCode": 0,
+              "finishedAt": "2026-12-09T07:05:36Z",
+              "reason": "Completed",
+              "startedAt": "2026-12-09T07:05:28Z"
+            }
+          },
+          "requests": {
+            "cpu": "200m",
+            "memory": "512Mi"
+          },
+          "limits": {
+            "cpu": "1",
+            "memory": "1Gi"
+          }
+        }
+      ]
+    },
+    {
+      "namespace": "mlops-core",
+      "name": "airflow-scheduler-5d4ccb6c5b-5dtns",
+      "phase": "Running",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T07:04:29Z",
+      "startTime": "2026-12-09T07:04:29Z",
+      "owners": [
+        {
+          "kind": "ReplicaSet",
+          "name": "airflow-scheduler-5d4ccb6c5b"
+        }
+      ],
+      "labels": {
+        "component": "scheduler",
+        "pod-template-hash": "5d4ccb6c5b",
+        "release": "airflow",
+        "tier": "airflow"
+      },
+      "containers": [
+        {
+          "name": "scheduler",
+          "image": "apache/airflow:3.3.2-python3.13@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371",
+          "imageID": "docker.io/apache/airflow@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T07:05:46Z"
+            }
+          },
+          "requests": {
+            "cpu": "200m",
+            "memory": "512Mi"
+          },
+          "limits": {
+            "cpu": "1500m",
+            "memory": "1536Mi"
+          }
+        },
+        {
+          "name": "git-sync",
+          "image": "registry.k8s.io/git-sync/git-sync:v4.4.2@sha256:3089d9787b89bdc5af01d9f6e8d515aefb9672e8aea3972d7ff67478112bacb3",
+          "imageID": "registry.k8s.io/git-sync/git-sync@sha256:3089d9787b89bdc5af01d9f6e8d515aefb9672e8aea3972d7ff67478112bacb3",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T07:05:46Z"
+            }
+          },
+          "requests": {
+            "cpu": "10m",
+            "memory": "32Mi"
+          },
+          "limits": {
+            "cpu": "200m",
+            "memory": "128Mi"
+          }
+        },
+        {
+          "name": "scheduler-log-groomer",
+          "image": "apache/airflow:3.3.2-python3.13@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371",
+          "imageID": "docker.io/apache/airflow@sha256:e9982ad3f49a60418622e1baf80c34b0daf3fa5091a336cb5ee61f0cdd189371",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T07:05:46Z"
+            }
+          },
+          "requests": {
+            "cpu": "10m",
+            "memory": "32Mi"
+          },
+          "limits": {
+            "cpu": "100m",
+            "memory": "128Mi"
+          }
+        }
+      ]
+    },
+    {
+      "namespace": "mlops-core",
+      "name": "airflow-statsd-868bcbfbc5-gwzk5",
+      "phase": "Running",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T07:04:29Z",
+      "startTime": "2026-12-09T07:04:29Z",
+      "owners": [
+        {
+          "kind": "ReplicaSet",
+          "name": "airflow-statsd-868bcbfbc5"
+        }
+      ],
+      "labels": {
+        "component": "statsd",
+        "pod-template-hash": "868bcbfbc5",
+        "release": "airflow",
+        "tier": "airflow"
+      },
+      "containers": [
+        {
+          "name": "statsd",
+          "image": "quay.io/prometheus/statsd-exporter:v0.30.0@sha256:378cb79c4ac7d6941e5ed71b1f3cd6f4707cf42c72c104ffe81fa4d9026ef659",
+          "imageID": "quay.io/prometheus/statsd-exporter@sha256:378cb79c4ac7d6941e5ed71b1f3cd6f4707cf42c72c104ffe81fa4d9026ef659",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T07:05:27Z"
+            }
+          },
+          "requests": {
+            "cpu": "10m",
+            "memory": "32Mi"
+          },
+          "limits": {
+            "cpu": "200m",
+            "memory": "128Mi"
+          }
+        }
+      ]
+    },
+    {
+      "namespace": "mlops-core",
+      "name": "create-buckets-ltkv9",
+      "phase": "Succeeded",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T06:53:34Z",
+      "startTime": "2026-12-09T06:53:34Z",
+      "owners": [
+        {
+          "kind": "Job",
+          "name": "create-buckets"
+        }
+      ],
+      "labels": {
+        "app.kubernetes.io/name": "create-buckets",
+        "app.kubernetes.io/part-of": "mlops-framework",
+        "batch.kubernetes.io/controller-uid": "7e4b3261-bd52-4395-90fb-da1e4fed8e36",
+        "batch.kubernetes.io/job-name": "create-buckets",
+        "controller-uid": "7e4b3261-bd52-4395-90fb-da1e4fed8e36",
+        "job-name": "create-buckets"
+      },
+      "containers": [
+        {
+          "name": "create-buckets",
+          "image": "mlops-mlflow:kind-ebd0828",
+          "imageID": "docker.io/library/import-2026-12-09@sha256:7eaa8016894ebacc67f881f2178cd7e68529eadf1b38d4ef167f924d8efa2299",
+          "ready": false,
+          "restartCount": 0,
+          "state": {
+            "terminated": {
+              "containerID": "containerd://7f75be28c87952d06fea7d9059f9eab82f028a1280041212830ccf99399cad3f",
+              "exitCode": 0,
+              "finishedAt": "2026-12-09T06:54:29Z",
+              "reason": "Completed",
+              "startedAt": "2026-12-09T06:53:35Z"
+            }
+          },
+          "requests": {
+            "cpu": "50m",
+            "memory": "64Mi"
+          },
+          "limits": {
+            "cpu": "500m",
+            "memory": "256Mi"
+          }
+        }
+      ]
+    },
+    {
+      "namespace": "mlops-core",
+      "name": "mlflow-6c67b4b5fd-b7rfh",
+      "phase": "Running",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T06:53:34Z",
+      "startTime": "2026-12-09T06:53:34Z",
+      "owners": [
+        {
+          "kind": "ReplicaSet",
+          "name": "mlflow-6c67b4b5fd"
+        }
+      ],
+      "labels": {
+        "app.kubernetes.io/name": "mlflow",
+        "app.kubernetes.io/part-of": "mlops-framework",
+        "pod-template-hash": "6c67b4b5fd"
+      },
+      "containers": [
+        {
+          "name": "mlflow",
+          "image": "mlops-mlflow:kind-ebd0828",
+          "imageID": "docker.io/library/import-2026-12-09@sha256:7eaa8016894ebacc67f881f2178cd7e68529eadf1b38d4ef167f924d8efa2299",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T06:54:04Z"
+            }
+          },
+          "requests": {
+            "cpu": "200m",
+            "memory": "384Mi"
+          },
+          "limits": {
+            "cpu": "1",
+            "memory": "1Gi"
+          }
+        }
+      ]
+    },
+    {
+      "namespace": "mlops-core",
+      "name": "postgres-0",
+      "phase": "Running",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T06:53:34Z",
+      "startTime": "2026-12-09T06:53:42Z",
+      "owners": [
+        {
+          "kind": "StatefulSet",
+          "name": "postgres"
+        }
+      ],
+      "labels": {
+        "app.kubernetes.io/name": "postgres",
+        "app.kubernetes.io/part-of": "mlops-framework",
+        "apps.kubernetes.io/pod-index": "0",
+        "controller-revision-hash": "postgres-859f95ddb8",
+        "statefulset.kubernetes.io/pod-name": "postgres-0"
+      },
+      "containers": [
+        {
+          "name": "postgres",
+          "image": "postgres:17.11-alpine@sha256:e5d2edd28b1f8d40a0a6c0c9cdc545b19b56a0d5d88f94bc11a97d970d4700d0",
+          "imageID": "docker.io/library/postgres@sha256:e5d2edd28b1f8d40a0a6c0c9cdc545b19b56a0d5d88f94bc11a97d970d4700d0",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T06:53:49Z"
+            }
+          },
+          "requests": {
+            "cpu": "100m",
+            "memory": "128Mi"
+          },
+          "limits": {
+            "cpu": "1",
+            "memory": "768Mi"
+          }
+        }
+      ]
+    },
+    {
+      "namespace": "mlops-core",
+      "name": "seaweedfs-0",
+      "phase": "Running",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T06:53:34Z",
+      "startTime": "2026-12-09T06:53:42Z",
+      "owners": [
+        {
+          "kind": "StatefulSet",
+          "name": "seaweedfs"
+        }
+      ],
+      "labels": {
+        "app.kubernetes.io/name": "seaweedfs",
+        "app.kubernetes.io/part-of": "mlops-framework",
+        "apps.kubernetes.io/pod-index": "0",
+        "controller-revision-hash": "seaweedfs-6ccf477cb9",
+        "statefulset.kubernetes.io/pod-name": "seaweedfs-0"
+      },
+      "containers": [
+        {
+          "name": "seaweedfs",
+          "image": "chrislusf/seaweedfs:4.51@sha256:f7a49e3f3972ebed5be2ed4befa4a0c68eb7bdddba6e692d42729ceb545134b8",
+          "imageID": "docker.io/chrislusf/seaweedfs@sha256:f7a49e3f3972ebed5be2ed4befa4a0c68eb7bdddba6e692d42729ceb545134b8",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T06:54:25Z"
+            }
+          },
+          "requests": {
+            "cpu": "100m",
+            "memory": "192Mi"
+          },
+          "limits": {
+            "cpu": "1",
+            "memory": "768Mi"
+          }
+        }
+      ]
+    },
+    {
+      "namespace": "monitoring",
+      "name": "alertmanager-kube-prometheus-stack-alertmanager-0",
+      "phase": "Running",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T07:02:53Z",
+      "startTime": "2026-12-09T07:02:53Z",
+      "owners": [
+        {
+          "kind": "StatefulSet",
+          "name": "alertmanager-kube-prometheus-stack-alertmanager"
+        }
+      ],
+      "labels": {
+        "alertmanager": "kube-prometheus-stack-alertmanager",
+        "app.kubernetes.io/instance": "kube-prometheus-stack-alertmanager",
+        "app.kubernetes.io/managed-by": "prometheus-operator",
+        "app.kubernetes.io/name": "alertmanager",
+        "app.kubernetes.io/version": "0.35.1",
+        "apps.kubernetes.io/pod-index": "0",
+        "controller-revision-hash": "alertmanager-kube-prometheus-stack-alertmanager-78945b566b",
+        "statefulset.kubernetes.io/pod-name": "alertmanager-kube-prometheus-stack-alertmanager-0"
+      },
+      "containers": [
+        {
+          "name": "alertmanager",
+          "image": "quay.io/prometheus/alertmanager:v0.35.1",
+          "imageID": "quay.io/prometheus/alertmanager@sha256:03d4e362b9948eee910802ddac55f9175b320862a2de1fdef5206c3213875a09",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T07:03:53Z"
+            }
+          },
+          "requests": {
+            "cpu": "10m",
+            "memory": "32Mi"
+          },
+          "limits": {
+            "cpu": "100m",
+            "memory": "128Mi"
+          }
+        },
+        {
+          "name": "config-reloader",
+          "image": "quay.io/prometheus-operator/prometheus-config-reloader:v0.95.2",
+          "imageID": "quay.io/prometheus-operator/prometheus-config-reloader@sha256:cc74ddedad4ab1c49446971f6d51302ad4303d8660a2018af925c7f62c114304",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T07:03:53Z"
+            }
+          },
+          "requests": {
+            "cpu": "10m",
+            "memory": "32Mi"
+          },
+          "limits": {
+            "cpu": "100m",
+            "memory": "64Mi"
+          }
+        }
+      ]
+    },
+    {
+      "namespace": "monitoring",
+      "name": "kube-prometheus-stack-grafana-7b566c8976-62qdg",
+      "phase": "Running",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T07:02:43Z",
+      "startTime": "2026-12-09T07:02:43Z",
+      "owners": [
+        {
+          "kind": "ReplicaSet",
+          "name": "kube-prometheus-stack-grafana-7b566c8976"
+        }
+      ],
+      "labels": {
+        "app.kubernetes.io/instance": "kube-prometheus-stack",
+        "app.kubernetes.io/name": "grafana",
+        "app.kubernetes.io/version": "13.3.2",
+        "pod-template-hash": "7b566c8976"
+      },
+      "containers": [
+        {
+          "name": "grafana-sc-dashboard",
+          "image": "quay.io/kiwigrid/k8s-sidecar:2.14.3",
+          "imageID": "quay.io/kiwigrid/k8s-sidecar@sha256:52d311dcedd587421a236c4d6c621f05614c40a51386e955e0699dca97ec0880",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T07:02:48Z"
+            }
+          },
+          "requests": {
+            "cpu": "10m",
+            "memory": "64Mi"
+          },
+          "limits": {
+            "cpu": "100m",
+            "memory": "128Mi"
+          }
+        },
+        {
+          "name": "grafana-sc-datasources",
+          "image": "quay.io/kiwigrid/k8s-sidecar:2.14.3",
+          "imageID": "quay.io/kiwigrid/k8s-sidecar@sha256:52d311dcedd587421a236c4d6c621f05614c40a51386e955e0699dca97ec0880",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T07:02:48Z"
+            }
+          },
+          "requests": {
+            "cpu": "10m",
+            "memory": "64Mi"
+          },
+          "limits": {
+            "cpu": "100m",
+            "memory": "128Mi"
+          }
+        },
+        {
+          "name": "grafana",
+          "image": "docker.io/grafana/grafana:13.3.2-distroless",
+          "imageID": "docker.io/grafana/grafana@sha256:d9425e704fa9dff189966b827fbc9b63befc5b443999c7b82193f1b1a73c74f7",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T07:03:31Z"
+            }
+          },
+          "requests": {
+            "cpu": "50m",
+            "memory": "128Mi"
+          },
+          "limits": {
+            "cpu": "500m",
+            "memory": "384Mi"
+          }
+        }
+      ]
+    },
+    {
+      "namespace": "monitoring",
+      "name": "kube-prometheus-stack-kube-state-metrics-6f5fb7c8c4-cs29x",
+      "phase": "Running",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T07:02:43Z",
+      "startTime": "2026-12-09T07:02:43Z",
+      "owners": [
+        {
+          "kind": "ReplicaSet",
+          "name": "kube-prometheus-stack-kube-state-metrics-6f5fb7c8c4"
+        }
+      ],
+      "labels": {
+        "app.kubernetes.io/component": "metrics",
+        "app.kubernetes.io/instance": "kube-prometheus-stack",
+        "app.kubernetes.io/managed-by": "Helm",
+        "app.kubernetes.io/name": "kube-state-metrics",
+        "app.kubernetes.io/part-of": "kube-state-metrics",
+        "app.kubernetes.io/version": "2.20.0",
+        "pod-template-hash": "6f5fb7c8c4",
+        "release": "kube-prometheus-stack"
+      },
+      "containers": [
+        {
+          "name": "kube-state-metrics",
+          "image": "registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.20.0",
+          "imageID": "registry.k8s.io/kube-state-metrics/kube-state-metrics@sha256:42cfe3723a5f058171c627537fb57a3ea0f26e4380fa18555a95cb1a1b4cfc5b",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T07:02:55Z"
+            }
+          },
+          "requests": {
+            "cpu": "10m",
+            "memory": "32Mi"
+          },
+          "limits": {
+            "cpu": "100m",
+            "memory": "128Mi"
+          }
+        }
+      ]
+    },
+    {
+      "namespace": "monitoring",
+      "name": "kube-prometheus-stack-operator-79f6fdf5f7-26hzc",
+      "phase": "Running",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T07:02:43Z",
+      "startTime": "2026-12-09T07:02:43Z",
+      "owners": [
+        {
+          "kind": "ReplicaSet",
+          "name": "kube-prometheus-stack-operator-79f6fdf5f7"
+        }
+      ],
+      "labels": {
+        "app": "kube-prometheus-stack-operator",
+        "app.kubernetes.io/component": "prometheus-operator",
+        "app.kubernetes.io/instance": "kube-prometheus-stack",
+        "app.kubernetes.io/managed-by": "Helm",
+        "app.kubernetes.io/name": "kube-prometheus-stack-prometheus-operator",
+        "app.kubernetes.io/part-of": "kube-prometheus-stack",
+        "heritage": "Helm",
+        "pod-template-hash": "79f6fdf5f7",
+        "release": "kube-prometheus-stack"
+      },
+      "containers": [
+        {
+          "name": "kube-prometheus-stack",
+          "image": "quay.io/prometheus-operator/prometheus-operator:v0.95.2",
+          "imageID": "quay.io/prometheus-operator/prometheus-operator@sha256:7986c2afa118c9dea07d01c5e1a29555824582e92f6ee8607591d1a7178acf29",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T07:02:52Z"
+            }
+          },
+          "requests": {
+            "cpu": "20m",
+            "memory": "64Mi"
+          },
+          "limits": {
+            "cpu": "200m",
+            "memory": "256Mi"
+          }
+        }
+      ]
+    },
+    {
+      "namespace": "monitoring",
+      "name": "mailpit-5c99cc676f-87rz2",
+      "phase": "Running",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T07:06:05Z",
+      "startTime": "2026-12-09T07:06:05Z",
+      "owners": [
+        {
+          "kind": "ReplicaSet",
+          "name": "mailpit-5c99cc676f"
+        }
+      ],
+      "labels": {
+        "app.kubernetes.io/instance": "mailpit",
+        "app.kubernetes.io/managed-by": "Helm",
+        "app.kubernetes.io/name": "mailpit",
+        "app.kubernetes.io/part-of": "mlops-framework",
+        "app.kubernetes.io/version": "v1.34.1",
+        "helm.sh/chart": "mailpit-0.1.0",
+        "pod-template-hash": "5c99cc676f"
+      },
+      "containers": [
+        {
+          "name": "mailpit",
+          "image": "axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d",
+          "imageID": "docker.io/axllent/mailpit@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T07:06:09Z"
+            }
+          },
+          "requests": {
+            "cpu": "10m",
+            "memory": "32Mi"
+          },
+          "limits": {
+            "cpu": "200m",
+            "memory": "128Mi"
+          }
+        }
+      ]
+    },
+    {
+      "namespace": "monitoring",
+      "name": "prometheus-kube-prometheus-stack-prometheus-0",
+      "phase": "Running",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T07:02:53Z",
+      "startTime": "2026-12-09T07:02:58Z",
+      "owners": [
+        {
+          "kind": "StatefulSet",
+          "name": "prometheus-kube-prometheus-stack-prometheus"
+        }
+      ],
+      "labels": {
+        "app.kubernetes.io/instance": "kube-prometheus-stack-prometheus",
+        "app.kubernetes.io/managed-by": "prometheus-operator",
+        "app.kubernetes.io/name": "prometheus",
+        "app.kubernetes.io/version": "3.16.0-distroless",
+        "apps.kubernetes.io/pod-index": "0",
+        "controller-revision-hash": "prometheus-kube-prometheus-stack-prometheus-76bbc69cc9",
+        "operator.prometheus.io/name": "kube-prometheus-stack-prometheus",
+        "operator.prometheus.io/shard": "0",
+        "prometheus": "kube-prometheus-stack-prometheus",
+        "statefulset.kubernetes.io/pod-name": "prometheus-kube-prometheus-stack-prometheus-0"
+      },
+      "containers": [
+        {
+          "name": "prometheus",
+          "image": "quay.io/prometheus/prometheus:v3.16.0-distroless",
+          "imageID": "quay.io/prometheus/prometheus@sha256:9764044e09eb2c9e1abdb12d0f0188d4efb7384b0262d3c080f0fc59045c89ba",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T07:03:47Z"
+            }
+          },
+          "requests": {
+            "cpu": "100m",
+            "memory": "384Mi"
+          },
+          "limits": {
+            "cpu": "1",
+            "memory": "1Gi"
+          }
+        },
+        {
+          "name": "config-reloader",
+          "image": "quay.io/prometheus-operator/prometheus-config-reloader:v0.95.2",
+          "imageID": "quay.io/prometheus-operator/prometheus-config-reloader@sha256:cc74ddedad4ab1c49446971f6d51302ad4303d8660a2018af925c7f62c114304",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T07:03:48Z"
+            }
+          },
+          "requests": {
+            "cpu": "10m",
+            "memory": "32Mi"
+          },
+          "limits": {
+            "cpu": "100m",
+            "memory": "64Mi"
+          }
+        }
+      ]
+    },
+    {
+      "namespace": "monitoring",
+      "name": "pushgateway-56df854578-bk5q9",
+      "phase": "Running",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-09T07:04:06Z",
+      "startTime": "2026-12-09T07:04:06Z",
+      "owners": [
+        {
+          "kind": "ReplicaSet",
+          "name": "pushgateway-56df854578"
+        }
+      ],
+      "labels": {
+        "app.kubernetes.io/instance": "pushgateway",
+        "app.kubernetes.io/managed-by": "Helm",
+        "app.kubernetes.io/name": "prometheus-pushgateway",
+        "app.kubernetes.io/version": "v1.11.4",
+        "pod-template-hash": "56df854578"
+      },
+      "containers": [
+        {
+          "name": "pushgateway",
+          "image": "quay.io/prometheus/pushgateway:v1.11.4",
+          "imageID": "quay.io/prometheus/pushgateway@sha256:91a56b89b97dd8a5e1e4fa8b5bbbd86dd57a87a2a3cee3a3ce3368b40ef158ef",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-09T07:04:12Z"
+            }
+          },
+          "requests": {
+            "cpu": "10m",
+            "memory": "32Mi"
+          },
+          "limits": {
+            "cpu": "100m",
+            "memory": "128Mi"
+          }
+        }
+      ]
+    },
+    {
+      "namespace": "serving",
+      "name": "689fe562-75f1-4406-a019-036f690b534b.warmup.1-clkcq",
+      "phase": "Succeeded",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-10T08:14:45Z",
+      "startTime": "2026-12-10T08:14:45Z",
+      "owners": [
+        {
+          "kind": "Job",
+          "name": "689fe562-75f1-4406-a019-036f690b534b.warmup.1"
+        }
+      ],
+      "labels": {
+        "analysisrun.argoproj.io/uid": "689fe562-75f1-4406-a019-036f690b534b",
+        "app.kubernetes.io/name": "model-api-warmup",
+        "app.kubernetes.io/part-of": "mlops-framework",
+        "batch.kubernetes.io/controller-uid": "fbb4e0e1-6595-4abb-bf35-f3ecef2b34ce",
+        "batch.kubernetes.io/job-name": "689fe562-75f1-4406-a019-036f690b534b.warmup.1",
+        "controller-uid": "fbb4e0e1-6595-4abb-bf35-f3ecef2b34ce",
+        "job-name": "689fe562-75f1-4406-a019-036f690b534b.warmup.1"
+      },
+      "containers": [
+        {
+          "name": "warmup",
+          "image": "ghcr.io/diniz12/mlops-model-api@sha256:2a2c2281415069723576ec50bf2a77c2a7ba84d66c763583024cbf8e92ec3ea9",
+          "imageID": "ghcr.io/diniz12/mlops-model-api@sha256:2a2c2281415069723576ec50bf2a77c2a7ba84d66c763583024cbf8e92ec3ea9",
+          "ready": false,
+          "restartCount": 0,
+          "state": {
+            "terminated": {
+              "containerID": "containerd://f60631cd61fc0083fda553df68bdd7a400e8330421f88bd5bfe42d01698d30c1",
+              "exitCode": 0,
+              "finishedAt": "2026-12-10T08:15:32Z",
+              "reason": "Completed",
+              "startedAt": "2026-12-10T08:14:45Z"
+            }
+          },
+          "requests": {
+            "cpu": "20m",
+            "memory": "32Mi"
+          },
+          "limits": {
+            "cpu": "200m",
+            "memory": "128Mi"
+          }
+        }
+      ]
+    },
+    {
+      "namespace": "serving",
+      "name": "747213e5-8f8b-47e8-a587-dfffaf980f33.warmup.1-pvlsr",
+      "phase": "Succeeded",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-10T08:09:51Z",
+      "startTime": "2026-12-10T08:09:51Z",
+      "owners": [
+        {
+          "kind": "Job",
+          "name": "747213e5-8f8b-47e8-a587-dfffaf980f33.warmup.1"
+        }
+      ],
+      "labels": {
+        "analysisrun.argoproj.io/uid": "747213e5-8f8b-47e8-a587-dfffaf980f33",
+        "app.kubernetes.io/name": "model-api-warmup",
+        "app.kubernetes.io/part-of": "mlops-framework",
+        "batch.kubernetes.io/controller-uid": "b428850d-9686-49f0-aff1-76e0c9f33a14",
+        "batch.kubernetes.io/job-name": "747213e5-8f8b-47e8-a587-dfffaf980f33.warmup.1",
+        "controller-uid": "b428850d-9686-49f0-aff1-76e0c9f33a14",
+        "job-name": "747213e5-8f8b-47e8-a587-dfffaf980f33.warmup.1"
+      },
+      "containers": [
+        {
+          "name": "warmup",
+          "image": "ghcr.io/diniz12/mlops-model-api@sha256:2a2c2281415069723576ec50bf2a77c2a7ba84d66c763583024cbf8e92ec3ea9",
+          "imageID": "ghcr.io/diniz12/mlops-model-api@sha256:2a2c2281415069723576ec50bf2a77c2a7ba84d66c763583024cbf8e92ec3ea9",
+          "ready": false,
+          "restartCount": 0,
+          "state": {
+            "terminated": {
+              "containerID": "containerd://867bec7b7de585c55b40504eb9b47f06faae23a893811d1f6d5afecde5b2f008",
+              "exitCode": 0,
+              "finishedAt": "2026-12-10T08:10:38Z",
+              "reason": "Completed",
+              "startedAt": "2026-12-10T08:09:51Z"
+            }
+          },
+          "requests": {
+            "cpu": "20m",
+            "memory": "32Mi"
+          },
+          "limits": {
+            "cpu": "200m",
+            "memory": "128Mi"
+          }
+        }
+      ]
+    },
+    {
+      "namespace": "serving",
+      "name": "81c24082-c0c9-4241-945f-c4002b2b58bd.warmup.1-5g8rr",
+      "phase": "Succeeded",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-10T08:12:15Z",
+      "startTime": "2026-12-10T08:12:15Z",
+      "owners": [
+        {
+          "kind": "Job",
+          "name": "81c24082-c0c9-4241-945f-c4002b2b58bd.warmup.1"
+        }
+      ],
+      "labels": {
+        "analysisrun.argoproj.io/uid": "81c24082-c0c9-4241-945f-c4002b2b58bd",
+        "app.kubernetes.io/name": "model-api-warmup",
+        "app.kubernetes.io/part-of": "mlops-framework",
+        "batch.kubernetes.io/controller-uid": "be90161a-febf-4fb4-bca2-22441432f073",
+        "batch.kubernetes.io/job-name": "81c24082-c0c9-4241-945f-c4002b2b58bd.warmup.1",
+        "controller-uid": "be90161a-febf-4fb4-bca2-22441432f073",
+        "job-name": "81c24082-c0c9-4241-945f-c4002b2b58bd.warmup.1"
+      },
+      "containers": [
+        {
+          "name": "warmup",
+          "image": "ghcr.io/diniz12/mlops-model-api@sha256:2a2c2281415069723576ec50bf2a77c2a7ba84d66c763583024cbf8e92ec3ea9",
+          "imageID": "ghcr.io/diniz12/mlops-model-api@sha256:2a2c2281415069723576ec50bf2a77c2a7ba84d66c763583024cbf8e92ec3ea9",
+          "ready": false,
+          "restartCount": 0,
+          "state": {
+            "terminated": {
+              "containerID": "containerd://3cbd2e451eb87192d11d14b488a0b6c716e463f8b4a5e9f0eb659d6323bde48d",
+              "exitCode": 0,
+              "finishedAt": "2026-12-10T08:13:02Z",
+              "reason": "Completed",
+              "startedAt": "2026-12-10T08:12:15Z"
+            }
+          },
+          "requests": {
+            "cpu": "20m",
+            "memory": "32Mi"
+          },
+          "limits": {
+            "cpu": "200m",
+            "memory": "128Mi"
+          }
+        }
+      ]
+    },
+    {
+      "namespace": "serving",
+      "name": "model-api-84f78c7bbb-frftl",
+      "phase": "Running",
+      "node": "mlops-control-plane",
+      "creationTimestamp": "2026-12-10T08:09:45Z",
+      "startTime": "2026-12-10T08:09:45Z",
+      "owners": [
+        {
+          "kind": "ReplicaSet",
+          "name": "model-api-84f78c7bbb"
+        }
+      ],
+      "labels": {
+        "app.kubernetes.io/instance": "model-api",
+        "app.kubernetes.io/name": "model-api",
+        "mlops-framework/model-version": "1",
+        "mlops-framework/track": "stable",
+        "rollouts-pod-template-hash": "84f78c7bbb"
+      },
+      "containers": [
+        {
+          "name": "model-api",
+          "image": "ghcr.io/diniz12/mlops-model-api@sha256:2a2c2281415069723576ec50bf2a77c2a7ba84d66c763583024cbf8e92ec3ea9",
+          "imageID": "ghcr.io/diniz12/mlops-model-api@sha256:2a2c2281415069723576ec50bf2a77c2a7ba84d66c763583024cbf8e92ec3ea9",
+          "ready": true,
+          "restartCount": 0,
+          "state": {
+            "running": {
+              "startedAt": "2026-12-10T08:09:45Z"
+            }
+          },
+          "requests": {
+            "cpu": "250m",
+            "memory": "384Mi"
+          },
+          "limits": {
+            "cpu": "1",
+            "memory": "1Gi"
+          }
+        }
+      ]
+    }
+  ]
+}

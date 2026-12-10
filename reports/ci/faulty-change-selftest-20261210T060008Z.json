@@ -1,0 +1,471 @@
+{
+  "kind": "faulty-change-selftest",
+  "started_utc": "2026-12-10T06:00:08+00:00",
+  "source_commit": "cb007100aa2a6b46aa831fd1227ded4b0619312d",
+  "copy": "git archive HEAD + CI files from the working tree: .github, scripts/ci_local.py, tests/dags, tests/ci, .gitleaks.toml, .hadolint.yaml, .trivyignore, .pre-commit-config.yaml",
+  "note": "shared machine: other jobs may have been running during this run",
+  "control_run": {
+    "status": "pass",
+    "stages": {
+      "lint": "pass",
+      "unit:data-contract": "pass",
+      "unit:features-common": "pass",
+      "unit:model-behaviour": "pass",
+      "unit:api": "pass",
+      "unit:other": "pass",
+      "dag-integrity": "pass",
+      "dockerfile-lint": "pass",
+      "build:model-api": "pass",
+      "scan:model-api": "pass"
+    },
+    "summaries": {
+      "lint": "ruff check: 0 findings, format: 0 files to reformat",
+      "unit:data-contract": "70 passed, 0 failed, 0 errors, 1 deselected, coverage 23.14%",
+      "unit:features-common": "238 passed, 0 failed, 0 errors, 8 deselected, coverage 36.41%",
+      "unit:model-behaviour": "164 passed, 0 failed, 0 errors, 0 deselected, coverage 61.36%",
+      "unit:api": "128 passed, 0 failed, 0 errors, 0 deselected, coverage 17.49%",
+      "unit:other": "911 passed, 0 failed, 0 errors, 5 deselected, coverage 77.22%",
+      "dag-integrity": "8 files, 5 DAGs, 51 tasks, 0 problems",
+      "dockerfile-lint": "hadolint {'training': {'info': 1}, 'model-api': {}, 'mlflow': {'info': 1}}; trivy config HIGH/CRITICAL failures {'training': {}, 'model-api': {}, 'mlflow': {}}",
+      "build:model-api": "mlops-model-api:ci content 258.2 MB, on disk 1.11GB",
+      "scan:model-api": "mlops-model-api:ci: fixable CRITICAL/HIGH 0; with fix {'CRITICAL': 0, 'HIGH': 0, 'MEDIUM': 0, 'LOW': 0, 'UNKNOWN': 0}; without fix {'CRITICAL': 0, 'HIGH': 47, 'MEDIUM': 61, 'LOW': 69, 'UNKNOWN': 17}"
+    }
+  },
+  "results": [
+    {
+      "fault": "1-lint",
+      "title": "lint error: unused import added to common/months.py",
+      "expected_stage": "lint",
+      "failed_stages": [
+        "lint"
+      ],
+      "new_failures": [
+        "lint"
+      ],
+      "new_blocking_vulnerabilities": {},
+      "caught": true,
+      "caught_by_expected_stage": true,
+      "stages_run": [
+        "lint",
+        "unit:data-contract",
+        "unit:features-common",
+        "unit:model-behaviour",
+        "unit:api",
+        "unit:other",
+        "dag-integrity"
+      ],
+      "duration_s": 448.9,
+      "stage_summaries": {
+        "lint": "ruff check: 1 findings, format: 0 files to reformat"
+      },
+      "failing_checks": {
+        "lint": [
+          "src\\mlops_framework\\common\\months.py:5:8: F401 [*] `os` imported but unused"
+        ]
+      }
+    },
+    {
+      "fault": "2a-record-rule-config",
+      "title": "record rule: max_duration_min 60 -> 90 in configs/data_contract.yaml",
+      "expected_stage": "unit:data-contract",
+      "failed_stages": [
+        "unit:data-contract",
+        "unit:features-common"
+      ],
+      "new_failures": [
+        "unit:data-contract",
+        "unit:features-common"
+      ],
+      "new_blocking_vulnerabilities": {},
+      "caught": true,
+      "caught_by_expected_stage": true,
+      "stages_run": [
+        "lint",
+        "unit:data-contract",
+        "unit:features-common",
+        "unit:model-behaviour",
+        "unit:api",
+        "unit:other",
+        "dag-integrity"
+      ],
+      "duration_s": 443.5,
+      "stage_summaries": {
+        "unit:data-contract": "68 passed, 2 failed, 0 errors, 1 deselected, coverage 23.14%",
+        "unit:features-common": "229 passed, 9 failed, 0 errors, 8 deselected, coverage 36.41%"
+      },
+      "failing_checks": {
+        "unit:data-contract": [
+          "tests/validation/test_evaluate.py::test_boundary_exactly_at_limit_and_one_row_above[duration_over_60min-warn-0.03]",
+          "tests/validation/test_evaluate.py::test_boundary_exactly_at_limit_and_one_row_above[duration_over_60min-fail-0.1]"
+        ],
+        "unit:features-common": [
+          "tests/features/test_pipeline.py::test_features_month_from_the_validated_batch",
+          "tests/features/test_training_table.py::test_contract_from_yaml_matches_defaults",
+          "tests/common/test_config.py::test_contract_matches_schema_and_rules",
+          "tests/common/test_stats.py::test_exact_counts[2023]",
+          "tests/common/test_stats.py::test_retained_shares[2023]",
+          "tests/common/test_stats.py::test_exact_counts[2025]",
+          "tests/common/test_stats.py::test_retained_shares[2025]",
+          "tests/common/test_stats.py::test_exact_counts[2026]",
+          "tests/common/test_stats.py::test_retained_shares[2026]"
+        ]
+      }
+    },
+    {
+      "fault": "2b-record-rule-default",
+      "title": "record rule: RecordRules.max_duration_min default 60 -> 90 in common/config.py",
+      "expected_stage": "unit:features-common",
+      "failed_stages": [
+        "unit:features-common"
+      ],
+      "new_failures": [
+        "unit:features-common"
+      ],
+      "new_blocking_vulnerabilities": {},
+      "caught": true,
+      "caught_by_expected_stage": true,
+      "stages_run": [
+        "lint",
+        "unit:data-contract",
+        "unit:features-common",
+        "unit:model-behaviour",
+        "unit:api",
+        "unit:other",
+        "dag-integrity"
+      ],
+      "duration_s": 443.1,
+      "stage_summaries": {
+        "unit:features-common": "229 passed, 9 failed, 0 errors, 8 deselected, coverage 36.41%"
+      },
+      "failing_checks": {
+        "unit:features-common": [
+          "tests/features/test_pipeline.py::test_features_month_from_the_validated_batch",
+          "tests/features/test_training_table.py::test_record_rules_at_their_boundaries",
+          "tests/features/test_training_table.py::test_drops_match_injected_anomalies",
+          "tests/features/test_training_table.py::test_derived_columns",
+          "tests/features/test_training_table.py::test_contract_from_yaml_matches_defaults",
+          "tests/common/test_config.py::test_contract_matches_schema_and_rules",
+          "tests/common/test_rules.py::test_duration_boundaries_are_inclusive",
+          "tests/common/test_rules.py::test_valid_trip_mask_combines_all_rules",
+          "tests/common/test_rules.py::test_apply_record_rules_on_synthetic_batch"
+        ]
+      }
+    },
+    {
+      "fault": "3a-tolerance-fail",
+      "title": "contract tolerance: non_positive_duration fail 0.01 -> 0.10",
+      "expected_stage": "unit:data-contract",
+      "failed_stages": [
+        "unit:data-contract",
+        "unit:features-common",
+        "unit:model-behaviour"
+      ],
+      "new_failures": [
+        "unit:data-contract",
+        "unit:features-common",
+        "unit:model-behaviour"
+      ],
+      "new_blocking_vulnerabilities": {},
+      "caught": true,
+      "caught_by_expected_stage": true,
+      "stages_run": [
+        "lint",
+        "unit:data-contract",
+        "unit:features-common",
+        "unit:model-behaviour",
+        "unit:api",
+        "unit:other",
+        "dag-integrity"
+      ],
+      "duration_s": 448.4,
+      "stage_summaries": {
+        "unit:data-contract": "68 passed, 2 failed, 0 errors, 1 deselected, coverage 23.14%",
+        "unit:features-common": "235 passed, 3 failed, 0 errors, 8 deselected, coverage 36.13%",
+        "unit:model-behaviour": "163 passed, 1 failed, 0 errors, 0 deselected, coverage 61.33%"
+      },
+      "failing_checks": {
+        "unit:data-contract": [
+          "tests/validation/test_evaluate.py::test_five_percent_non_positive_durations_are_rejected",
+          "tests/validation/test_evaluate.py::test_boundary_exactly_at_limit_and_one_row_above[non_positive_duration-fail-0.01]"
+        ],
+        "unit:features-common": [
+          "tests/features/test_pipeline.py::test_quarantined_batch_gets_no_feature_table",
+          "tests/features/test_pipeline.py::test_quarantine_removes_an_earlier_feature_table",
+          "tests/common/test_config.py::test_contract_limits_match_brief[non_positive_duration-None-0.01]"
+        ],
+        "unit:model-behaviour": [
+          "tests/training/test_pipeline.py::test_broken_data_chain_stops_training_before_mlflow[quarantined]"
+        ]
+      }
+    },
+    {
+      "fault": "3b-tolerance-warn",
+      "title": "contract tolerance: duration_over_60min warn 0.03 -> 0.05",
+      "expected_stage": "unit:data-contract",
+      "failed_stages": [
+        "unit:data-contract",
+        "unit:features-common"
+      ],
+      "new_failures": [
+        "unit:data-contract",
+        "unit:features-common"
+      ],
+      "new_blocking_vulnerabilities": {},
+      "caught": true,
+      "caught_by_expected_stage": true,
+      "stages_run": [
+        "lint",
+        "unit:data-contract",
+        "unit:features-common",
+        "unit:model-behaviour",
+        "unit:api",
+        "unit:other",
+        "dag-integrity"
+      ],
+      "duration_s": 448.8,
+      "stage_summaries": {
+        "unit:data-contract": "69 passed, 1 failed, 0 errors, 1 deselected, coverage 23.14%",
+        "unit:features-common": "237 passed, 1 failed, 0 errors, 8 deselected, coverage 36.41%"
+      },
+      "failing_checks": {
+        "unit:data-contract": [
+          "tests/validation/test_evaluate.py::test_boundary_exactly_at_limit_and_one_row_above[duration_over_60min-warn-0.03]"
+        ],
+        "unit:features-common": [
+          "tests/common/test_config.py::test_contract_limits_match_brief[duration_over_60min-0.03-0.1]"
+        ]
+      }
+    },
+    {
+      "fault": "4a-api-distance",
+      "title": "API validation removed: trip_distance gt=0",
+      "expected_stage": "unit:api",
+      "failed_stages": [
+        "unit:api",
+        "unit:other"
+      ],
+      "new_failures": [
+        "unit:api",
+        "unit:other"
+      ],
+      "new_blocking_vulnerabilities": {},
+      "caught": true,
+      "caught_by_expected_stage": true,
+      "stages_run": [
+        "lint",
+        "unit:data-contract",
+        "unit:features-common",
+        "unit:model-behaviour",
+        "unit:api",
+        "unit:other",
+        "dag-integrity"
+      ],
+      "duration_s": 441.1,
+      "stage_summaries": {
+        "unit:api": "125 passed, 3 failed, 0 errors, 0 deselected, coverage 17.49%",
+        "unit:other": "910 passed, 1 failed, 0 errors, 5 deselected, coverage 77.22%"
+      },
+      "failing_checks": {
+        "unit:api": [
+          "services/model-api/tests/test_operations.py::test_openapi_document",
+          "services/model-api/tests/test_predict.py::test_validation_rules[trip_distance-0-greater_than]",
+          "services/model-api/tests/test_predict.py::test_validation_rules[trip_distance--1.2-greater_than]"
+        ],
+        "unit:other": [
+          "tests/harness/test_detection.py::test_accept_uses_the_service_request_model"
+        ]
+      }
+    },
+    {
+      "fault": "4b-api-batch-size",
+      "title": "API validation removed: max trips per request",
+      "expected_stage": "unit:api",
+      "failed_stages": [
+        "unit:api"
+      ],
+      "new_failures": [
+        "unit:api"
+      ],
+      "new_blocking_vulnerabilities": {},
+      "caught": true,
+      "caught_by_expected_stage": true,
+      "stages_run": [
+        "lint",
+        "unit:data-contract",
+        "unit:features-common",
+        "unit:model-behaviour",
+        "unit:api",
+        "unit:other",
+        "dag-integrity"
+      ],
+      "duration_s": 441.6,
+      "stage_summaries": {
+        "unit:api": "126 passed, 2 failed, 0 errors, 0 deselected, coverage 17.49%"
+      },
+      "failing_checks": {
+        "unit:api": [
+          "services/model-api/tests/test_operations.py::test_openapi_document",
+          "services/model-api/tests/test_predict.py::test_batch_size_limits[101]"
+        ]
+      }
+    },
+    {
+      "fault": "5-dag-import-error",
+      "title": "DAG file with an import error (dags/selftest_broken.py)",
+      "expected_stage": "dag-integrity",
+      "failed_stages": [
+        "lint",
+        "dag-integrity"
+      ],
+      "new_failures": [
+        "lint",
+        "dag-integrity"
+      ],
+      "new_blocking_vulnerabilities": {},
+      "caught": true,
+      "caught_by_expected_stage": true,
+      "stages_run": [
+        "lint",
+        "unit:data-contract",
+        "unit:features-common",
+        "unit:model-behaviour",
+        "unit:api",
+        "unit:other",
+        "dag-integrity"
+      ],
+      "duration_s": 445.1,
+      "stage_summaries": {
+        "lint": "ruff check: 1 findings, format: 0 files to reformat",
+        "dag-integrity": "9 files, 5 DAGs, 51 tasks, 2 problems"
+      },
+      "failing_checks": {
+        "lint": [
+          "dags\\selftest_broken.py:3:1: I001 [*] Import block is un-sorted or un-formatted"
+        ],
+        "dag-integrity": [
+          "import error in selftest_broken.py: ModuleNotFoundError: No module named 'mlops_framework_does_not_exist'",
+          "schedules off: import error in selftest_broken.py"
+        ]
+      }
+    },
+    {
+      "fault": "6-gate-operator",
+      "title": "gate condition (i): <= flipped to >=",
+      "expected_stage": "unit:model-behaviour",
+      "failed_stages": [
+        "unit:model-behaviour"
+      ],
+      "new_failures": [
+        "unit:model-behaviour"
+      ],
+      "new_blocking_vulnerabilities": {},
+      "caught": true,
+      "caught_by_expected_stage": true,
+      "stages_run": [
+        "lint",
+        "unit:data-contract",
+        "unit:features-common",
+        "unit:model-behaviour",
+        "unit:api",
+        "unit:other",
+        "dag-integrity"
+      ],
+      "duration_s": 444.9,
+      "stage_summaries": {
+        "unit:model-behaviour": "140 passed, 24 failed, 0 errors, 0 deselected, coverage 61.37%"
+      },
+      "failing_checks": {
+        "unit:model-behaviour": [
+          "tests/training/test_gate.py::test_forced_better_challenger_is_promoted",
+          "tests/training/test_gate.py::test_forced_worse_challenger_is_rejected",
+          "tests/training/test_gate.py::test_condition_i_margin_boundary",
+          "tests/training/test_gate.py::test_slice_tolerance_and_ineligible_slices",
+          "tests/training/test_gate.py::test_gate_truth_table[True-True-True-True]",
+          "tests/training/test_gate.py::test_gate_truth_table[True-True-True-False]",
+          "tests/training/test_gate.py::test_gate_truth_table[True-True-False-True]",
+          "tests/training/test_gate.py::test_gate_truth_table[True-True-False-False]",
+          "tests/training/test_gate.py::test_gate_truth_table[True-False-True-True]",
+          "tests/training/test_gate.py::test_gate_truth_table[True-False-True-False]",
+          "tests/training/test_gate.py::test_gate_truth_table[True-False-False-True]",
+          "tests/training/test_gate.py::test_gate_truth_table[True-False-False-False]",
+          "tests/training/test_gate.py::test_gate_truth_table[False-True-True-True]",
+          "tests/training/test_gate.py::test_gate_truth_table[False-True-True-False]",
+          "tests/training/test_gate.py::test_gate_truth_table[False-True-False-True]",
+          "tests/training/test_gate.py::test_gate_truth_table[False-True-False-False]",
+          "tests/training/test_gate.py::test_gate_truth_table[False-False-True-True]",
+          "tests/training/test_gate.py::test_gate_truth_table[False-False-True-False]",
+          "tests/training/test_gate.py::test_gate_truth_table[False-False-False-True]",
+          "tests/training/test_gate.py::test_gate_truth_table[False-False-False-False]",
+          "tests/training/test_pipeline.py::test_forced_worse_challenger_is_rejected",
+          "tests/training/test_pipeline.py::test_forced_better_challenger_is_promoted",
+          "tests/training/test_stages.py::test_staged_path_equals_one_command_run[rejected]",
+          "tests/training/test_stages.py::test_staged_path_equals_one_command_run[promoted]"
+        ]
+      }
+    },
+    {
+      "fault": "7a-dockerfile-root",
+      "title": "model-api Dockerfile runs as root (USER line removed)",
+      "expected_stage": "dockerfile-lint",
+      "failed_stages": [
+        "dockerfile-lint"
+      ],
+      "new_failures": [
+        "dockerfile-lint"
+      ],
+      "new_blocking_vulnerabilities": {},
+      "caught": true,
+      "caught_by_expected_stage": true,
+      "stages_run": [
+        "dockerfile-lint"
+      ],
+      "duration_s": 24.6,
+      "stage_summaries": {
+        "dockerfile-lint": "hadolint {'training': {'info': 1}, 'model-api': {}, 'mlflow': {'info': 1}}; trivy config HIGH/CRITICAL failures {'training': {}, 'model-api': {'HIGH': 1}, 'mlflow': {}}"
+      },
+      "failing_checks": {
+        "dockerfile-lint": [
+          "DS-0002 HIGH: Image user should not be 'root'"
+        ]
+      }
+    },
+    {
+      "fault": "7b-vulnerable-package",
+      "title": "model-api image gets a known-vulnerable package (urllib3 1.26.4, CVE-2021-33503)",
+      "expected_stage": "scan:model-api",
+      "failed_stages": [
+        "scan:model-api"
+      ],
+      "new_failures": [
+        "scan:model-api"
+      ],
+      "new_blocking_vulnerabilities": {},
+      "caught": true,
+      "caught_by_expected_stage": true,
+      "stages_run": [
+        "dockerfile-lint",
+        "build:model-api",
+        "scan:model-api"
+      ],
+      "duration_s": 91.4,
+      "stage_summaries": {
+        "scan:model-api": "mlops-model-api:ci: fixable CRITICAL/HIGH 8; with fix {'CRITICAL': 0, 'HIGH': 8, 'MEDIUM': 3, 'LOW': 0, 'UNKNOWN': 0}; without fix {'CRITICAL': 0, 'HIGH': 47, 'MEDIUM': 61, 'LOW': 69, 'UNKNOWN': 17}"
+      },
+      "failing_checks": {
+        "scan:model-api": [
+          "CVE-2021-33503 urllib3 1.26.4",
+          "CVE-2023-43804 urllib3 1.26.4",
+          "CVE-2025-66418 urllib3 1.26.4",
+          "CVE-2025-66471 urllib3 1.26.4",
+          "CVE-2026-21441 urllib3 1.26.4",
+          "CVE-2026-44431 urllib3 1.26.4",
+          "CVE-2026-97687 urllib3 1.26.4",
+          "CVE-2026-97689 urllib3 1.26.4"
+        ]
+      }
+    }
+  ],
+  "caught": 11,
+  "caught_by_expected_stage": 11,
+  "faults": 11
+}

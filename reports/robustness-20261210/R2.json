@@ -1,0 +1,217 @@
+{
+  "check": "R2",
+  "title": "Missing optional inputs (passenger_count, RatecodeID, trip_type)",
+  "fingerprint": "bf973e0557bc05dcd4af7b4bafe277e38f9c6e15879ac989dd47a7d1cc0aa27e",
+  "created_at": "2026-12-10T08:56:33+00:00",
+  "git_commit": "697e5a97beaeb08d5e5182545c79cf7765f54ae5",
+  "git_dirty": false,
+  "framework_source_sha256": "1fa26a1b33ab11d6d636d86bdb34499d303637e5d96452d7a28156a028e7db8a",
+  "fit_code_sha256": "4e828913d0665403227073b8c99bc0cf3b22944c51dc7868a28c640807312eeb",
+  "harness_source_sha256": "b75987fd14e478352ca9187f014097cabea12252f590503465a1e687a7a66b4e",
+  "training_config_sha256": "5ca8fd9b17fe0190d66377736a162b3cb5b4f698fa68ea1bde0ef95b69bb7b8c",
+  "contract_sha256": "6084d0c34a11d38ed840bc3acefc1e34cc84da814caebf0da096fe142c20a628",
+  "monitoring_config_sha256": "cdb181f8456833afb444bc79da21589a4f2453e79b9413b65e7f8025b5e601cb",
+  "seed": 42,
+  "wall_time_s": 55.21767289999116,
+  "timing_note": "wall times were taken on a shared 8-core laptop while other jobs (Docker services, other engineers' builds and tests) were running; treat them as indicative only",
+  "parameters": {
+    "month": "2023-12",
+    "partial_share": 0.156
+  },
+  "results": {
+    "clean": {
+      "rows": 59061,
+      "differing_rows_per_input": {
+        "PULocationID": 0,
+        "DOLocationID": 0,
+        "zone_pair": 0,
+        "trip_distance": 0,
+        "pickup_hour": 0,
+        "hour_band": 0,
+        "day_of_week": 0,
+        "is_weekend": 0,
+        "is_holiday": 0,
+        "passenger_count": 0,
+        "RatecodeID": 0,
+        "trip_type": 0,
+        "VendorID": 0,
+        "missing_block": 0
+      },
+      "mae_stored_table": 2.668716115371728,
+      "mae_serving_rebuild": 2.668716115371728
+    },
+    "m0_mae": 2.668716115371728,
+    "cases": [
+      {
+        "case": "passenger_count_missing",
+        "share_selected": 1.0,
+        "affected_trips": 54595,
+        "mae_all": 2.6839751148095248,
+        "delta": 0.015258999437796739,
+        "delta_pct": 0.5717730465936538,
+        "mae_affected_before": 2.5719494764589705,
+        "mae_affected_after": 2.588456698105563,
+        "delta_affected": 0.016507221646592463,
+        "missing_block_share": 0.07561673523983678,
+        "changed_inputs": [
+          "passenger_count"
+        ]
+      },
+      {
+        "case": "RatecodeID_missing",
+        "share_selected": 1.0,
+        "affected_trips": 54595,
+        "mae_all": 2.721867684450702,
+        "delta": 0.05315156907897389,
+        "delta_pct": 1.991653168833597,
+        "mae_affected_before": 2.5719494764589705,
+        "mae_affected_after": 2.629448969477987,
+        "delta_affected": 0.057499493019016246,
+        "missing_block_share": 0.07561673523983678,
+        "changed_inputs": [
+          "RatecodeID"
+        ]
+      },
+      {
+        "case": "trip_type_missing",
+        "share_selected": 1.0,
+        "affected_trips": 54594,
+        "mae_all": 2.675104559251543,
+        "delta": 0.0063884438798149645,
+        "delta_pct": 0.23938266955476123,
+        "mae_affected_before": 2.571995246580954,
+        "mae_affected_after": 2.5789064068547156,
+        "delta_affected": 0.006911160273761485,
+        "missing_block_share": 0.07561673523983678,
+        "changed_inputs": [
+          "trip_type"
+        ]
+      },
+      {
+        "case": "all_three_missing",
+        "share_selected": 1.0,
+        "affected_trips": 54595,
+        "mae_all": 2.729874407150637,
+        "delta": 0.06115829177890886,
+        "delta_pct": 2.2916746905614596,
+        "mae_affected_before": 2.5719494764589705,
+        "mae_affected_after": 2.638110661013492,
+        "delta_affected": 0.06616118455452158,
+        "missing_block_share": 1.0,
+        "changed_inputs": [
+          "RatecodeID",
+          "missing_block",
+          "passenger_count",
+          "trip_type"
+        ]
+      },
+      {
+        "case": "all_three_missing_15.6pct",
+        "share_selected": 0.156,
+        "affected_trips": 8528,
+        "mae_all": 2.6767367026586886,
+        "delta": 0.008020587286960534,
+        "delta_pct": 0.30054104446562085,
+        "mae_affected_before": 2.55732953813666,
+        "mae_affected_after": 2.6128764314006294,
+        "delta_affected": 0.055546893263969555,
+        "missing_block_share": 0.22000982035522595,
+        "changed_inputs": [
+          "RatecodeID",
+          "missing_block",
+          "passenger_count",
+          "trip_type"
+        ]
+      }
+    ]
+  },
+  "table": [
+    {
+      "case": "passenger_count_missing",
+      "share_selected": 1.0,
+      "affected_trips": 54595,
+      "mae_all": 2.6839751148095248,
+      "delta": 0.015258999437796739,
+      "delta_pct": 0.5717730465936538,
+      "mae_affected_before": 2.5719494764589705,
+      "mae_affected_after": 2.588456698105563,
+      "delta_affected": 0.016507221646592463,
+      "missing_block_share": 0.07561673523983678,
+      "changed_inputs": [
+        "passenger_count"
+      ]
+    },
+    {
+      "case": "RatecodeID_missing",
+      "share_selected": 1.0,
+      "affected_trips": 54595,
+      "mae_all": 2.721867684450702,
+      "delta": 0.05315156907897389,
+      "delta_pct": 1.991653168833597,
+      "mae_affected_before": 2.5719494764589705,
+      "mae_affected_after": 2.629448969477987,
+      "delta_affected": 0.057499493019016246,
+      "missing_block_share": 0.07561673523983678,
+      "changed_inputs": [
+        "RatecodeID"
+      ]
+    },
+    {
+      "case": "trip_type_missing",
+      "share_selected": 1.0,
+      "affected_trips": 54594,
+      "mae_all": 2.675104559251543,
+      "delta": 0.0063884438798149645,
+      "delta_pct": 0.23938266955476123,
+      "mae_affected_before": 2.571995246580954,
+      "mae_affected_after": 2.5789064068547156,
+      "delta_affected": 0.006911160273761485,
+      "missing_block_share": 0.07561673523983678,
+      "changed_inputs": [
+        "trip_type"
+      ]
+    },
+    {
+      "case": "all_three_missing",
+      "share_selected": 1.0,
+      "affected_trips": 54595,
+      "mae_all": 2.729874407150637,
+      "delta": 0.06115829177890886,
+      "delta_pct": 2.2916746905614596,
+      "mae_affected_before": 2.5719494764589705,
+      "mae_affected_after": 2.638110661013492,
+      "delta_affected": 0.06616118455452158,
+      "missing_block_share": 1.0,
+      "changed_inputs": [
+        "RatecodeID",
+        "missing_block",
+        "passenger_count",
+        "trip_type"
+      ]
+    },
+    {
+      "case": "all_three_missing_15.6pct",
+      "share_selected": 0.156,
+      "affected_trips": 8528,
+      "mae_all": 2.6767367026586886,
+      "delta": 0.008020587286960534,
+      "delta_pct": 0.30054104446562085,
+      "mae_affected_before": 2.55732953813666,
+      "mae_affected_after": 2.6128764314006294,
+      "delta_affected": 0.055546893263969555,
+      "missing_block_share": 0.22000982035522595,
+      "changed_inputs": [
+        "RatecodeID",
+        "missing_block",
+        "passenger_count",
+        "trip_type"
+      ]
+    }
+  ],
+  "notes": [
+    "Affected trips: selected trips where at least one of the fields had a value before.",
+    "In serving, missing_block is 1 when passenger_count and RatecodeID are both null, so cases that remove both also switch the missing-block indicator on.",
+    "Base MAE 2.668716 (M0 on the stored 2023-12 table)."
+  ],
+  "csv": "R2.csv"
+}

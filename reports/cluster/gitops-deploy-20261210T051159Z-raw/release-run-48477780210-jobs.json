@@ -1,0 +1,425 @@
+{
+  "total_count": 3,
+  "jobs": [
+    {
+      "id": 148917493158,
+      "run_id": 48477780210,
+      "workflow_name": "release",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/DINIZ12/gitops-mlops-framework/actions/runs/48477780210",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWJ5iBc8AAAAirCydpg",
+      "head_sha": "4f94623f06f9c5b46199889388c14b798e6f542c",
+      "url": "https://api.github.com/repos/DINIZ12/gitops-mlops-framework/actions/jobs/148917493158",
+      "html_url": "https://github.com/DINIZ12/gitops-mlops-framework/actions/runs/48477780210/job/148917493158",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-10T05:12:39Z",
+      "started_at": "2026-12-10T05:12:41Z",
+      "completed_at": "2026-12-10T05:14:24Z",
+      "name": "build and push (model-api)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-10T05:12:42Z",
+          "completed_at": "2026-12-10T05:12:45Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-10T05:12:45Z",
+          "completed_at": "2026-12-10T05:12:48Z"
+        },
+        {
+          "name": "Run docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-10T05:12:48Z",
+          "completed_at": "2026-12-10T05:12:55Z"
+        },
+        {
+          "name": "Run docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-10T05:12:55Z",
+          "completed_at": "2026-12-10T05:12:56Z"
+        },
+        {
+          "name": "Image name (GHCR needs a lower-case owner)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-10T05:12:56Z",
+          "completed_at": "2026-12-10T05:12:56Z"
+        },
+        {
+          "name": "Commit time (the build date; the same commit always gives the same value)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-10T05:12:56Z",
+          "completed_at": "2026-12-10T05:12:56Z"
+        },
+        {
+          "name": "Build and push",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-10T05:12:56Z",
+          "completed_at": "2026-12-10T05:13:55Z"
+        },
+        {
+          "name": "Scan the pushed image by digest (fail on CRITICAL or HIGH that has a fix)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-10T05:13:55Z",
+          "completed_at": "2026-12-10T05:14:15Z"
+        },
+        {
+          "name": "Export the digest",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-10T05:14:15Z",
+          "completed_at": "2026-12-10T05:14:15Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-10T05:14:15Z",
+          "completed_at": "2026-12-10T05:14:16Z"
+        },
+        {
+          "name": "Post Build and push",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-10T05:14:16Z",
+          "completed_at": "2026-12-10T05:14:18Z"
+        },
+        {
+          "name": "Post Run docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-10T05:14:18Z",
+          "completed_at": "2026-12-10T05:14:18Z"
+        },
+        {
+          "name": "Post Run docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-10T05:14:18Z",
+          "completed_at": "2026-12-10T05:14:22Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-10T05:14:22Z",
+          "completed_at": "2026-12-10T05:14:22Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-10T05:14:22Z",
+          "completed_at": "2026-12-10T05:14:22Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/DINIZ12/gitops-mlops-framework/check-runs/148917493158",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000002772,
+      "runner_name": "GitHub Actions 1000002772",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 148917493615,
+      "run_id": 48477780210,
+      "workflow_name": "release",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/DINIZ12/gitops-mlops-framework/actions/runs/48477780210",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWJ5iBc8AAAAirCyfbw",
+      "head_sha": "4f94623f06f9c5b46199889388c14b798e6f542c",
+      "url": "https://api.github.com/repos/DINIZ12/gitops-mlops-framework/actions/jobs/148917493615",
+      "html_url": "https://github.com/DINIZ12/gitops-mlops-framework/actions/runs/48477780210/job/148917493615",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-10T05:12:39Z",
+      "started_at": "2026-12-10T05:12:41Z",
+      "completed_at": "2026-12-10T05:14:58Z",
+      "name": "build and push (training)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-10T05:12:42Z",
+          "completed_at": "2026-12-10T05:12:45Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-10T05:12:45Z",
+          "completed_at": "2026-12-10T05:12:47Z"
+        },
+        {
+          "name": "Run docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-10T05:12:47Z",
+          "completed_at": "2026-12-10T05:12:53Z"
+        },
+        {
+          "name": "Run docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-10T05:12:53Z",
+          "completed_at": "2026-12-10T05:12:54Z"
+        },
+        {
+          "name": "Image name (GHCR needs a lower-case owner)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-10T05:12:54Z",
+          "completed_at": "2026-12-10T05:12:54Z"
+        },
+        {
+          "name": "Commit time (the build date; the same commit always gives the same value)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-10T05:12:54Z",
+          "completed_at": "2026-12-10T05:12:54Z"
+        },
+        {
+          "name": "Build and push",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-10T05:12:54Z",
+          "completed_at": "2026-12-10T05:14:21Z"
+        },
+        {
+          "name": "Scan the pushed image by digest (fail on CRITICAL or HIGH that has a fix)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-10T05:14:21Z",
+          "completed_at": "2026-12-10T05:14:45Z"
+        },
+        {
+          "name": "Export the digest",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-10T05:14:45Z",
+          "completed_at": "2026-12-10T05:14:45Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-10T05:14:46Z",
+          "completed_at": "2026-12-10T05:14:47Z"
+        },
+        {
+          "name": "Post Build and push",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-10T05:14:47Z",
+          "completed_at": "2026-12-10T05:14:49Z"
+        },
+        {
+          "name": "Post Run docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-10T05:14:49Z",
+          "completed_at": "2026-12-10T05:14:49Z"
+        },
+        {
+          "name": "Post Run docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-10T05:14:49Z",
+          "completed_at": "2026-12-10T05:14:56Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-10T05:14:56Z",
+          "completed_at": "2026-12-10T05:14:56Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-10T05:14:56Z",
+          "completed_at": "2026-12-10T05:14:56Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/DINIZ12/gitops-mlops-framework/check-runs/148917493615",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000002776,
+      "runner_name": "GitHub Actions 1000002776",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 148918496110,
+      "run_id": 48477780210,
+      "workflow_name": "release",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/DINIZ12/gitops-mlops-framework/actions/runs/48477780210",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWJ5iBc8AAAAirDvrbg",
+      "head_sha": "4f94623f06f9c5b46199889388c14b798e6f542c",
+      "url": "https://api.github.com/repos/DINIZ12/gitops-mlops-framework/actions/jobs/148918496110",
+      "html_url": "https://github.com/DINIZ12/gitops-mlops-framework/actions/runs/48477780210/job/148918496110",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-10T05:14:59Z",
+      "started_at": "2026-12-10T05:15:01Z",
+      "completed_at": "2026-12-10T05:15:21Z",
+      "name": "pull request with the image digests",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-10T05:15:02Z",
+          "completed_at": "2026-12-10T05:15:04Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-10T05:15:04Z",
+          "completed_at": "2026-12-10T05:15:10Z"
+        },
+        {
+          "name": "Run actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-10T05:15:10Z",
+          "completed_at": "2026-12-10T05:15:10Z"
+        },
+        {
+          "name": "Write the digest into the values file",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-10T05:15:10Z",
+          "completed_at": "2026-12-10T05:15:11Z"
+        },
+        {
+          "name": "Write the training digest into the pipeline images file",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-10T05:15:11Z",
+          "completed_at": "2026-12-10T05:15:11Z"
+        },
+        {
+          "name": "Token of the release GitHub App",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-10T05:15:11Z",
+          "completed_at": "2026-12-10T05:15:12Z"
+        },
+        {
+          "name": "Commit identity of the App's bot user",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-10T05:15:12Z",
+          "completed_at": "2026-12-10T05:15:14Z"
+        },
+        {
+          "name": "Open or update the pull request",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-10T05:15:14Z",
+          "completed_at": "2026-12-10T05:15:17Z"
+        },
+        {
+          "name": "Enable auto-merge (squash)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-10T05:15:17Z",
+          "completed_at": "2026-12-10T05:15:19Z"
+        },
+        {
+          "name": "Post Token of the release GitHub App",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-10T05:15:19Z",
+          "completed_at": "2026-12-10T05:15:20Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-10T05:15:20Z",
+          "completed_at": "2026-12-10T05:15:20Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-10T05:15:20Z",
+          "completed_at": "2026-12-10T05:15:20Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/DINIZ12/gitops-mlops-framework/check-runs/148918496110",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000002792,
+      "runner_name": "GitHub Actions 1000002792",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ]
+}

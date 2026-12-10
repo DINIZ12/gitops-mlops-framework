@@ -1,0 +1,194 @@
+{
+  "date": "2025-12-30",
+  "generated_at": "2026-12-09T22:36:35+00:00",
+  "window": {
+    "start": "2025-12-23",
+    "end": "2025-12-30",
+    "rows": 7314,
+    "warmup_rows_excluded": 0,
+    "objects": 7,
+    "unparsed_records": 0,
+    "unreadable_objects": 0,
+    "duplicates_dropped": 0
+  },
+  "champion_version": "7",
+  "reference": {
+    "key": "nyc-green-duration/v7/reference.parquet",
+    "rows": 135236,
+    "months": [
+      "2025-08",
+      "2025-09",
+      "2025-10"
+    ]
+  },
+  "parameters": {
+    "window_days": 7,
+    "threshold": 0.1,
+    "persistence_days": 2,
+    "min_window_rows": 1000
+  },
+  "features": [
+    {
+      "name": "PULocationID",
+      "kind": "categorical",
+      "statistic": "jensen_shannon_distance",
+      "score": 0.1338336470560435,
+      "threshold": 0.1,
+      "drifted": true,
+      "drifted_previous_days": [
+        "2025-12-29"
+      ],
+      "persistent": true,
+      "n_reference": 135236,
+      "n_current": 7314,
+      "error": null
+    },
+    {
+      "name": "DOLocationID",
+      "kind": "categorical",
+      "statistic": "jensen_shannon_distance",
+      "score": 0.10393387946476518,
+      "threshold": 0.1,
+      "drifted": true,
+      "drifted_previous_days": [
+        "2025-12-29"
+      ],
+      "persistent": true,
+      "n_reference": 135236,
+      "n_current": 7314,
+      "error": null
+    },
+    {
+      "name": "RatecodeID",
+      "kind": "categorical",
+      "statistic": "jensen_shannon_distance",
+      "score": 0.023414801293887136,
+      "threshold": 0.1,
+      "drifted": false,
+      "drifted_previous_days": [],
+      "persistent": false,
+      "n_reference": 135236,
+      "n_current": 7314,
+      "error": null
+    },
+    {
+      "name": "trip_type",
+      "kind": "categorical",
+      "statistic": "jensen_shannon_distance",
+      "score": 0.022763686585751293,
+      "threshold": 0.1,
+      "drifted": false,
+      "drifted_previous_days": [],
+      "persistent": false,
+      "n_reference": 135236,
+      "n_current": 7314,
+      "error": null
+    },
+    {
+      "name": "VendorID",
+      "kind": "categorical",
+      "statistic": "jensen_shannon_distance",
+      "score": 0.00879481818305082,
+      "threshold": 0.1,
+      "drifted": false,
+      "drifted_previous_days": [],
+      "persistent": false,
+      "n_reference": 135236,
+      "n_current": 7314,
+      "error": null
+    },
+    {
+      "name": "trip_distance",
+      "kind": "numerical",
+      "statistic": "wasserstein_distance_normed",
+      "score": 0.0654612277473337,
+      "threshold": 0.1,
+      "drifted": false,
+      "drifted_previous_days": [],
+      "persistent": false,
+      "n_reference": 135236,
+      "n_current": 7314,
+      "error": null
+    },
+    {
+      "name": "pickup_hour",
+      "kind": "numerical",
+      "statistic": "wasserstein_distance_normed",
+      "score": 0.05872055952848921,
+      "threshold": 0.1,
+      "drifted": false,
+      "drifted_previous_days": [],
+      "persistent": false,
+      "n_reference": 135236,
+      "n_current": 7314,
+      "error": null
+    },
+    {
+      "name": "passenger_count",
+      "kind": "numerical",
+      "statistic": "wasserstein_distance_normed",
+      "score": 0.013145014623538167,
+      "threshold": 0.1,
+      "drifted": false,
+      "drifted_previous_days": [],
+      "persistent": false,
+      "n_reference": 119857,
+      "n_current": 6438,
+      "error": null
+    }
+  ],
+  "drifted_features": [
+    "PULocationID",
+    "DOLocationID"
+  ],
+  "persistent_features": [
+    "PULocationID",
+    "DOLocationID"
+  ],
+  "significant_drift": true,
+  "status": "ok",
+  "previous_reports": [
+    {
+      "date": "2025-12-29",
+      "found": true,
+      "counts": true,
+      "reason": null
+    }
+  ],
+  "tracking": {
+    "experiment": "nyc-green-duration-monitoring",
+    "run_id": "a4ae4b269e5e4ee096fd6db482d9682f"
+  },
+  "cost": {
+    "wall_time_s": 1.8074110470042797,
+    "cpu_time_s": 1.8600000000000003,
+    "cpu_utilisation": 1.0290962883528265,
+    "peak_rss_mb": 375.37109375,
+    "process_peak_rss_mb": 380.0234375,
+    "rss_method": "sampled RSS every 0.1s in a background thread (peak_rss_mb); OS peak counter for the process lifetime (process_peak_rss_mb)",
+    "energy_kwh": 6.518628607611762e-06,
+    "emissions_kg_co2eq": 3.028463590295918e-06,
+    "energy_detail": {
+      "codecarbon_version": "3.3.2",
+      "tracking_mode": "process",
+      "cpu_energy_kwh": 1.484210610376943e-06,
+      "ram_energy_kwh": 5.034417997234818e-06,
+      "gpu_energy_kwh": 0.0,
+      "cpu_power_w": 1.4740358258662478,
+      "ram_power_w": 10.0,
+      "gpu_power_w": 0.0,
+      "cpu_model": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
+      "gpu_model": "",
+      "cpu_measurement": "cpu_load",
+      "duration_s": 1.9082411330018658,
+      "pue": 1.0
+    },
+    "energy_error": null,
+    "country_iso_code": "TUR"
+  },
+  "pushgateway": {
+    "pushed": true,
+    "job": "mlops_monitoring_drift",
+    "reason": null
+  }
+}

@@ -599,6 +599,146 @@ resolution of about 1 s. The GitHub times (merges, pull request, release run) co
 GitHub REST API through `gh` and have a resolution of 1 s. No command was run by hand between
 the merge of #9 and the new pod. See `docs/ci.md`, "Release", for the three release runs.
 
+## Timed deployment through CI/CD and Argo CD (2026-12-10)
+
+Raw files: `reports/cluster/gitops-deploy-20261210T051159Z.json` (keys `events`, `summary`,
+`source_pull_request`, `release_run`, `digest_pull_request`, `watch`; the file the values below
+come from), `gitops-deploy-watch-20261210T051159Z.json` (the watch alone; equal to the key
+`watch`), `rollout-guard-20261210T051159Z.jsonl` (the guard) and the GitHub answers in
+`gitops-deploy-20261210T051159Z-raw/`. The raw answer of the release run is not stored in the
+repository because it holds the e-mail addresses of the merge commit; the values used from it
+(`created_at`, `updated_at`, `conclusion`) are under the key `release_run` of the result file.
+The same measurement as on 7 December, on the canary Rollout of the final system:
+`manual_steps_between_merge_and_new_pod` is 0.
+
+**What was measured.** Source pull request #59 ("Final README and release builds without the
+layer cache") was merged by the repository owner at 05:12:36Z (commit `4f94623`). Its merge
+started the release run 48477780210 (conclusion `success`), whose job "pull request with the
+image digests" let the GitHub App open the digest pull request #60 ("Deploy model-api 4f94623 by digest"). #60 had 22 checks, all
+completed with `success` (`CI result` 05:19:36Z to 05:19:40Z,
+`gitops-deploy-20261210T051159Z-raw/pr-60-check-runs.json`), and was merged by
+`app/gitops-mlops-bot` (commit `cb00710`). Argo CD then synced the commit and the Rollout released
+the new image `sha256:2a2c2281415069723576ec50bf2a77c2a7ba84d66c763583024cbf8e92ec3ea9` through
+its canary steps.
+
+| Event | UTC time (2026-12-10) | Seconds after the source merge |
+|---|---|---:|
+| source pull request #59 merged (commit `4f94623`) | 05:12:36 | 0.0 |
+| release run started | 05:12:38 | 2.0 |
+| digest pull request #60 opened by `app/gitops-mlops-bot` | 05:15:17 | 161.0 |
+| release run finished (success) | 05:15:21 | 165.0 |
+| CI on the digest pull request finished (success) | 05:19:41 | 425.0 |
+| digest pull request merged by `app/gitops-mlops-bot` (commit `cb00710`) | 05:19:43 | 427.0 |
+| Argo CD saw the digest commit | 05:21:42.708 | 546.7 |
+| new pod created (Kubernetes timestamp) | 05:21:43 | 547.0 |
+| Application synced at the digest commit | 05:21:45.527 | 549.5 |
+| service reports the new build (`/version`) | 05:22:22.091 | 586.1 |
+| old pod gone | 05:27:20.684 | 884.7 |
+| new pods ready, Application healthy | 05:29:38.076 | 1,022.1 |
+
+Summary figures (`summary`): source merge to digest merge 427.0 s; digest merge to Argo CD
+seeing the commit 119.7 s; digest merge to the new pods ready 595.1 s; source merge to the
+service reporting the new build 586.1 s; source merge to the old pod gone 884.7 s. Release jobs:
+build and push (model-api) 103 s, build and push (training) 137 s, pull request with the image
+digests 20 s. The service reported the new build at 586.1 s, before the old pod was gone
+(884.7 s) and before the new pods were all ready (1,022.1 s). At the end three new pods ran, all
+ready (`watch.end.pods`).
+
+**Client during the deployment.** One prediction every 100 ms on a new connection, 2 s timeout,
+from 05:12:06.672 to the end of the watch: 10,722 sent, 10,722 ok, 0 failed (no failure window);
+only model version `9` was served; latency p50 36.38 ms, p95 46.78 ms, max 134.6 ms.
+
+**What the service reported.** At the start the pods ran the image
+`sha256:c46be5c7798e16934c8aeafc7cca25486510e72d21376288ab8d157a0ce59cde` with build commit
+`f6e69aa` (`watch.start`). At the end `/version` showed commit
+`4f94623f06f9c5b46199889388c14b798e6f542c`, `build_date` `2026-12-10T08:12:35+03:00`, `image_tag`
+`4f94623f06f9c5b46199889388c14b798e6f542c` and model version 9 (`watch.end.version`).
+
+**How it was recorded.** Both recorders were started before the merge and are read-only.
+`scripts/gitops_deploy_watch.py` (05:12:06.673 to 05:29:58.777, `result: rolled_out`) works as
+on 7 December. It does not read the Rollout, so a separate guard, a helper script kept outside
+the repository, read the Rollout `model-api` about every 5 s (`kubectl get rollout`, 209
+observations from 05:12:06.209 to 05:30:04.237) to see an abort at once. The guard saw no abort:
+`abort` is `false` in all 209 observations, and the phase is only `Healthy` (117) or
+`Progressing` (92); at the end the stable ReplicaSet is the new pod-template hash `6c8b5756d6`.
+No command was run by hand between the merge of #59 and the new pods
+(`manual_steps_between_merge_and_new_pod` 0).
+
+## Rebuild check from nothing on `main` (2026-12-10)
+
+Raw files (new, in `reports/cluster/`): `bootstrap-20261210T090357Z.json`,
+`train-2023-12-20261210T090357Z.json`, `smoke-20261210T090357Z.json`; console log
+`rebuild-check-20261210-log.txt`. Times are UTC.
+
+**What it shows.** The final code on `main` builds the whole system from nothing without a
+manual step: one command deleted the cluster, one command built it again (core services, Argo CD,
+the seven platform Applications with the monitoring stack, Airflow and Argo Rollouts, the training
+of version 1 and the model API), and the smoke test passed. The deleted cluster was the one built
+on 9 December (`bootstrap-20261209T065212Z.json`), on which the final replay and the measurements
+of 10 December had run (docs/final-replay.md). The new cluster started with empty stores: the seed
+found no month stored (`already_stored` empty), and the registry began again at version 1.
+
+**Conditions.** Commit `697e5a9`, the head of `main` (the merge of #61). One start script ran
+both commands; its console begins at 09:03:36 (`pid ... started`, then the commit line).
+`uv run python scripts/cluster_bootstrap.py --destroy` printed "cluster deleted" and ended with
+exit code 0 at 09:03:57; then `uv run python scripts/cluster_bootstrap.py --mirror <tlc-mirror>`
+ran from 09:03:57 to 09:22:01 (`ok: true`, exit code 0 at 09:22:02). No `--revision`, no
+`--reference` and no `--test-helm-parameter` (`args`; `test_only_helm_parameters: null`), so the
+image digest and `model.version` came from `main` on GitHub. Two fields of the report need a
+remark, as on 8 December:
+
+- `git.dirty` `true` (`git` in the bootstrap report) is `git status --porcelain` with any output,
+  untracked files included (`scripts/cluster_bootstrap.py::git_info`). The training run of the
+  same bootstrap records `git_dirty` `"false"` (`lineage` in the training file): it is
+  `git status --porcelain --untracked-files=no` (`common/lineage.py::git_info`), which counts
+  only changed tracked files. Both read the main checkout, where the training runs on the host.
+  So no tracked file was changed, and the checkout held untracked files; the result files of
+  10 December under `reports/` were not yet committed. Which untracked files there were at
+  09:03:57 is not recorded.
+- `note` ("timings taken on a shared machine while other jobs were running", also in the smoke
+  report) is a fixed text that `cluster_bootstrap.py` and `cluster_smoke.py` write into every
+  report. The files do not record which other work ran on the machine during the build.
+
+**Rebuild from nothing**, seconds, next to the rebuild of 9 December before the final replay
+(`bootstrap-20261209T065212Z.json`, commit `ebd0828`, the same arguments; docs/final-replay.md,
+section 1):
+
+| Step | 10 Dec | 9 Dec |
+|---|---:|---:|
+| preflight | 3.56 | 1.45 |
+| cluster (kind create) | 41.24 | 39.34 |
+| images (MLflow image only: build 2.13 / 2.43, `kind load` 41.05 / 36.64) | 43.68 | 39.74 |
+| secrets | 0.92 | 0.87 |
+| core | 45.02 | 61.98 |
+| seed (host training 305.3 / 340.04, `bootstrap-champion` 5.23 / 4.93) | 365.2 | 395.12 |
+| argocd | 44.63 | 46.26 |
+| platform-apps (seven Applications) | 298.08 | 270.52 |
+| application (values check, apply, until Synced/Healthy/rolled out) | 63.91 | 63.56 |
+| smoke | 176.37 | 172.6 |
+| **total** | **1,082.66** | **1,091.46** |
+
+Seconds from "Application applied" to "Synced and Healthy" on 10 December (9 December in
+brackets): metrics-server 39.89 (33.2), kube-prometheus-stack 92.97 (90.36), pushgateway 22.24
+(22.11), airflow 112.38 (99.79), mailpit 7.01 (6.9), monitoring-config 4.97 (2.53), argo-rollouts
+15.84 (13.48); `model-api` to Synced, Healthy and all replicas ready 62.64 (62.33).
+
+**Same model.** Batch 2023-12, seed 42, gate `pass`: MAE variant (a) 2.668716115371728 (the
+reference value, exactly), variant (b) 3.384195994803117, B0 4.113162097943934, 2,996 / 2,029
+trees, booster sha256 (a) `62cfe5cf...79af` and (b) `b50f1a0e...c084`, the same values as in the
+rebuild of 8 December below. Registered as version 1 and set as `@champion` by
+`bootstrap-champion` (`previous_champion` null). No `--reference` was given, so the report has no
+`reference_comparison`.
+
+**Application and smoke.** The Application `model-api` was `Synced` and `Healthy` at `697e5a9`;
+the pod ran `ghcr.io/diniz12/mlops-model-api@sha256:2a2c2281...3ea9` (image ID equal), the digest
+of the values file on `main`, with model version 1 from the values file, which the registry check
+found to be `@champion`. The smoke test (`smoke-20261210T090357Z.json`, 09:19:04 to 09:22:01,
+`expect_version` 1) passed 32 of 32 checks, the same 32 checks as on 9 December: served version 1
+= champion, model API 0.3.1, one pod (Ready 36.0 s after creation, no restart), Rollout `Healthy`
+with 1 replica, autoscaler 1 to 4 replicas, all seven platform Applications `Synced` and `Healthy`
+at `697e5a9`, the Airflow DAG run `cluster_smoke` `success`, promotion through the GitHub App
+`enabled`.
+
 ## Final rebuild from nothing on `main` (2026-12-08; no other project workload)
 
 Raw files (new, in `reports/cluster/`): `bootstrap-20261208T081200Z.json`,
@@ -787,9 +927,11 @@ training) and 46 after 34 min (all experiments), 0 restarts.
 
 ## Final state
 
-Cluster `mlops` running (last bootstrap from nothing: `bootstrap-20261208T081200Z.json`): Argo CD
-in `argocd`; the Application `model-api` tracks `main` with no parameter override and is
-`Synced` and `Healthy`; the model API with 1 replica serves `nyc-green-duration` version 1
-(`@champion`) from `ghcr.io/diniz12/mlops-model-api@sha256:d8d6d624...`, the digest in
+State at the end of the last bootstrap from nothing, the rebuild check of 2026-12-10
+(`bootstrap-20261210T090357Z.json`, smoke test until 09:22:01 UTC): cluster `mlops` with Argo CD
+in `argocd` and the seven platform Applications `Synced` and `Healthy` at `697e5a9`; the
+Application `model-api` tracks `main` with no parameter override and is `Synced` and `Healthy`;
+the model API (Rollout, 1 replica, autoscaler 1 to 4) serves `nyc-green-duration` version 1
+(`@champion`) from `ghcr.io/diniz12/mlops-model-api@sha256:2a2c2281...`, the digest in
 `deploy/kind/model-api-values.yaml`. Image digest and model version change only through a commit
 on `main`.

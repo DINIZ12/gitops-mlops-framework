@@ -312,6 +312,42 @@ closed-loop run: docs/loop-run.md):
   (`reference_written: true`) and the push to the real Pushgateway (`pushed: true`) in the seven
   promotions of the final replay.
 
+Manual mode (FR15) ran twice with the real App, repository and cluster. The test of 9 December,
+after the closed-loop run, is in docs/loop-run.md, section 5
+(`reports/replay/m3-manual-approval-20261209/`). The test of 10 December ran on the final system
+after the final replay (`reports/replay/final-manual-approval-20261210/`):
+
+- **Precondition** (`set-challenger.json`, 07:58:01): the alias `challenger` was set by hand on
+  version 1 (before: `champion` = 9; after: `challenger` = 1, `champion` = 9), because the
+  promotion accepts only a challenger.
+- **Run** `replay__promotion__20261210T075811Z_8c454b` of the DAG `promotion`, configuration
+  `{"version": 1, "mode": "manual"}`, 07:58:12 to 08:17:25 (1,152.7 s), state `success`
+  (`dag-run.json`; exit code 0 in `manual_approval.exit`). The console of the run script is
+  `dag-run-log.txt` (a copy of its `dag-run.log`, which Git ignores): start line 07:58:06, last
+  line `exit=0` at 08:17:41.
+
+| Task | Start | Seconds | Result |
+|---|---|---|---|
+| `resolve_version` | 07:58:12 | 0.61 | `mode: manual`, version 1 |
+| `open_pull_request` | 07:58:13 | 12.49 | pull request #61 opened (`promote/model-v1`, base `cb00710`) |
+| `wait_merge` | 07:58:27 | 615.07 | manual mode, no check read (`check: null`); merged at 08:08:26 under the repository owner's account (`merged_by`) |
+| `wait_rollout` | 08:08:44 | 510.66 | `healthy`; new-pod shares 0.3333 (1 new, 2 old pods), 0.5 and 1.0 at the steps `setWeight` 25, 50 and 100; `rollout_seconds` 526.775 |
+| `finalize` | 08:17:17 | 8.15 | `promoted`, version 1, previous champion 9, approver = the merging account; `reference_written: false`, reference MAE 2.668716115371728 (validation month 2023-12); alias `challenger` removed; metrics pushed to the Pushgateway |
+
+- **Before the merge** (`pr-before-merge.json`): pull request #61 `OPEN`, opened by
+  `app/gitops-mlops-bot` at 07:58:24, one changed file `deploy/kind/model-api-values.yaml`
+  (1 line added, 1 removed), 22 of 22 checks completed with `SUCCESS`, `CI result` at 08:02:47.
+- **After the merge** (`pr-after-merge.json`): `MERGED` at 08:08:26, `mergedBy` the repository
+  owner's account (`is_bot: false`), merge commit `697e5a9`. The 615.07 s of `wait_merge` include
+  a first merge command that was typed malformed and merged nothing (docs/issues/robustness.md).
+- **Background load** during the roll-out (`dag-run.json`, `background`): 08:08:46 to 08:17:20 at
+  5 requests/s, 2,570 requests sent, 0 failed; the answers name version 9 in 1,817 and version 1
+  in 753.
+- **Smoke test** (`smoke-after-promotion.json`, 08:18:08 to 08:19:50): 32 of 32 checks with
+  version 1 (served version = champion = 1, Rollout `Healthy` with 2 ready replicas).
+- A dry run of `scripts/reset_model_version.py --to 1` after the merge reported `unchanged`; its
+  output is not kept under `reports/`.
+
 Not shown by the files of these runs: the `DELETE` of a merged App branch, a `publish-pointer`
 that opens and merges a pull request (status `merged`), and that `pushadd` keeps the other
 metrics of the group on the real Pushgateway.

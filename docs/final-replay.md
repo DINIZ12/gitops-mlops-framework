@@ -11,7 +11,8 @@ Every value below is read from the file named next to it or in section 11. Times
 Short names: `final/` is `reports/replay/final-20261209/`, `collected/` is
 `final/collected-20261210T033927Z/` (the final collection), `snapshot/` is
 `final/collected-20261210T042205Z/` (a later partial snapshot), `analysis/` is
-`final/analysis-20261210T043754Z/`.
+`final/analysis-20261210T043754Z/`, `last/` is `final/collected-20261210T083231Z/` (the last
+collection, before the cluster was destroyed for the rebuild check; section 5).
 
 ## 1. What was run
 
@@ -68,6 +69,8 @@ The result files of the driver record commit `ebd0828`, `git_dirty: false`, fram
 | 10 Dec 04:18:27 to 04:21:45 | Failed-release drill | `reports/cluster/canary-abort-final-20261210T041827Z.json` |
 | 10 Dec 04:22:05 to 04:22:07 | Snapshot of mail, alerts and cluster | `snapshot/manifest.json` |
 | 10 Dec 04:37:54 | Analysis written | `analysis/manifest.json` |
+| 10 Dec 08:32:31 to 08:36:52 | Last collection, after the measurements of 10 December | `last/manifest.json` |
+| 10 Dec 09:03:57 | Replay cluster deleted by the rebuild check; new cluster built until 09:22:01 | `reports/cluster/rebuild-check-20261210-log.txt`, `bootstrap-20261210T090357Z.json` |
 
 **The one stop and resume.** The promotion run of version 3 failed because the check `CI result`
 of its pull request #48 failed (`records.json`: `wait_merge` with `merged: false`, `reason:
@@ -204,6 +207,29 @@ the load test (which ended at 04:10:20); `ModelApiHighErrorRate` at 04:19:50 and
 04:21:26, during the drill (section 9). This snapshot is newer than the final collection; the
 analysis uses the final collection.
 
+**Last collection** (`last/`, 08:32:31 to 08:36:52 on 10 December at commit `697e5a9`,
+`read_only: true`, no failed part; parts `monitoring`, `mlflow`, `models` (`stage_fit.json` of
+versions 1 to 9 only, `kept: false`), `airflow`, `mail`, `alerts`, `github`, `cluster`;
+`reference`, `predictions` and `stores` `skipped`). It is the last collection from the replay
+cluster: that cluster no longer exists since 09:03:57 on 10 December, when the rebuild check
+deleted it and then built a new cluster from nothing (`reports/cluster/rebuild-check-20261210-log.txt`;
+docs/cluster.md). The last collection also holds what came after the final collection: 158 e-mails
+(80 firing, 78 resolved), 22 alert series (8 alert names), 1,865 DAG runs (one more promotion,
+`success`: the manual-approval test, docs/promotion.md), 1,934 MLflow runs in 3 experiments
+(alias `champion` on version 1), 19 pull requests of kinds `deploy` and `promote` (#60 of the
+timed deployment and #61 of the manual-approval test are new), and the events of namespace
+`serving` with last times from 07:55:35 to 08:21:40 (105) and of `mlops-core` from 07:49:24 to
+08:19:19 (139).
+The nine e-mails after the snapshot were sent from 04:22:26 to 08:02:50: two `[RESOLVED]` of the
+drill (`ModelReleaseAborted` 04:22:26, `ModelApiHighErrorRate` 04:25:50),
+`[FIRING:1] ModelInputDriftSignificant` at 07:17:53, during the supplementary load test
+(docs/load-test.md) `[FIRING:1] ModelApiHighLatency` at 07:21:20 and
+`[FIRING:1] ModelApiReplicasAtMaximum` at 07:36:25, both `[RESOLVED]` at 08:01:20 and 08:01:25,
+and during the manual-approval test, before its merge, `ModelApiHighLatency` firing at 08:01:50
+and resolved at 08:02:50. No e-mail in this collection was sent during the timed deployment
+(05:12 to 05:30, docs/cluster.md). The counts of the replay itself stay those of the final collection and the
+snapshot above.
+
 No e-mail of a quarantined batch exists: no batch failed the contract (section 3), and no
 message in either collection mentions a quarantine.
 
@@ -261,7 +287,9 @@ no HTTP answer; the first error texts of the levels from 100 req/s on are client
 - **PR2 NOT met** (`pr2_met: false`): at 200 req/s the error share is 0.999916667 (limit below
   0.01); the offered rate 200.005972 per second and at most 4 ready replicas meet the other two
   conditions. The service answered every request up to 50 req/s and failed from 100 req/s; no
-  rate between 50 and 100 req/s was measured.
+  rate between 50 and 100 req/s was measured in this run. A supplementary run at 60 to 90 req/s
+  started from one pod, failed at every level and gives no verdict (`docs/load-test.md`,
+  "Supplementary run of 2026-12-10").
 - **Autoscaler** (`levels[].scale_up`): 1 -> 2 replicas in the 10 req/s level (34.8 s to the
   higher desired count, 39.796 s until ready), 2 -> 4 in the 25 req/s level (34.52 s, 44.524 s).
   Back at 1 replica 462.366 s after the last level (`return_to_minimum`, limit 900 s not reached).
@@ -313,7 +341,13 @@ parameter on the Argo CD Application (`model.version=10`), which was removed at 
 - 93.11 s from the start of the change to the abort; 6.52 s from the abort until only stable
   pods were left: **PR6 met** (`pr6_met: true`, limit 300 s). Stable pod-template hash
   unchanged (`hash_unchanged: true`); `min_ready_during_drill` 1.
-- Alert `ModelReleaseAborted` firing 55.09 s after the abort; its e-mail is in `snapshot/` (section 5).
+- Alert `ModelReleaseAborted`: `alert.seconds` 55.09. This is not counted from the abort.
+  `scripts/cluster_smoke.py` calls `wait_alert` only after only stable pods were left
+  (`seconds_abort_to_only_stable` 6.52) and the Argo CD Application was read
+  (`application_at_abort`); `wait_alert` then queries Prometheus every 5 s, and 55.09 s is the
+  time from its start to the query that found the alert firing. Measured from the abort the
+  alert was found 61.61 s later (6.52 s + 55.09 s) plus the time of the Application read, which
+  the file does not record. Its e-mail is in `snapshot/` (section 5).
 - Client during the canary phase: 997 requests, 657 answered, 340 with status 500, all answers
   from version 9 (`served_by_faulty_version` 0).
 - Afterwards: version 10 removed (`faulty_version_removed.removed: true`), the override removed,
@@ -339,7 +373,11 @@ parameter on the Argo CD Application (`model.version=10`), which was removed at 
   version 9 as champion in both (`retrained_gate_verdict`, `retrained_champion_version`).
 - Each retraining added one MLflow run tagged `purpose=reproducibility-check` to the cluster's
   MLflow (`d856e15fb687499b9db46b2e29ff991a`, `87137f39add6472789c77d63067afce0`), after the
-  final collection: neither run id is in `collected/mlflow/runs.json`.
+  final collection: neither run id is in `collected/mlflow/runs.json`. Both are in
+  `last/mlflow/runs.json` (tag `purpose` `reproducibility-check`), with the runs
+  `batch-2023-12-seed42-variant-b` and `batch-2026-06-seed42-variant-b` and the drill's run
+  `faulty-failing-from-v9` (experiment `nyc-green-duration-harness-faults`): five runs more than
+  the final collection.
 
 ## 11. Evidence
 
@@ -352,6 +390,7 @@ parameter on the Argo CD Application (`model.version=10`), which was removed at 
 | `final/collected-20261209T080357Z/` to `final/collected-20261210T032351Z/` | 24 snapshots taken during the run |
 | `collected/` | final collection (all eleven parts `ok`): `manifest.json`, `airflow/`, `mlflow/` (runs, versions, model index, `stage_fit.json` of versions 1 to 9), `monitoring/`, `predictions/` (index, counts), `reference/`, `stores/`, `github/pull_requests.json`, `mail/messages.json`, `alerts/`, `cluster/` |
 | `snapshot/` | parts `mail`, `alerts`, `cluster` after the drill (the other parts `skipped`) |
+| `last/` | last collection before the rebuild check (section 5): parts `monitoring`, `mlflow`, `models` (metadata only), `airflow`, `mail`, `alerts`, `github`, `cluster`; `reference`, `predictions`, `stores` `skipped` |
 | `analysis/` | `analysis.md`, `monthly.csv`, `tests.json`, `requirements.json`, `events.csv`, `slices.csv`, `manifest.json` |
 | `reports/load-test-20261210T034404Z/` | load test of record: `result.json`, `samples.csv`, `level-*-report.json`, `level-*-hist.txt`, `console.txt` (`raw/` is ignored by Git and kept locally) |
 | `reports/cluster/load-test-events-20261210T041056Z.json` | events of namespace `serving` saved after the load test |
@@ -375,10 +414,24 @@ and are not committed (`docs/replay.md`, "Local-only files"); their indexes are.
 - `E < E_0` (H3) is not significant at the level 0.05 (section 6).
 - The final collection holds no events of namespace `serving` (`collected/manifest.json`, part
   `cluster`, `events-serving` 0); the snapshot holds 123.
-- Two MLflow runs of the reproducibility checks are not in the collected evidence (section 10).
+- Two MLflow runs of the reproducibility checks are not in the final collection; they are in the
+  last collection (section 10).
 
-## Not done
+## On other pages, and not done
 
-This page does not yet cover the manual-approval test of 10 December, the timed deployment, the
-CI self-test, the harness re-run and the final rebuild check. Their results come in a later pull
-request.
+- Manual-approval test of 10 December on the final system (FR15): promotion run
+  `replay__promotion__20261210T075811Z_8c454b`, pull request #61 merged by the repository owner
+  at 08:08:26, version 1 released through the canary steps (2,570 background requests, 0 failed)
+  and promoted, smoke test 32 of 32 (`reports/replay/final-manual-approval-20261210/`;
+  docs/promotion.md).
+- Timed deployment through CI/CD and Argo CD: docs/cluster.md. Local CI runs and faulty-change
+  self-test of 10 December: docs/ci.md. Supplementary load test at 60 to 90 requests/s:
+  docs/load-test.md.
+- Harness re-run of 10 December (M0, V1, V2, R1 to R7, `reports/robustness-20261210/`):
+  docs/robustness.md, "Re-run of 2026-12-10".
+- Rebuild check of 10 December (`reports/cluster/bootstrap-20261210T090357Z.json`,
+  `smoke-20261210T090357Z.json`, `train-2023-12-20261210T090357Z.json`,
+  `rebuild-check-20261210-log.txt`): the replay cluster deleted at 09:03:57, the whole system
+  built again from nothing at `697e5a9` in 1,082.66 s without a manual step, version 1 trained
+  with MAE 2.668716115371728, smoke test 32 of 32 with version 1: docs/cluster.md, "Rebuild check
+  from nothing on `main` (2026-12-10)".

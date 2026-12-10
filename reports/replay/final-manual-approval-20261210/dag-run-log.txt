@@ -1,0 +1,4 @@
+start 2026-12-10T07:58:06Z
+2026-12-10 11:08:46,695 INFO    harness.replay: background load started for replay__promotion__20261210T075811Z_8c454b at 5.00 requests/s
+2026-12-10 11:17:20,633 INFO    harness.replay: background load stopped: 2570 sent, 0 failed
+exit=0 2026-12-10T08:17:41Z
